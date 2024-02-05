@@ -24,10 +24,10 @@ class UserController extends Controller
         $partida = Partida::find($partidaId);
 
         if($partida->users->contains($request->get('user_id'))){
-            return response()->json(['message' => 'El usuario ya está en la sala']);
+            return response()->json(['message' => 'ya-esta']);
         }
         if($partida->users->count() == 2){
-            return response()->json(['message' => 'La sala ya está llena']);
+            return response()->json(['message' => 'sala-llena']);
         }
 
         $user = User::find($request->get('user_id'));
@@ -38,7 +38,7 @@ class UserController extends Controller
 
         //disparar evento para indicar que ingresó un nuevo jugador
 
-        return response()->json(['message' => 'El usuario ingresó a la sala']);
+        return response()->json(['message' => 'ingreso-exitoso']);
     }
 
 
