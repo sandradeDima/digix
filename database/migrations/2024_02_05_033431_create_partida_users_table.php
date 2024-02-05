@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('partida_id');
             $table->unsignedBigInteger('user_id');
+            $table->boolean('ganador')->default(false);
             $table->foreign('partida_id')->references('id')->on('partidas')->onDelete('cascade');
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
             $table->timestamps();

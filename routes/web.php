@@ -22,3 +22,9 @@ Route::get('/', function () {
 Route::get('/get_cartas', [CartasController::class, 'getCartas']);
 Route::get('/get_partidas',[UserController::class, 'getPartidas']);
 Route::post('/get_user', [UserController::class, 'getUser']);
+Route::post('/ingresar_sala', [UserController::class, 'ingresarSala']);
+
+Route::get('/iniciar_canales', function (){
+    event(new \App\Events\PartidaStatusChanged());
+    return "Iniciando Canales de Partidas";
+});
