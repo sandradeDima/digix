@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('codigo');
             $table->string('estado');
+            $table->string('descripcion');
             $table->timestamps();
         });
     }

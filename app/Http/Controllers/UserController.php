@@ -12,4 +12,6 @@ class UserController extends Controller
         $usuario = User::where('username', $userName)->first();
         return response()->json(['usuario' => $usuario]);
     }
+
+
 }
