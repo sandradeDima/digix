@@ -46,8 +46,8 @@ class User extends Authenticatable
         'password' => 'hashed',
     ];
 
-    public function partida()
+    public function partidas()
     {
-        return $this->hasMany(Partida::class);
+        return $this->belongsToMany(Partida::class, 'partida_users', 'user_id', 'partida_id');
     }
 }

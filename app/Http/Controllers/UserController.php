@@ -23,11 +23,11 @@ class UserController extends Controller
         $partidaId = $request->get('partida_id');
         $partida = Partida::find($partidaId);
 
-        if($partida->users->count() == 2){
-            return response()->json(['message' => 'La sala ya está llena']);
-        }
         if($partida->users->contains($request->get('user_id'))){
             return response()->json(['message' => 'El usuario ya está en la sala']);
+        }
+        if($partida->users->count() == 2){
+            return response()->json(['message' => 'La sala ya está llena']);
         }
 
         $user = User::find($request->get('user_id'));

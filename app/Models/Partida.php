@@ -24,6 +24,6 @@ class Partida extends Model
 
     public function users()
     {
-        return $this->hasMany(User::class);
+        return $this->belongsToMany(User::class, 'partida_users', 'partida_id', 'user_id');
     }
 }
