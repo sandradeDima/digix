@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\PartidaStatusChanged;
 use App\Models\Partida;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -30,6 +31,8 @@ class UserController extends Controller
 
         if($partida->users->contains($request->get('user_id'))){
             return response()->json(['message' => 'ya-esta']);
+            //disparar evento para indicar que ingresó un nuevo jugador
+            event(new  PartidaStatusChanged($partida));
         }
         if($partida->users->count() == 2){
             return response()->json(['message' => 'sala-llena']);
@@ -42,7 +45,8 @@ class UserController extends Controller
         $partida->users()->attach($user->id);
 
         //disparar evento para indicar que ingresó un nuevo jugador
-        event(new \App\Events\PartidaStatusChanged($partida));
+        event(new PartidaStatusChanged($partida));
+
 
         return response()->json(['message' => 'ingreso-exitoso']);
     }
