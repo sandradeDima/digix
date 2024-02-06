@@ -33,7 +33,7 @@ class PartidaStatusChanged implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new Channel($this->partida->descripcion),
+            new Channel($this->partida->codigo),
         ];
     }
 }
