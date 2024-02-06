@@ -11,6 +11,11 @@ class UserController extends Controller
     public function getUser(Request $request){
         $userName = $request->get('username');
         $usuario = User::where('username', $userName)->first();
+
+        if($usuario == null){
+            return response()->json(['usuario' => 'usuario-no-encontrado']);
+        }
+
         return response()->json(['usuario' => $usuario]);
     }
 
