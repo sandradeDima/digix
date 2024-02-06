@@ -45,4 +45,9 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
+
+    public function partidas()
+    {
+        return $this->belongsToMany(Partida::class, 'partida_users', 'user_id', 'partida_id');
+    }
 }

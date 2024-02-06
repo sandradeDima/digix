@@ -14,10 +14,16 @@ class Partida extends Model
         'codigo',
         'estado',
         'descripcion',
+        'jugadores',
     ];
 
     protected $hidden = [
         'created_at',
         'updated_at',
     ];
+
+    public function users()
+    {
+        return $this->belongsToMany(User::class, 'partida_users', 'partida_id', 'user_id');
+    }
 }
