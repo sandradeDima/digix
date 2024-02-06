@@ -42,6 +42,7 @@ class UserController extends Controller
         $partida->users()->attach($user->id);
 
         //disparar evento para indicar que ingresó un nuevo jugador
+        event(new \App\Events\PartidaStatusChanged($partida));
 
         return response()->json(['message' => 'ingreso-exitoso']);
     }
