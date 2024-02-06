@@ -34,4 +34,11 @@ class PartidaStatusChanged implements ShouldBroadcast
     {
         return new Channel($this->partida->codigo);
     }
+
+    public function broadcastAs(): string
+    {
+        return 'iniciar-partida';
+    }
+
+
 }

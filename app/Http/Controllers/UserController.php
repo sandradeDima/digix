@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Events\PartidaStatusChanged;
+use App\Models\Cartas;
 use App\Models\Partida;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -43,9 +44,6 @@ class UserController extends Controller
         $user = User::find($request->get('user_id'));
         $partida->jugadores = $partida->jugadores + 1;
 
-        if($partida->jugadores == 2){
-            $partida->estado = 'iniciada';
-        }
         $partida->save();
 
         $partida->users()->attach($user->id);
@@ -55,6 +53,30 @@ class UserController extends Controller
 
 
         return response()->json(['message' => 'ingreso-exitoso']);
+    }
+
+    public function getCartas(Request $request){
+        $cartas = Cartas::all();
+
+
+        return response()->json(['cartas' => $cartas]);
+    }
+
+    public function getCartasPartida(){
+
+
+       // $partidaId = $request->get('partida_id');
+        //$partida = Partida::find($partidaId);
+        //$partida->users;
+
+        ///obteniendo cartas aleatorias
+
+        $cartas = Cartas::all();
+        $cartasRevueltas=$cartas->shuffle();
+
+        $aux=$cartasRevueltas->random(5);
+
+        return $aux;
     }
 
 
