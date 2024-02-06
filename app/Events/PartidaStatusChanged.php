@@ -18,7 +18,7 @@ class PartidaStatusChanged implements ShouldBroadcast
     /**
      * Create a new event instance.
      */
-    public Partida $partida;
+    public  $partida;
 
     public function __construct(Partida $partida)
     {
@@ -32,6 +32,6 @@ class PartidaStatusChanged implements ShouldBroadcast
      */
     public function broadcastOn(): Channel|array
     {
-        return (new Channel($this->partida->codigo));
+        return new Channel($this->partida->codigo);
     }
 }
