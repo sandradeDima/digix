@@ -26,13 +26,15 @@ class UserController extends Controller
     }
 
     public function ingresarSala(Request $request){
+
         $partidaId = $request->get('partida_id');
         $partida = Partida::find($partidaId);
 
+        event(new  PartidaStatusChanged($partida));
         if($partida->users->contains($request->get('user_id'))){
             return response()->json(['message' => 'ya-esta']);
             //disparar evento para indicar que ingresó un nuevo jugador
-            event(new  PartidaStatusChanged($partida));
+
         }
         if($partida->users->count() == 2){
             return response()->json(['message' => 'sala-llena']);
@@ -45,7 +47,7 @@ class UserController extends Controller
         $partida->users()->attach($user->id);
 
         //disparar evento para indicar que ingresó un nuevo jugador
-        event(new PartidaStatusChanged($partida));
+       // event(new PartidaStatusChanged($partida));
 
 
         return response()->json(['message' => 'ingreso-exitoso']);
