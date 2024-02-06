@@ -16,7 +16,7 @@ class UserController extends Controller
             return response()->json(['usuario' => 'usuario-no-encontrado']);
         }
 
-        return response()->json(['usuario' => $usuario->username]);
+        return response()->json(['usuario' => $usuario->username, 'id' => $usuario->id]);
     }
 
     public function getPartidas(Request $request){
