@@ -26,4 +26,9 @@ class Partida extends Model
     {
         return $this->belongsToMany(User::class, 'partida_users', 'partida_id', 'user_id');
     }
+
+    public function cartas()
+    {
+        return $this->belongsToMany(Cartas::class, 'partida_cartas', 'partida_id', 'carta_id');
+    }
 }
