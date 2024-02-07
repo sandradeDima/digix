@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\PartidaListaUpdated;
 use App\Events\PartidaStatusChanged;
 use App\Models\Cartas;
 use App\Models\Partida;
@@ -32,25 +33,24 @@ class UserController extends Controller
         $partida = Partida::find($partidaId);
 
 
-        if($partida->users->contains($request->get('user_id'))){
-            return response()->json(['message' => 'ya-esta']);
-            //disparar evento para indicar que ingresó un nuevo jugador
-
-        }
-        if($partida->users->count() == 2){
+        if($partida->users->count() == $partida->capacidad){
             return response()->json(['message' => 'sala-llena']);
         }
 
-        $user = User::find($request->get('user_id'));
-        $partida->jugadores = $partida->jugadores + 1;
+        if(!$partida->users->contains($request->get('user_id'))){
 
-        $partida->save();
+            $user = User::find($request->get('user_id'));
+            $partida->jugadores = $partida->jugadores + 1;
+            $partida->save();
+            $partida->users()->attach($user->id);
+        }
 
-        $partida->users()->attach($user->id);
+        if($partida->users->count() == $partida->capacidad){
+            //disparar evento para indicar que ingresó un nuevo jugador
+            event(new PartidaStatusChanged($partida));
+        }
 
-        //disparar evento para indicar que ingresó un nuevo jugador
-          event(new PartidaStatusChanged($partida));
-
+        event(new PartidaListaUpdated(Partida::where('estado', 'disponible')->get()));
 
         return response()->json(['message' => 'ingreso-exitoso']);
     }

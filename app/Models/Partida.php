@@ -15,6 +15,7 @@ class Partida extends Model
         'estado',
         'descripcion',
         'jugadores',
+        'capacidada'
     ];
 
     protected $hidden = [

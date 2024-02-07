@@ -21,6 +21,11 @@ class EventServiceProvider extends ServiceProvider
         'App\Events\PartidaStatusChanged' => [
             'App\Listeners\PartidaStatusListener',
         ],
+
+        'App\Events\PartidaListaUpdated' => [
+                'App\Listeners\PartidaListaListener',
+            ],
+
     ];
 
     /**
