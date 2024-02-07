@@ -26,12 +26,11 @@ class PartidaListaUpdated implements  ShouldBroadcast
     /**
      * Get the channels the event should broadcast on.
      *
-     * @return array<int, \Illuminate\Broadcasting\Channel>
+     * @return Channel
      */
-    public function broadcastOn(): array
+    public function broadcastOn(): Channel
     {
-        return
-            new Channel('lista-partidas');
+        return new Channel('lista-partidas');
     }
 
     public function broadcastAs(): string
