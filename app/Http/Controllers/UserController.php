@@ -31,13 +31,14 @@ class UserController extends Controller
 
         $partidaId = $request->get('partida_id');
         $partida = Partida::find($partidaId);
+        $usuariosPartida = $partida->users->count();
+        $partidaCapacidad = $partida->capacidad;
 
-
-        if($partida->users->count() == $partida->capacidad){
+        if($usuariosPartida == $partidaCapacidad){
             return response()->json(['message' => 'sala-llena']);
         }
 
-        if(!$partida->users->contains($request->get('user_id'))){
+        if($partida->users->doesntContain($request->get('user_id'))){
 
             $user = User::find($request->get('user_id'));
             $partida->jugadores = $partida->jugadores + 1;
