@@ -36,60 +36,70 @@ class UserSeeder extends Seeder
             'estado' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 1",
             'jugadores' => 0,
+            'capacidad' => 5,
         ]);
         Partida::create([
             'codigo' => "partida-2",
             'estado' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 2",
             'jugadores' => 0,
+            'capacidad' => 5,
         ]);
         Partida::create([
             'codigo' => "partida-3",
             'estado' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 3",
             'jugadores' => 0,
+            'capacidad' => 5,
         ]);
         Partida::create([
             'codigo' => "partida-4",
             'estado' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 4",
             'jugadores' => 0,
+            'capacidad' => 5,
         ]);
         Partida::create([
             'codigo' => "partida-5",
             'estado' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 5",
             'jugadores' => 0,
+            'capacidad' => 5,
         ]);
         Partida::create([
             'codigo' => "partida-6",
             'estado' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 6",
             'jugadores' => 0,
+            'capacidad' => 5,
         ]);
         Partida::create([
             'codigo' => "partida-7",
             'estado' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 7",
             'jugadores' => 0,
+            'capacidad' => 5,
         ]);
         Partida::create([
             'codigo' => "partida-8",
             'estado' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 8",
             'jugadores' => 0,
+            'capacidad' => 5,
         ]);
         Partida::create([
             'codigo' => "partida-9",
             'estado' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 9",
             'jugadores' => 0,
+            'capacidad' => 5,
         ]);
         Partida::create([
             'codigo' => "partida-10",
             'estado' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 10",
             'jugadores' => 0,
+            'capacidad' => 5,
         ]);
 
     }

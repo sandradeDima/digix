@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('estado');
             $table->string('descripcion');
             $table->unsignedInteger('jugadores');
+            $table->unsignedInteger('capacidad');
             $table->timestamps();
         });
     }
