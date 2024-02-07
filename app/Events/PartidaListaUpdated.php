@@ -14,7 +14,7 @@ class PartidaListaUpdated implements  ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public $listaPartidas = [];
+    public $listaPartidas;
     /**
      * Create a new event instance.
      */
@@ -30,9 +30,8 @@ class PartidaListaUpdated implements  ShouldBroadcast
      */
     public function broadcastOn(): array
     {
-        return [
-            new Channel('lista-partidas'),
-        ];
+        return
+            new Channel('lista-partidas');
     }
 
     public function broadcastAs(): string
