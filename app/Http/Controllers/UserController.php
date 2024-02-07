@@ -38,7 +38,7 @@ class UserController extends Controller
             return response()->json(['message' => 'sala-llena']);
         }
 
-        if($partida->users->doesntContain($request->get('user_id'))){
+        if(!$partida->users->contains($request->get('user_id'))){
 
             $user = User::find($request->get('user_id'));
             $partida->jugadores = $partida->jugadores + 1;
