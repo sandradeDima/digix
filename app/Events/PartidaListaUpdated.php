@@ -18,7 +18,7 @@ class PartidaListaUpdated
     /**
      * Create a new event instance.
      */
-    public function __construct([] $listaPartidas)
+    public function __construct($listaPartidas)
     {
        $this->listaPartidas = $listaPartidas;
     }
