@@ -15,7 +15,7 @@ class PartidaListaUpdated implements  ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public array $listaPartidas;
+    public $listaPartidas;
     /**
      * Create a new event instance.
      */
