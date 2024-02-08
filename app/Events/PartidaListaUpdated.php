@@ -15,13 +15,13 @@ class PartidaListaUpdated implements  ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public $listaPartidas;
+    public $partidas;
     /**
      * Create a new event instance.
      */
     public function __construct($listaPartidas)
     {
-       $this->listaPartidas = $listaPartidas;
+       $this->partidas = $listaPartidas;
     }
 
     /**
