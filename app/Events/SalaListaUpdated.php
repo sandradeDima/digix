@@ -3,6 +3,7 @@
 namespace App\Events;
 
 use App\Models\Partida;
+use App\Models\Sala;
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PresenceChannel;
@@ -12,7 +13,7 @@ use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use Nette\Utils\ArrayList;
 
-class PartidaListaUpdated implements  ShouldBroadcast
+class SalaListaUpdated implements  ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
@@ -37,14 +38,14 @@ class PartidaListaUpdated implements  ShouldBroadcast
 
     public function broadcastWith(): array
     {
-        $partidas = Partida::where('estado', 'disponible')->get();
+        $salas = Sala::all();
         return [
-            'partidas' => $partidas
+            'salas' => $salas
         ];
     }
 
     public function broadcastAs(): string
     {
-        return 'partida-lista-updated';
+        return 'sala-lista-updated';
     }
 }

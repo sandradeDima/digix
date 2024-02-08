@@ -9,6 +9,7 @@ class Partida extends Model
 {
     use HasFactory;
 
+
     protected $fillable = [
         'id',
         'codigo',
@@ -31,5 +32,9 @@ class Partida extends Model
     public function cartas()
     {
         return $this->belongsToMany(Cartas::class, 'partida_cartas', 'partida_id', 'carta_id');
+    }
+
+    public function sala(){
+        return $this->belongsTo(Sala::class);
     }
 }

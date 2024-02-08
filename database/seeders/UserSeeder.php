@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Partida;
+use App\Models\Sala;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -31,76 +32,86 @@ class UserSeeder extends Seeder
             ]
         );
 
-        Partida::create([
-            'codigo' => "partida-1",
+        Sala::create([
+            'codigo' => "sala-1",
             'estado' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 1",
             'jugadores' => 0,
-            'capacidad' => 5,
+            'capacidad' => 2,
         ]);
-        Partida::create([
-            'codigo' => "partida-2",
+
+        Sala::create([
+            'codigo' => "sala-2",
             'estado' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 2",
             'jugadores' => 0,
-            'capacidad' => 5,
+            'capacidad' => 0,
         ]);
-        Partida::create([
-            'codigo' => "partida-3",
+
+        Sala::create([
+            'codigo' => "sala-3",
             'estado' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 3",
             'jugadores' => 0,
-            'capacidad' => 5,
+            'capacidad' => 0,
         ]);
-        Partida::create([
-            'codigo' => "partida-4",
+
+        Sala::create([
+            'codigo' => "sala-4",
             'estado' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 4",
             'jugadores' => 0,
-            'capacidad' => 5,
+            'capacidad' => 0,
         ]);
-        Partida::create([
-            'codigo' => "partida-5",
+
+        Sala::create([
+            'codigo' => "sala-5",
             'estado' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 5",
             'jugadores' => 0,
-            'capacidad' => 5,
+            'capacidad' => 0,
         ]);
-        Partida::create([
-            'codigo' => "partida-6",
+
+        Sala::create([
+            'codigo' => "sala-6",
             'estado' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 6",
             'jugadores' => 0,
-            'capacidad' => 5,
+            'capacidad' => 0,
         ]);
-        Partida::create([
-            'codigo' => "partida-7",
+
+        Sala::create([
+            'codigo' => "sala-7",
             'estado' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 7",
             'jugadores' => 0,
-            'capacidad' => 5,
+            'capacidad' => 0,
         ]);
-        Partida::create([
-            'codigo' => "partida-8",
+
+        Sala::create([
+            'codigo' => "sala-8",
             'estado' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 8",
             'jugadores' => 0,
-            'capacidad' => 5,
+            'capacidad' => 0,
         ]);
-        Partida::create([
-            'codigo' => "partida-9",
+
+        Sala::create([
+            'codigo' => "sala-9",
             'estado' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 9",
             'jugadores' => 0,
-            'capacidad' => 5,
+            'capacidad' => 0,
         ]);
-        Partida::create([
-            'codigo' => "partida-10",
+
+        Sala::create([
+            'codigo' => "sala-10",
             'estado' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 10",
             'jugadores' => 0,
-            'capacidad' => 5,
+            'capacidad' => 0,
         ]);
+
 
     }
 }

@@ -2,11 +2,11 @@
 
 namespace App\Listeners;
 
-use App\Events\PartidaListaUpdated;
+use App\Events\SalaListaUpdated;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 
-class PartidaListaListener
+class SalaListaListener
 {
     /**
      * Create the event listener.
@@ -19,7 +19,7 @@ class PartidaListaListener
     /**
      * Handle the event.
      */
-    public function handle(PartidaListaUpdated $event): void
+    public function handle(SalaListaUpdated $event): void
     {
         //
     }
