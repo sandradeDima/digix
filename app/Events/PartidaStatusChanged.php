@@ -15,10 +15,11 @@ class PartidaStatusChanged implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
+    public  $partida;
     /**
      * Create a new event instance.
      */
-    public  $partida;
+
 
     public function __construct(Partida $partida)
     {

@@ -50,4 +50,9 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Partida::class, 'partida_users', 'user_id', 'partida_id');
     }
+
+    public function silla()
+    {
+        return $this->hasOne(Silla::class);
+    }
 }

@@ -13,10 +13,13 @@ return new class extends Migration
     {
         Schema::create('partidas', function (Blueprint $table) {
             $table->id();
-            $table->string('codigo');
             $table->string('estado');
             $table->string('descripcion');
-            $table->unsignedInteger('jugadores');
+            $table->unsignedBigInteger('sala_id');
+            $table->unsignedBigInteger('user_id');
+            $table->foreign('sala_id')->references('id')->on('salas')->onDelete('cascade');
+            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
+            $table->float('monto');
             $table->timestamps();
         });
     }
