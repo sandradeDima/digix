@@ -2,6 +2,7 @@
 
 namespace App\Events;
 
+use App\Models\Partida;
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PresenceChannel;
@@ -15,13 +16,13 @@ class PartidaListaUpdated implements  ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public $partidas;
+
     /**
      * Create a new event instance.
      */
-    public function __construct($listaPartidas)
+    public function __construct()
     {
-       $this->partidas = $listaPartidas;
+
     }
 
     /**
@@ -32,6 +33,14 @@ class PartidaListaUpdated implements  ShouldBroadcast
     public function broadcastOn(): Channel
     {
         return new Channel('lista-partidas');
+    }
+
+    public function broadcastWith(): array
+    {
+        $partidas = Partida::where('estado', 'disponible')->get();
+        return [
+            'partidas' => $partidas
+        ];
     }
 
     public function broadcastAs(): string

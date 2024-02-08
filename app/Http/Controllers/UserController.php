@@ -51,8 +51,7 @@ class UserController extends Controller
             event(new PartidaStatusChanged($partida));
         }
 
-        $totalPartidas =Partida::where('estado', 'disponible')->get();
-        event(new PartidaListaUpdated($totalPartidas));
+        event(new PartidaListaUpdated());
 
         return response()->json(['message' => 'ingreso-exitoso']);
     }
