@@ -44,7 +44,6 @@ class UserController extends Controller
         if(!$sala->sillas->contains($usuario->silla)){
             $sala->jugadores = $sala->jugadores + 1;
             $sala->save();
-
             ////asignar la silla
             $silla = $sala->sillas->where('estado','vacia')->first();
             $silla->user_id = $usuario->id;

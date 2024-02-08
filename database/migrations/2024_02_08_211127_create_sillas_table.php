@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('sillas', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('sala_id');
-            $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('user_id')->nullable();
             $table->unsignedBigInteger('posicion');
             $table->string('estado')->default('vacia');
             $table->boolean('ganador')->default(false);

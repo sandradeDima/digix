@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Partida;
 use App\Models\Sala;
+use App\Models\Silla;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -32,12 +33,31 @@ class UserSeeder extends Seeder
             ]
         );
 
-        Sala::create([
+        $sala=Sala::create([
             'codigo' => "sala-1",
             'estado' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 1",
             'jugadores' => 0,
             'capacidad' => 2,
+        ]);
+
+        Silla::create([
+            'estado' => "vacia",
+            'posicion' => 1,
+            'ganador' => false,
+            'dealer' => false,
+            'small_blind' => false,
+            'big_blind' => false,
+            'sala_id' => $sala->id,
+        ]);
+        Silla::create([
+            'estado' => "vacia",
+            'posicion' => 2,
+            'ganador' => false,
+            'dealer' => false,
+            'small_blind' => false,
+            'big_blind' => false,
+            'sala_id' => $sala->id,
         ]);
 
         Sala::create([
