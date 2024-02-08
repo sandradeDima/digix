@@ -12,11 +12,8 @@ class Partida extends Model
 
     protected $fillable = [
         'id',
-        'codigo',
         'estado',
         'descripcion',
-        'jugadores',
-        'capacidad',
     ];
 
     protected $hidden = [

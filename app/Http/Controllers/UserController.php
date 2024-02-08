@@ -30,28 +30,32 @@ class UserController extends Controller
 
     public function ingresarSala(Request $request){
 
+        $usuario = User::find($request->get('user_id'));
         $salaId = $request->get('sala_id');
+
         $sala = Sala::find($salaId);
-        $usuariosPartida = $sala->users->count();
+        $usuariosSala = $sala->sillas->where('estado','ocupada')->count();
         $salaCapacidad = $sala->capacidad;
 
-        if($usuariosPartida == $salaCapacidad){
+        if($usuariosSala == $salaCapacidad){
             return response()->json(['message' => 'sala-llena']);
         }
 
-        if(!$sala->users->contains($request->get('user_id'))){
-
-            $user = User::find($request->get('user_id'));
+        if(!$sala->sillas->contains($usuario->silla)){
             $sala->jugadores = $sala->jugadores + 1;
             $sala->save();
-            $sala->users()->attach($user->id);
 
+            ////asignar la silla
+            $silla = $sala->sillas->where('estado','vacia')->first();
+            $silla->user_id = $usuario->id;
+            $silla->estado = 'ocupada';
+            $silla->save();
 
         }
 
-        if($sala->users->count() == $sala->capacidad){
+        if($sala->sillas->where('estado','ocupada')->count() == $sala->capacidad){
             //disparar evento para indicar que inicie el juego
-            $sala->estado = 'iniciada';
+            $sala->estado = 'llena';
             $sala->save();
 
             ////comenzar el juego entregando las primeras a cartas a cada usuario
@@ -70,8 +74,14 @@ class UserController extends Controller
     }
 
     public function getCartasPartida(){
-        //dolo para probar desde el navegador
-        $partida = Partida::find(1);
+        //Solo para pruebas en el navegador
+        $sala  = Sala::find(1);
+        //crear la partida
+        $partida = Partida::create([
+            'estado' => 'en_proceso',
+            'descripcion' => 'Partida de la sala '.$sala->descripcion,
+        ]);
+
 
         ///obteniendo cartas aleatorias
         $cartas = Cartas::all();

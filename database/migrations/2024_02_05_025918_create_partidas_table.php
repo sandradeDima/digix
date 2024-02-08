@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->string('estado');
             $table->string('descripcion');
-            $table->unsignedInteger('jugadores');
             $table->unsignedBigInteger('sala_id');
             $table->unsignedBigInteger('user_id');
             $table->foreign('sala_id')->references('id')->on('salas')->onDelete('cascade');

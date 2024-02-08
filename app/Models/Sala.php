@@ -23,10 +23,12 @@ class Sala extends Model
         'updated_at',
     ];
 
-    public function users()
-    {
-        return $this->belongsToMany(User::class, 'sala_users', 'sala_id', 'user_id');
+
+
+    public function sillas(){
+        return $this->hasMany(Silla::class);
     }
+
 
     public function partidas(){
         return $this->hasMany(Partida::class);
