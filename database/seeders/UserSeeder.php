@@ -40,8 +40,8 @@ class UserSeeder extends Seeder
             'jugadores' => 0,
             'capacidad' => 2,
             'dealer' => 1,
-            'small_blind' => 1,
-            'big_blind' => 2,
+            'small_blind' => 2,
+            'big_blind' => 1,
         ]);
 
         Silla::create([
