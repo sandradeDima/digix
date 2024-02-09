@@ -14,6 +14,8 @@ class Partida extends Model
         'id',
         'estado',
         'descripcion',
+        'sala_id',
+        'monto',
     ];
 
     protected $hidden = [

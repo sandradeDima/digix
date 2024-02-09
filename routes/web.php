@@ -22,8 +22,14 @@ Route::get('/', function () {
 
 Route::get('/get_cartas', [CartasController::class, 'getCartas']);
 Route::get('/get_salas',[UserController::class, 'getSalas']);
+Route::post('/get_sala',[UserController::class, 'getSala']);
 Route::post('/get_user', [UserController::class, 'getUser']);
 Route::post('/ingresar_sala', [UserController::class, 'ingresarSala']);
+Route::post('/iniciar_juego', [UserController::class, 'iniciarJuego']);
+
+//solo para probar desde la web
+Route::get("/iniciar_partida", [UserController::class, 'comenzarPartida']);
+
 
 
 Route::get("/get_cartas_partida", [UserController::class, 'getCartasPartida']);

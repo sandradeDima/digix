@@ -39,24 +39,21 @@ class UserSeeder extends Seeder
             'descripcion' => "MESA DIGIXPOKER 1",
             'jugadores' => 0,
             'capacidad' => 2,
+            'dealer' => 1,
+            'small_blind' => 1,
+            'big_blind' => 2,
         ]);
 
         Silla::create([
             'estado' => "vacia",
             'posicion' => 1,
             'ganador' => false,
-            'dealer' => false,
-            'small_blind' => false,
-            'big_blind' => false,
             'sala_id' => $sala->id,
         ]);
         Silla::create([
             'estado' => "vacia",
             'posicion' => 2,
             'ganador' => false,
-            'dealer' => false,
-            'small_blind' => false,
-            'big_blind' => false,
             'sala_id' => $sala->id,
         ]);
 

@@ -20,9 +20,6 @@ return new class extends Migration
             $table->boolean('ganador')->default(false);
             $table->foreign('sala_id')->references('id')->on('salas')->onDelete('cascade');
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
-            $table->boolean('dealer')->default(false);
-            $table->boolean('small_blind')->default(false);
-            $table->boolean('big_blind')->default(false);
             $table->timestamps();
         });
     }

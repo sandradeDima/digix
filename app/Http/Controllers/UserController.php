@@ -2,16 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\PartidaStart;
 use App\Events\SalaListaUpdated;
 use App\Events\PartidaStatusChanged;
 use App\Models\Cartas;
 use App\Models\Partida;
 use App\Models\Sala;
+use App\Models\Silla;
 use App\Models\User;
 use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
+
+
     public function getUser(Request $request){
         $userName = $request->get('username');
         $usuario = User::where('username', $userName)->first();
@@ -26,6 +30,11 @@ class UserController extends Controller
     public function getSalas(Request $request){
        $salas = Sala::all();
         return response()->json(['salas' => $salas]);
+    }
+
+    public function getSala(Request $request){
+        $sala = Sala::where('codigo', $request->get('codigo'))->first();
+        return response()->json(['sala' => $sala]);
     }
 
     public function ingresarSala(Request $request){
@@ -56,31 +65,49 @@ class UserController extends Controller
             //disparar evento para indicar que inicie el juego
             $sala->estado = 'llena';
             $sala->save();
-
-            ////comenzar el juego entregando las primeras a cartas a cada usuario
             event(new PartidaStatusChanged($sala));
         }
 
         event(new SalaListaUpdated());
+
         return response()->json(['message' => 'ingreso-exitoso']);
     }
 
     public function getCartas(Request $request){
         $cartas = Cartas::all();
 
-
         return response()->json(['cartas' => $cartas]);
     }
 
-    public function getCartasPartida(){
-        //Solo para pruebas en el navegador
-        $sala  = Sala::find(1);
-        //crear la partida
-        $partida = Partida::create([
-            'estado' => 'en_proceso',
-            'descripcion' => 'Partida de la sala '.$sala->descripcion,
-        ]);
+    public function iniciarJuego(Request $request){
 
+        $sala = Sala::where("codigo", $request->get('codigo'))->first();
+        $sala->jugadores_listos = $sala->jugadores_listos + 1;
+        $sala->save();
+        if($sala->jugadores_listos == $sala->capacidad){
+            $this->comenzarPartida($sala->codigo);
+        }
+
+        return response()->json(['message' => 'jugador confirmado']);
+    }
+
+    public function comenzarPartida(String $codigoSala){
+
+        $sala  = Sala::where('codigo',$codigoSala)->first();
+        //$sala = Sala::where("codigo", "sala-1")->first();
+        //crear la partida
+        $partida =Partida::create(
+            [
+                'estado' => 'en_proceso',
+                'descripcion' => 'Partida de la sala '.$sala->descripcion,
+                'sala_id' => $sala->id,
+                'monto' => 0,
+            ]);
+
+        ////obtener jugadores de la sala
+        $jugadores = $sala->sillas->where('estado','ocupada')->pluck('user_id');
+        ////asignar jugadores a la partida
+        $partida->users()->attach($jugadores);
 
         ///obteniendo cartas aleatorias
         $cartas = Cartas::all();
@@ -94,15 +121,20 @@ class UserController extends Controller
 
         ///sacando las cartas iniciales acorde a la cantidad de jugadores
         $aux=$cartasRevueltas->random($cantidadJugadores*2);
+
+        ///guardar las cartas que salieron para que no vuelvan a salir
+        $partida->cartas()->attach($aux);
         /////////////asignar cartas iniciales a cada jugador
         $jugadores->each(function($jugador) use ($aux){
             $jugador["cartas"]=$aux->take(2);
             $aux->splice(0,2);
         });
-        ///////////// asignar el botón y las ciegas
+        $jugadoresMax=$jugadores;
+        ////disparar el evento pa iniciar el ljuego devolviendo las dos cartas
 
+       /// return response()->json(['jugadores' => $jugadores]);
+        event(new PartidaStart($sala,$jugadoresMax));
 
-        return $aux;
     }
 
 

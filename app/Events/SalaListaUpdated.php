@@ -33,7 +33,7 @@ class SalaListaUpdated implements  ShouldBroadcast
      */
     public function broadcastOn(): Channel
     {
-        return new Channel('lista-partidas');
+        return new Channel('lista-salas');
     }
 
     public function broadcastWith(): array

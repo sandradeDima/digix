@@ -15,15 +15,16 @@ class PartidaStatusChanged implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public  $partida;
+    public  $sala;
+
     /**
      * Create a new event instance.
      */
 
 
-    public function __construct(Partida $partida)
+    public function __construct($sala)
     {
-        $this->partida = $partida;
+        $this->sala = $sala;
     }
 
     /**
@@ -33,13 +34,14 @@ class PartidaStatusChanged implements ShouldBroadcast
      */
     public function broadcastOn(): Channel|array
     {
-        return new Channel($this->partida->codigo);
+        return new Channel($this->sala->codigo);
     }
 
     public function broadcastAs(): string
     {
-        return 'iniciar-partida';
+        return 'sala-llena';
     }
+
 
 
 }

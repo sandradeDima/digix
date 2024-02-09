@@ -25,6 +25,9 @@ class EventServiceProvider extends ServiceProvider
         'App\Events\SalaListaUpdated' => [
             'App\Listeners\SalaListaListener',
             ],
+        'App\Events\PartidaStart' => [
+            'App\Listeners\PartisaStartListener',
+        ],
 
     ];
 
