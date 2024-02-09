@@ -109,6 +109,7 @@ class UserController extends Controller
         ////asignar jugadores a la partida
         $partida->users()->attach($jugadores);
 
+
         ////disparar el evento pa iniciar el ljuego devolviendo las dos cartas
 
         //return response()->json(['jugadores' => $jugadoresMax]);

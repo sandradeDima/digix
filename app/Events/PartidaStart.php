@@ -66,7 +66,7 @@ class PartidaStart implements ShouldBroadcast
             $aux->splice(0,2);
         });
         return [
-            'jugadores' => $this->jugadores,
+            'jugadores' => $jugadores,
         ];
     }
 }
