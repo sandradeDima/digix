@@ -129,14 +129,11 @@ class UserController extends Controller
             $jugador["cartas"]=$aux->take(2);
             $aux->splice(0,2);
         });
-
-
-
-
+        $jugadoresMax=$jugadores;
         ////disparar el evento pa iniciar el ljuego devolviendo las dos cartas
 
        /// return response()->json(['jugadores' => $jugadores]);
-        event(new PartidaStart($sala,$jugadores));
+        event(new PartidaStart($sala,$jugadoresMax));
 
     }
 
