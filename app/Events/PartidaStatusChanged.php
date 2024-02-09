@@ -37,6 +37,13 @@ class PartidaStatusChanged implements ShouldBroadcast
         return new Channel($this->sala->codigo);
     }
 
+    public function broadcastWith(): array
+    {
+        return [
+            'sala' => $this->sala
+        ];
+    }
+
     public function broadcastAs(): string
     {
         return 'sala-llena';

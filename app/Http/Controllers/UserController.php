@@ -106,8 +106,10 @@ class UserController extends Controller
 
         ////obtener jugadores de la sala
         $jugadores = $sala->sillas->where('estado','ocupada')->pluck('user_id');
+
         ////asignar jugadores a la partida
         $partida->users()->attach($jugadores);
+
 
 
         ////disparar el evento pa iniciar el ljuego devolviendo las dos cartas
