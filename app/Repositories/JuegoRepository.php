@@ -42,6 +42,42 @@ public function  get_ganador_juego($jugador1,$jugador2,$jugador3,$jugador4,$juga
 
 }
 
+    public function  get_ganador_juego2($jugadores){
+        $jugador_mayor_nivel = $jugadores[0];
+        $ganador=0;
+
+        for ($i = 2; $i <= count($jugadores); $i++) {
+
+            if (${"jugador" . $i}["nivel"] < $jugador_mayor_nivel["nivel"]) {
+                $jugador_mayor_nivel = ${"jugador" . $i};
+                $ganador=$i;
+            }
+        }
+        for($j=0; $j<count($jugadores); $j++){
+              if($jugadores[$j]["nivel"]==$jugador_mayor_nivel["nivel"]){
+                      return "jugador :".$j." es el ganador";
+              }
+        }
+      /*  if($jugador1["nivel"]==$jugador_mayor_nivel["nivel"]){
+            return "jugador 1 es el ganador";
+        }
+
+        if($jugador2["nivel"]==$jugador_mayor_nivel["nivel"]){
+            return "jugador 2 es el ganador";
+        }
+        if($jugador3["nivel"]==$jugador_mayor_nivel["nivel"]){
+            return "jugador 3 es el ganador";
+        }
+
+        if($jugador4["nivel"]==$jugador_mayor_nivel["nivel"]){
+            return "jugador 4 es el ganador";
+        }
+        if($jugador5["nivel"]==$jugador_mayor_nivel["nivel"]){
+            return "jugador 5 es el ganador";
+        }
+        */
+
+    }
 public function  setear_array_con_name_jugadores($jugador1,$jugador2,$jugador3,$jugador4,$jugador5){
         $lista=array();
           if(!is_null($jugador1)){
@@ -78,8 +114,15 @@ public function  setear_array_con_name_jugadores($jugador1,$jugador2,$jugador3,$
     }
 
 
-
-
+  return $lista;
+}
+public function  setear_array_con_name_jugadores2($jugadores){
+        $lista=array();
+         for($i=0; $i<count($jugadores);   $i++ ){
+             $item=$jugadores[$i];
+             $item["jugador"]=($i+1);
+             array_push($lista,$item);
+        }
 
 
 
@@ -89,7 +132,7 @@ public function hay_empate($jugador1,$jugador2,$jugador3,$jugador4,$jugador5){
 
             $lista_jugadas=$this->setear_array_con_name_jugadores($jugador1,$jugador2,$jugador3,$jugador4,$jugador5);
 
-            return $lista_jugadas;
+
 
     usort($lista_jugadas, function ($a, $b) {
         return $a['nivel'] - $b['nivel'];
@@ -111,6 +154,32 @@ public function hay_empate($jugador1,$jugador2,$jugador3,$jugador4,$jugador5){
     return null;
 
 }
+    public function hay_empate2($jugadores){
+
+        $lista_jugadas=$this->setear_array_con_name_jugadores2($jugadores);
+
+
+
+        usort($lista_jugadas, function ($a, $b) {
+            return $a['nivel'] - $b['nivel'];
+        });
+        $nivel_ganador=0;
+        $ganadores=array();
+        if( count($lista_jugadas)>0){
+            $nivel_ganador=$lista_jugadas[0]["nivel"];
+            foreach($lista_jugadas as $item){
+                if($item["nivel"]==$nivel_ganador){
+                    array_push($ganadores,$item);
+                }
+            }
+
+        }
+        if(count($ganadores)>1){
+            return $ganadores;
+        }
+        return null;
+
+    }
 public function get_nivel_mas_alto($jugadas){
         $nivel=11; // hay menos de 11 niveles
         foreach ($jugadas as $item){
@@ -463,27 +532,49 @@ public function get_ganador_del_empate_nivel10($listado){
       //   return  $this->es_pareja($request["cartas_jugador3"],$request["mesa"]);
 
 
+        /*
         $jugador1=$this->get_mejor_mano($request["cartas_jugador1"],$request["mesa"]);
        $jugador2=$this->get_mejor_mano($request["cartas_jugador2"],$request["mesa"]);
       $jugador3=$this->get_mejor_mano($request["cartas_jugador3"],$request["mesa"]);
        $jugador4=$this->get_mejor_mano($request["cartas_jugador4"],$request["mesa"]);
        $jugador5=$this->get_mejor_mano($request["cartas_jugador5"],$request["mesa"]);
 
+       */
+    /*   $jugador6=$this->get_mejor_mano($request["cartas_jugador6"],$request["mesa"]);
+       $jugador7=$this->get_mejor_mano($request["cartas_jugador7"],$request["mesa"]);
+       $jugador8=$this->get_mejor_mano($request["cartas_jugador8"],$request["mesa"]);
+       $jugador9=$this->get_mejor_mano($request["cartas_jugador9"],$request["mesa"]);
+       */
+        $jugadores=$this->cargar_jugadores($request);
 
 
 
-         $hay_empate_ganador=$this->hay_empate($jugador1,$jugador2,$jugador3,$jugador4,$jugador5);
+         $hay_empate_ganador=$this->hay_empate2($jugadores);
 
- 
+
+
            if(!is_null( $hay_empate_ganador)){
              $ganador=$this->get_ganador_empate($hay_empate_ganador);
              return $ganador;
            }
-       return $this->get_ganador_juego($jugador1,$jugador2,$jugador3,$jugador4,$jugador5);
+
+
+
+       return $this->get_ganador_juego2($jugadores );
 
 
 
 
+    }
+    public function  cargar_jugadores($request){
+        $jugadores=array();
+         for($i=1; $i<=9; $i++){
+             if(isset($request["cartas_jugador".$i])){
+                 $jugador=$this->get_mejor_mano($request["cartas_jugador".$i],$request["mesa"]);
+                 array_push($jugadores,$jugador);
+             }
+         }
+       return $jugadores;
     }
 
     public function get_mejor_mano($cartas,$mesas){
