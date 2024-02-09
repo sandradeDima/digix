@@ -21,6 +21,7 @@ return new class extends Migration
             $table->unsignedInteger('big_blind')->nullable();
             $table->unsignedInteger('jugadores');
             $table->unsignedInteger('capacidad');
+            $table->unsignedInteger('jugadores_listos')->default(0);
             $table->timestamps();
         });
     }

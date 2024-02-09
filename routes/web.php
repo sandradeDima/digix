@@ -25,6 +25,7 @@ Route::get('/get_salas',[UserController::class, 'getSalas']);
 Route::post('/get_sala',[UserController::class, 'getSala']);
 Route::post('/get_user', [UserController::class, 'getUser']);
 Route::post('/ingresar_sala', [UserController::class, 'ingresarSala']);
+Route::post('/iniciar_juego', [UserController::class, 'iniciarJuego']);
 
 
 Route::get("/get_cartas_partida", [UserController::class, 'getCartasPartida']);

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\PartidaStart;
 use App\Events\SalaListaUpdated;
 use App\Events\PartidaStatusChanged;
 use App\Models\Cartas;
@@ -78,9 +79,21 @@ class UserController extends Controller
         return response()->json(['cartas' => $cartas]);
     }
 
-    public function getComenzarPartida(Request $request){
-        //Solo para pruebas en el navegador
-        $sala  = Sala::find($request->get('sala_id'));
+    public function iniciarJuego(Request $request){
+
+        $sala = Sala::where("codigo", $request->get('codigo'))->first();
+        $sala->jugadores_listos = $sala->jugadores_listos + 1;
+        $sala->save();
+        if($sala->jugadores_listos == $sala->capacidad){
+            $this->comenzarPartida($sala->codigo);
+        }
+
+        return response()->json(['message' => 'jugador confirmado']);
+    }
+
+    public function comenzarPartida(string $codigoSala){
+
+        $sala  = Sala::where('codigo',$codigoSala)->first();
         //crear la partida
         $partida =Partida::create(
             [
@@ -116,7 +129,7 @@ class UserController extends Controller
 
         ////disparar el evento pa iniciar el ljuego devolviendo las dos cartas
 
-        event(new PartidaStatusChanged($sala,$jugadores));
+        event(new PartidaStart($sala,$jugadores));
 
     }
 

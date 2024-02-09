@@ -19,6 +19,7 @@ class Sala extends Model
         'dealer',
         'small_blind',
         'big_blind',
+        'jugadores_listos',
     ];
 
     protected $hidden = [
