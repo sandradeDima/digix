@@ -91,9 +91,10 @@ class UserController extends Controller
         return response()->json(['message' => 'jugador confirmado']);
     }
 
-    public function comenzarPartida(string $codigoSala){
+    public function comenzarPartida(String $codigoSala){
 
         $sala  = Sala::where('codigo',$codigoSala)->first();
+        //$sala = Sala::where("codigo", "sala-1")->first();
         //crear la partida
         $partida =Partida::create(
             [
@@ -113,13 +114,16 @@ class UserController extends Controller
         $cartasRevueltas=$cartas->shuffle();
 
         /////obteniendo los jugadores de la partida
-        $jugadores=  $partida->users()->with('silla')->get();
+        $jugadores=  $partida->users;
 
         //// obteniendo la cantidad de jugadores en la partida
         $cantidadJugadores = $jugadores->count();
 
         ///sacando las cartas iniciales acorde a la cantidad de jugadores
         $aux=$cartasRevueltas->random($cantidadJugadores*2);
+
+        ///guardar las cartas que salieron para que no vuelvan a salir
+        $partida->cartas()->attach($aux);
         /////////////asignar cartas iniciales a cada jugador
         $jugadores->each(function($jugador) use ($aux){
             $jugador["cartas"]=$aux->take(2);
@@ -127,8 +131,11 @@ class UserController extends Controller
         });
 
 
+
+
         ////disparar el evento pa iniciar el ljuego devolviendo las dos cartas
 
+       /// return response()->json(['jugadores' => $jugadores]);
         event(new PartidaStart($sala,$jugadores));
 
     }
