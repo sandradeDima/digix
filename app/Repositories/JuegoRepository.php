@@ -102,8 +102,15 @@ public function get_nivel_mas_alto($jugadas){
 }
 public function get_carta_mas_alta_lista($cartas){
   $dato=array();
-         ;
+
          $dato["valor"]=$cartas["cartas"][0]["valor"];
+         $dato["jugador"]=$cartas["jugador"] ;
+         return $dato;
+}
+public function get_carta_mas_alta_lista_empate8($cartas){
+  $dato=array();
+
+         $dato["valor"]=$cartas["cartas"][0][0]["valor"];
          $dato["jugador"]=$cartas["jugador"] ;
          return $dato;
 }
@@ -114,6 +121,7 @@ public function get_ganador_del_empate_nivel2($jugadores){
         $carta_alta=null;
             foreach ($jugadores as $jugador){
                   $carta_mas_alta=$this->get_carta_mas_alta_lista($jugador );
+
 
                   $valor=$this->get_valor_simbolo($carta_mas_alta["valor"]);
 
@@ -179,27 +187,189 @@ public  function  get_ganador_del_empate_nivel4($jugadores){
 
     return $jugador_ganador;
 }
-public  function  get_ganador_del_empate_nivel8($jugadores){
-    $jugador_ganador=0;
-    $mayor=0;
-    $carta_alta=null;
-    foreach ($jugadores as $jugador){
-        $carta_mas_alta=$this->get_carta_mas_alta_lista($jugador );
-     //   return $carta_mas_alta;
+public function get_cartas_jugador($cartas){
 
-        $valor=$this->get_valor_simbolo($carta_mas_alta["valor"]);
+        $aux=array();
+                foreach($cartas[0] as $carta){
 
-        if($valor>$mayor){
-            $mayor=$valor;
-            $carta_alta=$carta_mas_alta["valor"];
-            $jugador_ganador=$carta_mas_alta["jugador"];
+                    array_push($aux,$carta["valor"]);
+                }
+         array_push($aux,$cartas[1]["valor"]);
+        return $aux;
+}
+    public function get_cartas_jugador2($cartas){
+
+        $aux=array();
+        array_push($aux,$cartas[0]["valor"]);
+        foreach($cartas[1] as $carta){
+
+            array_push($aux,$carta["valor"]);
+        }
+
+
+
+        return $aux;
+    }
+public  function get_nuevo_formato($lista){
+
+
+        $aux=array();
+            foreach($lista as $item){
+                $dato=array();
+                $dato["jugador"]=$item["jugador"];
+                $dato["cartas"]=$this->get_cartas_jugador($item["cartas"]);
+                array_push($aux,$dato);
+            }
+        return $aux;
+}
+    public  function get_nuevo_formato2($lista){
+        $aux=array();
+        foreach($lista as $item){
+            $dato=array();
+            $dato["jugador"]=$item["jugador"];
+            $dato["cartas"]=$this->get_cartas_jugador2($item["cartas"]);
+            array_push($aux,$dato);
+        }
+        return $aux;
+    }
+function get_ganador_nivel8($lista){
+        $mayor=0;
+        $cantidad_mayor=0;
+        //obtenemos el mayor del primer par
+        $jugador_ganador=null;
+        foreach($lista as $item){
+            $valor=$this->get_valor_simbolo($item["cartas"][0]);
+            if($valor>$mayor){
+                         $mayor=$valor;
+                $jugador_ganador=$item["jugador"];
+                     }
+
+        }
+        $index=0;
+
+    foreach($lista as $item){
+        $valor=$this->get_valor_simbolo($item["cartas"][0]);
+        if($valor==$mayor){
+            $cantidad_mayor++;
+
         }
 
     }
 
-    return $jugador_ganador;
+
+    if($cantidad_mayor>1){
+        //analizamos la 2da carta
+        $index++;// hay empate en la 1era carta o par
+         $jugador_ganador=null;
+        $mayor2=0;
+        foreach($lista as $item){
+            $valor=$this->get_valor_simbolo($item["cartas"][$index]);
+
+            if($valor>$mayor2 && $valor!=$mayor){
+                $mayor2=$valor;
+                $jugador_ganador=$item["jugador"];
+
+            }
+        }
+
+
+        $cantidad_mayor2=0;
+
+        foreach($lista as $item){
+            $valor=$this->get_valor_simbolo($item["cartas"][$index]);
+
+            if($valor==$mayor2  && $valor!=$mayor){
+                $cantidad_mayor2++;
+
+            }
+
+        }
+
+
+        if($cantidad_mayor2>1){
+            $index++;// hay empate en la 1era carta o par
+
+            $mayor3=0;
+            $jugador_ganador="";
+            foreach($lista as $item){
+                $valor=$this->get_valor_simbolo($item["cartas"][$index]);
+
+                if($valor>$mayor3 && $valor!=$mayor2 && $valor!=$mayor){
+                    $mayor3=$valor;
+
+                }
+            }
+
+
+            $cantidad_mayor4=0;
+
+            foreach($lista as $item){
+                $valor=$this->get_valor_simbolo($item["cartas"][$index]);
+
+                if($valor==$mayor3 && $valor!=$mayor2 && $valor!=$mayor){
+                    $cantidad_mayor4++;             }
+
+            }
+             if($cantidad_mayor4>1){
+                 return null;
+             }else{
+                 return $jugador_ganador;
+             }
+        }else{
+            return $jugador_ganador;
+        }
+
+
+    }else{
+        return $jugador_ganador;
+    }
+
+
+
+
+}
+public  function  get_ganador_del_empate_nivel8($jugadores){
+
+
+
+        $lista=$this->get_nuevo_formato($jugadores);
+        $ganador=$this->get_ganador_nivel8($lista);
+
+      if($ganador==null){
+          return "empate";
+      }
+return $ganador;
+
+
 }
 
+
+public function get_ganador_del_empate_nivel9($listado){
+
+    $lista=$this->get_nuevo_formato2($listado);
+
+    $ganador=$this->get_ganador_nivel8($lista);
+
+    if($ganador==null){
+        return "empate";
+    }
+
+    return $ganador;
+
+}
+public function get_ganador_del_empate_nivel10($listado){
+
+    $lista=$this->get_nuevo_formato2($listado);
+
+    $ganador=$this->get_ganador_nivel8($lista);
+
+    if($ganador==null){
+        return "empate";
+    }
+
+    return $ganador;
+
+}
     public function get_ganador_empate($jugadores){
         $nivel_alto=$this->get_nivel_mas_alto($jugadores);
 
@@ -218,8 +388,12 @@ public  function  get_ganador_del_empate_nivel8($jugadores){
         if($nivel_alto==8){
             $ganador =$this->get_ganador_del_empate_nivel8($listado);
         }
-
-
+        if($nivel_alto==9){
+            $ganador =$this->get_ganador_del_empate_nivel9($listado);
+        }
+        if($nivel_alto==10){
+            $ganador =$this->get_ganador_del_empate_nivel10($listado);
+        }
 
           return  $ganador;
 
@@ -228,7 +402,7 @@ public  function  get_ganador_del_empate_nivel8($jugadores){
     public function get_ganador($request)
     {
 
-   // return $this->es_doble_pareja($request["cartas_jugador2"],$request["mesa"]);
+      // return  $this->es_pareja($request["cartas_jugador1"],$request["mesa"]);
 
        $jugador1=$this->get_mejor_mano($request["cartas_jugador1"],$request["mesa"]);
        $jugador2=$this->get_mejor_mano($request["cartas_jugador2"],$request["mesa"]);
