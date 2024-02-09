@@ -43,33 +43,53 @@ public function  get_ganador_juego($jugador1,$jugador2,$jugador3,$jugador4,$juga
 }
 
 public function  setear_array_con_name_jugadores($jugador1,$jugador2,$jugador3,$jugador4,$jugador5){
-    $item=$jugador1;
-    $item["jugador"]=1;
+        $lista=array();
+          if(!is_null($jugador1)){
+              $item=$jugador1;
+              $item["jugador"]=1;
+              array_push($lista,$item);
+          }
+
+    if(!is_null($jugador2)){
+        $item2=$jugador2;
+        $item2["jugador"]=2;
+        array_push($lista,$item2);
+    }
 
 
-    $item2=$jugador2;
-    $item2["jugador"]=2;
+    if(!is_null($jugador3)){
+
+        $item3=$jugador3;
+        $item3["jugador"]=3;
+        array_push($lista,$item3);
+    }
+
+    if(!is_null($jugador4)){
+
+        $item4=$jugador4;
+        $item4["jugador"]=4;
+        array_push($lista,$item4);
+    }
+
+    if(!is_null($jugador5)){
+        $item5=$jugador5;
+        $item5["jugador"]=5;
+        array_push($lista,$item5);
+    }
 
 
 
-    $item3=$jugador3;
-    $item3["jugador"]=3;
 
 
-    $item4=$jugador4;
-    $item4["jugador"]=4;
 
 
-    $item5=$jugador5;
-    $item5["jugador"]=5;
-
-  return array($item,$item2,$item3,$item4,$item5);
+  return $lista;
 }
 public function hay_empate($jugador1,$jugador2,$jugador3,$jugador4,$jugador5){
 
             $lista_jugadas=$this->setear_array_con_name_jugadores($jugador1,$jugador2,$jugador3,$jugador4,$jugador5);
 
-
+            return $lista_jugadas;
 
     usort($lista_jugadas, function ($a, $b) {
         return $a['nivel'] - $b['nivel'];
@@ -357,17 +377,55 @@ public function get_ganador_del_empate_nivel9($listado){
     return $ganador;
 
 }
+public function get_ganador_nivel10($jugadas){
+        $mayor=0;
+        $jugador_ganador=null;
+        $encontro=false;
+        $index=0;
+        //para verificar si no hay cartas del mismo valor otros jugadores
+        for($i=0; ($i<5 && $encontro==false); $i++){
+            $cantidad_mayor=0;
+            for($j=0; $j<count($jugadas); $j++){
+//return $jugadas[$j]["cartas"][$i]["valor"];
+                $valor=$this->get_valor_simbolo($jugadas[$j]["cartas"][$i]["valor"]);
+
+                if($valor>$mayor){
+                    $mayor=$valor;
+                    $jugador_ganador=$jugadas[$j]["jugador"];
+
+                }
+            }
+
+
+            for($k=0; $k<count($jugadas); $k++){
+                $valor=$this->get_valor_simbolo($jugadas[$k]["cartas"][$i]["valor"]);
+                if($valor==$mayor){
+                    $cantidad_mayor++;
+                }
+            }
+            if($cantidad_mayor==1){
+                $encontro=true;
+                return $jugador_ganador;
+            }
+
+        }
+  return null;
+}
 public function get_ganador_del_empate_nivel10($listado){
 
-    $lista=$this->get_nuevo_formato2($listado);
+    $ganador=$this->get_ganador_nivel10($listado);
 
-    $ganador=$this->get_ganador_nivel8($lista);
+      if(!is_null($ganador)){
+          return "jugador ".$ganador;
+      }else{
+          return "empate";
+      }
 
-    if($ganador==null){
-        return "empate";
-    }
 
-    return $ganador;
+
+
+
+
 
 }
     public function get_ganador_empate($jugadores){
@@ -402,9 +460,10 @@ public function get_ganador_del_empate_nivel10($listado){
     public function get_ganador($request)
     {
 
-      // return  $this->es_pareja($request["cartas_jugador1"],$request["mesa"]);
+      //   return  $this->es_pareja($request["cartas_jugador3"],$request["mesa"]);
 
-       $jugador1=$this->get_mejor_mano($request["cartas_jugador1"],$request["mesa"]);
+
+        $jugador1=$this->get_mejor_mano($request["cartas_jugador1"],$request["mesa"]);
        $jugador2=$this->get_mejor_mano($request["cartas_jugador2"],$request["mesa"]);
       $jugador3=$this->get_mejor_mano($request["cartas_jugador3"],$request["mesa"]);
        $jugador4=$this->get_mejor_mano($request["cartas_jugador4"],$request["mesa"]);
@@ -413,11 +472,9 @@ public function get_ganador_del_empate_nivel10($listado){
 
 
 
-
          $hay_empate_ganador=$this->hay_empate($jugador1,$jugador2,$jugador3,$jugador4,$jugador5);
 
-
-
+ 
            if(!is_null( $hay_empate_ganador)){
              $ganador=$this->get_ganador_empate($hay_empate_ganador);
              return $ganador;
@@ -430,6 +487,9 @@ public function get_ganador_del_empate_nivel10($listado){
     }
 
     public function get_mejor_mano($cartas,$mesas){
+           if(!isset($cartas)){
+               return null;
+           }
          $es_escalera_real=$this->es_escalera_real($cartas,$mesas);
 
           if($es_escalera_real["resultado"]){
@@ -1367,6 +1427,28 @@ public function get_2_cartas_mas_altas_exclutendo_una_carta($lista,$carta_valor)
         return $list_valores;
 
     }
+    public function ordenar_objetos_una_pareja($data){
+
+        $list_valores =array();  //lista de valores altos
+        $c=0;
+        foreach ($data as $clave => $valor) {
+            if($c<2){
+
+
+                $dato2=array();
+                // $dato2["simbolo"]="";
+                $dato2["valor"]="".$clave;
+                $dato2["cantidad"]=2;
+                array_push($list_valores,$dato2);
+                $c++;
+            }
+
+
+        }
+
+        return $list_valores;
+
+    }
     public function es_doble_pareja($cartas,$mesas){
         $listado=$this->unir_cartas($cartas,$mesas);
         $listado2=$this->ordenar_listado_descendente($listado);
@@ -1452,7 +1534,6 @@ array_push($lista,$newlista);
         $listado=$this->unir_cartas($cartas,$mesas);
         $res=$this->tiene_pareja($listado);
 
-
         if(count($res)<1){
             $dato=array();
             $dato["resultado"]=  false;
@@ -1468,7 +1549,10 @@ array_push($lista,$newlista);
             "K" => 13,
             "A" => 14,
         ];
-        $grupos = [];
+
+        $newLista=$this->ordenar_objetos_una_pareja($res);
+
+
 
         foreach ($res as $valor => $grupo) {
             $maximo = 0;
@@ -1489,8 +1573,10 @@ array_push($lista,$newlista);
 
 
 
+         $dos_valores_maximos = array_slice($newLista, 0, 1);  //primer valor maximo
 
-        $dos_valores_maximos = array_slice($cartas, 0, 1);  //primer valor maximo
+
+
 
          $listax=$this->ordenar_listado_descendente($listado);
 
@@ -1503,15 +1589,15 @@ array_push($lista,$newlista);
         $carta_par["cantidad"]=2;
 
 
-       $cartas=array();
-       array_push($cartas, $carta_par );
-       array_push($cartas, $new_lista );
+       $cartasx=array();
+       array_push($cartasx, $carta_par );
+       array_push($cartasx, $new_lista );
 
 
         $dato=array();
         $dato["resultado"]=  true;
         $dato["nivel"]=9;
-        $dato["cartas"]=$cartas;
+        $dato["cartas"]=$cartasx;
         return $dato;
 
     }
