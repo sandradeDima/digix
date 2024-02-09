@@ -26,13 +26,11 @@ class PasarTurnoJugador implements ShouldBroadcast
     /**
      * Get the channels the event should broadcast on.
      *
-     * @return array<int, \Illuminate\Broadcasting\Channel>
+     * @return Channel
      */
-    public function broadcastOn(): array
+    public function broadcastOn(): Channel
     {
-        return [
-            new Channel($this->sala->codigo),
-        ];
+        return new Channel($this->sala->codigo) ;
     }
 
     public function broadcastAs(): string

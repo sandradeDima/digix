@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Events\PartidaStart;
+use App\Events\PasarTurnoJugador;
 use App\Events\SalaListaUpdated;
 use App\Events\PartidaStatusChanged;
 use App\Models\Cartas;
@@ -92,6 +93,7 @@ class UserController extends Controller
 
     public function pasarTurno(Request $request){
         $sala = Sala::where("codigo", $request->get('codigo'))->first();
+        event(new PasarTurnoJugador($sala));
 
     }
 
