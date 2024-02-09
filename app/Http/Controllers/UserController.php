@@ -13,6 +13,8 @@ use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
+
+
     public function getUser(Request $request){
         $userName = $request->get('username');
         $usuario = User::where('username', $userName)->first();
@@ -27,6 +29,11 @@ class UserController extends Controller
     public function getSalas(Request $request){
        $salas = Sala::all();
         return response()->json(['salas' => $salas]);
+    }
+
+    public function getSala(Request $request){
+        $sala = Sala::where('codigo', $request->get('codigo'))->first();
+        return response()->json(['sala' => $sala]);
     }
 
     public function ingresarSala(Request $request){
