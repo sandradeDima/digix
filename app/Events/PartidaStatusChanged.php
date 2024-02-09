@@ -22,7 +22,7 @@ class PartidaStatusChanged implements ShouldBroadcast
      */
 
 
-    public function __construct(Sala $sala)
+    public function __construct($sala)
     {
         $this->sala = $sala;
     }
