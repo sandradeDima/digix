@@ -12,6 +12,6 @@ class VerifyCsrfToken extends Middleware
      * @var array<int, string>
      */
     protected $except = [
-        "/get_user","/ingresar_sala","get_sala"
+        "/get_user","/ingresar_sala","get_sala","/iniciar_juego",
     ];
 }
