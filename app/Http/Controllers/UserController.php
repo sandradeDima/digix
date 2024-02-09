@@ -91,10 +91,10 @@ class UserController extends Controller
         return response()->json(['message' => 'jugador confirmado']);
     }
 
-    public function comenzarPartida(String $codigoSala){
+    public function comenzarPartida(){
 
-        $sala  = Sala::where('codigo',$codigoSala)->first();
-        //$sala = Sala::where("codigo", "sala-1")->first();
+        //$sala  = Sala::where('codigo',$codigoSala)->first();
+        $sala = Sala::where("codigo", "sala-1")->first();
         //crear la partida
         $partida =Partida::create(
             [
@@ -132,8 +132,8 @@ class UserController extends Controller
         $jugadoresMax=$jugadores;
         ////disparar el evento pa iniciar el ljuego devolviendo las dos cartas
 
-       /// return response()->json(['jugadores' => $jugadores]);
-        event(new PartidaStart($sala,$jugadoresMax));
+        //return response()->json(['jugadores' => $jugadoresMax]);
+            event(new PartidaStart($sala,$jugadoresMax));
 
     }
 
