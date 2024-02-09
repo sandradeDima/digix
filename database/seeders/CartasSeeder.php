@@ -30,22 +30,6 @@ class CartasSeeder extends Seeder
             "palo"=>"treboles",
         ]);
 
-        Cartas::create([
-            "valor"=>"1",
-            "palo"=>"corazones",
-        ]);
-        Cartas::create([
-            "valor"=>"1",
-            "palo"=>"picas",
-        ]);
-        Cartas::create([
-            "valor"=>"1",
-            "palo"=>"diamantes",
-        ]);
-        Cartas::create([
-            "valor"=>"1",
-            "palo"=>"treboles",
-        ]);
 
         Cartas::create([
             "valor"=>"2",

@@ -97,6 +97,45 @@ class UserController extends Controller
 
     }
 
+    public function igualarApuesta(Request $request){
+        $sala = Sala::where("codigo", $request->get('codigo'))->first();
+        //$sala = Sala::where("id", "1")->first();
+
+        $pozo = $request->get('pozo');
+        $apuestaGeneral = $request->get('apuesta_general');
+        $cantidadCartasMesa= $request->get("cartas");
+
+        $partida = Partida::where('sala_id', $sala->id)->first();
+        $cartasPartida = $partida->cartas;
+        $cartas = Cartas::all();
+        $cartasRevueltas=$cartas->shuffle();
+
+        $noRepetidas=$cartasRevueltas->diff($cartasPartida);
+
+        if($cantidadCartasMesa==0){
+            $aux = $noRepetidas->random(3);
+        }
+        if($cantidadCartasMesa==3){
+            ///estamos en el flop
+            $aux = $noRepetidas->random(1);
+        }
+        if($cantidadCartasMesa===4){
+            ///estamos en el turn
+            $aux = $noRepetidas->random(1);
+        }
+        if($cantidadCartasMesa===5){
+            ///estamos en el river ya no se sacan cartas colocar logica para definir ganador
+
+        }
+
+
+        //////disparar evento de igualar apuesta
+
+
+
+
+    }
+
     public function getCartas(Request $request){
         $cartas = Cartas::all();
 

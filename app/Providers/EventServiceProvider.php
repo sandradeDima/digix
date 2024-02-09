@@ -31,6 +31,9 @@ class EventServiceProvider extends ServiceProvider
         'App\Events\PasarTurnoJugador' => [
             'App\Listeners\PasarTurnoJugadorListener',
         ],
+        'App\Events\IgualarApuestaJugador' => [
+            'App\Listeners\IgualarApuestaJugadorListener',
+        ],
 
     ];
 

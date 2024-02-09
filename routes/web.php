@@ -30,6 +30,7 @@ Route::post('/iniciar_juego', [UserController::class, 'iniciarJuego']);
 ////funciones solo para la demostracion
 Route::post('/declarar_ganador_rival', [UserController::class, 'declararGanadorRival']);
 Route::post('/pasar_turno', [UserController::class, 'pasarTurno']);
+Route::post('/igualar_apuesta', [UserController::class, 'igualarApuesta']);
 
 //solo para probar desde la web
 Route::get("/iniciar_partida", [UserController::class, 'comenzarPartida']);
