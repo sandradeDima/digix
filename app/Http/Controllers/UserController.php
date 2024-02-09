@@ -109,31 +109,10 @@ class UserController extends Controller
         ////asignar jugadores a la partida
         $partida->users()->attach($jugadores);
 
-        ///obteniendo cartas aleatorias
-        $cartas = Cartas::all();
-        $cartasRevueltas=$cartas->shuffle();
-
-        /////obteniendo los jugadores de la partida
-        $jugadores=  $partida->users;
-
-        //// obteniendo la cantidad de jugadores en la partida
-        $cantidadJugadores = $jugadores->count();
-
-        ///sacando las cartas iniciales acorde a la cantidad de jugadores
-        $aux=$cartasRevueltas->random($cantidadJugadores*2);
-
-        ///guardar las cartas que salieron para que no vuelvan a salir
-        $partida->cartas()->attach($aux);
-        /////////////asignar cartas iniciales a cada jugador
-        $jugadores->each(function($jugador) use ($aux){
-            $jugador["cartas"]=$aux->take(2);
-            $aux->splice(0,2);
-        });
-        $jugadoresMax=$jugadores;
         ////disparar el evento pa iniciar el ljuego devolviendo las dos cartas
 
         //return response()->json(['jugadores' => $jugadoresMax]);
-            event(new PartidaStart($sala,$jugadoresMax));
+        event(new PartidaStart($sala,$partida));
 
     }
 
