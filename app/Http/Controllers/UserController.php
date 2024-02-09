@@ -57,11 +57,11 @@ class UserController extends Controller
             //disparar evento para indicar que inicie el juego
             $sala->estado = 'llena';
             $sala->save();
+            event(new PartidaStatusChanged($sala));
         }
 
-
         event(new SalaListaUpdated());
-        event(new PartidaStatusChanged($sala));
+
         return response()->json(['message' => 'ingreso-exitoso']);
     }
 
