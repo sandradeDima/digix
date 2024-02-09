@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\IgualarApuestaJugador;
 use App\Events\PartidaStart;
 use App\Events\PasarTurnoJugador;
 use App\Events\SalaListaUpdated;
