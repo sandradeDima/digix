@@ -28,6 +28,9 @@ class EventServiceProvider extends ServiceProvider
         'App\Events\PartidaStart' => [
             'App\Listeners\PartisaStartListener',
         ],
+        'App\Events\PasarTurnoJugador' => [
+            'App\Listeners\PasarTurnoJugadorListener',
+        ],
 
     ];
 

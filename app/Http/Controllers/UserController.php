@@ -80,6 +80,21 @@ class UserController extends Controller
         return response()->json(['message' => 'ingreso-exitoso']);
     }
 
+
+    public function declararGanadorRival(Request $request){
+
+        $pozo = $request->get('pozo');
+        $jugadorId = $request->get('jugador_id');
+
+        ////disparar evento declarar ganador
+
+    }
+
+    public function pasarTurno(Request $request){
+        $sala = Sala::where("codigo", $request->get('codigo'))->first();
+
+    }
+
     public function getCartas(Request $request){
         $cartas = Cartas::all();
 
