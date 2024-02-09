@@ -34,6 +34,13 @@ class UserController extends Controller
 
     public function getSala(Request $request){
         $sala = Sala::where('codigo', $request->get('codigo'))->first();
+
+        if($sala->sillas->where('estado','ocupada')->count() == $sala->capacidad){
+            //disparar evento para indicar que inicie el juego
+
+            event(new PartidaStatusChanged($sala));
+        }
+
         return response()->json(['sala' => $sala]);
     }
 
@@ -65,7 +72,7 @@ class UserController extends Controller
             //disparar evento para indicar que inicie el juego
             $sala->estado = 'llena';
             $sala->save();
-            event(new PartidaStatusChanged($sala));
+            //event(new PartidaStatusChanged($sala));
         }
 
         event(new SalaListaUpdated());
