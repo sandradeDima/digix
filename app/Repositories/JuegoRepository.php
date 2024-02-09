@@ -91,19 +91,162 @@ public function hay_empate($jugador1,$jugador2,$jugador3,$jugador4,$jugador5){
     return null;
 
 }
+public function get_nivel_mas_alto($jugadas){
+        $nivel=11; // hay menos de 11 niveles
+        foreach ($jugadas as $item){
+              if($item["resultado"]==true &&  $item["nivel"]<$nivel){
+                  $nivel=$item["nivel"];
+              }
+        }
+        return $nivel;
+}
+public function get_carta_mas_alta_lista($cartas){
+  $dato=array();
+         ;
+         $dato["valor"]=$cartas["cartas"][0]["valor"];
+         $dato["jugador"]=$cartas["jugador"] ;
+         return $dato;
+}
+public function get_ganador_del_empate_nivel2($jugadores){
+
+        $jugador_ganador=0;
+        $mayor=0;
+        $carta_alta=null;
+            foreach ($jugadores as $jugador){
+                  $carta_mas_alta=$this->get_carta_mas_alta_lista($jugador );
+
+                  $valor=$this->get_valor_simbolo($carta_mas_alta["valor"]);
+
+                   if($valor>$mayor){
+                       $mayor=$valor;
+                       $carta_alta=$carta_mas_alta["valor"];
+                       $jugador_ganador=$carta_mas_alta["jugador"];
+                   }
+
+            }
+
+            return $jugador_ganador;
+}
+
+public function get_jugadores_nivel($jugadores,$nivel){
+        $aux=array();
+            foreach ($jugadores as $item){
+                 if($item["nivel"]==$nivel){
+                     array_push($aux,$item);
+                 }
+            }
+
+        return $aux;
+}
+
+public  function  get_ganador_del_empate_nivel3($jugadores){
+    $jugador_ganador=0;
+    $mayor=0;
+    $carta_alta=null;
+    foreach ($jugadores as $jugador){
+        $carta_mas_alta=$this->get_carta_mas_alta_lista($jugador );
+     //   return $carta_mas_alta;
+
+        $valor=$this->get_valor_simbolo($carta_mas_alta["valor"]);
+
+        if($valor>$mayor){
+            $mayor=$valor;
+            $carta_alta=$carta_mas_alta["valor"];
+            $jugador_ganador=$carta_mas_alta["jugador"];
+        }
+
+    }
+
+    return $jugador_ganador;
+}
+public  function  get_ganador_del_empate_nivel4($jugadores){
+    $jugador_ganador=0;
+    $mayor=0;
+    $carta_alta=null;
+    foreach ($jugadores as $jugador){
+        $carta_mas_alta=$this->get_carta_mas_alta_lista($jugador );
+     //   return $carta_mas_alta;
+
+        $valor=$this->get_valor_simbolo($carta_mas_alta["valor"]);
+
+        if($valor>$mayor){
+            $mayor=$valor;
+            $carta_alta=$carta_mas_alta["valor"];
+            $jugador_ganador=$carta_mas_alta["jugador"];
+        }
+
+    }
+
+    return $jugador_ganador;
+}
+public  function  get_ganador_del_empate_nivel8($jugadores){
+    $jugador_ganador=0;
+    $mayor=0;
+    $carta_alta=null;
+    foreach ($jugadores as $jugador){
+        $carta_mas_alta=$this->get_carta_mas_alta_lista($jugador );
+     //   return $carta_mas_alta;
+
+        $valor=$this->get_valor_simbolo($carta_mas_alta["valor"]);
+
+        if($valor>$mayor){
+            $mayor=$valor;
+            $carta_alta=$carta_mas_alta["valor"];
+            $jugador_ganador=$carta_mas_alta["jugador"];
+        }
+
+    }
+
+    return $jugador_ganador;
+}
+
+    public function get_ganador_empate($jugadores){
+        $nivel_alto=$this->get_nivel_mas_alto($jugadores);
+
+        $ganador="";
+        $listado=$this->get_jugadores_nivel($jugadores,$nivel_alto);
+
+          if($nivel_alto==2){
+              $ganador =$this->get_ganador_del_empate_nivel2($listado);
+          }
+        if($nivel_alto==3){
+         $ganador =$this->get_ganador_del_empate_nivel3($listado);
+        }
+        if($nivel_alto==4||$nivel_alto==5||$nivel_alto==6||$nivel_alto==7){
+            $ganador =$this->get_ganador_del_empate_nivel4($listado);
+        }
+        if($nivel_alto==8){
+            $ganador =$this->get_ganador_del_empate_nivel8($listado);
+        }
+
+
+
+          return  $ganador;
+
+
+    }
     public function get_ganador($request)
     {
 
+   // return $this->es_doble_pareja($request["cartas_jugador2"],$request["mesa"]);
+
        $jugador1=$this->get_mejor_mano($request["cartas_jugador1"],$request["mesa"]);
        $jugador2=$this->get_mejor_mano($request["cartas_jugador2"],$request["mesa"]);
-       $jugador3=$this->get_mejor_mano($request["cartas_jugador3"],$request["mesa"]);
+      $jugador3=$this->get_mejor_mano($request["cartas_jugador3"],$request["mesa"]);
        $jugador4=$this->get_mejor_mano($request["cartas_jugador4"],$request["mesa"]);
        $jugador5=$this->get_mejor_mano($request["cartas_jugador5"],$request["mesa"]);
 
+
+
+
+
          $hay_empate_ganador=$this->hay_empate($jugador1,$jugador2,$jugador3,$jugador4,$jugador5);
-      
+
+
+
            if(!is_null( $hay_empate_ganador)){
-               return $hay_empate_ganador;
+             $ganador=$this->get_ganador_empate($hay_empate_ganador);
+             return $ganador;
            }
        return $this->get_ganador_juego($jugador1,$jugador2,$jugador3,$jugador4,$jugador5);
 
@@ -162,6 +305,44 @@ public function hay_empate($jugador1,$jugador2,$jugador3,$jugador4,$jugador5){
           }
     }
 
+
+    public function simbolo_mas_repetido_en_lista($lista){
+        $simbolo_repetido="";
+        $rombos=0;
+        $corazon=0;
+        $trebol=0;
+        $espada=0;
+        $mayor=0;
+        foreach($lista as $item){
+            if($item["simbolo"]=="rombo"){
+                $rombos++;
+                if($rombos>$mayor){
+                    $mayor=$rombos;
+                    $simbolo_repetido="rombo";
+                }
+            }
+            if($item["simbolo"]=="corazon"){ $corazon++;
+
+                if($corazon>$mayor){
+                    $mayor=$corazon;
+                    $simbolo_repetido="corazon";
+                }
+            }
+            if($item["simbolo"]=="trebol"){ $trebol++;
+                if($trebol>$mayor){
+                    $mayor=$trebol;
+                    $simbolo_repetido="trebol";
+                }
+            }
+            if($item["simbolo"]=="espada"){ $espada++;
+                if($espada>$mayor){
+                    $mayor=$espada;
+                    $simbolo_repetido="espada";
+                }
+            }
+        }
+        return $simbolo_repetido;
+    }
 
     public function hay_tres_del_mismo_simbolo($objetos){
         $simbolo_repetido="";
@@ -242,6 +423,14 @@ public function hay_empate($jugador1,$jugador2,$jugador3,$jugador4,$jugador5){
             }
         }
         return null;
+    }
+    public function existe_valor_true_false($lista,$caracter){
+        foreach($lista as $item){
+            if($item==$caracter){
+                return true;
+            }
+        }
+        return false;
     }
 
     public function get_objeto($lista,$caracter){
@@ -382,34 +571,54 @@ public function hay_empate($jugador1,$jugador2,$jugador3,$jugador4,$jugador5){
 
         $listado=$this->unir_cartas($cartas,$mesa);
 
-        $listado2=$this->ordenar_listado($listado);
+        $listado2=$this->ordenar_listado_descendente($listado);
 
-        $valorMinimo = $listado2[0]['valor_numerico'];
-        $valorMaximo = $listado2[count($listado2) - 1]['valor_numerico'];
-        $contador=0;
-        $cantidad=0;
-        foreach($listado2 as $item){
-            if( intval($item["valor_numerico"]) == ($contador+intval($valorMinimo)) ){
-                $cantidad++;
+
+
+        $cartas=array();
+        for($i=0; $i<count($listado2)-1; $i++){
+
+
+            if( intval($listado2[$i]["valor_numerico"])-1 == intval($listado2[$i+1]["valor_numerico"]) ){
+
+
+                array_push($cartas,$listado2[$i]);
 
             }else{
-                $valorMinimo=intval($item["valor_numerico"]);
-                $cantidad=1;
-                $contador=0;
-
+                $cartas=  array();
             }
-            $contador++;
+
+            if($i==count($listado2)-2){
+
+
+                if( intval($listado2[$i]["valor_numerico"])+1 == intval($listado2[$i-1]["valor_numerico"])   ){
+
+                    array_push($cartas,$listado2[$i+1]);
+
+                }
+            }
+
+
 
         }
-          if($cantidad>=5){
+      $listado1=$this->listado_top($cartas,5);
+
+
+
+      //
+
+
+          if(count($listado1)==5){
               $dato=array();
               $dato["resultado"]=true;
               $dato["nivel"]=6;
+              $dato["cartas"]=$listado1;
               return $dato;
           }else{
               $dato=array();
               $dato["resultado"]=false;
               $dato["nivel"]=6;
+              $dato["cartas"]=null;
               return $dato;
           }
 
@@ -441,6 +650,33 @@ public function hay_empate($jugador1,$jugador2,$jugador3,$jugador4,$jugador5){
             }
       }
             return null;
+    }
+
+    public function get_carta($valor){
+        $objetos = array();
+
+        $objetos[] = (object) array("valor" => 2, "texto" => "2");
+        $objetos[] = (object) array("valor" => 3, "texto" => "3");
+        $objetos[] = (object) array("valor" => 4, "texto" => "4");
+        $objetos[] = (object) array("valor" => 5, "texto" => "5");
+        $objetos[] = (object) array("valor" => 6, "texto" => "6");
+        $objetos[] = (object) array("valor" => 7, "texto" => "7");
+        $objetos[] = (object) array("valor" => 8, "texto" => "8");
+        $objetos[] = (object) array("valor" => 9, "texto" => "9");
+        $objetos[] = (object) array("valor" => 10, "texto" => "10");
+        $objetos[] = (object) array("valor" => 11, "texto" => "J");
+        $objetos[] = (object) array("valor" => 12, "texto" => "Q");
+        $objetos[] = (object) array("valor" => 13, "texto" => "K");
+        $objetos[] = (object) array("valor" => 14, "texto" => "A");
+
+
+        foreach($objetos as $item){
+            if($valor==$item->valor){
+
+                return "".$item->texto;
+            }
+        }
+        return null;
     }
 
 
@@ -481,52 +717,182 @@ public function hay_empate($jugador1,$jugador2,$jugador3,$jugador4,$jugador5){
 
         return $list;
     }
+    public function get_cartas_escalera_color($listado){
+        return null;
+    }
+    public function eliminarObjetoPorValorNumerico($array, $valorNumerico)
+    {
+        $indiceEncontrado = array_search($valorNumerico, array_column($array, 'valor_numerico'));
+
+        if ($indiceEncontrado !== false) {
+            unset($array[$indiceEncontrado]);
+            return array_values($array);
+        } else {
+            return $array;
+        }
+    }
+    public function get_cinco_cartas_mismo_simbolo($listado){
+        $listado2=$this->ordenar_listado_descendente($listado);
+        $simbolo= $this->simbolo_mas_repetido_en_lista($listado2); // simbolo que mas se repite
+
+
+
+
+        $cartas=array();
+        for($i=0; $i<count($listado2)-1; $i++){
+
+            if(($listado2[$i]["simbolo"]==$simbolo  && $listado2[$i+1]["simbolo"]==$simbolo )){
+
+
+                if( intval($listado2[$i]["valor_numerico"])-1 == intval($listado2[$i+1]["valor_numerico"])   ){
+
+
+                    array_push($cartas,$listado2[$i]);
+
+                }
+               else{
+                   $cartas=array();
+                }
+
+
+
+                if($i==count($listado2)-2){
+
+
+                    if( intval($listado2[$i]["valor_numerico"])+1 == intval($listado2[$i-1]["valor_numerico"])    ){
+
+                        array_push($cartas,$listado2[$i+1]);
+
+                    }
+                }
+
+
+
+            }
+
+
+
+
+        }
+
+        return $cartas;
+
+
+    }
     public function es_escalera_color($cartas,$mesa){
         $listado=$this->unir_cartas($cartas,$mesa);
+        $cartas_mismo_simbolo=$this->get_cinco_cartas_mismo_simbolo($listado);  // buscamos las cartas del mismo simbolo
 
-        $mismo_simb=$this->son_del_mismo_simbolo($listado);
+         if(count($cartas_mismo_simbolo)<5){
+             $dato=array();
+             $dato["resultado"]=false;
+             $dato["nivel"]=2;
+             $dato["cartas"]=null;
+             return $dato;
+         }
+       /* $mismo_simb=$this->son_del_mismo_simbolo($listado);
         $res=$this->es_secuencial($cartas,$mesa);
-
+        $cartas_aux=$this->get_cartas_escalera_color($listado);
+        */
         $dato=array();
-        $dato["resultado"]=$mismo_simb && $res;
+        $dato["resultado"]=true;
         $dato["nivel"]=2;
+        $dato["cartas"]=$cartas_mismo_simbolo;
         return $dato;
     }
 
+    public function es_letra_j_k_q($valor){
+         return (strtoupper($valor)=='K'||strtoupper($valor)=='Q'||strtoupper($valor)=='J');
+    }
     public function tiene_cuatro_cartas_iguales($cartas,$mesas){
         $listado=$this->unir_cartas($cartas,$mesas);
         $repeticiones = array();
 
 // Contamos las repeticiones de cada valor en la clave "simbolo"
         foreach ($listado as $elemento) {
-            $simbolo = $elemento["valor"];
-            if (isset($repeticiones[$simbolo])) {
-                $repeticiones[$simbolo]++;
-            } else {
-                $repeticiones[$simbolo] = 1;
-            }
+
+                $simbolo = $elemento["valor"];
+                if (isset($repeticiones[$simbolo]) ) {
+                    $repeticiones[$simbolo]++;
+                } else {
+                    $repeticiones[$simbolo] = 1;
+                }
+
+
         }
 
+        $carta_alta_mas_repetida=null;
+$mano=array();
 // Verificamos si alguna repetición es mayor o igual a 4
         foreach ($repeticiones as $valor => $cantidad) {
             if ($cantidad >= 4) {
-               return true;
+                $dato=array();
+                $dato["valor"]=$valor;
+                $dato["cantidad"]=$cantidad;
+                $carta_alta_mas_repetida= $dato;
+                array_push($mano,$dato);
             }
         }
-        return false;
+        if(!is_null($carta_alta_mas_repetida)){
+            $carta_mas_alta=$this->carta_mas_alta_excluyento_otra_carta($listado,$carta_alta_mas_repetida["valor"]);
+
+            $dato2=array();
+            $dato2["valor"]=$carta_mas_alta;
+            $dato2["cantidad"]=1;
+
+            array_push($mano,$dato2);
+            return $mano;
+        }
+
+
+        return null;
     }
+  public function carta_mas_alta_excluyento_otra_carta($lista,$carta_escluyente){
+
+        $carta_mayor=0;
+        foreach ($lista as $item){
+                 if($item["valor"]!=$carta_escluyente){
+                      if( $this->get_valor_simbolo($item["valor"])>$carta_mayor){
+                          $carta_mayor=$this->get_valor_simbolo($item["valor"]);
+                      }
+                 }
+        }
+        return  $this->get_carta($carta_mayor) ;
+
+    }
+
     public function es_poker($cartas,$mesa){
         $res=$this->tiene_cuatro_cartas_iguales($cartas,$mesa);
 
 
-        $dato=array();
-        $dato["resultado"]=  $res;
-        $dato["nivel"]=3;
-        return $dato;
-    }
+          if(!is_null( $res)){
 
+            $dato=array();
+            $dato["resultado"]=  true;
+            $dato["nivel"]=3;
+            $dato["cartas"]=$res;
+            return $dato;
+        }
+
+        $dato=array();
+        $dato["resultado"]=  false;
+        $dato["nivel"]=3;
+        $dato["cartas"]=null;
+        return $dato;
+}
 
     public function tiene_tres_iguales($listado){
+
+
+
+
+      $carta_mas_alta=$this->tiene_tres_iguales_full_house($listado);  //tambien funcoio   // tenemos varias cartas pero obtenemos las carta mas alta que sean 3
+
+        return $carta_mas_alta;
+
+
+    }
+    public function tiene_tres_iguales_full_house($listado){  //funcionoa para fullhouse  trio
         $repeticiones = array();
 
 // Contamos las repeticiones de cada valor en la clave "simbolo"
@@ -539,13 +905,72 @@ public function hay_empate($jugador1,$jugador2,$jugador3,$jugador4,$jugador5){
             }
         }
 
-// Verificamos si alguna repetición es mayor o igual a 4
-        foreach ($repeticiones as $valor => $cantidad) {
-            if ($cantidad >= 3 ) {
-                return $valor;
+
+        $carta_mas_alta=$this->carta_mas_alta_para_full_house($repeticiones);     // tenemos varias cartas pero obtenemos las carta mas alta que sean 3
+
+        return $carta_mas_alta;
+
+
+    }
+    public function carta_mas_alta_para_full_house($cartas){
+
+        /*  formato de $cartas input
+          {
+              "J": 4,
+              "Q": 3
+          }
+         * */
+
+
+        $mayor=0;
+        $carta="";
+        $cantidad_mayor=0;
+        $lista= $cartas ;
+        foreach ($lista as $clave => $valor) {
+
+            $valor1=$this->get_valor_simbolo($clave);
+
+            if($valor1>$mayor &&$valor>=3 ){
+                $mayor=$valor;
+                $carta=$clave;
+                $cantidad_mayor=$cartas[$clave];
             }
         }
-        return null;
+        $dato=array();
+        $dato["valor"]  =$carta;
+        $dato["cantidad"]  =$cantidad_mayor;
+
+        return $dato;  // retorna 2,3.....JKQ
+
+
+    }
+    public function carta_mas_alta_para_poker($cartas){
+
+  /*  formato de $cartas input
+    {
+        "J": 4,
+        "Q": 3
+    }
+   * */
+        $mayor=0;
+        $carta="";
+        $cantidad_mayor=0;
+        $lista= $cartas ;
+        foreach ($lista as $clave => $valor) {
+            $valor=$this->get_valor_simbolo($clave);
+               if($valor>$mayor){
+                   $mayor=$valor;
+                   $carta=$clave;
+                   $cantidad_mayor=$cartas[$clave];
+               }
+        }
+         $dato=array();
+          $dato["valor"]  =$carta;
+          $dato["cantidad"]  =$cantidad_mayor;
+
+        return $dato;  // retorna 2,3.....JKQ
+
+
     }
 
     public function tiene_dos_iguales($listado,$valor_repetido){
@@ -553,7 +978,7 @@ public function hay_empate($jugador1,$jugador2,$jugador3,$jugador4,$jugador5){
 
 
         foreach ($listado as $elemento) {
-            if($elemento["valor"]!=$valor_repetido){
+            if($elemento["valor"]!=$valor_repetido["valor"]){
                 if(!is_null($valor_repetido)   ){
                     $simbolo = $elemento["valor"];
                     if (isset($repeticiones[$simbolo])) {
@@ -570,45 +995,108 @@ public function hay_empate($jugador1,$jugador2,$jugador3,$jugador4,$jugador5){
 
         foreach ($repeticiones as $valor => $cantidad) {
             if ($cantidad >= 2 ) {
-                return $valor;
+                $dato= array();
+                $dato["valor"]=$valor;
+                $dato["cantidad"]=2;
+                return $dato;
+
             }
         }
         return null;
     }
     public function es_full_house($cartas,$mesas){
         $listado=$this->unir_cartas($cartas,$mesas);
-        $res1=$this->tiene_tres_iguales($listado);
+        $res1=$this->tiene_tres_iguales_full_house($listado);
+
+   if($res1["valor"]=="" ){
+       $dato=array();
+       $dato["resultado"]=  false;
+       $dato["nivel"]=4;
+       $dato["cartas"]=null;
+       return $dato;
+   }
+
+
 
         $res2=$this->tiene_dos_iguales($listado,$res1);
+
+
+        $data=array();
+        array_push($data,$res1);
+        array_push($data,$res2);
 
          if(!is_null($res1) && !is_null($res2)){
              if($res1!=$res2){
                  $dato=array();
                  $dato["resultado"]=  true;
                  $dato["nivel"]=4;
+                 $dato["cartas"]=$data;
                  return $dato;
              }
          }
         $dato=array();
         $dato["resultado"]=  false;
         $dato["nivel"]=4;
+        $dato["cartas"]=null;
         return $dato;
+    }
+    public function get_lista_top_del_mismo_simbolo($lista,$top,$simbolo){
+         $aux=array();
+         $contador=0;
+          foreach($lista as $item){
+                if($contador<$top && $simbolo==$item["simbolo"]){
+                    array_push($aux,$item);
+                    $contador++;
+                }
+          }
+
+         return $aux;
+    }
+    public function obtener_5_cartas_mas_altas($listado){
+        $lista=$this->ordenar_listado_descendente($listado);
+        $simbolo=$this->simbolo_mas_repetido_en_lista($lista);
+        $newlista=$this->get_lista_top_del_mismo_simbolo($lista,5,$simbolo);
+         if(count($newlista)<5){
+             return null;
+         }
+         return $newlista;
     }
     public function es_color($cartas,$mesas){
         $listado=$this->unir_cartas($cartas,$mesas);
-        $mismo_simb=$this->son_del_mismo_simbolo($listado);
+        $listado2=$this->obtener_5_cartas_mas_altas($listado);  // y del mismo simbolo
+        if(is_null($listado2)){
+            $dato=array();
+            $dato["resultado"]=  false;
+            $dato["nivel"]=5;
+            $dato["cartas"]=null;
+            return $dato;
+        }
         $dato=array();
-        $dato["resultado"]=  $mismo_simb;
+        $dato["resultado"]=  true;
         $dato["nivel"]=5;
-        $dato["cartas"]=null;
+        $dato["cartas"]=$listado2;
 
-        return $dato;
+return $dato;
 
+    }
+
+    public function  listado_top($lista,$top){
+        $aux=array();
+        $c=0;
+          foreach($lista as $item){
+               if($c<$top ){
+                   array_push($aux,$item);
+                   $c++;
+               }
+          }
+
+        return $aux;
     }
     public function es_escalera($cartas,$mesas){
 
-         $res= $this->es_secuencial_sin_importar_el_palo($cartas,$mesas);
-         return $res;
+       $res= $this->es_secuencial_sin_importar_el_palo($cartas,$mesas);
+
+     return $res;
 
     }
 public function hay_dos_diferentes($listado,$valor){
@@ -624,26 +1112,50 @@ public function hay_dos_diferentes($listado,$valor){
             }
             return false;
 }
+
+
+public function get_2_cartas_mas_altas_exclutendo_una_carta($lista,$carta_valor){
+    //$carta_valor solo ingresa la letra o numero
+    $listado=$this->ordenar_listado_descendente($lista);
+    $aux=array();
+    $contador=0;
+          foreach($listado as $item){
+                if($item["valor"]!=$carta_valor && $contador<2){
+                    array_push($aux,$item);
+
+                    $contador++;
+                }
+          }
+
+    return $aux;
+
+}
     public function es_trio($cartas,$mesas){
         $listado=$this->unir_cartas($cartas,$mesas);
-        $res1=$this->tiene_tres_iguales($listado);
-         if(is_null($res1)){
-             $dato=array();
-             $dato["resultado"]=  false;
-             $dato["nivel"]=7;
-             return $dato;
-         }
-        $res2=$this->hay_dos_diferentes($listado,$res1);
-         if($res2 && !is_null($res1)){
+        $res1=$this->tiene_tres_iguales($listado);  // carta mas alta
+
+          if(intval($res1["cantidad"])<3){
+              $dato=array();
+              $dato["resultado"]=  false;
+              $dato["nivel"]=7;
+              $dato["cartas"]=null;
+              return $dato;
+          }
+        $res2=$this->get_2_cartas_mas_altas_exclutendo_una_carta($listado,$res1["valor"]);
+
+
+        $newlista=array();
+         array_push($newlista, $res1 );
+         array_push($newlista, $res2 );
+      //  $res2=$this->hay_dos_diferentes($listado,$res1);
+
              $dato=array();
              $dato["resultado"]=  true;
              $dato["nivel"]=7;
+             $dato["cartas"]=$newlista;
              return $dato;
-         }
-        $dato=array();
-        $dato["resultado"]=  false;
-        $dato["nivel"]=7;
-        return $dato;
+
+
     }
     public function tiene_pareja($listado){
         $objetosAgrupados = array_reduce($listado, function($agrupados, $objeto) {
@@ -652,19 +1164,47 @@ public function hay_dos_diferentes($listado,$valor){
             return $agrupados;
         }, []);
 
+
         $pares = array_filter($objetosAgrupados, function($grupo) {
             return count($grupo) == 2;
         });
+
         return $pares;
+    }
+    public function ordenar_objetos_doble_pareja($data){
+
+   $list_valores =array();  //lista de valores altos
+   $c=0;
+        foreach ($data as $clave => $valor) {
+                 if($c<2){
+
+
+                     $dato2=array();
+                    // $dato2["simbolo"]="";
+                     $dato2["valor"]="".$clave;
+                     $dato2["cantidad"]=2;
+                     array_push($list_valores,$dato2);
+                     $c++;
+                 }
+
+
+        }
+
+        return $list_valores;
+
     }
     public function es_doble_pareja($cartas,$mesas){
         $listado=$this->unir_cartas($cartas,$mesas);
-        $res=$this->tiene_pareja($listado);
+        $listado2=$this->ordenar_listado_descendente($listado);
+        $res=$this->tiene_pareja($listado2);
+
+
 
        if(count($res)<2){
            $dato=array();
            $dato["resultado"]=  false;
            $dato["nivel"]=8;
+           $dato["cartas"]=null;
            return $dato;
        }
         $letras = [
@@ -675,6 +1215,11 @@ public function hay_dos_diferentes($listado,$valor){
         ];
         $grupos = [];
 
+        $lista=array();
+$newlista=$this->ordenar_objetos_doble_pareja($res);
+array_push($lista,$newlista);
+
+/*
         foreach ($res as $valor => $grupo) {
             $maximo = 0;
             foreach ($grupo as $elemento) {
@@ -690,19 +1235,25 @@ public function hay_dos_diferentes($listado,$valor){
             $grupos[$valor] = $maximo;
         }
 
-          arsort($grupos);
+        */
 
-        $dos_valores_maximos = array_slice($cartas, 0, 2);
-   $carta_mas_alta=$this->get_carta_mas_alta($listado,$dos_valores_maximos);
+
+    //    $dos_valores_maximos = array_slice($cartas, 0, 2);
+
+
+        $carta_mas_alta=$this->get_carta_mas_alta($listado,$newlista );
+
+
+
         if(!is_null($carta_mas_alta)){
-            array_push($dos_valores_maximos,$carta_mas_alta);
+            array_push($lista,$carta_mas_alta);
         }
 
 
         $dato=array();
         $dato["resultado"]=  true;
         $dato["nivel"]=8;
-        $dato["cartas"]=$dos_valores_maximos;
+        $dato["cartas"]=$lista;
         return $dato;
 
     }
@@ -763,21 +1314,45 @@ public function hay_dos_diferentes($listado,$valor){
         arsort($grupos);
 
 
+
+
         $dos_valores_maximos = array_slice($cartas, 0, 1);  //primer valor maximo
-        $carta_mas_alta=$this->get_carta_mas_alta($listado,$dos_valores_maximos);
+
+         $listax=$this->ordenar_listado_descendente($listado);
+
+         $new_lista=$this->get_cartas_mas_altas_diferentes_top_exluyendo_carta_pareja( $listax,$dos_valores_maximos[0]["valor"], 3 );  // buscamos el top de 3 cartas mas altas q no sean repetidas
+
+       //  $carta_mas_alta=$this->get_carta_mas_alta($listado,$dos_valores_maximos);
+
+        $carta_par=array();
+        $carta_par["valor"]=$dos_valores_maximos[0]["valor"];
+        $carta_par["cantidad"]=2;
 
 
-        if(!is_null($carta_mas_alta)){
-            array_push($dos_valores_maximos,$carta_mas_alta);
-        }
+       $cartas=array();
+       array_push($cartas, $carta_par );
+       array_push($cartas, $new_lista );
 
 
         $dato=array();
         $dato["resultado"]=  true;
         $dato["nivel"]=9;
-        $dato["cartas"]=$dos_valores_maximos;
+        $dato["cartas"]=$cartas;
         return $dato;
 
+    }
+
+    public function get_cartas_mas_altas_diferentes_top_exluyendo_carta_pareja($lista,$carta_excluida,$top){
+       $aux=array();   $c=0;
+          foreach( $lista as $item){
+
+                   if(!$this->existe_valor_true_false($aux,$item["valor"]) && $item["valor"]!=$carta_excluida && $c<$top){
+                         array_push($aux,$item);
+                         $c++;
+                     }
+
+          }
+          return $aux;
     }
     public function new_listado($listado){
         $top=5;
@@ -792,7 +1367,12 @@ public function hay_dos_diferentes($listado,$valor){
     public function es_carta_mas_alta($cartas,$mesas){
         $listado=$this->unir_cartas($cartas,$mesas);
         $new_listado=$this->new_listado($listado);  //obtener los 5 altos
-        return $new_listado;
+         $dato=array();
+         $dato["resultado"]=true;
+         $dato["nivel"]=10;
+         $dato["cartas"]=$new_listado;
+         return $dato;
+
 
     }
 
