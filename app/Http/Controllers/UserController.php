@@ -114,14 +114,17 @@ class UserController extends Controller
 
         if($cantidadCartasMesa==0){
             $aux = $noRepetidas->random(3);
+            $partida->cartas()->attach($aux);
         }
         if($cantidadCartasMesa==3){
             ///estamos en el flop
             $aux = $noRepetidas->random(1);
+            $partida->cartas()->attach($aux);
         }
         if($cantidadCartasMesa===4){
             ///estamos en el turn
             $aux = $noRepetidas->random(1);
+            $partida->cartas()->attach($aux);
         }
         if($cantidadCartasMesa===5){
             ///estamos en el river ya no se sacan cartas colocar logica para definir ganador
@@ -129,6 +132,7 @@ class UserController extends Controller
         }
 
 
+        event(new IgualarApuestaJugador($sala,$pozo,$apuestaGeneral,$partida->cartas));
         //////disparar evento de igualar apuesta
 
 
