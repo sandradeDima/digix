@@ -16,9 +16,7 @@ return new class extends Migration
             $table->string('estado');
             $table->string('descripcion');
             $table->unsignedBigInteger('sala_id');
-            $table->unsignedBigInteger('user_id');
             $table->foreign('sala_id')->references('id')->on('salas')->onDelete('cascade');
-            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
             $table->float('monto');
             $table->timestamps();
         });

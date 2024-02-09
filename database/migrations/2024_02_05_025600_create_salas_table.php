@@ -16,6 +16,9 @@ return new class extends Migration
             $table->string('codigo');
             $table->string('estado');
             $table->string('descripcion');
+            $table->unsignedInteger('dealer')->nullable();
+            $table->unsignedInteger('small_blind')->nullable();
+            $table->unsignedInteger('big_blind')->nullable();
             $table->unsignedInteger('jugadores');
             $table->unsignedInteger('capacidad');
             $table->timestamps();

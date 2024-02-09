@@ -7,6 +7,7 @@ use App\Events\PartidaStatusChanged;
 use App\Models\Cartas;
 use App\Models\Partida;
 use App\Models\Sala;
+use App\Models\Silla;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -56,38 +57,43 @@ class UserController extends Controller
             //disparar evento para indicar que inicie el juego
             $sala->estado = 'llena';
             $sala->save();
-
-            ////comenzar el juego entregando las primeras a cartas a cada usuario
-            event(new PartidaStatusChanged($sala));
         }
 
+
         event(new SalaListaUpdated());
+        event(new PartidaStatusChanged($sala));
         return response()->json(['message' => 'ingreso-exitoso']);
     }
 
     public function getCartas(Request $request){
         $cartas = Cartas::all();
 
-
         return response()->json(['cartas' => $cartas]);
     }
 
-    public function getCartasPartida(){
+    public function getComenzarPartida(Request $request){
         //Solo para pruebas en el navegador
-        $sala  = Sala::find(1);
+        $sala  = Sala::find($request->get('sala_id'));
         //crear la partida
-        $partida = Partida::create([
-            'estado' => 'en_proceso',
-            'descripcion' => 'Partida de la sala '.$sala->descripcion,
-        ]);
+        $partida =Partida::create(
+            [
+                'estado' => 'en_proceso',
+                'descripcion' => 'Partida de la sala '.$sala->descripcion,
+                'sala_id' => $sala->id,
+                'monto' => 0,
+            ]);
 
+        ////obtener jugadores de la sala
+        $jugadores = $sala->sillas->where('estado','ocupada')->pluck('user_id');
+        ////asignar jugadores a la partida
+        $partida->users()->attach($jugadores);
 
         ///obteniendo cartas aleatorias
         $cartas = Cartas::all();
         $cartasRevueltas=$cartas->shuffle();
 
         /////obteniendo los jugadores de la partida
-        $jugadores=  $partida->users;
+        $jugadores=  $partida->users()->with('silla')->get();
 
         //// obteniendo la cantidad de jugadores en la partida
         $cantidadJugadores = $jugadores->count();
@@ -99,10 +105,12 @@ class UserController extends Controller
             $jugador["cartas"]=$aux->take(2);
             $aux->splice(0,2);
         });
-        ///////////// asignar el botón y las ciegas
 
 
-        return $aux;
+        ////disparar el evento pa iniciar el ljuego devolviendo las dos cartas
+
+        event(new PartidaStatusChanged($sala,$jugadores));
+
     }
 
 

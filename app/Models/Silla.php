@@ -14,9 +14,6 @@ class Silla extends Model
         'codigo',
         'estado',
         'posicion',
-        'dealer',
-        'small_blind',
-        'big_blind',
         'ganador',
     ];
 
