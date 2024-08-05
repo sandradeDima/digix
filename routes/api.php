@@ -3,6 +3,14 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ApiClient\JugadasController;
+use App\Http\Controllers\ApiClient\AuthController;
+use App\Http\Controllers\ApiClient\CartasController;
+use App\Http\Controllers\ApiClient\FichaController;
+use App\Http\Controllers\ApiClient\UserController;
+use App\Http\Controllers\ApiClient\LinkCodeController;
+
+
+
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -14,9 +22,54 @@ use App\Http\Controllers\ApiClient\JugadasController;
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
+// Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+//     return $request->user();
+// });
+Route::group([
+    'prefix' => 'auth',
+    'namespace'=>'ApiClient',
+], function ()
+{
+    /* login */
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/register', [AuthController::class, 'register']);
+
+    Route::middleware('auth:api')->group(function () {
+        Route::post('logout', [AuthController::class, 'logout']);
+        Route::get('/verificarToken',[AuthController::class,'verificarToken']);
+        Route::get('/get_cartas', [CartasController::class, 'getCartas']);
+
+        Route::get('/get_mesas',[UserController::class, 'getMesas']);
+        Route::post('/get_sala',[UserController::class, 'getSala']);
+        Route::post('/get_user', [UserController::class, 'getUser']);
+        Route::post('/ingresar_sala', [UserController::class, 'ingresarSala']);
+        Route::post('/iniciar_juego', [UserController::class, 'iniciarJuego']);
+        
+        //funciones solo para la demostracion
+        Route::post('/declarar_ganador_rival', [UserController::class, 'declararGanadorRival']);
+        Route::post('/pasar_turno', [UserController::class, 'pasarTurno']);
+        Route::post('/igualar_apuesta', [UserController::class, 'igualarApuesta']);
+        
+        //solo para probar desde la web
+        Route::get("/iniciar_partida", [UserController::class, 'comenzarPartida']);
+        Route::get("/get_cartas_partida", [UserController::class, 'getCartasPartida']);
+
+        Route::get('/disparar_evento', function (){
+            $partida=\App\Models\Partida::find(1);
+            event(new \App\Events\PartidaStatusChanged($partida));
+            return "Iniciando Canales de Partidas";
+        });
+
+        Route::post('/verify_code', [LinkCodeController::class, 'verify'])->name('link_code.verify');
+        Route::post('/get_mesa_vinculado', [LinkCodeController::class, 'get_mesa_vinculado'])->name('link_code.get_mesa_vinculado');
+        Route::post('/desvincular_dispositivo', [LinkCodeController::class, 'desvincular_dispositivo'])->name('link_code.desvincular_dispositivo');
+        Route::get('/get_fichas', [FichaController::class, 'get_fichas'])->name('ficha.get_fichas');
+        
+
+        
+        
+    });
 });
 
 
-Route::post('/get_ganador', [JugadasController::class, 'get_ganador']);
+// Route::post('/get_ganador', [JugadasController::class, 'get_ganador']);

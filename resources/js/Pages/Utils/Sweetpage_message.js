@@ -1,0 +1,73 @@
+// import Swal from 'sweetalert2'
+
+export default{
+  
+     async delete_register_confirmation(){
+        let resp=false;
+        await Swal.fire({
+            title: '¿Estas seguro de eliminar este registro?',
+            text: "No podras revertir esto!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#000000',
+            // confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Sí, eliminar!',
+            cancelButtonText: 'Cancelar'
+          }).then((result) => {
+            if (result.isConfirmed) {
+              resp=true;
+            }
+            if (result.isDismissed) {
+              resp=false;
+            }
+      
+        });
+        return resp;
+    },
+    async erp_register_confirmation(){
+      let resp=false;
+      await Swal.fire({
+          title: '¿Estas seguro de  registrar en el ERP?',
+          text: "No podras revertir esto!",
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#000000',
+          // confirmButtonColor: '#3085d6',
+          cancelButtonColor: '#d33',
+          confirmButtonText: 'Sí, ERP!',
+          cancelButtonText: 'Cancelar'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            resp=true;
+          }
+          if (result.isDismissed) {
+            resp=false;
+          }
+    
+      });
+      return resp;
+  },
+
+
+     show_message_alert(resp,mensaje){
+        if(resp===true){
+            Swal.fire({
+              confirmButtonColor: '#000000',
+              title: "Éxito!",
+              text: mensaje?mensaje:'Se ha ejecutado correctamente.',
+              icon: "success",
+              type: "success"
+            })
+            }else{
+            Swal.fire({
+                icon: 'error',
+                title: 'Oops...',
+                text: mensaje?mensaje:'Ha ocurrido un error inesperado.',
+                confirmButtonColor: '#000000',
+            })
+        
+        }
+    }
+
+}

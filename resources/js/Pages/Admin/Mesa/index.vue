@@ -1,0 +1,130 @@
+<script setup>
+import AppLayout from "@/Layouts/AppLayout.vue";
+import { Head, Link, router } from '@inertiajs/vue3';
+import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
+import Pagination from "../../GlobalComponents/Pagination.vue";
+    defineProps({
+        lista: Array,
+        title: String,
+    });
+    const title='Mesas';
+    const url_page = {
+        index:'mesa.index',
+        create:'mesa.create',
+        edit:'mesa.edit',
+        delete:'mesa.delete',
+        dispositivos:'mesa.dispositivos',
+    }
+
+   const delete_Registro = async (id)=>{
+    let resp =  await Sweetpage_message.delete_register_confirmation();
+    if(resp){
+        router.post(route(url_page.delete), {
+            id: id,
+        }, {
+            preserveState: false,
+            onSuccess: () => showSweetMessage(true),
+            onError: () => showSweetMessage(false),
+        });
+    }
+  }
+const showSweetMessage = (estado) => {
+    Sweetpage_message.show_message_alert(estado);
+};
+   
+</script>
+<template>
+    <AppLayout :title="title">
+        <template #header>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ title }}</h2>
+        </template>
+        <div class="card">
+            <div class="card-header bg-default">
+                <div class="d-flex justify-content-between">
+                    <div><h3 class="card-title">Lista de Mesas</h3></div>
+                    <div>
+                        <inertia-link
+                        :href="route(url_page.create)"
+                        class="btn btn-primary btn-sm float-right"
+                        type="button"
+                        >Crear Nuevo
+                        </inertia-link>
+                    </div>
+                </div>
+
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm  table-hover ">
+                        <thead>
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">Código</th>
+                            <th scope="col">Descripción</th>
+                            <th scope="col">Max. Jugadores</th>
+                            <th scope="col">Min. Apuesta</th>
+                            <th scope="col">Cant. Dispositivos</th>
+                            <th scope="col">Estado Mesa</th>
+                            <th scope="col">Acción</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+
+                        <tr v-for="(item, index) in lista.data" :key="index">
+                            <td>{{index+1}}</td>
+                            <td>{{item.codigo}}</td>
+                            <td>{{item.descripcion}}</td>
+                            <td>{{item.max_jugadores}}</td>
+                            <td>{{item.min_apuesta}}</td>
+                            <td>
+                                <span class="badge bg-success text-dark fs-5" v-if="item.count_dispositivos>=1">{{item.count_dispositivos}}</span>
+                                <span class="badge  text-dark fs-5" style="background:gray" v-else>{{item.count_dispositivos}}</span>
+                            </td>
+                            <td>
+                                {{item.estado_mesa}}
+                            </td>
+                            <td>
+                                <div class="btnopciones-crud">
+                                  <inertia-link
+                                        :href="route(url_page.edit,item.slug)"
+                                        class="btn btn-info btn-sm text-black"
+                                        as="button"
+                                        type="button"
+                                    >
+                                        <i class="fas fa-edit"></i>
+                                    </inertia-link>
+                                    <button class="btn btn-danger btn-sm mx-1" @click="delete_Registro(item.id)"><i class="fas fa-trash-alt"></i></button>
+                                    <inertia-link
+                                        :href="route(url_page.dispositivos,item.slug)"
+                                        class="btn btn-secondary btn-sm"
+                                        as="button"
+                                        type="button"
+                                    >
+                                        Dispositivos
+                                    </inertia-link>
+
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <Pagination class="d-flex justify-content-center my-5" :links="lista.links" /> 
+                </div>
+            </div>
+        </div>
+    </AppLayout>
+
+</template>
+
+<style scoped>
+.btnopciones-crud{
+    display:flex;
+    justify-content: left;
+}
+.btn-opciones{
+    margin:1px;
+}
+ .card .table {
+    margin-bottom: 2px !important;
+}
+</style>

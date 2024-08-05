@@ -22,6 +22,18 @@ class BaseRepository
     {
         return $this->model->active()->where('id',$id)->first();
     }
+    public function first_slug($slug)
+    {
+        return $this->model->active()->where('slug',$slug)->first();
+    }
+    public function get_relation_id($column_id,$id)
+    {
+        return $this->model->active()->where($column_id,$id)->get();
+    }
+    public function first_codigo($campo,$code)
+    {
+        return $this->model->active()->where($campo,$code)->first();
+    }
 
 
     public function save(Model $model)

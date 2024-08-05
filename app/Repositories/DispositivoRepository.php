@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Models\Dispositivo;
+
+class DispositivoRepository extends BaseRepository
+{
+    public function __construct(Dispositivo $dispositivo)
+    {
+        parent::__construct($dispositivo);
+    }
+
+    public function allp()
+    {
+        return $this->model->active()->with('mesa')
+            ->orderBy('created_at', 'asc')
+            ->paginate(10);
+    }
+    public function all_sp()
+    {
+        return $this->model->active()
+            ->orderBy('created_at', 'desc')
+            ->get();
+    }
+    public function dispositivo_disponible(){
+        return $this->model->active()
+        ->where('mesa_id',Null)
+        ->orderBy('created_at', 'asc')
+        ->get();
+    }
+    public function get_dispositivo_mesa($code){
+        return $this->model->active()->with('mesa')
+        ->where('codigo_dispositivo',$code)
+        ->first();
+    }
+    public function all_inactive_p()
+    {
+        return $this->model->inactive()
+            ->orderBy('created_at', 'asc')
+            ->paginate(10);
+    }
+  
+
+    public function allFiltro($filtro)
+    {
+
+
+        return $this->model->active()
+            ->orderBy('created_at', 'desc')
+            ->where('nombre', 'LIKE', "%$filtro%")
+            ->paginate(10);
+    }
+
+
+    public function all()
+    {
+        return $this->model->active()
+            ->orderBy('created_at', 'asc')
+            ->get();
+    }
+
+    // api
+    public function getCount($mesa_id)
+    {
+        return $this->model->active()
+            ->where('mesa_id',$mesa_id)
+            ->get();
+    }
+
+
+
+}
