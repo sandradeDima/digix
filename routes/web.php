@@ -1,8 +1,15 @@
 <?php
 
-use App\Http\Controllers\CartasController;
-use App\Http\Controllers\UserController;
+use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\DispositivoControlller;
+use App\Http\Controllers\Admin\MesaController;
+use App\Http\Controllers\Admin\UsuarioController;
+use App\Http\Controllers\Admin\CartaController;
+use App\Http\Controllers\Admin\LinkCodeController;
+use App\Http\Controllers\Admin\FichaController;
 
 /*
 |--------------------------------------------------------------------------
@@ -10,36 +17,65 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 |
 | Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "web" middleware group. Make something great!
+| routes are loaded by the RouteServiceProvider within a group which
+| contains the "web" middleware group. Now create something great!
 |
 */
 
 Route::get('/', function () {
-    return view('welcome');
+    return Inertia::render('Welcome', [
+        'canLogin' => Route::has('login'),
+        'canRegister' => Route::has('register'),
+        'laravelVersion' => Application::VERSION,
+        'phpVersion' => PHP_VERSION,
+    ]);
 });
 
 
-Route::get('/get_cartas', [CartasController::class, 'getCartas']);
-Route::get('/get_salas',[UserController::class, 'getSalas']);
-Route::post('/get_sala',[UserController::class, 'getSala']);
-Route::post('/get_user', [UserController::class, 'getUser']);
-Route::post('/ingresar_sala', [UserController::class, 'ingresarSala']);
-Route::post('/iniciar_juego', [UserController::class, 'iniciarJuego']);
+Route::group(
+    [
+        'prefix'=>'admin',
+        'namespace'=>'Admin'
+    ], function(){
 
-////funciones solo para la demostracion
-Route::post('/declarar_ganador_rival', [UserController::class, 'declararGanadorRival']);
-Route::post('/pasar_turno', [UserController::class, 'pasarTurno']);
-Route::post('/igualar_apuesta', [UserController::class, 'igualarApuesta']);
+    Route::middleware(['auth:sanctum','admin'])->group(function () {
+        Route::get('/home', [AdminController::class, 'index'])->name('admin.home');
 
-//solo para probar desde la web
-Route::get("/iniciar_partida", [UserController::class, 'comenzarPartida']);
+        Route::get('/dispositivos', [DispositivoControlller::class, 'index'])->name('dispositivo.index');
+        Route::get('/create-dispositivo', [DispositivoControlller::class, 'create'])->name('dispositivo.create');
+        Route::post('/store-dispositivo', [DispositivoControlller::class, 'store'])->name('dispositivo.store');
+        Route::get('/edit-dispositivo/{slug}', [DispositivoControlller::class, 'edit'])->name('dispositivo.edit');
+        Route::post('/update-dispositivo', [DispositivoControlller::class, 'update'])->name('dispositivo.update');
+        Route::post('/delete-dispositivo', [DispositivoControlller::class, 'delete'])->name('dispositivo.delete');
+        Route::post('/desvincular-dispositivos', [DispositivoControlller::class, 'desvincular_dispositivo'])->name('dispositivo.desvincular');
+        Route::get('/dispositivos-inactivos', [DispositivoControlller::class, 'get_inactivo'])->name('dispositivo.inactivo');
+        Route::post('/dispositivos-activate', [DispositivoControlller::class, 'activate'])->name('dispositivo.activate');
+
+        Route::get('/mesas', [MesaController::class, 'index'])->name('mesa.index');
+        Route::get('/create-mesa', [MesaController::class, 'create'])->name('mesa.create');
+        Route::post('/store-mesa', [MesaController::class, 'store'])->name('mesa.store');
+        Route::get('/edit-mesa/{slug}', [MesaController::class, 'edit'])->name('mesa.edit');
+        Route::post('/update-mesa', [MesaController::class, 'update'])->name('mesa.update');
+        Route::post('/delete-mesa', [MesaController::class, 'delete'])->name('mesa.delete');
+        Route::get('/dispositivos-mesa/{slug}', [MesaController::class, 'mesa_dipositivos'])->name('mesa.dispositivos');
+        Route::post('/store-dispositivos-mesa', [MesaController::class, 'estore_dispositivo'])->name('mesa.estore_dispositivo');
+
+        
+        Route::get('/users', [UsuarioController::class, 'index'])->name('user.index');
+        Route::post('/delete-user', [UsuarioController::class, 'delete'])->name('user.delete');
+        Route::get('/cartas', [CartaController::class, 'index'])->name('carta.index');
 
 
 
-Route::get("/get_cartas_partida", [UserController::class, 'getCartasPartida']);
-Route::get('/disparar_evento', function (){
-    $partida=\App\Models\Partida::find(1);
-    event(new \App\Events\PartidaStatusChanged($partida));
-    return "Iniciando Canales de Partidas";
-});
+        Route::post('/generate-code', [LinkCodeController::class, 'generate'])->name('link_code.generate');
+        Route::post('/verify_code', [LinkCodeController::class, 'verify'])->name('link_code.verify');
+
+
+        Route::get('/fichas', [FichaController::class, 'index'])->name('ficha.index');
+        Route::get('/create-ficha', [FichaController::class, 'create'])->name('ficha.create');
+        Route::post('/store-ficha', [FichaController::class, 'store'])->name('ficha.store');
+        Route::post('/delete-ficha', [FichaController::class, 'delete'])->name('ficha.delete');
+
+    });    
+}
+);

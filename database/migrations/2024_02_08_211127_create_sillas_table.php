@@ -13,12 +13,12 @@ return new class extends Migration
     {
         Schema::create('sillas', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('sala_id');
+            $table->unsignedBigInteger('mesa_id');
             $table->unsignedBigInteger('user_id')->nullable();
             $table->unsignedBigInteger('posicion');
             $table->string('estado')->default('vacia');
             $table->boolean('ganador')->default(false);
-            $table->foreign('sala_id')->references('id')->on('salas')->onDelete('cascade');
+            $table->foreign('mesa_id')->references('id')->on('mesas')->onDelete('cascade');
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
             $table->timestamps();
         });
@@ -29,6 +29,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('sala_users');
+        // Schema::dropIfExists('sala_users');
+        Schema::dropIfExists('sillas');
     }
 };

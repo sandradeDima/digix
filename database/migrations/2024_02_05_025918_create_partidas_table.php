@@ -15,9 +15,16 @@ return new class extends Migration
             $table->id();
             $table->string('estado');
             $table->string('descripcion');
-            $table->unsignedBigInteger('sala_id');
-            $table->foreign('sala_id')->references('id')->on('salas')->onDelete('cascade');
+            $table->unsignedBigInteger('mesa_id');
+            $table->foreign('mesa_id')->references('id')->on('mesas')->onDelete('cascade');
             $table->float('monto');
+            
+            // $table->unsignedInteger('dealer')->nullable();
+            // $table->unsignedInteger('small_blind')->nullable();
+            // $table->unsignedInteger('big_blind')->nullable();
+            // $table->unsignedInteger('jugadores');
+            // $table->unsignedInteger('capacidad');
+
             $table->timestamps();
         });
     }

@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Repositories\DispositivoRepository;
+use Inertia\Inertia;
+use App\Models\Dispositivo;
+use App\Http\Requests\DispositivoRequest;
+use Illuminate\Support\Str;
+class DispositivoControlller extends Controller
+{
+    private $dispositivoRepository;
+    public function __construct(DispositivoRepository $dispositivoRepository)
+    {
+        $this->middleware('auth:sanctum');
+        $this->middleware('admin');
+        $this->dispositivoRepository = $dispositivoRepository;
+    
+    }
+
+    public function index(){
+        
+        return Inertia::render('Admin/Dispositivo/index',['lista'=>$this->dispositivoRepository->allp()]);
+    }
+    public function create()
+    {
+        return Inertia::render('Admin/Dispositivo/nuevo');
+    }
+    public function store(DispositivoRequest $request)
+    {
+        $item= new Dispositivo();
+        $item->codigo_dispositivo = $request->codigo_dispositivo;
+        $item->nombre = $request->nombre;
+        $item->save();
+        return to_route('dispositivo.index');
+    }
+    public function edit($slug)
+    {
+        $dispositivo= $this->dispositivoRepository->first_slug($slug);
+        return Inertia::render('Admin/Dispositivo/editar',['dispositivo'=>$dispositivo]);
+    }
+    public function update(DispositivoRequest $request)
+    {
+        $item= Dispositivo::find($request->id);
+        $item->codigo_dispositivo = $request->codigo_dispositivo;
+        $item->nombre = $request->nombre;
+        $item->update();
+        return to_route('dispositivo.index');
+    }
+    public function delete(Request $request)
+    {
+        $item= $this->dispositivoRepository->first_key($request->id);
+        $item->estado = 'inactivo';
+        $item->update();
+        return to_route('dispositivo.index');
+    }
+
+    public function desvincular_dispositivo(Request $request){
+        $item= $this->dispositivoRepository->first_key($request->id);
+        $item->vinculado = 0;
+        $item->mesa_id = NULL;
+        $item->update();
+        return to_route('dispositivo.index');
+
+    }
+    public function get_inactivo(){
+        return Inertia::render('Admin/Dispositivo/Partials/dispositivoInactivo',['lista'=>$this->dispositivoRepository->all_inactive_p()]);        
+    }
+    public function activate(Request $request){
+     
+        $item= Dispositivo::find($request->id);
+        $item->estado= 'activo';
+        $item->vinculado = 0;
+        $item->mesa_id = NULL;
+        $item->update();
+        return to_route('dispositivo.index');
+
+    }
+   
+
+}

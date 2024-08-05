@@ -5,6 +5,7 @@ namespace App\Http\Controllers\ApiClient;
 use App\Http\Controllers\Controller;
 use App\Repositories\juegoRepository;
 use Illuminate\Http\Request;
+use Exception;
 
 class JugadasController extends Controller
 {

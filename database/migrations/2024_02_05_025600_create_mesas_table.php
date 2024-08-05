@@ -1,0 +1,51 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('mesas', function (Blueprint $table) {
+            $table->id();
+            $table->string('codigo')->unique();
+            $table->string('descripcion');
+            $table->integer('max_jugadores')->default(10);
+            $table->decimal('min_apuesta',8,2)->default(10);
+            $table->string('estado_mesa')->default('inactivo'); //inactivo ,activa, en espera, finalizada
+            $table->string('slug')->unique();
+            $table->string('estado')->default('activo');
+
+            $table->decimal('straddle',8,2)->default(0); //generalmente es el valor de la ciega mayor
+            $table->decimal('small_blind',8,2)->default(0); 
+            $table->decimal('big_blind',8,2)->default(0); //siempre es mayoy a la ciega menor
+            $table->integer('time_bank')->default(3);  //gratuito
+            $table->integer('max_time_bank')->default(5); //comprando con fichas maximo
+            $table->string('tiempo_turno')->nullable();
+
+
+            // $table->unsignedInteger('dealer')->nullable();
+            // $table->unsignedInteger('small_blind')->nullable();
+            // $table->unsignedInteger('big_blind')->nullable();
+            // $table->unsignedInteger('jugadores');
+            // $table->unsignedInteger('capacidad');
+            // $table->unsignedInteger('jugadores_listos')->default(0);
+
+            //relacionar con sillas
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('mesas');
+    }
+};

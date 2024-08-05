@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Models\User;
+
+class UsuarioRepository extends BaseRepository
+{
+    public function __construct(User $user)
+    {
+        parent::__construct($user);
+    }
+
+    public function allp()
+    {
+        return $this->model->active()
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+    }
+    public function all_sp()
+    {
+        return $this->model->active()
+            ->orderBy('created_at', 'desc')
+            ->get();
+    }
+
+    public function allFiltro($filtro)
+    {
+        return $this->model->active()
+            ->orderBy('created_at', 'desc')
+            ->where('nombre', 'LIKE', "%$filtro%")
+            ->paginate(10);
+    }
+
+
+    public function all()
+    {
+        return $this->model->active()
+            ->orderBy('created_at', 'asc')
+            ->get();
+    }
+
+}
