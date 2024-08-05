@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('descripcion');
             $table->integer('max_jugadores')->default(10);
             $table->decimal('min_apuesta',8,2)->default(10);
-            $table->string('estado_mesa')->default('inactivo'); //inactivo ,activa, en espera, finalizada
+            $table->string('estado_mesa')->default('disponible'); //inactivo ,activa, en espera, finalizada
             $table->string('slug')->unique();
             $table->string('estado')->default('activo');
 

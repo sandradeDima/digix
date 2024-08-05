@@ -11,12 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('user_dispositivo_historial', function (Blueprint $table) {
+        Schema::create('user_silla', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users');
-            $table->foreignId('dispositivo_id')->constrained('dispositivos');
-            $table->timestamp('conectado');
-            $table->timestamp('desconectado');
+            $table->foreignId('mesa_id')->constrained('mesas');
+            $table->string('estado')->default('activo');
             $table->timestamps();
         });
     }
@@ -26,6 +25,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('user_dispositivo_historial');
+        Schema::dropIfExists('user_silla');
     }
 };

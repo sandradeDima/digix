@@ -63,7 +63,7 @@ onMounted(() => {
                                     />  
                     </div>
                     <div class="mb-3">
-                        <InputLabel for="codigo" value="Valor de la ficha" />
+                        <InputLabel for="codigo" value="Saldo para la ficha" />
                         <TextInput
                             id="codigo"
                             v-model="form.valor"

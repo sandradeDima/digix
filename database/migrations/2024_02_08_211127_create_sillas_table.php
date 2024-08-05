@@ -16,10 +16,12 @@ return new class extends Migration
             $table->unsignedBigInteger('mesa_id');
             $table->unsignedBigInteger('user_id')->nullable();
             $table->unsignedBigInteger('posicion');
-            $table->string('estado')->default('vacia');
+            $table->string('estado_silla')->default('disponible'); //disponible,ocupado
             $table->boolean('ganador')->default(false);
             $table->foreign('mesa_id')->references('id')->on('mesas')->onDelete('cascade');
-            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
+            // $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
+            $table->string('estado')->default('activo');
+            $table->foreignId('dispositivo_id')->nullable()->constrained('dispositivos');
             $table->timestamps();
         });
     }
