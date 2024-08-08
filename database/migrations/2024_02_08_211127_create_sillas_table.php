@@ -13,13 +13,15 @@ return new class extends Migration
     {
         Schema::create('sillas', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('mesa_id');
-            $table->unsignedBigInteger('user_id')->nullable();
+            $table->string('nro_silla')->default(0);
+            $table->integer('orden')->default(0);
             $table->unsignedBigInteger('posicion');
-            $table->string('estado')->default('vacia');
+            $table->string('estado_silla')->default('disponible'); //disponible,ocupado
             $table->boolean('ganador')->default(false);
-            $table->foreign('mesa_id')->references('id')->on('mesas')->onDelete('cascade');
-            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
+            $table->string('estado')->default('activo');
+
+            $table->foreignId('dispositivo_id')->nullable()->constrained('dispositivos');
+            $table->foreignId('mesa_id')->nullable()->constrained('mesas');
             $table->timestamps();
         });
     }
