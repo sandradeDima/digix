@@ -2,7 +2,7 @@
 import AppLayout from "@/Layouts/AppLayout.vue";
 // import Card from './Partials/Card';
 import { Head ,router,Link ,useForm} from '@inertiajs/vue3';
-import { reactive } from 'vue';
+import { reactive,computed ,watch} from 'vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
@@ -31,6 +31,17 @@ const submit = () => {
     form.post('/admin/update-mesa', form)
     //form.post(route('dispositivo.store'), form)
 }
+
+const twoFactorEnabled = computed(
+    () => form.small_blind ? form.small_blind : 0,
+);
+watch(twoFactorEnabled, () => {
+    console.log("ingresa",form.small_blind);
+    form.big_blind = Number(form.small_blind)*2;
+    form.straddle= form.big_blind;
+});
+
+
 </script>
 <template>
     <AppLayout title="Mesa">
@@ -94,6 +105,7 @@ const submit = () => {
                             v-model="form.straddle"
                             type="text"
                             required
+                            disabled
                         />
                         <InputError class="mt-1" :message="form.errors.straddle" />
                     </div>
@@ -114,6 +126,7 @@ const submit = () => {
                             v-model="form.big_blind"
                             type="number"
                             required
+                            disabled
                         />
                         <InputError class="mt-1" :message="form.errors.big_blind" />
                     </div>
