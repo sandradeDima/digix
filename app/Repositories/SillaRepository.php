@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Models\Silla;
+
+class SillaRepository extends BaseRepository
+{
+    public function __construct(Silla $silla)
+    {
+        parent::__construct($silla);
+    }
+
+    public function allp()
+    {
+        return $this->model->active()->with('mesa')
+            ->orderBy('created_at', 'asc')
+            ->paginate(10);
+    }
+    public function all_sp()
+    {
+        return $this->model->active()
+            ->orderBy('created_at', 'desc')
+            ->get();
+    }
+    public function get_relation_id($column_id,$id)
+    {
+        return $this->model->active()->with('mesa','dispositivo')
+        ->where($column_id,$id)
+        ->get();
+    }
+    public function get_silla_mesa($code){
+        return $this->model->active()
+        ->where('mesa_id',$code)
+        ->whereNull('dispositivo_id')
+        ->orderBy('orden','asc')
+        ->first();
+    }
+
+  
+
+
+    // api
+    public function getCount($mesa_id)
+    {
+        return $this->model->active()
+            ->where('mesa_id',$mesa_id)
+            ->get();
+    }
+
+
+
+}

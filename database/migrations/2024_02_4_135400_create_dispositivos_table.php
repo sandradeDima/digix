@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('codigo_dispositivo')->unique();
             $table->string('nombre'); 
-            $table->string('estado_dispositivo')->default('activo'); //activo or inactivo
+            $table->string('estado_dispositivo')->default('disponible'); //activo or inactivo
             $table->boolean('vinculado')->default(false); //activo or inactivo
             // $table->foreignId('user_id')->constrained('users');
             $table->string('slug')->unique();

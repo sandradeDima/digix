@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 class Dispositivo extends Model
 {
     use HasFactory;
+    protected $table= "dispositivos";
     protected $fillable = [
         'id',
         'codigo_dispositivo',
@@ -49,6 +50,14 @@ class Dispositivo extends Model
             ->first();
         return $device ? true : false;
     }
+    public static function findDevice($code)
+    {
+        $device = self::active()->where('codigo_dispositivo',$code)
+            ->whereNotNull('mesa_id')
+            ->where('vinculado',1)
+            ->first();
+        return $device;
+    }
     public static function isInactive($code)
     {
         $device = self::where('codigo_dispositivo',$code)
@@ -59,6 +68,12 @@ class Dispositivo extends Model
 
     public function mesa(){
         return $this->belongsTo(Mesa::class );
+    }
+    public function silla(){
+        return $this->hasOne(Silla::class,'dispositivo_id','id');
+    }
+    public function user_dispositivo(){
+        return $this->HasMany(UserDispositivo::class,'dispositivo_id','id');
     }
    
 

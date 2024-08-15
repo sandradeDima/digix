@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\ApiClient;
 use App\Models\User;
+use App\Models\Dispositivo;
+use App\Models\Silla;
+use App\Models\UserDispositivo;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,12 +20,38 @@ class AuthController extends Controller
     }
     public function login(Request $request)
     {
+        // $device= UserDispositivo::find(2);
+        // $device= $device->dispositivo();
+        // return $device;
+
         $user=User::where('username','=',$request->usuario)->first();
+        $codDevice=null;
+        if($request->codigo_dispositivo){
+            $codDevice= $request->codigo_dispositivo;
+            $device= Dispositivo::findDevice($codDevice);
+            if($device){
+            }else{
+                return response()->json([
+                    'status' => 'error',
+                    'code'=>404,
+                    'message' => 'El código dispositivo no coincide con ningun registro',
+                    'data' => null
+                ],404);
+            }
+           
+        }
+
         if(!is_null($user) && Hash::check($request->password, $user->password) && $user->estado=="activo"){
 
             Token::where('user_id', $user->id)
                 ->update(['revoked' => true]);
             $token = $user->createToken('app_digix')->accessToken;
+
+            if(!is_null($codDevice) && $device){
+                UserDispositivo::conectedUserDispositivo($user->id,$device->id);
+                Silla::ocuparSilla($device->id);
+            }
+           
 
             return response()->json([
                 'user'=>$user,
@@ -66,10 +95,59 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        $request->user()->token()->revoke();
-        return response()->json([
-            'message' => 'Cierre de sesión exitoso. ¡Hasta pronto, ' . $request->user()->name . '!'
-        ]);
+        try {
+            $codDevice=null;
+            if($request->codigo_dispositivo){
+                $codDevice= $request->codigo_dispositivo;
+                $device= Dispositivo::findDevice($codDevice);
+                if($device){
+                    $itemConected= UserDispositivo::isConectedUser($request->user()->id,$device->id);
+                    if($itemConected){
+                        UserDispositivo::disconectedUserDispositivo($itemConected->id);
+                        Silla::desocuparSilla($device->id);
+                        $request->user()->token()->revoke();
+                        return response()->json([
+                            'status' => 'success',
+                            'code'=>200,
+                            'message' => 'Cierre de sesión exitoso. ¡Hasta pronto, ' . $request->user()->name . '!',
+                            'data' => null
+                        ]);
+                    }else{
+                        return response()->json([
+                            'status' => 'error',
+                            'code'=>409,
+                            'message' => 'Ups error inesperado de sesión',
+                            'data' => null
+                        ],409); 
+                    }
+                }else{
+                    return response()->json([
+                        'status' => 'error',
+                        'code'=>404,
+                        'message' => 'El código dispositivo no coincide con el registro',
+                        'data' => null
+                    ],404);
+                }
+            }else{
+                $request->user()->token()->revoke();
+                return response()->json([
+                    'status' => 'success',
+                    'code'=>200,
+                    'message' => 'Cierre de sesión exitoso. ¡Hasta pronto, ' . $request->user()->name . '!',
+                    'data' => null
+                ]);
+            }
+           
+        } catch (\Throwable $th) {
+            //throw $th;
+            return response()->json([
+                'status'=>'error',
+                'code'=>500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
+       
     }
     public function verificarToken(){
         return response()->json([

@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('user_silla', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users');
-            $table->foreignId('mesa_id')->constrained('mesas');
+            $table->foreignId('silla_id')->constrained('sillas');
             $table->string('estado')->default('activo');
             $table->timestamps();
         });

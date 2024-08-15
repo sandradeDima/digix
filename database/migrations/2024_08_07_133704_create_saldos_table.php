@@ -15,6 +15,8 @@ return new class extends Migration
             $table->id();
             $table->decimal('saldo',10,2);
             $table->timestamp('fecha_actualizacion');
+            $table->string('estado')->default('activo');
+            $table->foreignId('user_id')->constrained('users')->onUpdate('cascade')->onDelete('cascade');
             $table->timestamps();
         });
     }

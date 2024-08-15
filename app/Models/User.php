@@ -65,8 +65,24 @@ class User extends Authenticatable
         'profile_photo_url',
     ];
     
+    public function saldo()
+    {
+        return $this->hasOne(Saldo::class);
+    }
+
     public function fichas(){
         return $this->HasMany(Ficha::class,'user_id','id');
     }
+    public function transacciones(){
+        return $this->HasMany(Transaccion::class,'user_id','id');
+    }
+
+    public function user_silla(){
+        return $this->HasMany(UserSilla::class,'user_id','id');
+    }
+    public function user_dispositivo(){
+        return $this->HasMany(UserDispositivo::class,'user_id','id');
+    }
+
 
 }

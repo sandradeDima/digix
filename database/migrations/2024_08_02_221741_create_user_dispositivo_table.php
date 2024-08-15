@@ -15,8 +15,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained('users');
             $table->foreignId('dispositivo_id')->constrained('dispositivos');
-            $table->timestamp('conectado');
-            $table->timestamp('desconectado');
+            $table->timestamp('fecha_hr_conectado');
+            $table->timestamp('fecha_hr_desconectado')->nullable();
             $table->timestamps();
         });
     }

@@ -127,7 +127,7 @@ const copyToClipboard = async()=> {
             <div class="card-body">
                 <div>
                     <p class="m-0"><b>Cod. Mesa:</b> {{props.mesa.codigo }}</p> 
-                    <p class="m-0"><b>Descripción. Mesa:</b> {{props.mesa.descripcion }}</p> 
+                    <p class="m-0"><b>Descripción Mesa:</b> {{props.mesa.descripcion }}</p> 
                     <p class="m-0"><b>Max. jugadores:</b> {{props.mesa.max_jugadores }}</p> 
                 </div>
                 <hr>

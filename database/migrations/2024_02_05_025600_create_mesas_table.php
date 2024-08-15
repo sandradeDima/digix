@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('codigo')->unique();
             $table->string('descripcion');
-            $table->integer('max_jugadores')->default(10);
+            $table->integer('max_jugadores')->default(9);
             $table->decimal('min_apuesta',8,2)->default(10);
             $table->string('estado_mesa')->default('disponible'); //inactivo ,activa, en espera, finalizada
             $table->string('slug')->unique();
@@ -26,7 +26,7 @@ return new class extends Migration
             $table->decimal('big_blind',8,2)->default(0); //siempre es mayoy a la ciega menor
             $table->integer('time_bank')->default(3);  //gratuito
             $table->integer('max_time_bank')->default(5); //comprando con fichas maximo
-            $table->string('tiempo_turno')->nullable();
+            $table->string('tiempo_turno')->default(2); //segundos
 
 
             // $table->unsignedInteger('dealer')->nullable();

@@ -108,13 +108,23 @@
                 <span class="sidebar-text">Cartas </span>
             </inertia-link>
         </li>
-        <li class="nav-item " :class="{ 'active': route().current('ficha.index')}">
+        <!-- <li class="nav-item " :class="{ 'active': route().current('ficha.index')}">
             <inertia-link :href="route('ficha.index')"
                           :active="route().current('ficha.index')" class="nav-link">
                  <span class="sidebar-icon">
                <i class="fas fa-house-user"></i>
                         </span>
                 <span class="sidebar-text">Fichas </span>
+            </inertia-link>
+        </li> -->
+        <li class="nav-item " :class="{ 'active': route().current('saldo.index')}">
+            <inertia-link :href="route('saldo.index')"
+                          :active="route().current('saldo.index')" class="nav-link">
+                 <span class="sidebar-icon">
+               <!-- <i class="fas fa-house-user"></i> -->
+               <i class="fas fa-money-check-alt"></i>
+                        </span>
+                <span class="sidebar-text">Saldo </span>
             </inertia-link>
         </li>
        
