@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Repositories\MesaRepository;
 use App\Repositories\DispositivoRepository;
+use App\Repositories\SillaRepository;
 use Inertia\Inertia;
 use App\Models\Mesa;
 use App\Models\Dispositivo;
@@ -14,13 +15,14 @@ use Illuminate\Support\Str;
 
 class MesaController extends Controller
 {
-    private $mesaRepository, $dispositivoRepository;
-    public function __construct(MesaRepository $mesaRepository, DispositivoRepository $dispositivoRepository)
+    private $mesaRepository, $dispositivoRepository,$sillaRepository;
+    public function __construct(MesaRepository $mesaRepository, DispositivoRepository $dispositivoRepository, SillaRepository $sillaRepository)
     {
         $this->middleware('auth:sanctum');
         $this->middleware('admin');
         $this->mesaRepository = $mesaRepository;
         $this->dispositivoRepository= $dispositivoRepository;
+        $this->sillaRepository= $sillaRepository;
     
     }
     public function index(){
@@ -94,6 +96,15 @@ class MesaController extends Controller
         }
         
         return to_route('mesa.index');
+    }
+    public function mesa_sillas($slug){
+        $mesa= $this->mesaRepository->first_slug($slug);
+        $sillas = $this->sillaRepository->get_relation_id('mesa_id',$mesa->id);
+        //return $sillas;
+        return Inertia::render('Admin/Mesa/Partials/Mesa_silla',[
+            'mesa'=>$mesa,
+            'lista'=>$sillas,
+        ]);
     }
    
 

@@ -16,6 +16,7 @@ return new class extends Migration
             $table->decimal('monto',10,2);
             $table->enum('tipo_transaccion',['ingreso','salida']);
             $table->timestamp('fecha_transaccion');
+            $table->foreignId('user_id')->constrained('users')->onUpdate('cascade')->onDelete('cascade');
             $table->timestamps();
         });
     }

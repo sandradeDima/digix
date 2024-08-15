@@ -1,6 +1,7 @@
 <?php
 namespace App\Repositories;
 use Illuminate\Database\Eloquent\Model;
+use Carbon\Carbon;
 class BaseRepository
 {
     protected $model;
@@ -47,6 +48,10 @@ class BaseRepository
         $model->estado='inactivo';
         $model->update();
         return $model;
+    }
+
+    public function get_current_date(){
+        return  Carbon::now('America/La_Paz');
     }
 }
 

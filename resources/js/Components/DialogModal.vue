@@ -10,7 +10,7 @@ defineProps({
     },
     maxWidth: {
         type: String,
-        default: '2xl',
+        default: '1xl',
     },
     closeable: {
         type: Boolean,

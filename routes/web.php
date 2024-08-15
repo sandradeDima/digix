@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Admin\CartaController;
 use App\Http\Controllers\Admin\LinkCodeController;
 use App\Http\Controllers\Admin\FichaController;
+use App\Http\Controllers\Admin\SaldoController;
 
 /*
 |--------------------------------------------------------------------------
@@ -59,6 +60,7 @@ Route::group(
         Route::post('/delete-mesa', [MesaController::class, 'delete'])->name('mesa.delete');
         Route::get('/dispositivos-mesa/{slug}', [MesaController::class, 'mesa_dipositivos'])->name('mesa.dispositivos');
         Route::post('/store-dispositivos-mesa', [MesaController::class, 'estore_dispositivo'])->name('mesa.estore_dispositivo');
+        Route::get('/sillas-mesa/{slug}', [MesaController::class, 'mesa_sillas'])->name('mesa.sillas');
 
         
         Route::get('/users', [UsuarioController::class, 'index'])->name('user.index');
@@ -75,6 +77,13 @@ Route::group(
         Route::get('/create-ficha', [FichaController::class, 'create'])->name('ficha.create');
         Route::post('/store-ficha', [FichaController::class, 'store'])->name('ficha.store');
         Route::post('/delete-ficha', [FichaController::class, 'delete'])->name('ficha.delete');
+
+        Route::get('/saldos', [SaldoController::class, 'index'])->name('saldo.index');
+        Route::get('/create-saldo', [SaldoController::class, 'create'])->name('saldo.create');
+        Route::post('/store-saldo', [SaldoController::class, 'store'])->name('saldo.store');
+        Route::post('/delete-saldo', [SaldoController::class, 'delete'])->name('saldo.delete');
+
+
 
     });    
 }

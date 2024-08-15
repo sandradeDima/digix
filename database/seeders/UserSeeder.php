@@ -41,34 +41,34 @@ class UserSeeder extends Seeder
             ]
         );
 
-        $mesa=Mesa::create([
+        Mesa::create([
             'codigo' => "mesa-1",
             'estado_mesa' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 1",
-            'max_jugadores' => 2,
+            'max_jugadores' => 9,
             'min_apuesta' => 10,
             // 'estado_mesa' => 'inactivo',
            
         ]);
 
-        Silla::create([
-            'estado' => "vacia",
-            'posicion' => 1,
-            'ganador' => false,
-            'mesa_id' => $mesa->id,
-        ]);
-        Silla::create([
-            'estado' => "vacia",
-            'posicion' => 2,
-            'ganador' => false,
-            'mesa_id' => $mesa->id,
-        ]);
+        // Silla::create([
+        //     'estado' => "vacia",
+        //     'posicion' => 1,
+        //     'ganador' => false,
+        //     'mesa_id' => $mesa->id,
+        // ]);
+        // Silla::create([
+        //     'estado' => "vacia",
+        //     'posicion' => 9,
+        //     'ganador' => false,
+        //     'mesa_id' => $mesa->id,
+        // ]);
 
         Mesa::create([
             'codigo' => "mesa-2",
             'estado_mesa' => "disponible",
-            'descripcion' => "MESA DIGIXPOKER 2",
-            'max_jugadores' => 2,
+            'descripcion' => "MESA DIGIXPOKER 9",
+            'max_jugadores' => 9,
             'min_apuesta' => 10,
             // 'estado_mesa' => 'inactivo',
         ]);
@@ -77,7 +77,7 @@ class UserSeeder extends Seeder
             'codigo' => "mesa-3",
             'estado_mesa' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 3",
-            'max_jugadores' => 2,
+            'max_jugadores' => 9,
             'min_apuesta' => 10,
             // 'estado_mesa' => 'inactivo',
         ]);
@@ -86,7 +86,7 @@ class UserSeeder extends Seeder
             'codigo' => "mesa-4",
             'estado_mesa' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 4",
-            'max_jugadores' => 2,
+            'max_jugadores' => 9,
             'min_apuesta' => 10,
             // 'estado_mesa' => 'inactivo',
         ]);
@@ -95,7 +95,7 @@ class UserSeeder extends Seeder
             'codigo' => "mesa-5",
             'estado_mesa' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 5",
-            'max_jugadores' => 2,
+            'max_jugadores' => 9,
             'min_apuesta' => 10,
             // 'estado_mesa' => 'inactivo',
         ]);
@@ -104,7 +104,7 @@ class UserSeeder extends Seeder
             'codigo' => "mesa-6",
             'estado_mesa' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 6",
-            'max_jugadores' => 2,
+            'max_jugadores' => 9,
             'min_apuesta' => 10,
             // 'estado_mesa' => 'inactivo',
         ]);
@@ -113,7 +113,7 @@ class UserSeeder extends Seeder
             'codigo' => "mesa-7",
             'estado_mesa' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 7",
-            'max_jugadores' => 2,
+            'max_jugadores' => 9,
             'min_apuesta' => 10,
             // 'estado_mesa' => 'inactivo',
         ]);
@@ -122,7 +122,7 @@ class UserSeeder extends Seeder
             'codigo' => "mesa-8",
             'estado_mesa' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 8",
-            'max_jugadores' => 2,
+            'max_jugadores' => 9,
             'min_apuesta' => 10,
             // 'estado_mesa' => 'inactivo',
         ]);
@@ -131,7 +131,7 @@ class UserSeeder extends Seeder
             'codigo' => "mesa-9",
             'estado_mesa' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 9",
-            'max_jugadores' => 2,
+            'max_jugadores' => 9,
             'min_apuesta' => 10,
             // 'estado_mesa' => 'inactivo',
         ]);
@@ -140,7 +140,7 @@ class UserSeeder extends Seeder
             'codigo' => "mesa-10",
             'estado_mesa' => "disponible",
             'descripcion' => "MESA DIGIXPOKER 10",
-            'max_jugadores' => 2,
+            'max_jugadores' => 9,
             'min_apuesta' => 10,
             // 'estado_mesa' => 'inactivo',
         ]);

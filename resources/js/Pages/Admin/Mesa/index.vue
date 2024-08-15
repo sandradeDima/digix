@@ -14,6 +14,7 @@ import Pagination from "../../GlobalComponents/Pagination.vue";
         edit:'mesa.edit',
         delete:'mesa.delete',
         dispositivos:'mesa.dispositivos',
+        sillas:'mesa.sillas',
     }
 
    const delete_Registro = async (id)=>{
@@ -77,7 +78,7 @@ const showSweetMessage = (estado) => {
                             <td>{{item.max_jugadores}}</td>
                             <td>{{item.min_apuesta}}</td>
                             <td>
-                                <span class="badge bg-success text-dark fs-5" v-if="item.count_dispositivos>=1">{{item.count_dispositivos}}</span>
+                                <span class="badge bg-info text-dark fs-5" v-if="item.count_dispositivos>=1">{{item.count_dispositivos}}</span>
                                 <span class="badge  text-dark fs-5" style="background:gray" v-else>{{item.count_dispositivos}}</span>
                             </td>
                             <td>
@@ -101,6 +102,14 @@ const showSweetMessage = (estado) => {
                                         type="button"
                                     >
                                         Dispositivos
+                                    </inertia-link>
+                                    <inertia-link
+                                        :href="route(url_page.sillas,item.slug)"
+                                        class="btn btn-secondary btn-sm ms-1"
+                                        as="button"
+                                        type="button"
+                                    >
+                                        Sillas
                                     </inertia-link>
 
                                 </div>

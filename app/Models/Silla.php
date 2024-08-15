@@ -11,22 +11,49 @@ class Silla extends Model
 
     protected $fillable = [
         'id',
+        'nro_silla',
         'codigo',
-        'estado',
-        'posicion',
+        'orden',
+        'estado_silla',
         'ganador',
+        'estado',
+        'dispositivo_id',
+        'mesa_id'
     ];
 
     protected $hidden = [
         'created_at',
         'updated_at',
     ];
-
-    public function sala(){
-        return $this->belongsTo(Sala::class);
+    public function scopeActive($query){
+        return $query->where('estado','activo');
+    }
+    public static function ocuparSilla($id_dispositivo){
+        $model = self::active()->where('dispositivo_id', $id_dispositivo)->first();
+        if($model){
+            $model->estado_silla='ocupado';
+            $model->update();
+        }
+        return $model ? true : false;
+    }
+    public static function desocuparSilla($id_dispositivo){
+        $model = self::active()->where('dispositivo_id', $id_dispositivo)->first();
+        if($model){
+            $model->estado_silla='disponible';
+            $model->update();
+        }
+        return $model ? true : false;
     }
 
-    public function user(){
-        return $this->belongsTo(User::class);
+    
+    public function mesa(){
+        return $this->belongsTo(Mesa::class);
+    }
+
+    public function dispositivo(){
+        return $this->belongsTo(Dispositivo::class);
+    }
+    public function user_silla(){
+        return $this->HasMany(UserSilla::class,'silla_id','id');
     }
 }

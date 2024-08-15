@@ -14,5 +14,6 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(UserSeeder::class);
         $this->call(CartasSeeder::class);
+        $this->call(SillaSeeder::class);
     }
 }

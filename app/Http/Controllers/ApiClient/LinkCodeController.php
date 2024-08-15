@@ -9,22 +9,32 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Repositories\MesaRepository;
 use App\Repositories\DispositivoRepository;
+use App\Repositories\SillaRepository;
 use Exception;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 
 class LinkCodeController extends Controller
 {
-    private $mesaRepository, $dispositivoRepository;
-    public function __construct(MesaRepository $mesaRepository, DispositivoRepository $dispositivoRepository)
+    private $mesaRepository, $dispositivoRepository,$sillaRepository;
+    public function __construct(MesaRepository $mesaRepository, DispositivoRepository $dispositivoRepository, SillaRepository $sillaRepository)
     {
         $this->mesaRepository = $mesaRepository;
         $this->dispositivoRepository= $dispositivoRepository;
+        $this->sillaRepository= $sillaRepository;
     
     }
 
     public function verify(Request $request)
     {
+        // $code = $request->input('code');
+        // $table= $this->mesaRepository->first_codigo('codigo',$code);
+        // $count_device = Dispositivo::active()->where('mesa_id',$table->id)->count();
+
+        // $silla= $this->sillaRepository->get_silla_mesa($table->id);
+        
+        // return $silla;
+
         try {
             $code = $request->input('code');
             $code_device = $request->input('code_device');
@@ -49,6 +59,8 @@ class LinkCodeController extends Controller
                         $link_code= LinkCode::getLinkCode($code);
                         $table= $this->mesaRepository->first_codigo('codigo',$link_code->code_table);
                         $count_device = Dispositivo::active()->where('mesa_id',$table->id)->count();
+
+                            $silla= $this->sillaRepository->get_silla_mesa($table->id);
                         
                         if($count_device < $table->max_jugadores){
 
@@ -63,7 +75,10 @@ class LinkCodeController extends Controller
                                 $link_code->code_device= $code_device;
                                 $link_code->status= 'Utilizado';
                                 $link_code->update();
-            
+                                
+                                $silla->dispositivo_id= $device->id;
+                                $silla->update();
+
                             }else if(!$isVinculado){
                                 $device=  $this->dispositivoRepository->first_codigo('codigo_dispositivo',$code_device);
                                 $device->codigo_dispositivo= $code_device;
@@ -75,6 +90,9 @@ class LinkCodeController extends Controller
                                 $link_code->code_device= $code_device;
                                 $link_code->status= 'Utilizado';
                                 $link_code->update();
+
+                                $silla->dispositivo_id= $device->id;
+                                $silla->update();
                             }else{
                                 return response()->json([
                                     'status' => 'error',
@@ -121,7 +139,7 @@ class LinkCodeController extends Controller
         } catch (\Throwable $th) {
             //throw $th;
             return response()->json([
-                'estatus'=>'error',
+                'status'=>'error',
                 'code'=>500,
                 'error' => 'Ocurrió un error',
                 'message' => $th->getMessage()

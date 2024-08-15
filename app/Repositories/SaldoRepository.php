@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Models\Saldo;
+
+class SaldoRepository extends BaseRepository
+{
+    public function __construct(Saldo $saldo)
+    {
+        parent::__construct($saldo);
+    }
+
+    public function allp()
+    {
+        return $this->model
+            ->orderBy('created_at', 'asc')->with('user')
+            ->paginate(10);
+    }
+    public function all_sp()
+    {
+        return $this->model->active()
+            ->orderBy('created_at', 'desc')
+            ->get();
+    }
+    public function first_codigo($campo,$code)
+    {
+        return $this->model->where($campo,$code)->first();
+    }
+
+    public function allFiltro($filtro)
+    {
+
+
+        return $this->model->active()
+            ->orderBy('created_at', 'desc')
+            ->where('nombre', 'LIKE', "%$filtro%")
+            ->paginate(10);
+    }
+
+
+    public function all()
+    {
+        return $this->model->active()
+            ->orderBy('created_at', 'asc')
+            ->get();
+    }
+
+    // api
+    public function get_ficha_user($user_id)
+    {
+        return $this->model
+            ->where('user_id',$user_id)
+            ->get();
+    }
+
+
+
+}
