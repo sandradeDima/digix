@@ -15,11 +15,10 @@ return new class extends Migration
             $table->id();
             $table->string('nro_silla')->default(0);
             $table->integer('orden')->default(0);
-            $table->unsignedBigInteger('posicion');
+            $table->integer('posicion')->default(0);
             $table->string('estado_silla')->default('disponible'); //disponible,ocupado
             $table->boolean('ganador')->default(false);
             $table->string('estado')->default('activo');
-
             $table->foreignId('dispositivo_id')->nullable()->constrained('dispositivos');
             $table->foreignId('mesa_id')->nullable()->constrained('mesas');
             $table->timestamps();
@@ -31,7 +30,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        // Schema::dropIfExists('sala_users');
         Schema::dropIfExists('sillas');
     }
 };
