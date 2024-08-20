@@ -15,7 +15,9 @@ import Pagination from "../../GlobalComponents/Pagination.vue";
         delete:'mesa.delete',
         dispositivos:'mesa.dispositivos',
         sillas:'mesa.sillas',
+        crear_partida:'mesa.crear_partida',
     }
+
 
    const delete_Registro = async (id)=>{
     let resp =  await Sweetpage_message.delete_register_confirmation();
@@ -32,7 +34,7 @@ import Pagination from "../../GlobalComponents/Pagination.vue";
 const showSweetMessage = (estado) => {
     Sweetpage_message.show_message_alert(estado);
 };
-   
+
 </script>
 <template>
     <AppLayout :title="title">
@@ -111,13 +113,21 @@ const showSweetMessage = (estado) => {
                                     >
                                         Sillas
                                     </inertia-link>
+                                    <inertia-link
+                                        :href="route(url_page.crear_partida,item.slug)"
+                                        class="btn btn-info btn-sm ms-1"
+                                        as="button"
+                                        type="button"
+                                    >
+                                        Crear Partida
+                                    </inertia-link>
 
                                 </div>
                             </td>
                         </tr>
                         </tbody>
                     </table>
-                    <Pagination class="d-flex justify-content-center my-5" :links="lista.links" /> 
+                    <Pagination class="d-flex justify-content-center my-5" :links="lista.links" />
                 </div>
             </div>
         </div>

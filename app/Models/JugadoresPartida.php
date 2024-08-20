@@ -13,11 +13,13 @@ class JugadoresPartida extends Model
         'id',
         'cantidad_ficha_jugador',
         'posicion_jugador_en_silla',
+        'es_ganador',
         'is_small_blind',
         'is_big_blind',
         'monto_apuesta',
         'partida_id',
         'user_id',
+        'estado'
     ];
 
     protected $hidden = [
