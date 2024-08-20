@@ -10,7 +10,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Jetstream\HasProfilePhoto;
 // use Laravel\Sanctum\HasApiTokens;
 use Laravel\Passport\HasApiTokens;
-
+use PhpParser\Node\Expr\FuncCall;
 
 class User extends Authenticatable
 {
@@ -64,6 +64,23 @@ class User extends Authenticatable
     protected $appends = [
         'profile_photo_url',
     ];
+
+
+    //metodos del administrador
+    public function configurar_juego(){}
+    public function iniciar_juego(){}
+    public function pausar_juego(){}
+
+
+    //metodos del jugador
+    public function apostar(){}
+    public function pasar(){}
+    public function retirarse(){}
+    public function mostrar_cartas(){}
+
+
+
+
     
     public function saldo()
     {
@@ -83,6 +100,7 @@ class User extends Authenticatable
     public function user_dispositivo(){
         return $this->HasMany(UserDispositivo::class,'user_id','id');
     }
+
 
 
 }

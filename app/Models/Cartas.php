@@ -20,5 +20,20 @@ class Cartas extends Model
         'id'
     ];
 
+     //metodos 
+     public function obtener_valor(){}
+     public function obtener_palo(){}
+
+
+       // Método para barajar el mazo
+    public function barajar() {
+        shuffle($this->cartas);
+    }
+    
+    // Método para repartir una carta
+    public function repartirCarta() {
+        return array_pop($this->cartas);  // Retira la última carta del mazo
+    }
+    
 
 }

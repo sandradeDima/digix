@@ -47,11 +47,10 @@ class SaldoRepository extends BaseRepository
     }
 
     // api
-    public function get_ficha_user($user_id)
-    {
+    public function get_saldo_user($user_id){
         return $this->model
             ->where('user_id',$user_id)
-            ->get();
+            ->first();
     }
 
 

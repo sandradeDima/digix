@@ -2,18 +2,46 @@
 
 namespace App\Http\Controllers\ApiClient;
 
+use App\Models\Ficha;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Repositories\FichaRepository;
+use App\Repositories\SaldoRepository;
+use App\Repositories\TransaccionRepository;
 use Exception;
 
 class FichaController extends Controller
 {
-    private $fichaRepository;
-    public function __construct(fichaRepository  $fichaRepository   )
+    private $fichaRepository,$saldoRepository, $transaccionRepository;
+    public function __construct(fichaRepository  $fichaRepository,SaldoRepository $saldoRepository ,TransaccionRepository $transaccionRepository )
     {
         $this->fichaRepository = $fichaRepository;
+        $this->saldoRepository = $saldoRepository;
+        $this->transaccionRepository= $transaccionRepository;
     }
+    public function get_saldo(){
+        try {
+            $user_id= auth()->user()->id;
+            if($user_id){
+                $saldo= $this->saldoRepository->get_saldo_user($user_id);
+                return response()->json([
+                    'status' => 'success',
+                    'code'=>200,
+                    'message' => 'Dato recuperado exitosamente!',
+                    'data' => $saldo,
+                ], 200);
+            }
+        } catch (\Throwable $th) {
+            //throw $th;
+            return response()->json([
+                'estatus'=>'error',
+                'code'=>500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
+           
+        }
 
     public function get_fichas(){
     try {
@@ -25,7 +53,7 @@ class FichaController extends Controller
                 'code'=>200,
                 'message' => 'Dato recuperado exitosamente!',
                 'data' => $fichas,
-            ], 200);
+            ], 200);          
         }
     } catch (\Throwable $th) {
         //throw $th;
@@ -38,4 +66,65 @@ class FichaController extends Controller
     }
        
     }
+    public function create_ficha(Request $Request){
+        try {
+
+            $user_id = auth()->user()->id;
+            $valor_ficha= $Request->valor_ficha;
+
+
+            if($user_id){
+                $saldo= $this->saldoRepository->get_saldo_user($user_id);
+                if($saldo){
+                    if($valor_ficha <= $saldo->saldo){
+                        $model= new Ficha();
+                        $model->valor=$valor_ficha;
+                        $model->user_id= $user_id;
+                        $model->save();
+                        
+                        $saldo->saldo -= $valor_ficha;
+                        $saldo->update();
+
+                       $resp=  $this->transaccionRepository->registrar_transaccion($valor_ficha,'salida',$user_id);
+                       if($resp){
+                        return response()->json([
+                            'status' => 'success',
+                            'code'=>200,
+                            'message' => 'Dato registrado exitosamente!',
+                            'data' => $model,
+                        ], 200);
+                       }else{
+                           return $this->messageError(500, $resp->message);
+                       }
+                      
+                    }else{
+                       return  $this->messageError(403,'Se denegó el registro porque no cuenta con saldo suficiente.');
+                    }
+
+                }else{
+                    return $this->messageError(403,'Se denegó el registro porque no cuenta con saldo.');
+                }
+
+              
+            }
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus'=>'error',
+                'code'=>500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
+           
+    }
+
+    public function messageError($cod_error,$message){
+        return response()->json([
+            'status' => 'errors',
+            'code'=>$cod_error,
+            'message' => $message,
+            'data' => null,
+        ], $cod_error);
+    }
+
 }

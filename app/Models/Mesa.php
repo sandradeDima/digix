@@ -47,6 +47,11 @@ class Mesa extends Model
         });
     }
 
+    public function agregar_jugador(){}
+    public function eliminar_jugador(){}
+    public function actualiza_bote(){}
+    public function finalizar_ronda(){}
+
 
     public function sillas(){
         return $this->hasMany(Silla::class);

@@ -63,8 +63,11 @@ Route::group([
         Route::post('/verify_code', [LinkCodeController::class, 'verify'])->name('link_code.verify');
         Route::post('/get_mesa_vinculado', [LinkCodeController::class, 'get_mesa_vinculado'])->name('link_code.get_mesa_vinculado');
         Route::post('/desvincular_dispositivo', [LinkCodeController::class, 'desvincular_dispositivo'])->name('link_code.desvincular_dispositivo');
-        Route::get('/get_fichas', [FichaController::class, 'get_fichas'])->name('ficha.get_fichas');
+
         
+        Route::get('/get_saldo', [FichaController::class, 'get_saldo']);
+        Route::get('/get_fichas', [FichaController::class, 'get_fichas'])->name('ficha.get_fichas');
+        Route::post('/crear_ficha', [FichaController::class, 'create_ficha']);
 
         
         
