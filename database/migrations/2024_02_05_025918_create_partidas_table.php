@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('partidas', function (Blueprint $table) {
             $table->id();
-            $table->string('codigo')->unique();
+            $table->string('codigo')->unique(); // M1-P1, M1-P2, M1-P3, M1-P4
             $table->string('fecha_hora_iniciado');
             $table->string('fecha_hora_finalizado');
             $table->decimal('monto_total_bote',10,2)->default(0);

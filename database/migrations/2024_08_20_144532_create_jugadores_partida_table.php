@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('jugadores_partida', function (Blueprint $table) {
             $table->id();
-            $table->decimal('cantidad_ficha_jugador')->default(0);
+            $table->decimal('cantidad_ficha_jugador',10,2)->default(0);
             $table->string('posicion_jugador_en_silla');
             $table->boolean('es_ganador')->default(false);
             $table->boolean('is_small_blind')->default(false);

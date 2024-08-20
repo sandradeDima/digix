@@ -16,7 +16,6 @@ return new class extends Migration
             $table->string('nro_ronda');
             $table->string('nombre'); //preflop, flop, turn, river
             $table->string('estado_ronda')->default('activo');
-            $table->boolean('es_ganador')->default(false);
             $table->decimal('cantidad_ficha_bote',10,2)->default(0);
             $table->json('cartas_comunitarias');
             $table->foreignId('partida_id')->constrained('partidas');
