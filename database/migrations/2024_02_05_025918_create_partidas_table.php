@@ -13,18 +13,16 @@ return new class extends Migration
     {
         Schema::create('partidas', function (Blueprint $table) {
             $table->id();
-            $table->string('estado');
-            $table->string('descripcion');
+            $table->string('codigo')->unique();
+            $table->string('fecha_hora_iniciado');
+            $table->string('fecha_hora_finalizado');
+            $table->decimal('monto_total_bote',10,2)->default(0);
+            $table->string('estado_partida')->default("en_espera"); //en_espera,en_curso,pausa,finalizado,cancelado
+            $table->string('tipo_poker')->default("Texas Hold'em");
+            $table->string('estado')->default('activo');
+            $table->foreignId('ganador_id')->constrained('users');
             $table->unsignedBigInteger('mesa_id');
             $table->foreign('mesa_id')->references('id')->on('mesas')->onDelete('cascade');
-            $table->float('monto');
-            
-            // $table->unsignedInteger('dealer')->nullable();
-            // $table->unsignedInteger('small_blind')->nullable();
-            // $table->unsignedInteger('big_blind')->nullable();
-            // $table->unsignedInteger('jugadores');
-            // $table->unsignedInteger('capacidad');
-
             $table->timestamps();
         });
     }
