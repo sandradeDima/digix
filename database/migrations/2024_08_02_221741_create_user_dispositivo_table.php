@@ -17,6 +17,7 @@ return new class extends Migration
             $table->foreignId('dispositivo_id')->constrained('dispositivos');
             $table->timestamp('fecha_hr_conectado');
             $table->timestamp('fecha_hr_desconectado')->nullable();
+            $table->boolean('estado_conectado')->default(1);
             $table->timestamps();
         });
     }

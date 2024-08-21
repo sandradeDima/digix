@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class JugadoresPartida extends Model
 {
     use HasFactory;
-    protected $table="jugadores_partidas";
+    protected $table="jugadores_partida";
     protected $fillable = [
         'id',
         'cantidad_ficha_jugador',
@@ -26,6 +26,9 @@ class JugadoresPartida extends Model
         'created_at',
         'updated_at',
     ];
+    public function scopeActive($query){
+        return $query->where('estado','activo');
+    }
 
     public function user(){
         return $this->belongsTo(User::class );

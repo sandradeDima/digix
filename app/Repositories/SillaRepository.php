@@ -29,6 +29,23 @@ class SillaRepository extends BaseRepository
         ->where($column_id,$id)
         ->get();
     }
+    public function get_sillas_para_ubicar_user_mesa($mesa_id){
+        return $this->model->active()
+        ->where('mesa_id',$mesa_id)
+        ->where('estado_silla','ocupado')
+        ->whereNotNull('dispositivo_id')
+        ->orderBy('orden','asc')
+        ->get();
+    }
+    public function get_sillas_para_signar_rol_mesa($mesa_id){
+        return $this->model->active()
+        ->where('mesa_id',$mesa_id)
+        ->where('es_asignado_rol','no')
+        ->where('estado_silla','ocupado')
+        ->whereNotNull('dispositivo_id')
+        ->orderBy('orden','asc')
+        ->get();
+    }
     public function get_silla_mesa($code){
         return $this->model->active()
         ->where('mesa_id',$code)

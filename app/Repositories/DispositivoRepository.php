@@ -59,6 +59,14 @@ class DispositivoRepository extends BaseRepository
             ->orderBy('created_at', 'asc')
             ->get();
     }
+    // public function get_user_dispositivo(){
+    //     return $this->model->
+    //     ->where('codigo_dispositivo',$code)
+    //     ->whereNotNull('mesa_id')
+    //     ->where('vinculado',1)
+    //     ->first();
+    
+    // }
 
     // api
     public function getCount($mesa_id)
@@ -67,6 +75,8 @@ class DispositivoRepository extends BaseRepository
             ->where('mesa_id',$mesa_id)
             ->get();
     }
+
+    
 
 
 

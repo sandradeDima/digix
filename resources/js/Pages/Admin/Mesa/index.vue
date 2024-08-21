@@ -3,6 +3,8 @@ import AppLayout from "@/Layouts/AppLayout.vue";
 import { Head, Link, router } from '@inertiajs/vue3';
 import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
 import Pagination from "../../GlobalComponents/Pagination.vue";
+
+
     defineProps({
         lista: Array,
         title: String,
@@ -83,7 +85,8 @@ async function action_post_create(){
         await this.mostrar_mensaje('Partida',resp.data.message);
         await  this.delay(3000);
 
-        this.$inertia.push({ name: 'mesa.index' });
+
+        router.get(route('mesa.index'));
         this.mesa_selec=null;
     }else{
         this.mostrar_mensaje('Partida',resp.data.message);
