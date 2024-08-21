@@ -22,7 +22,9 @@ class Partida extends Model
         'ganador_id',
         'mesa_id'
     ];
-
+    public function scopeActive($query){
+        return $query->where('estado','activo');
+    }
     protected $hidden = [
         'created_at',
         'updated_at',

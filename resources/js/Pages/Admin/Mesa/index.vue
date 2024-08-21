@@ -17,6 +17,7 @@ import Pagination from "../../GlobalComponents/Pagination.vue";
         sillas:'mesa.sillas',
         crear_partida:'mesa.crear_partida',
     }
+     var mesa_selec=null;
 
 
    const delete_Registro = async (id)=>{
@@ -31,6 +32,70 @@ import Pagination from "../../GlobalComponents/Pagination.vue";
         });
     }
   }
+
+function  mostrar_mensaje(titulo,texto){
+
+    Swal.fire({
+        title: titulo,
+        text: texto,
+        icon: "info"
+    });
+}
+ function  show_pregunta (mesa){
+        console.log("mesa ", mesa);
+     Swal.fire({
+         title: "¿Está seguro de crear la partida?",
+         text: "",
+         icon: "question",
+         showCancelButton: true,
+         confirmButtonColor: "#3085d6",
+         cancelButtonColor: "#d33",
+         confirmButtonText: "Si"
+     }).then((result) => {
+         if (result.isConfirmed) {
+             this.mesa_selec=mesa;
+             this.action_post_create();
+         }
+     });
+ }
+
+ function validar_respuesta(data){
+         if(data.code===200 && data.status==='success'){
+             return true;
+         }
+         return false;
+
+ }
+function delay(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+async function action_post_create(){
+    let data={
+        mesa_id:this.mesa_selec.id,
+
+    };
+
+    let resp= await axios.post("/admin/create_partida",data,null);
+    console.log("respuesta ",resp);
+
+    if(   this.validar_respuesta(resp.data)){
+
+        await this.mostrar_mensaje('Partida',resp.data.message);
+        await  this.delay(3000);
+
+        this.$inertia.push({ name: 'mesa.index' });
+        this.mesa_selec=null;
+    }else{
+        this.mostrar_mensaje('Partida',resp.data.message);
+    }
+
+}
+const validar_crear_partida=(mesa)=>{
+   if( mesa.count_dispositivos>= mesa.min_jugadores){
+       return true;
+   }
+   return false;
+}
 const showSweetMessage = (estado) => {
     Sweetpage_message.show_message_alert(estado);
 };
@@ -113,14 +178,15 @@ const showSweetMessage = (estado) => {
                                     >
                                         Sillas
                                     </inertia-link>
-                                    <inertia-link
-                                        :href="route(url_page.crear_partida,item.slug)"
+                                    <button
+                                              v-if="validar_crear_partida(item)"
                                         class="btn btn-info btn-sm ms-1"
                                         as="button"
                                         type="button"
+                                        @click="show_pregunta(item)"
                                     >
                                         Crear Partida
-                                    </inertia-link>
+                                    </button>
 
                                 </div>
                             </td>
