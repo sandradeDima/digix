@@ -17,7 +17,7 @@ class UserDispositivo extends Model
         'dispositivo_id',
         'fecha_hr_conectado',
         'fecha_hr_desconectado',
-        'estado',
+        'estado_conectado',
     ];
 
     protected $hidden = [
@@ -42,10 +42,11 @@ class UserDispositivo extends Model
         $date = Carbon::now('America/La_Paz');
         $model= UserDispositivo::find($id);
         $model->fecha_hr_desconectado=$date;
+        $model->estado_conectado= false;
         $model->update();
 
         $device= Dispositivo::find($model->dispositivo_id);
-        $device->estado_dispositivo= 'ocupado';
+        $device->estado_dispositivo= 'disponible';
         $device->update();
         return $model;
     }
@@ -54,12 +55,25 @@ class UserDispositivo extends Model
         $datoUD = self::where('user_id', $userId)
             ->where('dispositivo_id',$dispositivoId)
             ->whereNull('fecha_hr_desconectado')
+            ->where('estado_conectado',true)
             ->first();
         return $datoUD;
+    }
+    public static function getConectedDeviceUser($dispositivoId)
+    {
+        $datoUD = self::where('dispositivo_id',$dispositivoId)
+            ->whereNull('fecha_hr_desconectado')
+            ->where('estado_conectado',true)
+            ->first();
+        $user= User::find($datoUD->user_id);
+        return $user;
     }
 
 
     public function user(){
+        return $this->belongsTo(User::class );
+    }
+    public function usuario(){
         return $this->belongsTo(User::class );
     }
     public function dispositivo(){

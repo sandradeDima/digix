@@ -16,6 +16,7 @@ class Silla extends Model
         'orden',
         'estado_silla',
         'ganador',
+        'es_asignado_rol',
         'estado',
         'dispositivo_id',
         'mesa_id'
