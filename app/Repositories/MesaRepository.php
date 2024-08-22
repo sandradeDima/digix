@@ -29,8 +29,8 @@ class MesaRepository extends BaseRepository
        return  DB::table('mesas')
             ->leftJoin('dispositivos', 'mesas.id', '=', 'dispositivos.mesa_id')
             ->leftJoin('user_dispositivo', 'dispositivos.id', '=', 'user_dispositivo.dispositivo_id')
-            ->select('mesas.id', 'mesas.descripcion','mesas.slug', 'mesas.max_jugadores','mesas.min_apuesta','mesas.estado_mesa' , DB::raw('COUNT(user_dispositivo.id) as total_user_dispositivos'))
-            ->groupBy('mesas.id', 'mesas.descripcion','mesas.slug', 'mesas.max_jugadores','mesas.min_apuesta','mesas.estado_mesa')
+            ->select('mesas.id', 'mesas.descripcion','mesas.slug','mesas.min_jugadores', 'mesas.max_jugadores','mesas.min_apuesta','mesas.estado_mesa' , DB::raw('COUNT(user_dispositivo.id) as total_user_dispositivos'))
+            ->groupBy('mesas.id', 'mesas.descripcion','mesas.slug','mesas.min_jugadores', 'mesas.max_jugadores','mesas.min_apuesta','mesas.estado_mesa')
             ->paginate(10);
 
         /*
@@ -39,6 +39,21 @@ class MesaRepository extends BaseRepository
             ->orderBy('created_at', 'asc')
             ->paginate(10);
        */
+    }
+
+    public function get_mesa_id($mesa_id)
+    {
+
+       return  DB::table('mesas')
+            ->leftJoin('dispositivos', 'mesas.id', '=', 'dispositivos.mesa_id')
+            ->leftJoin('user_dispositivo', 'dispositivos.id', '=', 'user_dispositivo.dispositivo_id')
+            ->select('mesas.id', 'mesas.descripcion','mesas.slug', 'mesas.min_jugadores','mesas.max_jugadores','mesas.min_apuesta','mesas.estado_mesa' , DB::raw('COUNT(user_dispositivo.id) as total_user_dispositivos'))
+            ->where('mesas.id', $mesa_id)
+            ->groupBy('mesas.id', 'mesas.descripcion','mesas.slug','mesas.min_jugadores', 'mesas.max_jugadores','mesas.min_apuesta','mesas.estado_mesa')
+            ->first();
+
+
+
     }
     public function all_sp()
     {

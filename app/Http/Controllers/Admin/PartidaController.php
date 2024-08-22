@@ -58,13 +58,13 @@ class PartidaController extends Controller
 
 
 
-            $mesa= Mesa:: withCount('dispositivos as count_dispositivos')->findOrFail($request->mesa_id);
-
-             if($mesa->count_dispositivos< $mesa->min_jugadores){
+           // $mesa= Mesa:: withCount('dispositivos as count_dispositivos')->findOrFail($request->mesa_id);
+            $mesa=  $this->mesaRepository->get_mesa_id($request->mesa_id);
+             if($mesa->total_user_dispositivos< $mesa->min_jugadores){
                  return response()->json([
                      'status' => 'error',
                      'code'=>200,
-                     'message' => 'La cantidad mínima de jugadores es '.$mesa->min_jugadores,
+                     'message' => 'La cantidad mínima de jugadores conectados es '.$mesa->min_jugadores,
                      'data' => '',
                  ], 200);
              }
@@ -80,7 +80,7 @@ class PartidaController extends Controller
                 $partida->fecha_hora_iniciado= now();
                 $partida->save();
 
-
+                $this->create_jugadores_partida($partida->id,$request->mesa_id);
                 /*
                // $dispositivos=Dispositivo::active()->where('mesa_id','=',$mesa->id)->get();
                 $sillas=Silla::active()->where('mesa_id','=',$mesa->id)->whereNotNull('dispositivo_id')->get();
@@ -112,7 +112,7 @@ class PartidaController extends Controller
                 return response()->json([
                     'status' => 'success',
                     'code'=>200,
-                    'message' => 'Dato recuperado exitosamente!',
+                    'message' => '¡Partida creada exitosamente!',
                     'data' => $partida,
                 ], 200);
             }else{

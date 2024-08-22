@@ -96,7 +96,7 @@ async function action_post_create(){
 
 }
 const validar_crear_partida=(mesa)=>{
-   if( mesa.count_dispositivos>= mesa.min_jugadores){
+   if( mesa.total_user_dispositivos>= mesa.min_jugadores){
        return true;
    }
    return false;
@@ -105,7 +105,7 @@ const showSweetMessage = (estado) => {
     Sweetpage_message.show_message_alert(estado);
 };
 onMounted(() => {
-    console.log('Componente montado y listo');
+    console.log('Componente montado y listo ',  );
 });
 </script>
 <template>
