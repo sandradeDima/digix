@@ -16,6 +16,7 @@ return new class extends Migration
             $table->decimal('cantidad_ficha_jugador',10,2)->default(0);
             $table->string('posicion_jugador_en_silla');
             $table->boolean('es_ganador')->default(false);
+            $table->boolean('is_dealer')->default(false);
             $table->boolean('is_small_blind')->default(false);
             $table->boolean('is_big_blind')->default(false);
             $table->decimal('monto_apuesta',8,2)->default(0);

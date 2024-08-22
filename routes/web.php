@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\CartaController;
 use App\Http\Controllers\Admin\LinkCodeController;
 use App\Http\Controllers\Admin\FichaController;
 use App\Http\Controllers\Admin\SaldoController;
+use App\Http\Controllers\PruebaController;
 
 /*
 |--------------------------------------------------------------------------
@@ -88,3 +89,5 @@ Route::group(
     });    
 }
 );
+
+Route::get('/prueba', [PruebaController::class, 'index'])->name('prueba.index');

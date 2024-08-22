@@ -40,6 +40,14 @@ class JugadoresPartidaRepository extends BaseRepository
         ->where('vinculado',1)
         ->first();
    }
+   public function find_jugador_dealer($partida_id){
+        return $this->model->active()
+        ->where('partida_id',$partida_id)
+        ->where('is_dealer',true)   
+        ->whereNotNull('mesa_id')
+        ->where('vinculado',1)
+        ->first();
+    }
 
 
     // api

@@ -13,6 +13,7 @@ class JugadoresPartida extends Model
         'id',
         'cantidad_ficha_jugador',
         'posicion_jugador_en_silla',
+        'is_dealer',
         'is_small_blind',
         'is_big_blind',
         'monto_apuesta',
@@ -27,7 +28,7 @@ class JugadoresPartida extends Model
     public function scopeActive($query){
         return $query->where('estado','activo');
     }
-    
+
     public function user(){
         return $this->belongsTo(User::class );
     }
