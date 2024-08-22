@@ -139,6 +139,7 @@ onMounted(() => {
                             <th scope="col">Max. Jugadores</th>
                             <th scope="col">Min. Apuesta</th>
                             <th scope="col">Cant. Dispositivos</th>
+                            <th scope="col">Cant. Dispositivos contectados</th>
                             <th scope="col">Estado Mesa</th>
                             <th scope="col">Acción</th>
                         </tr>
@@ -154,6 +155,10 @@ onMounted(() => {
                             <td>
                                 <span class="badge bg-info text-dark fs-5" v-if="item.count_dispositivos>=1">{{item.count_dispositivos}}</span>
                                 <span class="badge  text-dark fs-5" style="background:gray" v-else>{{item.count_dispositivos}}</span>
+                            </td>
+                            <td>
+                                <span class="badge bg-info text-dark fs-5"  >{{item.total_user_dispositivos}}</span>
+
                             </td>
                             <td>
                                 {{item.estado_mesa}}
