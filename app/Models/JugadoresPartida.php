@@ -8,17 +8,19 @@ use Illuminate\Database\Eloquent\Model;
 class JugadoresPartida extends Model
 {
     use HasFactory;
-    protected $table="jugadores_partidas";
+    protected $table="jugadores_partida";
     protected $fillable = [
         'id',
         'cantidad_ficha_jugador',
         'posicion_jugador_en_silla',
         'is_dealer',
+        'es_ganador',
         'is_small_blind',
         'is_big_blind',
         'monto_apuesta',
         'partida_id',
         'user_id',
+        'estado'
     ];
 
     protected $hidden = [

@@ -1,8 +1,12 @@
 <script setup>
+
+import { onMounted } from 'vue'
 import AppLayout from "@/Layouts/AppLayout.vue";
 import { Head, Link, router } from '@inertiajs/vue3';
 import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
 import Pagination from "../../GlobalComponents/Pagination.vue";
+
+
     defineProps({
         lista: Array,
         title: String,
@@ -15,7 +19,10 @@ import Pagination from "../../GlobalComponents/Pagination.vue";
         delete:'mesa.delete',
         dispositivos:'mesa.dispositivos',
         sillas:'mesa.sillas',
+        crear_partida:'mesa.crear_partida',
     }
+     var mesa_selec=null;
+
 
    const delete_Registro = async (id)=>{
     let resp =  await Sweetpage_message.delete_register_confirmation();
@@ -29,10 +36,77 @@ import Pagination from "../../GlobalComponents/Pagination.vue";
         });
     }
   }
+
+function  mostrar_mensaje(titulo,texto){
+
+    Swal.fire({
+        title: titulo,
+        text: texto,
+        icon: "info"
+    });
+}
+ function  show_pregunta (mesa){
+        console.log("mesa ", mesa);
+     Swal.fire({
+         title: "¿Está seguro de crear la partida?",
+         text: "",
+         icon: "question",
+         showCancelButton: true,
+         confirmButtonColor: "#3085d6",
+         cancelButtonColor: "#d33",
+         confirmButtonText: "Si"
+     }).then((result) => {
+         if (result.isConfirmed) {
+             this.mesa_selec=mesa;
+             this.action_post_create();
+         }
+     });
+ }
+
+ function validar_respuesta(data){
+         if(data.code===200 && data.status==='success'){
+             return true;
+         }
+         return false;
+
+ }
+function delay(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+async function action_post_create(){
+    let data={
+        mesa_id:this.mesa_selec.id,
+
+    };
+
+    let resp= await axios.post("/admin/create_partida",data,null);
+    console.log("respuesta ",resp);
+
+    if(   this.validar_respuesta(resp.data)){
+
+        await this.mostrar_mensaje('Partida',resp.data.message);
+        await  this.delay(3000);
+
+
+        router.get(route('mesa.index'));
+        this.mesa_selec=null;
+    }else{
+        this.mostrar_mensaje('Partida',resp.data.message);
+    }
+
+}
+const validar_crear_partida=(mesa)=>{
+   if( mesa.count_dispositivos>= mesa.min_jugadores){
+       return true;
+   }
+   return false;
+}
 const showSweetMessage = (estado) => {
     Sweetpage_message.show_message_alert(estado);
 };
-   
+onMounted(() => {
+    console.log('Componente montado y listo');
+});
 </script>
 <template>
     <AppLayout :title="title">
@@ -65,6 +139,7 @@ const showSweetMessage = (estado) => {
                             <th scope="col">Max. Jugadores</th>
                             <th scope="col">Min. Apuesta</th>
                             <th scope="col">Cant. Dispositivos</th>
+                            <th scope="col">Cant. Dispositivos contectados</th>
                             <th scope="col">Estado Mesa</th>
                             <th scope="col">Acción</th>
                         </tr>
@@ -80,6 +155,10 @@ const showSweetMessage = (estado) => {
                             <td>
                                 <span class="badge bg-info text-dark fs-5" v-if="item.count_dispositivos>=1">{{item.count_dispositivos}}</span>
                                 <span class="badge  text-dark fs-5" style="background:gray" v-else>{{item.count_dispositivos}}</span>
+                            </td>
+                            <td>
+                                <span class="badge bg-info text-dark fs-5"  >{{item.total_user_dispositivos}}</span>
+
                             </td>
                             <td>
                                 {{item.estado_mesa}}
@@ -111,13 +190,22 @@ const showSweetMessage = (estado) => {
                                     >
                                         Sillas
                                     </inertia-link>
+                                    <button
+                                              v-if="validar_crear_partida(item)"
+                                        class="btn btn-info btn-sm ms-1"
+                                        as="button"
+                                        type="button"
+                                        @click="show_pregunta(item)"
+                                    >
+                                        Crear Partida
+                                    </button>
 
                                 </div>
                             </td>
                         </tr>
                         </tbody>
                     </table>
-                    <Pagination class="d-flex justify-content-center my-5" :links="lista.links" /> 
+                    <Pagination class="d-flex justify-content-center my-5" :links="lista.links" />
                 </div>
             </div>
         </div>

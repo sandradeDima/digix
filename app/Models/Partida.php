@@ -13,11 +13,18 @@ class Partida extends Model
     protected $fillable = [
         'id',
         'estado',
-        'descripcion',
-        'sala_id',
-        'monto',
+        'codigo',
+        'monto_total_bote',
+        'fecha_hora_iniciado',
+        'fecha_hora_finalizado',
+        'estado_partida',
+        'tipo_poker',
+        'ganador_id',
+        'mesa_id'
     ];
-
+    public function scopeActive($query){
+        return $query->where('estado','activo');
+    }
     protected $hidden = [
         'created_at',
         'updated_at',

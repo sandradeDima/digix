@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\LinkCodeController;
 use App\Http\Controllers\Admin\FichaController;
 use App\Http\Controllers\Admin\SaldoController;
 use App\Http\Controllers\PruebaController;
+use App\Http\Controllers\Admin\PartidaController;
 
 /*
 |--------------------------------------------------------------------------
@@ -63,7 +64,9 @@ Route::group(
         Route::post('/store-dispositivos-mesa', [MesaController::class, 'estore_dispositivo'])->name('mesa.estore_dispositivo');
         Route::get('/sillas-mesa/{slug}', [MesaController::class, 'mesa_sillas'])->name('mesa.sillas');
 
-        
+        Route::post('/create_partida', [PartidaController::class, 'iniciar_partida'])->name('partida.create');
+
+
         Route::get('/users', [UsuarioController::class, 'index'])->name('user.index');
         Route::post('/delete-user', [UsuarioController::class, 'delete'])->name('user.delete');
         Route::get('/cartas', [CartaController::class, 'index'])->name('carta.index');
@@ -86,8 +89,9 @@ Route::group(
 
 
 
-    });    
+    });
 }
 );
 
 Route::get('/prueba', [PruebaController::class, 'index'])->name('prueba.index');
+

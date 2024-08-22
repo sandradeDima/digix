@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\Mesa;
+use Illuminate\Support\Facades\DB;
 
 class MesaRepository extends BaseRepository
 {
@@ -13,9 +14,31 @@ class MesaRepository extends BaseRepository
 
     public function allp()
     {
-        return $this->model->active()->withCount('dispositivos as count_dispositivos')
+
+        /*
+        return $this->model->active()
+           //->with(['dispositivos.user_dispositivo'])
+        ->withCount(['dispositivos as usuarios_dispositivos_count' => function ($query) {
+            $query->withCount('user_dispositivo');
+        }])
             ->orderBy('created_at', 'asc')
             ->paginate(10);
+
+      */
+
+       return  DB::table('mesas')
+            ->leftJoin('dispositivos', 'mesas.id', '=', 'dispositivos.mesa_id')
+            ->leftJoin('user_dispositivo', 'dispositivos.id', '=', 'user_dispositivo.dispositivo_id')
+            ->select('mesas.id', 'mesas.descripcion','mesas.slug', 'mesas.max_jugadores','mesas.min_apuesta','mesas.estado_mesa' , DB::raw('COUNT(user_dispositivo.id) as total_user_dispositivos'))
+            ->groupBy('mesas.id', 'mesas.descripcion','mesas.slug', 'mesas.max_jugadores','mesas.min_apuesta','mesas.estado_mesa')
+            ->paginate(10);
+
+        /*
+       return $this->model->active()->withCount('dispositivos as count_dispositivos')
+
+            ->orderBy('created_at', 'asc')
+            ->paginate(10);
+       */
     }
     public function all_sp()
     {

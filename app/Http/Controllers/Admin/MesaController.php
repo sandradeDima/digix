@@ -25,11 +25,12 @@ class MesaController extends Controller
         $this->mesaRepository = $mesaRepository;
         $this->dispositivoRepository= $dispositivoRepository;
         $this->sillaRepository= $sillaRepository;
-    
+
     }
     public function index(){
 
-        // return $this->mesaRepository->allp();
+       //  return $this->mesaRepository->allp();
+
         return Inertia::render('Admin/Mesa/index',['lista'=>$this->mesaRepository->allp()]);
     }
     public function create()
@@ -44,12 +45,12 @@ class MesaController extends Controller
         $item->max_jugadores = $request->max_jugadores;
         $item->save();
         return to_route('mesa.index');
-        
+
     }
     public function edit($slug)
     {
         $mesa= $this->mesaRepository->first_slug($slug);
-        
+
         return Inertia::render('Admin/Mesa/editar',['mesa'=>$mesa]);
     }
     public function update(MesaRequest $request)
@@ -97,7 +98,7 @@ class MesaController extends Controller
             $model->vinculado= true;
             $model->update();
         }
-        
+
         return to_route('mesa.index');
     }
     public function mesa_sillas($slug){
@@ -109,6 +110,6 @@ class MesaController extends Controller
             'lista'=>$sillas,
         ]);
     }
-   
+
 
 }

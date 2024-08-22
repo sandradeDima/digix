@@ -14,6 +14,7 @@ class Mesa extends Model
         'estado',
         'descripcion',
         'max_jugadores',
+        'min_jugadores',
         'min_apuesta',
         'estado_mesa',
 
@@ -25,7 +26,7 @@ class Mesa extends Model
         'tiempo_turno',
 
 
-        
+
         // 'dealer',
         // 'small_blind',
         // 'big_blind',
@@ -40,7 +41,7 @@ class Mesa extends Model
         return $query->where('estado','activo');
     }
     public static function boot()
-    { 
+    {
         parent::boot();
         static::saving(function ($model) {
             $model->slug = Str::slug($model->descripcion.'-'.Mesa::max('id')+1, '-');
@@ -61,9 +62,9 @@ class Mesa extends Model
     public function partidas(){
         return $this->hasMany(Partida::class);
     }
-    
+
     public function dispositivos(){
         return $this->HasMany(Dispositivo::class,'mesa_id','id');
     }
-    
+
 }

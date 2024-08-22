@@ -15,12 +15,12 @@ return new class extends Migration
             $table->id();
             $table->string('codigo')->unique(); // M1-P1, M1-P2, M1-P3, M1-P4
             $table->string('fecha_hora_iniciado');
-            $table->string('fecha_hora_finalizado');
+            $table->string('fecha_hora_finalizado')->nullable();
             $table->decimal('monto_total_bote',10,2)->default(0);
             $table->string('estado_partida')->default("en_espera"); //en_espera,en_curso,pausa,finalizado,cancelado
             $table->string('tipo_poker')->default("Texas Hold em");
             $table->string('estado')->default('activo');
-            $table->foreignId('ganador_id')->constrained('users');
+            $table->foreignId('ganador_id')->nullable()->constrained('users');
             $table->unsignedBigInteger('mesa_id');
             $table->foreign('mesa_id')->references('id')->on('mesas')->onDelete('cascade');
             $table->timestamps();
