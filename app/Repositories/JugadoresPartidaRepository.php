@@ -28,8 +28,7 @@ class JugadoresPartidaRepository extends BaseRepository
     public function get_jugadores_partida($partida_id){
          return $this->model->active()
          ->where('partida_id',$partida_id)
-         ->whereNotNull('mesa_id')
-         ->where('vinculado',1)
+         ->orderBy('posicion_jugador_en_silla','asc')
          ->get();
     }
     public function find_jugador_partida($partida_id, $silla_orden){
@@ -44,8 +43,6 @@ class JugadoresPartidaRepository extends BaseRepository
         return $this->model->active()
         ->where('partida_id',$partida_id)
         ->where('is_dealer',true)   
-        ->whereNotNull('mesa_id')
-        ->where('vinculado',1)
         ->first();
     }
 
