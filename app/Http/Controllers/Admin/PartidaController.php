@@ -43,7 +43,95 @@ class PartidaController extends Controller
 
     //
 
-    public function iniciar_partida(Request $request){
+    public function iniciar_partida(Request $request)
+    {
+         $partida=Partida::where('mesa_id','=',$request->mesa_id)
+             ->where(function($query) {
+                 $query->where('estado_partida', '=', 'en_espera');
+             })
+             ->latest()->first();
+          if($partida){
+
+              $partida->estado_partida='en_curso';
+             $partida->save();
+              return response()->json([
+                  'status' => 'success',
+                  'code'=>200,
+                  'message' => '¡Partida actualizada exitosamente!',
+
+              ], 200);
+          }
+
+
+        return response()->json([
+            'status' => 'success',
+            'code'=>200,
+            'message' => '¡No se encontró la partida!',
+
+        ], 200);
+
+
+    }
+
+    public function pausar_partida(Request $request)
+    {
+         $partida=Partida::where('mesa_id','=',$request->mesa_id)
+             ->where(function($query) {
+                 $query->where('estado_partida', '=', 'en_curso');
+             })
+             ->latest()->first();
+          if($partida){
+
+              $partida->estado_partida='en_pausa';
+             $partida->save();
+              return response()->json([
+                  'status' => 'success',
+                  'code'=>200,
+                  'message' => '¡Partida actualizada exitosamente!',
+
+              ], 200);
+          }
+
+
+        return response()->json([
+            'status' => 'success',
+            'code'=>200,
+            'message' => '¡No se encontró la partida!',
+
+        ], 200);
+
+
+    }
+    public function continuar_partida(Request $request)
+    {
+         $partida=Partida::where('mesa_id','=',$request->mesa_id)
+             ->where(function($query) {
+                 $query->where('estado_partida', '=', 'en_pausa');
+             })
+             ->latest()->first();
+          if($partida){
+
+              $partida->estado_partida='en_curso';
+             $partida->save();
+              return response()->json([
+                  'status' => 'success',
+                  'code'=>200,
+                  'message' => '¡Partida actualizada exitosamente!',
+
+              ], 200);
+          }
+
+
+        return response()->json([
+            'status' => 'success',
+            'code'=>200,
+            'message' => '¡No se encontró la partida!',
+
+        ], 200);
+
+
+    }
+    public function crear_partida(Request $request){
 
 
 /*

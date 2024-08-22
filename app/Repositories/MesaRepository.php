@@ -26,13 +26,34 @@ class MesaRepository extends BaseRepository
 
       */
 
+
        return  DB::table('mesas')
+            ->leftJoin('dispositivos', 'mesas.id', '=', 'dispositivos.mesa_id')
+            ->leftJoin('user_dispositivo', 'dispositivos.id', '=', 'user_dispositivo.dispositivo_id')
+          // ->leftJoin('partidas', 'mesas.id', '=', 'partidas.mesa_id')
+            ->select('mesas.id', 'mesas.descripcion','mesas.slug','mesas.min_jugadores', 'mesas.max_jugadores','mesas.min_apuesta','mesas.estado_mesa' ,
+                DB::raw('COUNT(DISTINCT dispositivos.id ) as total_user_dispositivos'),
+                DB::raw('COUNT(DISTINCT user_dispositivo.id ) as total_user_dispositivos_conectados'),
+              DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_espera') as partidas_en_espera"),
+              DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_curso') as partidas_en_curso"),
+              DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_pausa') as partidas_en_pausa")
+
+            )
+            ->groupBy('mesas.id', 'mesas.descripcion','mesas.slug','mesas.min_jugadores', 'mesas.max_jugadores','mesas.min_apuesta','mesas.estado_mesa')
+            ->paginate(10);
+
+
+
+        /*
+      return  DB::table('mesas')
             ->leftJoin('dispositivos', 'mesas.id', '=', 'dispositivos.mesa_id')
             ->leftJoin('user_dispositivo', 'dispositivos.id', '=', 'user_dispositivo.dispositivo_id')
             ->select('mesas.id', 'mesas.descripcion','mesas.slug','mesas.min_jugadores', 'mesas.max_jugadores','mesas.min_apuesta','mesas.estado_mesa' , DB::raw('COUNT(user_dispositivo.id) as total_user_dispositivos'))
             ->groupBy('mesas.id', 'mesas.descripcion','mesas.slug','mesas.min_jugadores', 'mesas.max_jugadores','mesas.min_apuesta','mesas.estado_mesa')
             ->paginate(10);
 
+
+    */
         /*
        return $this->model->active()->withCount('dispositivos as count_dispositivos')
 

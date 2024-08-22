@@ -29,7 +29,7 @@ class MesaController extends Controller
     }
     public function index(){
 
-        //return $this->mesaRepository->allp();
+       // return $this->mesaRepository->allp();
 
         return Inertia::render('Admin/Mesa/index',['lista'=>$this->mesaRepository->allp()]);
     }

@@ -26,6 +26,22 @@ class Partida extends Model
     public function scopeActive($query){
         return $query->where('estado','activo');
     }
+
+    public function scopeEnespera($query){
+        return $query->where('estado_partida','en_espera');
+    }
+    public function scopeEnpausa($query){
+        return $query->where('estado_partida','en_pausa');
+    }
+    public function scopeEnCurso($query){
+        return $query->where('estado_partida','es_curso');
+    }
+    public function scopeFinalizado($query){
+        return $query->where('estado_partida','finalizado');
+    }
+    public function scopeCancelada($query){
+        return $query->where('estado_partida','cancelada');
+    }
     protected $hidden = [
         'created_at',
         'updated_at',
