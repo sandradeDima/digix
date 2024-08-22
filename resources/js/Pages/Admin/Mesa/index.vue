@@ -96,7 +96,7 @@ async function action_post_create(){
 
 }
 const validar_crear_partida=(mesa)=>{
-   if( mesa.total_user_dispositivos>= mesa.min_jugadores){
+   if( mesa.total_user_dispositivos_conectados>= mesa.min_jugadores  && mesa.partidas_en_espera===0 && mesa.partidas_en_curso===0){
        return true;
    }
    return false;
@@ -141,6 +141,7 @@ onMounted(() => {
                             <th scope="col">Cant. Dispositivos</th>
                             <th scope="col">Cant. Dispositivos contectados</th>
                             <th scope="col">Estado Mesa</th>
+                            <th scope="col">Estado Partida</th>
                             <th scope="col">Acción</th>
                         </tr>
                         </thead>
@@ -153,15 +154,20 @@ onMounted(() => {
                             <td>{{item.max_jugadores}}</td>
                             <td>{{item.min_apuesta}}</td>
                             <td>
-                                <span class="badge bg-info text-dark fs-5" v-if="item.count_dispositivos>=1">{{item.count_dispositivos}}</span>
-                                <span class="badge  text-dark fs-5" style="background:gray" v-else>{{item.count_dispositivos}}</span>
+                                <span class="badge bg-info text-dark fs-5" v-if="item.total_user_dispositivos>=1">{{item.total_user_dispositivos}}</span>
+                                <span class="badge  text-dark fs-5" style="background:gray" v-else>{{item.total_user_dispositivos}}</span>
                             </td>
                             <td>
-                                <span class="badge bg-info text-dark fs-5"  >{{item.total_user_dispositivos}}</span>
+                             
+                                <span class="badge bg-info text-dark fs-5" v-if="item.total_user_dispositivos_conectados>=1">{{item.total_user_dispositivos_conectados}}</span>
+                                <span class="badge  text-dark fs-5" style="background:gray" v-else>{{item.total_user_dispositivos_conectados}}</span>
 
                             </td>
                             <td>
                                 {{item.estado_mesa}}
+                            </td>
+                            <td>
+                                <span class="badge  text-dark fs-5" style="background:gray" v-if="item.partidas_en_espera>0">En espera</span>
                             </td>
                             <td>
                                 <div class="btnopciones-crud">
