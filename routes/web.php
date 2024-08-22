@@ -63,7 +63,10 @@ Route::group(
         Route::post('/store-dispositivos-mesa', [MesaController::class, 'estore_dispositivo'])->name('mesa.estore_dispositivo');
         Route::get('/sillas-mesa/{slug}', [MesaController::class, 'mesa_sillas'])->name('mesa.sillas');
 
-        Route::post('/create_partida', [PartidaController::class, 'iniciar_partida'])->name('partida.create');
+        Route::post('/create_partida', [PartidaController::class, 'crear_partida'])->name('partida.create');
+        Route::post('/iniciar_partida', [PartidaController::class, 'iniciar_partida'])->name('partida.iniciar');
+        Route::post('/pausar_partida', [PartidaController::class, 'pausar_partida'])->name('partida.pausar');
+        Route::post('/continuar_partida', [PartidaController::class, 'continuar_partida'])->name('partida.continuar');
 
 
         Route::get('/users', [UsuarioController::class, 'index'])->name('user.index');

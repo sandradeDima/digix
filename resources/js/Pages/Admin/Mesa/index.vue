@@ -62,6 +62,60 @@ function  mostrar_mensaje(titulo,texto){
          }
      });
  }
+ function  show_pregunta_iniciar_partida (mesa){
+
+     Swal.fire({
+         title: "¿Está seguro de iniciar la partida?",
+         text: "",
+         icon: "question",
+         showCancelButton: true,
+         confirmButtonColor: "#3085d6",
+         cancelButtonColor: "#d33",
+         confirmButtonText: "Si"
+     }).then((result) => {
+         if (result.isConfirmed) {
+             this.mesa_selec=mesa;
+             this.action_post_inciar_partida();
+         }
+     });
+ }
+ function  show_pregunta_pausar_partida(mesa){
+
+     Swal.fire({
+         title: "¿Está seguro de pausar la partida?",
+         text: "",
+         icon: "question",
+         showCancelButton: true,
+         confirmButtonColor: "#3085d6",
+         cancelButtonColor: "#d33",
+         confirmButtonText: "Si"
+     }).then((result) => {
+         if (result.isConfirmed) {
+             this.mesa_selec=mesa;
+             this.action_post_pausar_partida();
+         }
+     });
+ }
+
+ function  show_pregunta_continuar_partida(mesa){
+
+     Swal.fire({
+         title: "¿Está seguro de continuar la partida?",
+         text: "",
+         icon: "question",
+         showCancelButton: true,
+         confirmButtonColor: "#3085d6",
+         cancelButtonColor: "#d33",
+         confirmButtonText: "Si"
+     }).then((result) => {
+         if (result.isConfirmed) {
+             this.mesa_selec=mesa;
+             this.action_post_continuar_partida();
+         }
+     });
+ }
+
+
 
  function validar_respuesta(data){
          if(data.code===200 && data.status==='success'){
@@ -95,15 +149,116 @@ async function action_post_create(){
     }
 
 }
+
+async function action_post_inciar_partida(){
+    let data={
+        mesa_id:this.mesa_selec.id,
+
+    };
+
+    let resp= await axios.post("/admin/iniciar_partida",data,null);
+    console.log("respuesta ",resp);
+
+    if(   this.validar_respuesta(resp.data)){
+
+        await this.mostrar_mensaje('Partida',resp.data.message);
+        await  this.delay(3000);
+
+
+        router.get(route('mesa.index'));
+        this.mesa_selec=null;
+    }else{
+        this.mostrar_mensaje('Partida',resp.data.message);
+    }
+
+}
+
+async function action_post_pausar_partida(){
+    let data={
+        mesa_id:this.mesa_selec.id,
+
+    };
+
+    let resp= await axios.post("/admin/pausar_partida",data,null);
+    console.log("respuesta ",resp);
+
+    if(   this.validar_respuesta(resp.data)){
+
+        await this.mostrar_mensaje('Partida',resp.data.message);
+        await  this.delay(3000);
+
+
+        router.get(route('mesa.index'));
+        this.mesa_selec=null;
+    }else{
+        this.mostrar_mensaje('Partida',resp.data.message);
+    }
+
+}
+
+async function action_post_continuar_partida(){
+    let data={
+        mesa_id:this.mesa_selec.id,
+
+    };
+
+    let resp= await axios.post("/admin/continuar_partida",data,null);
+    console.log("respuesta ",resp);
+
+    if(   this.validar_respuesta(resp.data)){
+
+        await this.mostrar_mensaje('Partida',resp.data.message);
+        await  this.delay(3000);
+
+
+        router.get(route('mesa.index'));
+        this.mesa_selec=null;
+    }else{
+        this.mostrar_mensaje('Partida',resp.data.message);
+    }
+
+}
 const validar_crear_partida=(mesa)=>{
    if( mesa.total_user_dispositivos_conectados>= mesa.min_jugadores  && mesa.partidas_en_espera===0 && mesa.partidas_en_curso===0 && mesa.partidas_en_pausa===0 ){
        return true;
    }
    return false;
 }
+const validar_iniciar_partida=(mesa)=>{
+    if( mesa.total_user_dispositivos_conectados>= mesa.min_jugadores  && mesa.partidas_en_espera===1  ){
+        return true;
+    }
+   return false;
+}
+
+const validar_pausar_partida=(mesa)=>{
+    if( mesa.total_user_dispositivos_conectados>= mesa.min_jugadores && mesa.partidas_en_curso===1 ){
+        return true;
+    }
+   return false;
+}
+
+const validar_continuar_partida=(mesa)=>{
+    if( mesa.total_user_dispositivos_conectados>= mesa.min_jugadores && mesa.partidas_en_pausa===1 ){
+        return true;
+    }
+   return false;
+}
 const showSweetMessage = (estado) => {
     Sweetpage_message.show_message_alert(estado);
 };
+
+   function get_estado(item){
+        if(item.partidas_en_espera>0){
+            return "En espera";
+        }
+       if(item.partidas_en_curso>0){
+           return "En curso";
+       }
+       if(item.partidas_en_pausa>0){
+           return "En pausa";
+       }
+   }
 onMounted(() => {
     console.log('Componente montado y listo ',  );
 });
@@ -167,7 +322,7 @@ onMounted(() => {
                                 {{item.estado_mesa}}
                             </td>
                             <td>
-                                <span class="badge  text-dark fs-5" style="background:gray" v-if="item.partidas_en_espera>0">En espera</span>
+                                <span class="badge  text-dark fs-5" style="background:gray" >{{ get_estado(item)}}</span>
                             </td>
                             <td>
                                 <div class="btnopciones-crud">
@@ -204,6 +359,35 @@ onMounted(() => {
                                         @click="show_pregunta(item)"
                                     >
                                         Crear Partida
+                                    </button>
+                                    <button
+                                        v-if="validar_iniciar_partida(item)"
+                                        class="btn btn-info btn-sm ms-1"
+                                        as="button"
+                                        type="button"
+                                        @click="show_pregunta_iniciar_partida(item)"
+                                    >
+                                        Iniciar Partida
+                                    </button>
+
+                                    <button
+                                        v-if="validar_pausar_partida(item)"
+                                        class="btn btn-info btn-sm ms-1"
+                                        as="button"
+                                        type="button"
+                                        @click="show_pregunta_pausar_partida(item)"
+                                    >
+                                        Pausar Partida
+                                    </button>
+
+                                    <button
+                                        v-if="validar_continuar_partida(item)"
+                                        class="btn btn-info btn-sm ms-1"
+                                        as="button"
+                                        type="button"
+                                        @click="show_pregunta_continuar_partida(item)"
+                                    >
+                                        Continuar Partida
                                     </button>
 
                                 </div>
