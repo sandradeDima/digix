@@ -35,7 +35,8 @@ class MesaRepository extends BaseRepository
                 DB::raw('COUNT(DISTINCT dispositivos.id ) as total_user_dispositivos'),
                 DB::raw('COUNT(DISTINCT user_dispositivo.id ) as total_user_dispositivos_conectados'),
               DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_espera') as partidas_en_espera"),
-              DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_curso') as partidas_en_curso")
+              DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_curso') as partidas_en_curso"),
+              DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_pausa') as partidas_en_pausa")
 
             )
             ->groupBy('mesas.id', 'mesas.descripcion','mesas.slug','mesas.min_jugadores', 'mesas.max_jugadores','mesas.min_apuesta','mesas.estado_mesa')

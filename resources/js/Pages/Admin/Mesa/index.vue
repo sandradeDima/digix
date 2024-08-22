@@ -96,7 +96,7 @@ async function action_post_create(){
 
 }
 const validar_crear_partida=(mesa)=>{
-   if( mesa.total_user_dispositivos_conectados>= mesa.min_jugadores  && mesa.partidas_en_espera===0 && mesa.partidas_en_curso===0){
+   if( mesa.total_user_dispositivos_conectados>= mesa.min_jugadores  && mesa.partidas_en_espera===0 && mesa.partidas_en_curso===0 && mesa.partidas_en_pausa===0 ){
        return true;
    }
    return false;
@@ -158,7 +158,7 @@ onMounted(() => {
                                 <span class="badge  text-dark fs-5" style="background:gray" v-else>{{item.total_user_dispositivos}}</span>
                             </td>
                             <td>
-                             
+
                                 <span class="badge bg-info text-dark fs-5" v-if="item.total_user_dispositivos_conectados>=1">{{item.total_user_dispositivos_conectados}}</span>
                                 <span class="badge  text-dark fs-5" style="background:gray" v-else>{{item.total_user_dispositivos_conectados}}</span>
 
