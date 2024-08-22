@@ -13,15 +13,20 @@ use App\Repositories\SillaRepository;
 use App\Models\JugadoresPartida;
 use App\Http\Controllers\Controller;
 use App\Models\UserDispositivo;
+use App\Repositories\JugadoresPartidaRepository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class PartidaController extends Controller
 {
-    private $mesaRepository, $dispositivoRepository,$sillaRepository;
+
+    private $mesaRepository, $dispositivoRepository,$sillaRepository,$jugadoresPartidaRepository;
     public function __construct(MesaRepository $mesaRepository,
                                 DispositivoRepository $dispositivoRepository,
-                                SillaRepository $sillaRepository)
+                                SillaRepository $sillaRepository,
+                                JugadoresPartidaRepository $jugadoresPartidaRepository
+                                )
+
     {
         $this->middleware('auth:sanctum');
         $this->middleware('admin');
@@ -29,11 +34,25 @@ class PartidaController extends Controller
         $this->dispositivoRepository= $dispositivoRepository;
         $this->sillaRepository= $sillaRepository;
 
+        $this->jugadoresPartidaRepository= $jugadoresPartidaRepository;
+
+
     }
 
     //
 
     public function iniciar_partida(Request $request){
+
+
+/*
+        $resp= $this->create_jugadores_partida(30,1);
+         return response()->json([
+             'status' => 'error',
+             'code'=>200,
+             'message' => '',
+             'data' => $resp,
+         ], 200);
+  */
 
         try{
 
@@ -61,7 +80,7 @@ class PartidaController extends Controller
                 $partida->fecha_hora_iniciado= now();
                 $partida->save();
 
-                $this->create_jugadores_partida($partida->id,$mesa->id);
+
                 /*
                // $dispositivos=Dispositivo::active()->where('mesa_id','=',$mesa->id)->get();
                 $sillas=Silla::active()->where('mesa_id','=',$mesa->id)->whereNotNull('dispositivo_id')->get();
@@ -122,14 +141,13 @@ class PartidaController extends Controller
     }
 
     public function create_jugadores_partida($partida_id,$mesa_id){
-       /* $partida_id=null;
-        $mesa_id=1;
-        */
+
+         $m_sillas= $this->sillaRepository->get_sillas_para_ubicar_user_mesa($mesa_id);
 
 
-        $m_sillas= $this->sillaRepository->get_sillas_para_ubicar_user_mesa($mesa_id);
         foreach ($m_sillas as $key=> $item_s) {
             $m_user = UserDispositivo::getConectedDeviceUser($item_s->dispositivo_id);
+
             if($m_user){
                 $item= new JugadoresPartida();
                 $item->cantidad_ficha_jugador = 0;
@@ -144,19 +162,18 @@ class PartidaController extends Controller
 
             }
 
+
         }
 
 
 
     }
-    public function asignar_roles($id_jp,$id_mesa){
-        // get_jugadores_partida
-        $sillas= $this->sillaRepository->get_sillas_para_signar_rol_mesa(1);
-       // return $sillas;
+    public function asignar_roles($partida_id,$mesa_id){
+        $sillas= $this->sillaRepository->get_sillas_para_asignar_rol_mesa($mesa_id);
         foreach ($sillas as $key=> $item_s) {
             if($key==0){
                 //small_blind
-                $item_jp= JugadoresPartida::find($id_jp);
+                $item_jp= $this->jugadoresPartidaRepository->find_jugador_partida($partida_id,$item_s->orden);
                 $item_jp->is_small_blind= true;
                 $item_jp->update();
 
@@ -165,7 +182,7 @@ class PartidaController extends Controller
             }
             if($key==1){
                 //big_blind
-                $item_jp= JugadoresPartida::find($id_jp);
+                $item_jp= $this->jugadoresPartidaRepository->find_jugador_partida($partida_id,$item_s->orden);
                 $item_jp->is_big_blind= true;
                 $item_jp->update();
 
@@ -173,6 +190,13 @@ class PartidaController extends Controller
                 $item_s->update();
                 return $item_s ;
             }
+        }
+    }
+    public function limpiar_roles_asignados($partida_id,$mesa_id){
+        $sillas= $this->sillaRepository->get_sillas_para_asignar_rol_mesa($mesa_id);
+        foreach ($sillas as $key=> $item_s) {
+                $item_s->es_asignado_rol='no';
+                $item_s->update();
         }
 
     }

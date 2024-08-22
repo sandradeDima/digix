@@ -1,4 +1,6 @@
 <script setup>
+
+import { onMounted } from 'vue'
 import AppLayout from "@/Layouts/AppLayout.vue";
 import { Head, Link, router } from '@inertiajs/vue3';
 import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
@@ -102,7 +104,9 @@ const validar_crear_partida=(mesa)=>{
 const showSweetMessage = (estado) => {
     Sweetpage_message.show_message_alert(estado);
 };
-
+onMounted(() => {
+    console.log('Componente montado y listo');
+});
 </script>
 <template>
     <AppLayout :title="title">

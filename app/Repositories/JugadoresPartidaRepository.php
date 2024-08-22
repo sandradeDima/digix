@@ -31,8 +31,16 @@ class JugadoresPartidaRepository extends BaseRepository
          ->whereNotNull('mesa_id')
          ->where('vinculado',1)
          ->get();
-    
-     }
+    }
+    public function find_jugador_partida($partida_id, $silla_orden){
+        return $this->model->active()
+        ->where('partida_id',$partida_id)
+        ->where('posicion_jugador_silla',$silla_orden)
+        ->whereNotNull('mesa_id')
+        ->where('vinculado',1)
+        ->first();
+   }
+
 
     // api
     public function getCount($mesa_id)

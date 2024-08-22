@@ -37,7 +37,7 @@ class SillaRepository extends BaseRepository
         ->orderBy('orden','asc')
         ->get();
     }
-    public function get_sillas_para_signar_rol_mesa($mesa_id){
+    public function get_sillas_para_asignar_rol_mesa($mesa_id){
         return $this->model->active()
         ->where('mesa_id',$mesa_id)
         ->where('es_asignado_rol','no')
