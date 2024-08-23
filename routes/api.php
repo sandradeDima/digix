@@ -44,15 +44,16 @@ Route::group([
         Route::post('/get_user', [UserController::class, 'getUser']);
         Route::post('/ingresar_sala', [UserController::class, 'ingresarSala']);
         Route::post('/iniciar_juego', [UserController::class, 'iniciarJuego']);
-        
+
         //funciones solo para la demostracion
         Route::post('/declarar_ganador_rival', [UserController::class, 'declararGanadorRival']);
         Route::post('/pasar_turno', [UserController::class, 'pasarTurno']);
         Route::post('/igualar_apuesta', [UserController::class, 'igualarApuesta']);
-        
+
         //solo para probar desde la web
         Route::get("/iniciar_partida", [UserController::class, 'comenzarPartida']);
         Route::get("/get_cartas_partida", [UserController::class, 'getCartasPartida']);
+
 
         Route::get('/disparar_evento', function (){
             $partida=\App\Models\Partida::find(1);
@@ -64,13 +65,13 @@ Route::group([
         Route::post('/get_mesa_vinculado', [LinkCodeController::class, 'get_mesa_vinculado'])->name('link_code.get_mesa_vinculado');
         Route::post('/desvincular_dispositivo', [LinkCodeController::class, 'desvincular_dispositivo'])->name('link_code.desvincular_dispositivo');
 
-        
+
         Route::get('/get_saldo', [FichaController::class, 'get_saldo']);
         Route::get('/get_fichas', [FichaController::class, 'get_fichas'])->name('ficha.get_fichas');
         Route::post('/crear_ficha', [FichaController::class, 'create_ficha']);
 
-        
-        
+        Route::post("/get_cartas_partida_jugador", [UserController::class, 'get_cartas_partida_jugador']);
+
     });
 });
 
