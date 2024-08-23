@@ -99,5 +99,5 @@ Route::group(
 }
 );
 
-//Route::get('/prueba', [PruebaController::class, 'index'])->name('prueba.index');
+Route::get('/prueba', [PruebaController::class, 'index'])->name('prueba.index');
 
