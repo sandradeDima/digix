@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\Cartas;
 use App\Models\Dispositivo;
 use App\Models\Mesa;
 use App\Models\Partida;
+use App\Models\PartidaCartas;
 use App\Models\Silla;
+use App\Repositories\CartasRepository;
 use App\Repositories\MesaRepository;
 use App\Repositories\DispositivoRepository;
 use App\Repositories\SillaRepository;
@@ -21,12 +24,13 @@ use Illuminate\Support\Facades\DB;
 class PartidaController extends Controller
 {
 
-    private $mesaRepository, $dispositivoRepository,$sillaRepository,$jugadoresPartidaRepository,$partidaRepository;
+    private $mesaRepository, $dispositivoRepository,$sillaRepository,$jugadoresPartidaRepository,$partidaRepository,$cartasRepository;
     public function __construct(MesaRepository $mesaRepository,
                                 DispositivoRepository $dispositivoRepository,
                                 SillaRepository $sillaRepository,
                                 JugadoresPartidaRepository $jugadoresPartidaRepository,
-                                PartidaRepository $partidaRepository
+                                PartidaRepository $partidaRepository,
+                                CartasRepository $cartasRepository,
                                 )
 
     {
@@ -35,6 +39,7 @@ class PartidaController extends Controller
         $this->mesaRepository = $mesaRepository;
         $this->dispositivoRepository= $dispositivoRepository;
         $this->sillaRepository= $sillaRepository;
+        $this->cartasRepository= $cartasRepository;
 
         $this->jugadoresPartidaRepository= $jugadoresPartidaRepository;
         $this->partidaRepository = $partidaRepository;
@@ -43,8 +48,30 @@ class PartidaController extends Controller
 
     //
 
-    public function iniciar_partida(Request $request)
-    {      DB::beginTransaction();
+    public function test()
+    {
+        /*
+        $excluir = ["valor" => "A", "palo" => "corazones"];
+        $cartas=collect( Cartas::barajar());
+
+        //return $cartas;
+
+        $ultimoItem = $this->cartasRepository->obtenerUltimoItemExcluyendo($cartas, $excluir);
+      //  return $ultimoItem;
+
+        return response()->json([
+             'cartas'=>$cartas,
+             'ultimoItem'=>$ultimoItem
+        ], 200);
+        */
+    }
+ public function iniciar_partida(Request $request)
+    {
+
+
+
+
+        DB::beginTransaction();
         try{
             $partida=Partida::where('mesa_id','=',$request->mesa_id)
                 ->where(function($query) {
@@ -56,6 +83,26 @@ class PartidaController extends Controller
                 $partida->estado_partida='en_curso';
                 $partida->save();
 
+                $jugadores=JugadoresPartida::active()->where('partida_id','=',$partida->id)->get();
+                $cartas_barajadas=Cartas::barajar();
+                $cartas_por_jugador=2;
+                    $index=0;
+                foreach ($jugadores as $jugador ){
+
+                $contador=0;
+                    while ($contador<$cartas_por_jugador ){
+
+                        $partida_carta=new PartidaCartas();
+                        $partida_carta->carta_id=$cartas_barajadas[$index]->id;
+                        $partida_carta->user_id=$jugador->user_id;
+                        $partida_carta->partida_id=$jugador->partida_id;
+                        $partida_carta->save();
+                        $contador++;
+                        $index++;
+                    }
+
+                }
+
 
 
                 DB::commit();
@@ -63,6 +110,7 @@ class PartidaController extends Controller
                     'status' => 'success',
                     'code'=>200,
                     'message' => '¡Partida actualizada exitosamente!',
+                    'cartas'=>$cartas_barajadas
 
                 ], 200);
             }

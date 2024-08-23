@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Models\Cartas;
 use App\Models\Saldo;
+use Illuminate\Support\Collection;
 
 class CartasRepository extends BaseRepository
 {
@@ -19,19 +20,25 @@ class CartasRepository extends BaseRepository
             ->paginate(10);
     }
 
-   public function obtenerUltimoItemExcluyendo($array, $excluir) {
-        // Filtramos el array para excluir el elemento pasado como parámetro
-        $filtrado = array_filter($array, function($item) use ($excluir) {
-            return $item != $excluir;
-        });
 
-        // Si el array filtrado no está vacío, obtenemos el último elemento
-        if (!empty($filtrado)) {
-            return array_pop($filtrado);
-        }
-
-        return null; // En caso de que no haya elementos válidos, retornamos null
+    public function all_sinp()
+    {
+        return $this->model
+            ->orderBy('created_at', 'asc')
+            ->get(10);
     }
+
+   public function obtenerUltimoItemExcluyendo(Collection $collection, array $excluir) {
+       $array = $collection->toArray();
+       $filtrado = array_filter($array, function($item) use ($excluir) {
+           return $item != $excluir;
+       });
+       if (!empty($filtrado)) {
+           return array_pop($filtrado);
+       }
+
+       return null;
+   }
 
 
 }
