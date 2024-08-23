@@ -44,31 +44,51 @@ class PartidaController extends Controller
     //
 
     public function iniciar_partida(Request $request)
-    {
-         $partida=Partida::where('mesa_id','=',$request->mesa_id)
-             ->where(function($query) {
-                 $query->where('estado_partida', '=', 'en_espera');
-             })
-             ->latest()->first();
-          if($partida){
+    {      DB::beginTransaction();
+        try{
+            $partida=Partida::where('mesa_id','=',$request->mesa_id)
+                ->where(function($query) {
+                    $query->where('estado_partida', '=', 'en_espera');
+                })
+                ->latest()->first();
+            if($partida){
 
-            $partida->estado_partida='en_curso';
-            $partida->save();
-              return response()->json([
-                  'status' => 'success',
-                  'code'=>200,
-                  'message' => '¡Partida actualizada exitosamente!',
-
-              ], 200);
-          }
+                $partida->estado_partida='en_curso';
+                $partida->save();
 
 
-        return response()->json([
-            'status' => 'success',
-            'code'=>200,
-            'message' => '¡No se encontró la partida!',
 
-        ], 200);
+                DB::commit();
+                return response()->json([
+                    'status' => 'success',
+                    'code'=>200,
+                    'message' => '¡Partida actualizada exitosamente!',
+
+                ], 200);
+            }
+
+
+            return response()->json([
+                'status' => 'success',
+                'code'=>200,
+                'message' => '¡No se encontró la partida!',
+
+            ], 200);
+
+
+
+
+        }  catch (\Throwable $th){
+                DB::rollBack();
+                return response()->json([
+                    'estatus'=>'error',
+                    'code'=>500,
+                    'error' => 'Ocurrió un error',
+                    'message' => $th->getMessage()
+                ], 500);
+            }
+
+
 
 
     }
@@ -270,7 +290,7 @@ class PartidaController extends Controller
                     $dealerIndex = $partida % $numJugadores;
                     $smallBlindIndex = ($dealerIndex) % $numJugadores;
                     $bigBlindIndex = ($dealerIndex + 1) % $numJugadores;
-                
+
                     $dealer = $jugadores[$dealerIndex];
                     $smallBlind = $jugadores[$smallBlindIndex];
                     $bigBlind = $jugadores[$bigBlindIndex];
@@ -282,7 +302,7 @@ class PartidaController extends Controller
                     $smallBlind->update();
 
                     $bigBlind->is_big_blind= true;
-                    $bigBlind->update();  
+                    $bigBlind->update();
 
                 }else if(count($jugadores) >= 3){
                     $partida = $totalPartidas-1;
@@ -290,7 +310,7 @@ class PartidaController extends Controller
                     $dealerIndex = $partida % $numJugadores;
                     $smallBlindIndex = ($dealerIndex + 1) % $numJugadores;
                     $bigBlindIndex = ($dealerIndex + 2) % $numJugadores;
-                
+
                     $dealer = $jugadores[$dealerIndex];
                     $smallBlind = $jugadores[$smallBlindIndex];
                     $bigBlind = $jugadores[$bigBlindIndex];
@@ -305,7 +325,7 @@ class PartidaController extends Controller
                     $bigBlind->update();
                 }
 
-                    
+
             /*
             for ($partida = 0; $partida < $totalPartidas; $partida++) {
                 if($partida == ($totalPartidas-1)){
@@ -313,7 +333,7 @@ class PartidaController extends Controller
                     $dealerIndex = $partida % $numJugadores;
                     $smallBlindIndex = ($dealerIndex + 1) % $numJugadores;
                     $bigBlindIndex = ($dealerIndex + 2) % $numJugadores;
-                
+
                     $dealer = $jugadores[$dealerIndex];
                     $smallBlind = $jugadores[$smallBlindIndex];
                     $bigBlind = $jugadores[$bigBlindIndex];
@@ -331,7 +351,7 @@ class PartidaController extends Controller
                 */
 
         }
-       
+
     }
     public function limpiar_roles_asignados($partida_id,$mesa_id){
         $sillas= $this->sillaRepository->get_sillas_para_asignar_rol_mesa($mesa_id);
