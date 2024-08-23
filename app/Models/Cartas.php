@@ -35,15 +35,14 @@ class Cartas extends Model
     public static function repartirCartasAJugadores($num_jugadores)
     {
         $cartasBarajadas = self::barajar();
-        $manos = [];
-        // Repartir dos cartas a cada jugador
+        $jugadorManos = [];
         for ($i = 0; $i < $num_jugadores; $i++) {
-            $manos[$i] = $cartasBarajadas->slice($i * 2, 2);
+            $jugadorManos[$i] = $cartasBarajadas->slice($i * 2, 2);
         }
-        // Eliminar las cartas repartidas de la baraja
         $cartasRestantes = $cartasBarajadas->slice($num_jugadores * 2);
+        //$cartas_restantes= $cartasRestantes->toArray();
         return [
-            'manos' => $manos,
+            'jugadorManos' => $jugadorManos,
             'cartasRestantes' => $cartasRestantes
         ];
     }
@@ -55,10 +54,7 @@ class Cartas extends Model
         $carta_turn = $cartas_restantes->slice(3, 1);
         // river
         $carta_river = $cartas_restantes->slice(4, 1);
-
-        // comunitarias unido 
         $comunitarias = $carta_flop->merge($carta_turn)->merge($carta_river);
-
         return [
             'flop' => $carta_flop,
             'turn' => $carta_turn,
