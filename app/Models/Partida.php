@@ -19,6 +19,7 @@ class Partida extends Model
         'fecha_hora_finalizado',
         'estado_partida',
         'tipo_poker',
+        'estado_juego',
         'ganador_id',
         'mesa_id'
     ];
@@ -56,7 +57,7 @@ class Partida extends Model
         return $this->belongsToMany(Cartas::class, 'partida_cartas', 'partida_id', 'carta_id');
     }
 
-    public function sala(){
-        return $this->belongsTo(Sala::class);
+    public function mesa(){
+        return $this->belongsTo(Mesa::class);
     }
 }

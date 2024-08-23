@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Models\Partida;
+
+class PartidaRepository extends BaseRepository
+{
+    public function __construct(Partida $partida)
+    {
+        parent::__construct($partida);
+    }
+
+    public function allp()
+    {
+        return $this->model->active()->with('mesa')
+            ->orderBy('created_at', 'asc')
+            ->paginate(10);
+    }
+
+
+    public function all()
+    {
+        return $this->model->active()
+            ->orderBy('created_at', 'asc')
+            ->get();
+    }
+
+
+    // api
+    public function get_partidas_activo_en_mesa($mesa_id)
+    {
+        return $this->model->active()
+            ->where('mesa_id',$mesa_id)
+            ->where('estado_juego','iniciado')
+            ->count();
+    }
+
+    
+
+
+
+}

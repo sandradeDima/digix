@@ -13,6 +13,7 @@ class JugadoresPartida extends Model
         'id',
         'cantidad_ficha_jugador',
         'posicion_jugador_en_silla',
+        'is_dealer',
         'es_ganador',
         'is_small_blind',
         'is_big_blind',

@@ -14,17 +14,19 @@ use App\Models\JugadoresPartida;
 use App\Http\Controllers\Controller;
 use App\Models\UserDispositivo;
 use App\Repositories\JugadoresPartidaRepository;
+use App\Repositories\PartidaRepository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class PartidaController extends Controller
 {
 
-    private $mesaRepository, $dispositivoRepository,$sillaRepository,$jugadoresPartidaRepository;
+    private $mesaRepository, $dispositivoRepository,$sillaRepository,$jugadoresPartidaRepository,$partidaRepository;
     public function __construct(MesaRepository $mesaRepository,
                                 DispositivoRepository $dispositivoRepository,
                                 SillaRepository $sillaRepository,
-                                JugadoresPartidaRepository $jugadoresPartidaRepository
+                                JugadoresPartidaRepository $jugadoresPartidaRepository,
+                                PartidaRepository $partidaRepository
                                 )
 
     {
@@ -35,7 +37,7 @@ class PartidaController extends Controller
         $this->sillaRepository= $sillaRepository;
 
         $this->jugadoresPartidaRepository= $jugadoresPartidaRepository;
-
+        $this->partidaRepository = $partidaRepository;
 
     }
 
@@ -230,12 +232,10 @@ class PartidaController extends Controller
 
     public function create_jugadores_partida($partida_id,$mesa_id){
 
-         $m_sillas= $this->sillaRepository->get_sillas_para_ubicar_user_mesa($mesa_id);
-
+        $m_sillas= $this->sillaRepository->get_sillas_para_ubicar_user_mesa($mesa_id);
 
         foreach ($m_sillas as $key=> $item_s) {
             $m_user = UserDispositivo::getConectedDeviceUser($item_s->dispositivo_id);
-
             if($m_user){
                 $item= new JugadoresPartida();
                 $item->cantidad_ficha_jugador = 0;
@@ -246,39 +246,86 @@ class PartidaController extends Controller
                 $item->partida_id = $partida_id;
                 $item->user_id = $m_user->id;
                 $item->save();
-
-
             }
-
-
         }
 
-
+       $this->asignar_roles($partida_id,$mesa_id);
 
     }
     public function asignar_roles($partida_id,$mesa_id){
-        $sillas= $this->sillaRepository->get_sillas_para_asignar_rol_mesa($mesa_id);
-        foreach ($sillas as $key=> $item_s) {
-            if($key==0){
-                //small_blind
-                $item_jp= $this->jugadoresPartidaRepository->find_jugador_partida($partida_id,$item_s->orden);
-                $item_jp->is_small_blind= true;
-                $item_jp->update();
 
-                $item_s->es_asignado_rol='si';
-                $item_s->update();
-            }
-            if($key==1){
-                //big_blind
-                $item_jp= $this->jugadoresPartidaRepository->find_jugador_partida($partida_id,$item_s->orden);
-                $item_jp->is_big_blind= true;
-                $item_jp->update();
+        $jugadores = $this->jugadoresPartidaRepository->get_jugadores_partida($partida_id);
+        $totalPartidas= $this->partidaRepository->get_partidas_activo_en_mesa($mesa_id);
 
-                $item_s->es_asignado_rol='si';
-                $item_s->update();
-                return $item_s ;
+        if($totalPartidas>=1 && !empty($jugadores)){
+                if(count($jugadores)==2){
+                    $partida = $totalPartidas-1;
+                    $numJugadores = count($jugadores);
+                    $dealerIndex = $partida % $numJugadores;
+                    $smallBlindIndex = ($dealerIndex) % $numJugadores;
+                    $bigBlindIndex = ($dealerIndex + 1) % $numJugadores;
+                
+                    $dealer = $jugadores[$dealerIndex];
+                    $smallBlind = $jugadores[$smallBlindIndex];
+                    $bigBlind = $jugadores[$bigBlindIndex];
+
+                    $dealer->is_dealer=true;
+                    $dealer->update();
+
+                    $smallBlind->is_small_blind=true;
+                    $smallBlind->update();
+
+                    $bigBlind->is_big_blind= true;
+                    $bigBlind->update();  
+
+                }else if(count($jugadores) >= 3){
+                    $partida = $totalPartidas-1;
+                    $numJugadores = count($jugadores);
+                    $dealerIndex = $partida % $numJugadores;
+                    $smallBlindIndex = ($dealerIndex + 1) % $numJugadores;
+                    $bigBlindIndex = ($dealerIndex + 2) % $numJugadores;
+                
+                    $dealer = $jugadores[$dealerIndex];
+                    $smallBlind = $jugadores[$smallBlindIndex];
+                    $bigBlind = $jugadores[$bigBlindIndex];
+
+                    $dealer->is_dealer=true;
+                    $dealer->update();
+
+                    $smallBlind->is_small_blind=true;
+                    $smallBlind->update();
+
+                    $bigBlind->is_big_blind= true;
+                    $bigBlind->update();
+                }
+
+                    
+            /*
+            for ($partida = 0; $partida < $totalPartidas; $partida++) {
+                if($partida == ($totalPartidas-1)){
+                    $numJugadores = count($jugadores);
+                    $dealerIndex = $partida % $numJugadores;
+                    $smallBlindIndex = ($dealerIndex + 1) % $numJugadores;
+                    $bigBlindIndex = ($dealerIndex + 2) % $numJugadores;
+                
+                    $dealer = $jugadores[$dealerIndex];
+                    $smallBlind = $jugadores[$smallBlindIndex];
+                    $bigBlind = $jugadores[$bigBlindIndex];
+
+                    $dealer->is_dealer=true;
+                    $dealer->update();
+
+                    $smallBlind->is_small_blind=true;
+                    $smallBlind->update();
+
+                    $bigBlind->is_big_blind= true;
+                    $bigBlind->update();
+                }
             }
+                */
+
         }
+       
     }
     public function limpiar_roles_asignados($partida_id,$mesa_id){
         $sillas= $this->sillaRepository->get_sillas_para_asignar_rol_mesa($mesa_id);
