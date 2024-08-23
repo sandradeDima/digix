@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\ApiClient;
 
 use App\Http\Controllers\Controller;
+use App\Models\PartidaCartas;
 use Illuminate\Http\Request;
 use App\Events\IgualarApuestaJugador;
 use App\Events\PartidaStart;
@@ -31,6 +32,12 @@ class UserController extends Controller
     public function getMesas(Request $request){
        $salas = Mesa::all();
         return response()->json(['salas' => $salas]);
+    }
+
+    public function get_cartas_partida_jugador(Request $request){
+
+        $partidas_cartas=PartidaCartas::with('carta')->where('user_id','=',$request->user_id)->get();
+        return response()->json(['cartas' => $partidas_cartas]);
     }
 
     public function getSala(Request $request){

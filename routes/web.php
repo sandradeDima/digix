@@ -69,8 +69,10 @@ Route::group(
         Route::post('/iniciar_partida', [PartidaController::class, 'iniciar_partida'])->name('partida.iniciar');
         Route::post('/pausar_partida', [PartidaController::class, 'pausar_partida'])->name('partida.pausar');
         Route::post('/continuar_partida', [PartidaController::class, 'continuar_partida'])->name('partida.continuar');
-       
-        
+
+     //   Route::get('/test', [PartidaController::class, 'test'])->name('partida.test');
+
+
 
 
         Route::get('/users', [UsuarioController::class, 'index'])->name('user.index');
@@ -99,5 +101,5 @@ Route::group(
 }
 );
 
-Route::get('/prueba', [PruebaController::class, 'index'])->name('prueba.index');
+//Route::get('/prueba', [PruebaController::class, 'index'])->name('prueba.index');
 

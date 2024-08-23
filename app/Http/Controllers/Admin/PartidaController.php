@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\Cartas;
 use App\Models\Dispositivo;
 use App\Models\Mesa;
 use App\Models\Partida;
+use App\Models\PartidaCartas;
 use App\Models\Silla;
+use App\Repositories\CartasRepository;
 use App\Repositories\MesaRepository;
 use App\Repositories\DispositivoRepository;
 use App\Repositories\SillaRepository;
@@ -21,12 +24,13 @@ use Illuminate\Support\Facades\DB;
 class PartidaController extends Controller
 {
 
-    private $mesaRepository, $dispositivoRepository,$sillaRepository,$jugadoresPartidaRepository,$partidaRepository;
+    private $mesaRepository, $dispositivoRepository,$sillaRepository,$jugadoresPartidaRepository,$partidaRepository,$cartasRepository;
     public function __construct(MesaRepository $mesaRepository,
                                 DispositivoRepository $dispositivoRepository,
                                 SillaRepository $sillaRepository,
                                 JugadoresPartidaRepository $jugadoresPartidaRepository,
-                                PartidaRepository $partidaRepository
+                                PartidaRepository $partidaRepository,
+                                CartasRepository $cartasRepository,
                                 )
 
     {
@@ -35,6 +39,7 @@ class PartidaController extends Controller
         $this->mesaRepository = $mesaRepository;
         $this->dispositivoRepository= $dispositivoRepository;
         $this->sillaRepository= $sillaRepository;
+        $this->cartasRepository= $cartasRepository;
 
         $this->jugadoresPartidaRepository= $jugadoresPartidaRepository;
         $this->partidaRepository = $partidaRepository;
@@ -43,32 +48,95 @@ class PartidaController extends Controller
 
     //
 
-    public function iniciar_partida(Request $request)
+    public function test()
     {
-         $partida=Partida::where('mesa_id','=',$request->mesa_id)
-             ->where(function($query) {
-                 $query->where('estado_partida', '=', 'en_espera');
-             })
-             ->latest()->first();
-          if($partida){
+        /*
+        $excluir = ["valor" => "A", "palo" => "corazones"];
+        $cartas=collect( Cartas::barajar());
 
-            $partida->estado_partida='en_curso';
-            $partida->save();
-              return response()->json([
-                  'status' => 'success',
-                  'code'=>200,
-                  'message' => '¡Partida actualizada exitosamente!',
+        //return $cartas;
 
-              ], 200);
-          }
-
+        $ultimoItem = $this->cartasRepository->obtenerUltimoItemExcluyendo($cartas, $excluir);
+      //  return $ultimoItem;
 
         return response()->json([
-            'status' => 'success',
-            'code'=>200,
-            'message' => '¡No se encontró la partida!',
-
+             'cartas'=>$cartas,
+             'ultimoItem'=>$ultimoItem
         ], 200);
+        */
+    }
+ public function iniciar_partida(Request $request)
+    {
+
+
+
+
+        DB::beginTransaction();
+        try{
+            $partida=Partida::where('mesa_id','=',$request->mesa_id)
+                ->where(function($query) {
+                    $query->where('estado_partida', '=', 'en_espera');
+                })
+                ->latest()->first();
+            if($partida){
+
+                $partida->estado_partida='en_curso';
+                $partida->save();
+
+                $jugadores=JugadoresPartida::active()->where('partida_id','=',$partida->id)->get();
+                $cartas_barajadas=Cartas::barajar();
+                $cartas_por_jugador=2;
+                    $index=0;
+                foreach ($jugadores as $jugador ){
+
+                $contador=0;
+                    while ($contador<$cartas_por_jugador ){
+
+                        $partida_carta=new PartidaCartas();
+                        $partida_carta->carta_id=$cartas_barajadas[$index]->id;
+                        $partida_carta->user_id=$jugador->user_id;
+                        $partida_carta->partida_id=$jugador->partida_id;
+                        $partida_carta->save();
+                        $contador++;
+                        $index++;
+                    }
+
+                }
+
+
+
+                DB::commit();
+                return response()->json([
+                    'status' => 'success',
+                    'code'=>200,
+                    'message' => '¡Partida actualizada exitosamente!',
+                    'cartas'=>$cartas_barajadas
+
+                ], 200);
+            }
+
+
+            return response()->json([
+                'status' => 'success',
+                'code'=>200,
+                'message' => '¡No se encontró la partida!',
+
+            ], 200);
+
+
+
+
+        }  catch (\Throwable $th){
+                DB::rollBack();
+                return response()->json([
+                    'estatus'=>'error',
+                    'code'=>500,
+                    'error' => 'Ocurrió un error',
+                    'message' => $th->getMessage()
+                ], 500);
+            }
+
+
 
 
     }
@@ -270,7 +338,7 @@ class PartidaController extends Controller
                     $dealerIndex = $partida % $numJugadores;
                     $smallBlindIndex = ($dealerIndex) % $numJugadores;
                     $bigBlindIndex = ($dealerIndex + 1) % $numJugadores;
-                
+
                     $dealer = $jugadores[$dealerIndex];
                     $smallBlind = $jugadores[$smallBlindIndex];
                     $bigBlind = $jugadores[$bigBlindIndex];
@@ -282,7 +350,7 @@ class PartidaController extends Controller
                     $smallBlind->update();
 
                     $bigBlind->is_big_blind= true;
-                    $bigBlind->update();  
+                    $bigBlind->update();
 
                 }else if(count($jugadores) >= 3){
                     $partida = $totalPartidas-1;
@@ -290,7 +358,7 @@ class PartidaController extends Controller
                     $dealerIndex = $partida % $numJugadores;
                     $smallBlindIndex = ($dealerIndex + 1) % $numJugadores;
                     $bigBlindIndex = ($dealerIndex + 2) % $numJugadores;
-                
+
                     $dealer = $jugadores[$dealerIndex];
                     $smallBlind = $jugadores[$smallBlindIndex];
                     $bigBlind = $jugadores[$bigBlindIndex];
@@ -305,7 +373,7 @@ class PartidaController extends Controller
                     $bigBlind->update();
                 }
 
-                    
+
             /*
             for ($partida = 0; $partida < $totalPartidas; $partida++) {
                 if($partida == ($totalPartidas-1)){
@@ -313,7 +381,7 @@ class PartidaController extends Controller
                     $dealerIndex = $partida % $numJugadores;
                     $smallBlindIndex = ($dealerIndex + 1) % $numJugadores;
                     $bigBlindIndex = ($dealerIndex + 2) % $numJugadores;
-                
+
                     $dealer = $jugadores[$dealerIndex];
                     $smallBlind = $jugadores[$smallBlindIndex];
                     $bigBlind = $jugadores[$bigBlindIndex];
@@ -331,7 +399,7 @@ class PartidaController extends Controller
                 */
 
         }
-       
+
     }
     public function limpiar_roles_asignados($partida_id,$mesa_id){
         $sillas= $this->sillaRepository->get_sillas_para_asignar_rol_mesa($mesa_id);

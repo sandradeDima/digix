@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('partida_id')->constrained('partidas');
             $table->foreignId('carta_id')->constrained('cartas');
+            $table->foreignId('user_id')->constrained('users');
             $table->timestamps();
         });
     }
