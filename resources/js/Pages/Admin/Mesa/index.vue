@@ -139,7 +139,7 @@ async function action_post_create(){
     if(   this.validar_respuesta(resp.data)){
 
         await this.mostrar_mensaje('Partida',resp.data.message);
-        await  this.delay(3000);
+        await  this.delay(2000);
 
 
         router.get(route('mesa.index'));
@@ -162,7 +162,7 @@ async function action_post_inciar_partida(){
     if(   this.validar_respuesta(resp.data)){
 
         await this.mostrar_mensaje('Partida',resp.data.message);
-        await  this.delay(3000);
+        await  this.delay(2000);
 
 
         router.get(route('mesa.index'));
@@ -185,7 +185,7 @@ async function action_post_pausar_partida(){
     if(   this.validar_respuesta(resp.data)){
 
         await this.mostrar_mensaje('Partida',resp.data.message);
-        await  this.delay(3000);
+        await  this.delay(2000);
 
 
         router.get(route('mesa.index'));
@@ -208,7 +208,7 @@ async function action_post_continuar_partida(){
     if(   this.validar_respuesta(resp.data)){
 
         await this.mostrar_mensaje('Partida',resp.data.message);
-        await  this.delay(3000);
+        await  this.delay(2000);
 
 
         router.get(route('mesa.index'));
