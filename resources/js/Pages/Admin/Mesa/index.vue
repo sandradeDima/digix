@@ -20,6 +20,7 @@ import Pagination from "../../GlobalComponents/Pagination.vue";
         dispositivos:'mesa.dispositivos',
         sillas:'mesa.sillas',
         crear_partida:'mesa.crear_partida',
+        finalizar_grupo:'mesa.finalizar_grupo'
     }
      var mesa_selec=null;
 
@@ -36,6 +37,20 @@ import Pagination from "../../GlobalComponents/Pagination.vue";
         });
     }
   }
+  const finalizar_grupo = async (id)=>{
+    let title_sw= 'Estas seguro que quieres finalizar grupos jugados'
+    let resp =  await Sweetpage_message.accion_con_confirmation(title_sw);
+    if(resp){
+        router.post(route(url_page.finalizar_grupo), {
+            id: id,
+        }, {
+            preserveState: false,
+            onSuccess: () => showSweetMessage(true),
+            onError: () => showSweetMessage(false),
+        });
+    }
+  }
+
 
 function  mostrar_mensaje(titulo,texto){
 
@@ -289,12 +304,12 @@ onMounted(() => {
                         <thead>
                         <tr>
                             <th scope="col">#</th>
-                            <th scope="col">Código</th>
+                            <!-- <th scope="col">Código</th> -->
                             <th scope="col">Descripción</th>
                             <th scope="col">Max. Jugadores</th>
                             <th scope="col">Min. Apuesta</th>
-                            <th scope="col">Cant. Dispositivos</th>
-                            <th scope="col">Cant. Dispositivos contectados</th>
+                            <th scope="col">Cant. Disp.</th>
+                            <th scope="col">Cant. Disp. contectado</th>
                             <th scope="col">Estado Mesa</th>
                             <th scope="col">Estado Partida</th>
                             <th scope="col">Acción</th>
@@ -304,7 +319,7 @@ onMounted(() => {
 
                         <tr v-for="(item, index) in lista.data" :key="index">
                             <td>{{index+1}}</td>
-                            <td>{{item.codigo}}</td>
+                            <!-- <td>{{item.codigo}}</td> -->
                             <td>{{item.descripcion}}</td>
                             <td>{{item.max_jugadores}}</td>
                             <td>{{item.min_apuesta}}</td>
@@ -319,7 +334,7 @@ onMounted(() => {
 
                             </td>
                             <td>
-                                {{item.estado_mesa}}
+                               <strong class="fw-bold"> {{item.estado_mesa}}</strong>
                             </td>
                             <td>
                                 <span class="badge  text-dark fs-5" style="background:gray" >{{ get_estado(item)}}</span>
@@ -388,6 +403,15 @@ onMounted(() => {
                                         @click="show_pregunta_continuar_partida(item)"
                                     >
                                         Continuar Partida
+                                    </button>
+                                    <button
+                                        
+                                        class="btn btn-info btn-sm ms-1"
+                                        as="button"
+                                        type="button"
+                                        @click="finalizar_grupo(item.id)"
+                                    >
+                                        Finalizar grupos
                                     </button>
 
                                 </div>
