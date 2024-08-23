@@ -13,18 +13,20 @@ use App\Models\Dispositivo;
 use App\Models\User;
 use App\Http\Requests\MesaRequest;
 use App\Models\UserDispositivo;
+use App\Repositories\PartidaRepository;
 use Illuminate\Support\Str;
 
 class MesaController extends Controller
 {
-    private $mesaRepository, $dispositivoRepository,$sillaRepository;
-    public function __construct(MesaRepository $mesaRepository, DispositivoRepository $dispositivoRepository, SillaRepository $sillaRepository)
+    private $mesaRepository, $dispositivoRepository,$sillaRepository,$partidaRepository;
+    public function __construct(MesaRepository $mesaRepository, DispositivoRepository $dispositivoRepository, SillaRepository $sillaRepository,PartidaRepository $partidaRepository)
     {
         // $this->middleware('auth:sanctum');
         // $this->middleware('admin');
         $this->mesaRepository = $mesaRepository;
         $this->dispositivoRepository= $dispositivoRepository;
         $this->sillaRepository= $sillaRepository;
+        $this->partidaRepository= $partidaRepository;
 
     }
     public function index(){
@@ -109,6 +111,15 @@ class MesaController extends Controller
             'mesa'=>$mesa,
             'lista'=>$sillas,
         ]);
+    }
+    public function finalizar_grupo(Request $request){
+        $partidas = $this->partidaRepository->get_partidas_finalizado_grupo_iniciado_mesa($request->id);
+        foreach ($partidas as $key => $value) {
+            $value->estado_juego= 'finalizado';
+            $value->update();
+        }
+        return to_route('mesa.index');
+        
     }
 
 

@@ -52,8 +52,8 @@ class PartidaController extends Controller
              ->latest()->first();
           if($partida){
 
-              $partida->estado_partida='en_curso';
-             $partida->save();
+            $partida->estado_partida='en_curso';
+            $partida->save();
               return response()->json([
                   'status' => 'success',
                   'code'=>200,
@@ -171,6 +171,12 @@ class PartidaController extends Controller
                 $partida->save();
 
                 $this->create_jugadores_partida($partida->id,$request->mesa_id);
+
+                //actualizar mesa
+                $m_mesa=  $this->mesaRepository->first_key($request->mesa_id);
+                $m_mesa->estado_mesa= 'ocupado';
+                $m_mesa->update();
+
                 /*
                // $dispositivos=Dispositivo::active()->where('mesa_id','=',$mesa->id)->get();
                 $sillas=Silla::active()->where('mesa_id','=',$mesa->id)->whereNotNull('dispositivo_id')->get();

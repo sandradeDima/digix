@@ -27,13 +27,20 @@ class PartidaRepository extends BaseRepository
     }
 
 
-    // api
     public function get_partidas_activo_en_mesa($mesa_id)
     {
         return $this->model->active()
             ->where('mesa_id',$mesa_id)
             ->where('estado_juego','iniciado')
             ->count();
+    }
+
+    public function get_partidas_finalizado_grupo_iniciado_mesa($mesa_id){
+        return $this->model->active()
+            ->where('mesa_id',$mesa_id)
+            ->where('estado_partida','finalizado')
+            ->where('estado_juego','iniciado')
+            ->get();
     }
 
     
