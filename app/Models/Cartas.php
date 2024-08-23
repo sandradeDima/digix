@@ -24,10 +24,13 @@ class Cartas extends Model
      public function obtener_valor(){}
      public function obtener_palo(){}
 
-
+    //  public function scopeActive($query){
+    //     return $query->where('estado','activo');
+    // }
        // Método para barajar el mazo
-    public function barajar() {
-        shuffle($this->cartas);
+    public static function barajar() {
+        $cartas= Cartas::all();
+       return  $cartas->shuffle();
     }
     
     // Método para repartir una carta
