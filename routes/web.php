@@ -70,7 +70,7 @@ Route::group(
         Route::post('/pausar_partida', [PartidaController::class, 'pausar_partida'])->name('partida.pausar');
         Route::post('/continuar_partida', [PartidaController::class, 'continuar_partida'])->name('partida.continuar');
 
-     //   Route::get('/test', [PartidaController::class, 'test'])->name('partida.test');
+         Route::get('/test', [PartidaController::class, 'test'])->name('partida.test');
 
 
 

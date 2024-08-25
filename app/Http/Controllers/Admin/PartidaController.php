@@ -7,6 +7,7 @@ use App\Models\Dispositivo;
 use App\Models\Mesa;
 use App\Models\Partida;
 use App\Models\PartidaCartas;
+use App\Models\Ronda;
 use App\Models\Silla;
 use App\Repositories\CartasRepository;
 use App\Repositories\MesaRepository;
@@ -50,20 +51,71 @@ class PartidaController extends Controller
 
     public function test()
     {
-        /*
-        $excluir = ["valor" => "A", "palo" => "corazones"];
-        $cartas=collect( Cartas::barajar());
+        $cartas_preflop=  array();
+        $cartas_barajadas=Cartas::barajar();
+        $contador=0;
+        while ($contador<4 ){
 
-        //return $cartas;
+            array_push( $cartas_preflop,$cartas_barajadas[$contador] );
+            $contador++;
+        }
+        $cartas_usadas= array();
+        $cartas_usadas=$this->actualizar_cartas_usadas($cartas_usadas,$cartas_preflop);
+        $flop=$this->get_next_cartas( $cartas_barajadas, $cartas_usadas,3);
+        $cartas_usadas=$this->actualizar_cartas_usadas($cartas_usadas,$flop);
+        $turn=$this->get_next_cartas( $cartas_barajadas, $cartas_usadas,1);
+        $cartas_usadas=$this->actualizar_cartas_usadas($cartas_usadas,$turn);
+        $river=$this->get_next_cartas( $cartas_barajadas, $cartas_usadas,1);
+        $cartas_usadas=$this->actualizar_cartas_usadas($cartas_usadas,$river);
 
-        $ultimoItem = $this->cartasRepository->obtenerUltimoItemExcluyendo($cartas, $excluir);
-      //  return $ultimoItem;
+        $cartas_comunitarias=array_merge_recursive($flop,$turn,$river);
 
         return response()->json([
-             'cartas'=>$cartas,
-             'ultimoItem'=>$ultimoItem
+            'cartas_preflop' => $cartas_preflop,
+            'flop' => $flop,
+            'turn' => $turn,
+            'river' => $river,
+            'cartas_usadas'=>$cartas_usadas,
+            'cartas'=>$cartas_barajadas,
+            'cartas_comunitarias'=>$cartas_comunitarias
+
         ], 200);
-        */
+
+    }
+    public function crear_rondas( $partida_id,$name_ronda,$nro_ronda,$cartas_comunitarias){
+
+
+
+
+            $ronda=new Ronda();
+            $ronda->nombre=$name_ronda;
+            $ronda->nro_ronda=$nro_ronda;
+            $ronda->cartas_comunitarias=json_encode($cartas_comunitarias);
+            $ronda->partida_id=$partida_id;
+            $ronda->save();
+
+
+
+    }
+
+    public function actualizar_cartas_usadas($cartas_ini_usuadas,$cartas){
+        $aux=$cartas_ini_usuadas;
+            foreach($cartas as $carta){
+                array_push($aux,$carta);
+            }
+           return $aux;
+    }
+    public  function get_next_cartas($cartas_iniciales, $cartas_usadas, $nro_cartas){
+        $cartas=array();
+
+        $cartas_usadas_aux=$cartas_usadas;
+         for($i=0; $i< ($nro_cartas); $i++){
+             $ultima_carta= $this->cartasRepository->obtenerUltimoItemExcluyendo2($cartas_iniciales, $cartas_usadas_aux);
+             array_push($cartas,$ultima_carta);
+             array_push($cartas_usadas_aux,$ultima_carta);
+         }
+         return $cartas;
+
     }
  public function iniciar_partida(Request $request)
     {
@@ -87,6 +139,8 @@ class PartidaController extends Controller
                 $cartas_barajadas=Cartas::barajar();
                 $cartas_por_jugador=2;
                     $index=0;
+
+                    $cartas_preflop=[];
                 foreach ($jugadores as $jugador ){
 
                 $contador=0;
@@ -99,9 +153,36 @@ class PartidaController extends Controller
                         $partida_carta->save();
                         $contador++;
                         $index++;
+                        array_push( $cartas_preflop,$cartas_barajadas[$index] );
                     }
 
                 }
+                /*
+                $cartas_usadas= array();
+                $cartas_usadas=$this->actualizar_cartas_usadas($cartas_usadas,$cartas_preflop);
+                $flop=$this->get_next_cartas(  3);
+                $cartas_ronda=array();
+                $cartas_ronda=array_push( $cartas_ronda,$cartas_ronda );
+                */
+
+                $cartas_usadas= array();
+                $cartas_usadas=$this->actualizar_cartas_usadas($cartas_usadas,$cartas_preflop);
+                $this->crear_rondas($partida->id, 'preflop',1,$cartas_preflop );
+
+                $flop=$this->get_next_cartas( $cartas_barajadas, $cartas_usadas,3);
+                $cartas_usadas=$this->actualizar_cartas_usadas($cartas_usadas,$flop);
+                $this->crear_rondas($partida->id, 'flop',2,$flop );
+
+                $turn=$this->get_next_cartas( $cartas_barajadas, $cartas_usadas,1);
+                $this->crear_rondas($partida->id, 'turn',3,$turn );
+                $cartas_usadas=$this->actualizar_cartas_usadas($cartas_usadas,$turn);
+
+                $river=$this->get_next_cartas( $cartas_barajadas, $cartas_usadas,1);
+                $cartas_usadas=$this->actualizar_cartas_usadas($cartas_usadas,$river);
+                $this->crear_rondas($partida->id, 'river',4,$river );
+
+
+
 
 
 
