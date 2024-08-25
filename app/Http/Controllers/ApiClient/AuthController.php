@@ -20,10 +20,6 @@ class AuthController extends Controller
     }
     public function login(Request $request)
     {
-        // $device= UserDispositivo::find(2);
-        // $device= $device->dispositivo();
-        // return $device;
-
         $user=User::where('username','=',$request->usuario)->first();
         $codDevice=null;
         if($request->codigo_dispositivo){
@@ -51,10 +47,11 @@ class AuthController extends Controller
                 UserDispositivo::conectedUserDispositivo($user->id,$device->id);
                 Silla::ocuparSilla($device->id);
             }
+            $user_informacion= User::where('id',$user->id)->with('saldo','fichas')->first();
            
-
             return response()->json([
-                'user'=>$user,
+                'status'=>'success',
+                'data'=>$user_informacion,
                 'token'=>$token,
                 'message'=>'Inicio de sesión exitoso- Bienvenido de nuevo, ' . $user->name . '!',
             ], 200);

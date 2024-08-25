@@ -61,7 +61,7 @@ Route::group([
             return "Iniciando Canales de Partidas";
         });
 
-        Route::post('/verify_code', [LinkCodeController::class, 'verify'])->name('link_code.verify');
+ 
         Route::post('/get_mesa_vinculado', [LinkCodeController::class, 'get_mesa_vinculado'])->name('link_code.get_mesa_vinculado');
         Route::post('/desvincular_dispositivo', [LinkCodeController::class, 'desvincular_dispositivo'])->name('link_code.desvincular_dispositivo');
 
@@ -74,6 +74,8 @@ Route::group([
 
     });
 });
+
+Route::post('/vincular_dispositivo', [LinkCodeController::class, 'verify'])->name('link_code.verify');
 
 
 // Route::post('/get_ganador', [JugadasController::class, 'get_ganador']);

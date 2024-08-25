@@ -31,6 +31,12 @@ class JugadoresPartidaRepository extends BaseRepository
          ->orderBy('posicion_jugador_en_silla','asc')
          ->get();
     }
+    public function count_jugadores_partida($partida_id){
+        return $this->model->active()
+        ->where('partida_id',$partida_id)
+        ->orderBy('posicion_jugador_en_silla','asc')
+        ->count();
+   }
     public function find_jugador_partida($partida_id, $silla_orden){
         return $this->model->active()
         ->where('partida_id',$partida_id)
