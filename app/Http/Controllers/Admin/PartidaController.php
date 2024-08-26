@@ -31,7 +31,7 @@ class PartidaController extends Controller
                                 SillaRepository $sillaRepository,
                                 JugadoresPartidaRepository $jugadoresPartidaRepository,
                                 PartidaRepository $partidaRepository,
-                                CartasRepository $cartasRepository,
+                                CartasRepository $cartasRepository
                                 )
 
     {
