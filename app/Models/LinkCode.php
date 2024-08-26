@@ -16,7 +16,8 @@ class LinkCode extends Model
 
     public static function generateCode($expiryMinutes = 60,$code_device,$code_table)
     {
-        $code = Str::random(6);
+        //$code = Str::random(6);
+        $code = str_pad(mt_rand(0, 999999), 6, '0', STR_PAD_LEFT);
         $date = Carbon::now('America/La_Paz');
         self::create([
             'code' => $code,

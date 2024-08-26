@@ -43,6 +43,33 @@ class PartidaRepository extends BaseRepository
             ->get();
     }
 
+    public function get_partida_mesa_jugadores($mesa_id){
+        return $this->model->active()
+            ->with(['jugadores_partidas' => function($query){
+                $query->where('estado','=','activo')->with('user');
+            }])
+            ->where('mesa_id',$mesa_id)
+            ->where('estado_partida','en_espera')
+            ->orwhere('estado_partida','en_curso')
+            ->first();
+    }
+    // public function verify_is_small_blind($mesa_id,$user_id){
+    //     $model_p=  $this->model->active()
+    //         ->with(['jugadores_partidas' => function($query) use($user_id){
+    //             $query->where('estado','=','activo')
+    //                 ->where('is_small_blind',true)
+    //                 ->where('user_id',$user_id);
+    //         }])
+    //         ->where('mesa_id',$mesa_id)
+    //         ->where('estado_partida','en_espera')
+    //         ->orwhere('estado_partida','en_curso')
+    //         ->first();
+    //     if(count($model_p->jugadores_partidas)==1){
+    //          return true;
+    //      }
+    //      return false;
+    // }
+ 
     
 
 

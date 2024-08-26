@@ -117,11 +117,8 @@ class PartidaController extends Controller
          return $cartas;
 
     }
- public function iniciar_partida(Request $request)
+    public function iniciar_partida(Request $request)
     {
-
-
-
 
         DB::beginTransaction();
         try{
@@ -281,17 +278,6 @@ class PartidaController extends Controller
 
     }
     public function crear_partida(Request $request){
-
-
-/*
-        $resp= $this->create_jugadores_partida(30,1);
-         return response()->json([
-             'status' => 'error',
-             'code'=>200,
-             'message' => '',
-             'data' => $resp,
-         ], 200);
-  */
 
         try{
 
