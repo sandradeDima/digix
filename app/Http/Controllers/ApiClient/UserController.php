@@ -39,6 +39,11 @@ class UserController extends Controller
         $partidas_cartas=PartidaCartas::with('carta')->where('user_id','=',$request->user_id)->get();
         return response()->json(['cartas' => $partidas_cartas]);
     }
+    public function get_ganador(Request $request){
+
+        $partidas_cartas=PartidaCartas::with('carta')->where('user_id','=',$request->user_id)->get();
+        return response()->json(['cartas' => $partidas_cartas]);
+    }
 
     public function getSala(Request $request){
         $sala = Mesa::where('codigo', $request->get('codigo'))->first();

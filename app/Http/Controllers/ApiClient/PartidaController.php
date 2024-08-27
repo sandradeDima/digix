@@ -66,6 +66,7 @@ class PartidaController extends Controller
     }
     public function apostar_ficha_en_partida_obligatoria(Request $request){
         try {
+            //return $request->user();
             $monto_apuesta= $request->valor_ficha;
             $partida_id= $request->partida_id;
             $user= User::where('id',$request->user()->id)->with('saldo')->firstOrFail();
@@ -78,7 +79,9 @@ class PartidaController extends Controller
                 return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$role_sm_blind_user);
             }else if(!empty($role_big_blind_user)){
                 $small= $this->jugadoresPartidaRepository->first_is_small_blind($partida_id);
-                if(!empty($small)){
+                $verify= $this->jugadoresPartidaRepository->verify_apuesta_small_blind($partida_id);
+
+                if(!empty($small) && $verify){
                     $monto_sm= $small->monto_apuesta*2;
                     if($monto_apuesta == $monto_sm){
                         $role_big_blind_user->monto_apuesta= $monto_apuesta;
@@ -87,7 +90,11 @@ class PartidaController extends Controller
                     }else{
                         return $this->messageErrorOrSuccess('errors',403,'El monto apostado no corresponde al mínimo',null);
                     }
+                }else{
+                    return $this->messageErrorOrSuccess('errors',403,'El jugador con rol de small blind debe realizar inicialmente la apuesta.',null);
                 }
+            }else{
+                return $this->messageErrorOrSuccess('errors',403,'Permiso denegado para realizar apuestas, debe cumplir las reglas del juego',null);
             }
         } catch (\Throwable $th) {
             return response()->json([
