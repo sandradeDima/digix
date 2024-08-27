@@ -22,7 +22,7 @@ class LinkCodeController extends Controller
         $this->mesaRepository = $mesaRepository;
         $this->dispositivoRepository= $dispositivoRepository;
         $this->sillaRepository= $sillaRepository;
-    
+
     }
 
     public function verify(Request $request)
@@ -36,7 +36,7 @@ class LinkCodeController extends Controller
             $exist_device= Dispositivo::existDevice($code_device);
             $isVinculado= Dispositivo::isVinculado($code_device);
             $code_used= LinkCode::haSidoUsado($code);
-            $inactivo_device= Dispositivo::isInactive($code_device); 
+            $inactivo_device= Dispositivo::isInactive($code_device);
             if($inactivo_device){
                 return response()->json([
                     'status' => 'error',
@@ -54,7 +54,7 @@ class LinkCodeController extends Controller
                         $count_device = Dispositivo::active()->where('mesa_id',$table->id)->count();
 
                             $silla= $this->sillaRepository->get_silla_mesa($table->id);
-                        
+
                         if($count_device < $table->max_jugadores){
 
                             if(!$exist_device){
@@ -64,11 +64,11 @@ class LinkCodeController extends Controller
                                 $device->mesa_id= $table->id;
                                 $device->vinculado= true;
                                 $device->save();
-            
+
                                 $link_code->code_device= $code_device;
                                 $link_code->status= 'Utilizado';
                                 $link_code->update();
-                                
+
                                 $silla->dispositivo_id= $device->id;
                                 $silla->update();
 
@@ -111,7 +111,7 @@ class LinkCodeController extends Controller
                         'data' => null
                     ,409]);
                 }
-                
+
                 return response()->json([
                     'status' => 'success',
                     'code'=>200,
@@ -124,11 +124,11 @@ class LinkCodeController extends Controller
                     'code'=>400,
                     'message' => 'Código incorrecto o ya ha expirado',
                     'data' => null
-                    
-                ],400); 
+
+                ],401);
             }
 
-            
+
         } catch (\Throwable $th) {
             //throw $th;
             return response()->json([
@@ -138,14 +138,14 @@ class LinkCodeController extends Controller
                 'message' => $th->getMessage()
             ], 500);
         }
-       
+
     }
 
     public function get_mesa_vinculado(Request $request){
         try {
             $code_device = $request->input('codigo_dispositivo');
             $exist_device= Dispositivo::existDevice($code_device);
-          
+
             if($exist_device){
                 $isVinculado= Dispositivo::isVinculado($code_device);
                 if($isVinculado){
@@ -189,7 +189,7 @@ class LinkCodeController extends Controller
         try {
             $code_device = $request->input('codigo_dispositivo');
             $exist_device= Dispositivo::existDevice($code_device);
-          
+
             if($exist_device){
                 $isVinculado= Dispositivo::isVinculado($code_device);
                 if($isVinculado){
