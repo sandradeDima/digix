@@ -25,4 +25,12 @@ class ApuestaEnRonda extends Model
     public function user(){
         return $this->belongsTo(User::class );
     }
+    public static function find_apuesta_mayor($ronda_id)
+    {        
+        $model_ra = self::where('ronda_id', $ronda_id)
+        ->orderBy('monto','desc')
+        ->first();
+        return $model_ra;
+    }
+
 }

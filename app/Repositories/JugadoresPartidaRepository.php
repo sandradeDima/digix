@@ -82,6 +82,14 @@ class JugadoresPartidaRepository extends BaseRepository
             ->where('is_small_blind',true)
             ->first();
     }
+    public function first_is_big_blind($partida_id){
+        return $this->model->active()
+            ->where('partida_id',$partida_id)
+            ->where('is_big_blind',true)
+            ->first();
+    }
+  
+
 
 
 
