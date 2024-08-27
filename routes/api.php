@@ -65,7 +65,7 @@ Route::group([
             return "Iniciando Canales de Partidas";
         });
 
-      
+
         Route::post('/get_mesa_vinculado', [LinkCodeController::class, 'get_mesa_vinculado'])->name('link_code.get_mesa_vinculado');
         Route::post('/desvincular_dispositivo', [LinkCodeController::class, 'desvincular_dispositivo'])->name('link_code.desvincular_dispositivo');
 
@@ -75,11 +75,16 @@ Route::group([
         Route::post('/crear_ficha', [FichaController::class, 'create_ficha']);
 
         Route::post("/get_cartas_partida_jugador", [UserController::class, 'get_cartas_partida_jugador']);
+      //  Route::post("/get_ganador", [FichaController::class, 'get_ganador']);
+      Route::post("/actualizar_bote", [FichaController::class, 'actualizar_bote']);
+
+
 
         Route::post("/get_partida_mesa",[PartidaController::class, 'get_partida_mesa']);
 
         Route::post("/apostar_ficha_en_partida_obligatoria",[PartidaController::class, 'apostar_ficha_en_partida_obligatoria']);
         Route::post("/apostar_ficha_en_partida",[PartidaController::class, 'apostar_ficha_en_partida']);
+        Route::post("/apostar_ficha_en_partida_obligatoria",[PartidaController::class, 'apostar_ficha_en_partida_obligatoria']);
 
     });
 });

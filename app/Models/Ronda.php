@@ -15,15 +15,18 @@ class Ronda extends Model
         'nombre',
         'estado_ronda',
         'es_ganador',
-        'cantidad_ficha_bote',
-        'partida_id'
+        'monto_bote',
+        'partida_id',
+        'cartas_comunitarias'
     ];
 
     protected $hidden = [
         'created_at',
         'updated_at',
     ];
-
+    public function scopeActive($query){
+        return $query->where('estado_ronda','activo');
+    }
     public function user(){
         return $this->belongsTo(User::class );
     }
@@ -32,12 +35,12 @@ class Ronda extends Model
     }
 
     public static function find_apuesta_mayor_ronda($partida_id)
-    {        
+    {
         $model_ra = self::where('partida_id', $partida_id)
         ->withMax('apuestas_en_rondas', 'monto')
         ->orderBy('apuestas_en_rondas_max_monto','desc')
         ->first();
         return $model_ra;
-        
+
     }
 }

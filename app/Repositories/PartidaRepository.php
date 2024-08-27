@@ -2,7 +2,9 @@
 
 namespace App\Repositories;
 
+use App\Models\ApuestaEnRonda;
 use App\Models\Partida;
+use App\Models\Ronda;
 
 class PartidaRepository extends BaseRepository
 {
@@ -43,6 +45,37 @@ class PartidaRepository extends BaseRepository
             ->get();
     }
 
+
+    public function get_ganador($jugador_con_cartas,$mesa_comunitaria ){
+
+
+    }
+  public function actualizar_bote($ronda_id ){
+
+        $apuestas_rondas=ApuestaEnRonda::where('ronda_id','=',$ronda_id)->where('accion_jugador','=','subir')->get();
+
+        $apuesta_total=0;
+        foreach($apuestas_rondas as $apuesta){
+              $apuesta_total=floatval($apuesta_total)+ floatval($apuesta->monto);
+        }
+
+
+        $ronda=Ronda::active()->where('id','=',$ronda_id)->first();
+        $ronda->monto_bote= floatval($apuesta_total);
+        $ronda->save();
+
+       $total_bote= Ronda::active()->where('partida_id', '=',  $ronda->partida_id)->sum('monto_bote');
+
+        $partida=Partida::where('id','=',$ronda->partida_id)->first();
+        $partida->monto_total_bote=$total_bote;
+        $partida->save();
+
+
+
+    }
+
+
+
     public function get_partida_mesa_jugadores($mesa_id){
         return $this->model->active()
             ->with(['jugadores_partidas' => function($query){
@@ -69,8 +102,9 @@ class PartidaRepository extends BaseRepository
     //      }
     //      return false;
     // }
- 
-    
+
+
+
 
 
 
