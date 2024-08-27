@@ -125,7 +125,7 @@ class LinkCodeController extends Controller
                     'message' => 'Código incorrecto o ya ha expirado',
                     'data' => null
 
-                ],401);
+                ],200);
             }
 
 
