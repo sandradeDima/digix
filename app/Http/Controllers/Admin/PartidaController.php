@@ -34,6 +34,7 @@ class PartidaController extends Controller
                                 PartidaRepository $partidaRepository,
                                 CartasRepository $cartasRepository,
                                 AccionRepository $accionesRepository,
+
                                 )
 
     {
@@ -124,11 +125,8 @@ class PartidaController extends Controller
          return $cartas;
 
     }
- public function iniciar_partida(Request $request)
+    public function iniciar_partida(Request $request)
     {
-
-
-
 
 
         try{

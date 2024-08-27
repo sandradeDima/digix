@@ -8,6 +8,8 @@ use App\Http\Controllers\ApiClient\CartasController;
 use App\Http\Controllers\ApiClient\FichaController;
 use App\Http\Controllers\ApiClient\UserController;
 use App\Http\Controllers\ApiClient\LinkCodeController;
+use App\Http\Controllers\ApiClient\PartidaController;
+
 
 
 
@@ -71,9 +73,13 @@ Route::group([
         Route::post('/crear_ficha', [FichaController::class, 'create_ficha']);
 
         Route::post("/get_cartas_partida_jugador", [UserController::class, 'get_cartas_partida_jugador']);
-        Route::post("/get_ganador", [FichaController::class, 'get_ganador']);
+      //  Route::post("/get_ganador", [FichaController::class, 'get_ganador']);
+      Route::post("/actualizar_bote", [FichaController::class, 'actualizar_bote']);
 
 
+
+        Route::post("/get_partida_mesa",[PartidaController::class, 'get_partida_mesa']);
+        Route::post("/apostar_ficha_en_partida",[PartidaController::class, 'apostar_ficha_en_partida']);
 
     });
 });

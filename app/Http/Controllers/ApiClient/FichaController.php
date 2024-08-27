@@ -139,5 +139,14 @@ class FichaController extends Controller
             'data' => $this->partidaRepository->get_ganador($jugador_con_cartas,$cartas_comunitarias),
         ], 200);
     }
+    public function actualizar_bote(Request $request){
+
+
+
+        return response()->json([
+
+            'data' => $this->partidaRepository->actualizar_bote($request->ronda_id),
+        ], 200);
+    }
 
 }

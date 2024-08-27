@@ -1,0 +1,190 @@
+<?php
+
+namespace App\Http\Controllers\ApiClient;
+
+use App\Models\User;
+use App\Http\Controllers\Controller;
+use App\Models\ApuestaEnRonda;
+use Illuminate\Http\Request;
+use App\Repositories\CartasRepository;
+use App\Repositories\MesaRepository;
+use App\Repositories\DispositivoRepository;
+use App\Repositories\SillaRepository;
+
+use App\Models\JugadoresPartida;
+use App\Models\UserDispositivo;
+use App\Repositories\JugadoresPartidaRepository;
+use App\Repositories\PartidaRepository;
+use Illuminate\Support\Facades\DB;
+
+class PartidaController extends Controller
+{
+    private $mesaRepository, $dispositivoRepository,$sillaRepository,$jugadoresPartidaRepository,$partidaRepository,$cartasRepository;
+    public function __construct(MesaRepository $mesaRepository,
+                                DispositivoRepository $dispositivoRepository,
+                                SillaRepository $sillaRepository,
+                                JugadoresPartidaRepository $jugadoresPartidaRepository,
+                                PartidaRepository $partidaRepository,
+                                CartasRepository $cartasRepository
+                                )
+
+    {
+        $this->middleware('auth:api');
+        $this->mesaRepository = $mesaRepository;
+        $this->dispositivoRepository= $dispositivoRepository;
+        $this->sillaRepository= $sillaRepository;
+        $this->cartasRepository= $cartasRepository;
+
+        $this->jugadoresPartidaRepository= $jugadoresPartidaRepository;
+        $this->partidaRepository = $partidaRepository;
+
+    }
+
+    public function get_partida_mesa(Request $request){
+        try {
+            $mesa= $this->mesaRepository->first_codigo('codigo',$request->codigo_mesa);
+            $partida= $this->partidaRepository->get_partida_mesa_jugadores($mesa->id);
+            
+            return response()->json([
+                'status' => 'success',
+                'code'=>200,
+                'message' => 'Datos recuperado exitosamente!',
+                'data' => $partida,
+            ], 200);
+
+
+        }  catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'code'=>500,
+                'message' => 'An error occurred',
+                'errors' => $e->getMessage()
+            ], 500);
+        }
+     
+    }
+    public function apostar_ficha_en_partida_obligatoria(Request $request){
+        try {
+            $monto_apuesta= $request->valor_ficha;
+            $partida_id= $request->partida_id;
+            $user= User::where('id',$request->user()->id)->with('saldo')->firstOrFail();
+            $role_sm_blind_user= $this->jugadoresPartidaRepository->get_is_small_blind($partida_id,$user->id);
+            $role_big_blind_user= $this->jugadoresPartidaRepository->get_is_big_blind($partida_id,$user->id);
+
+        // return $user;
+            if(!empty($role_sm_blind_user)){
+                $role_sm_blind_user->monto_apuesta= $monto_apuesta;
+                $role_sm_blind_user->update();
+                return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$role_sm_blind_user);
+            }else if(!empty($role_big_blind_user)){
+                $small= $this->jugadoresPartidaRepository->first_is_small_blind($partida_id);
+                if(!empty($small)){
+                    $monto_sm= $small->monto_apuesta*2;
+                    if($monto_apuesta == $monto_sm){
+                        $role_big_blind_user->monto_apuesta= $monto_apuesta;
+                        $role_big_blind_user->update();
+                        return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$role_big_blind_user);
+                    }else{
+                        return $this->messageErrorOrSuccess('errors',403,'El monto apostado no corresponde al mínimo',null);
+                    }
+                }
+            }
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'code'=>500,
+                'message' => 'An error occurred',
+                'errors' => $th->getMessage()
+            ], 500);
+        }
+        
+            
+        
+    }
+
+    public function apostar_ficha_en_partida(Request $request){
+        try {
+            $monto_apuesta= $request->valor_ficha;
+            $partida_id= $request->partida_id;
+            $accion_j= $request->accion_jugador;
+            $ronda_id= $request->ronda_id;
+    
+            $user= User::where('id',$request->user()->id)->with('saldo')->firstOrFail();
+            $big= $this->jugadoresPartidaRepository->first_is_big_blind($partida_id);
+            $apuesta_mayor = ApuestaEnRonda::find_apuesta_mayor($ronda_id);
+
+            $apuesta_mayor_en_curso=0;
+            if(!empty($apuesta_mayor)){
+                if($big->monto_apuesta > $apuesta_mayor->monto){
+                    $apuesta_mayor_en_curso= $big->monto_apuesta;
+                }else if($apuesta_mayor->monto > $big->monto_apuesta){
+                    $apuesta_mayor_en_curso= $apuesta_mayor->monto;
+                }
+            }else{
+                $apuesta_mayor_en_curso= $big->monto_apuesta;
+            }
+
+            if(!empty($big)){
+                if($accion_j=='igualar'){
+                    if($monto_apuesta == $apuesta_mayor_en_curso){
+                        $model_r = new ApuestaEnRonda();
+                        $model_r->monto= $monto_apuesta;
+                        $model_r->accion_jugador= $request->accion_jugador;
+                        $model_r->ronda_id= $request->ronda_id;
+                        $model_r->user_id= $user->id;
+                        $model_r->save(); 
+                        return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
+                        
+                    }else{
+                        return $this->messageErrorOrSuccess('errors',403,'El monto apostado no corresponde al mínimo de apuesta',null);
+                    }
+                }else if($accion_j== 'pasar'){
+                   
+                }else if($accion_j == 'subir'){
+                    if($monto_apuesta > $apuesta_mayor_en_curso){
+                        $model_r = new ApuestaEnRonda();
+                        $model_r->monto= $monto_apuesta;
+                        $model_r->accion_jugador= $request->accion_jugador;
+                        $model_r->ronda_id= $request->ronda_id;
+                        $model_r->user_id= $user->id;
+                        $model_r->save(); 
+                        return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
+                        
+                    }else{
+                        return $this->messageErrorOrSuccess('errors',403,'El monto apostado no corresponde al mínimo de apuesta',null);
+                    }
+                }else if($accion_j== 'retirarse'){
+                    $model_r = new ApuestaEnRonda();
+                    $model_r->monto= 0;
+                    $model_r->accion_jugador= 'retirado';
+                    $model_r->ronda_id= $request->ronda_id;
+                    $model_r->user_id= $user->id;
+                    $model_r->save(); 
+                    return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
+                
+                }
+                
+            }
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'code'=>500,
+                'message' => 'An error occurred',
+                'errors' => $th->getMessage()
+            ], 500);
+        }
+
+       
+            
+    }
+    public function messageErrorOrSuccess($status,$cod_error,$message,$data){
+        return response()->json([
+            'status' => $status,
+            'code'=>$cod_error,
+            'message' => $message,
+            'data' => $data,
+        ], $cod_error);
+    }
+
+}

@@ -2,7 +2,9 @@
 
 namespace App\Repositories;
 
+use App\Models\ApuestaEnRonda;
 use App\Models\Partida;
+use App\Models\Ronda;
 
 class PartidaRepository extends BaseRepository
 {
@@ -43,10 +45,63 @@ class PartidaRepository extends BaseRepository
             ->get();
     }
 
+
     public function get_ganador($jugador_con_cartas,$mesa_comunitaria ){
 
 
     }
+  public function actualizar_bote($ronda_id ){
+
+        $apuestas_rondas=ApuestaEnRonda::where('ronda_id','=',$ronda_id)->where('accion_jugador','=','subir')->get();
+
+        $apuesta_total=0;
+        foreach($apuestas_rondas as $apuesta){
+              $apuesta_total=floatval($apuesta_total)+ floatval($apuesta->monto);
+        }
+
+
+        $ronda=Ronda::where("estado_ronda","=",'activo')->where('id','=',$ronda_id)->first();
+
+        $ronda->cantidad_ficha_bote=
+        $ronda->save();
+
+        $partida=Partida::where('id','=',$ronda->partida_id)->first();
+        $partida->monto_total_bote=$apuesta_total;
+        $partida->save();
+
+
+
+    }
+
+
+
+    public function get_partida_mesa_jugadores($mesa_id){
+        return $this->model->active()
+            ->with(['jugadores_partidas' => function($query){
+                $query->where('estado','=','activo')->with('user');
+            }])
+            ->where('mesa_id',$mesa_id)
+            ->where('estado_partida','en_espera')
+            ->orwhere('estado_partida','en_curso')
+            ->first();
+    }
+    // public function verify_is_small_blind($mesa_id,$user_id){
+    //     $model_p=  $this->model->active()
+    //         ->with(['jugadores_partidas' => function($query) use($user_id){
+    //             $query->where('estado','=','activo')
+    //                 ->where('is_small_blind',true)
+    //                 ->where('user_id',$user_id);
+    //         }])
+    //         ->where('mesa_id',$mesa_id)
+    //         ->where('estado_partida','en_espera')
+    //         ->orwhere('estado_partida','en_curso')
+    //         ->first();
+    //     if(count($model_p->jugadores_partidas)==1){
+    //          return true;
+    //      }
+    //      return false;
+    // }
+
 
 
 

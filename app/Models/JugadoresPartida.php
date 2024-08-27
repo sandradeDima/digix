@@ -34,5 +34,9 @@ class JugadoresPartida extends Model
     public function user(){
         return $this->belongsTo(User::class );
     }
+    public function partida(){
+        return $this->belongsTo(Partida::class);
+    }
+
 
 }

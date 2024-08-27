@@ -60,6 +60,38 @@ class JugadoresPartidaRepository extends BaseRepository
             ->where('mesa_id',$mesa_id)
             ->get();
     }
+    public function get_is_small_blind($partida_id,$user_id){
+        return $this->model->active()
+            ->where('partida_id',$partida_id)
+            ->where('is_small_blind',true)
+            ->where('monto_apuesta',0)
+            ->where('user_id',$user_id)
+            ->first();
+    }
+    public function get_is_big_blind($partida_id,$user_id){
+        return $this->model->active()
+            ->where('partida_id',$partida_id)
+            ->where('is_big_blind',true)
+            ->where('monto_apuesta',0)
+            ->where('user_id',$user_id)
+            ->first();
+    }
+    public function first_is_small_blind($partida_id){
+        return $this->model->active()
+            ->where('partida_id',$partida_id)
+            ->where('is_small_blind',true)
+            ->first();
+    }
+    public function first_is_big_blind($partida_id){
+        return $this->model->active()
+            ->where('partida_id',$partida_id)
+            ->where('is_big_blind',true)
+            ->first();
+    }
+  
+
+
+
 
     
 

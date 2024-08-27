@@ -15,7 +15,7 @@ class Ronda extends Model
         'nombre',
         'estado_ronda',
         'es_ganador',
-        'cantidad_ficha_bote',
+        'monto_bote',
         'partida_id',
         'cartas_comunitarias'
     ];

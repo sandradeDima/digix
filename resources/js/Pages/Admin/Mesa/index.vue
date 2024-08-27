@@ -406,7 +406,7 @@ onMounted(() => {
                                     </button>
                                     <button
                                         
-                                        class="btn btn-info btn-sm ms-1"
+                                        class="btn btn-primary btn-sm ms-1"
                                         as="button"
                                         type="button"
                                         @click="finalizar_grupo(item.id)"
