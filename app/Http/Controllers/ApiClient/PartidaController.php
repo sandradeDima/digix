@@ -105,13 +105,13 @@ class PartidaController extends Controller
     public function apostar_ficha_en_partida(Request $request){
         try {
             
-            //return  User::where('id',$request->user()->id)->with('saldo')->firstOrFail();
             $monto_apuesta= $request->valor_ficha;
             $partida_id= $request->partida_id;
             $accion_j= $request->accion_jugador;
             $ronda_id= $request->ronda_id;
 
-            return Ronda::find_apuesta_mayor_ronda($partida_id);
+           // return Ronda::find_apuesta_mayor_ronda($partida_id);
+            
 
             //verificar que ya apostaron smmal y big
             $role_sm_blind= $this->jugadoresPartidaRepository->verify_apuesta_small_blind($partida_id);
@@ -120,16 +120,16 @@ class PartidaController extends Controller
             if($role_sm_blind && $role_big_blind){
                 $user= User::where('id',$request->user()->id)->with('saldo')->firstOrFail();
                 $big= $this->jugadoresPartidaRepository->first_is_big_blind($partida_id);
-                $apuesta_mayor = ApuestaEnRonda::find_apuesta_mayor($ronda_id);
-
-                return $apuesta_mayor;
+                //$apuesta_mayor = ApuestaEnRonda::find_apuesta_mayor($ronda_id);
+                $item_max_apuesta = Ronda::find_apuesta_mayor_ronda($partida_id);
+                $apuesta_mayor= $item_max_apuesta->apuestas_en_rondas_max_monto;
     
                 $apuesta_mayor_en_curso=0;
                 if(!empty($apuesta_mayor)){
-                    if($big->monto_apuesta > $apuesta_mayor->monto){
+                    if($big->monto_apuesta > $apuesta_mayor){
                         $apuesta_mayor_en_curso= $big->monto_apuesta;
-                    }else if($apuesta_mayor->monto > $big->monto_apuesta){
-                        $apuesta_mayor_en_curso= $apuesta_mayor->monto;
+                    }else if($apuesta_mayor > $big->monto_apuesta){
+                        $apuesta_mayor_en_curso= $apuesta_mayor;
                     }
                 }else{
                     $apuesta_mayor_en_curso= $big->monto_apuesta;
