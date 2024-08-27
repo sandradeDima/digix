@@ -101,6 +101,16 @@ class User extends Authenticatable
         return $this->HasMany(UserDispositivo::class,'user_id','id');
     }
 
+    public static function get_saldo_user($id)
+    {        
+        $model_ra = self::where('id', $id)
+            ->withSum('saldo', 'saldo')
+       // ->orderBy('apuestas_en_rondas_max_monto','desc')
+        ->first();
+        return $model_ra;
+        
+    }
+
 
 
 }
