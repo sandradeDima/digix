@@ -24,8 +24,23 @@ class Ronda extends Model
         'created_at',
         'updated_at',
     ];
-
+    public function scopeActive($query){
+        return $query->where('estado_ronda','activo');
+    }
     public function user(){
         return $this->belongsTo(User::class );
+    }
+    public function apuestas_en_rondas(){
+        return $this->hasMany(ApuestaEnRonda::class);
+    }
+
+    public static function find_apuesta_mayor_ronda($partida_id)
+    {
+        $model_ra = self::where('partida_id', $partida_id)
+        ->withMax('apuestas_en_rondas', 'monto')
+        ->orderBy('apuestas_en_rondas_max_monto','desc')
+        ->first();
+        return $model_ra;
+
     }
 }

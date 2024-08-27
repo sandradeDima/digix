@@ -36,6 +36,8 @@ Route::group([
     Route::post('/login', [AuthController::class, 'login']);
     Route::post('/register', [AuthController::class, 'register']);
 
+    Route::post('/vincular_dispositivo', [LinkCodeController::class, 'verify'])->name('link_code.verify');
+
     Route::middleware('auth:api')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
         Route::get('/verificarToken',[AuthController::class,'verificarToken']);
@@ -80,11 +82,12 @@ Route::group([
 
         Route::post("/get_partida_mesa",[PartidaController::class, 'get_partida_mesa']);
         Route::post("/apostar_ficha_en_partida",[PartidaController::class, 'apostar_ficha_en_partida']);
+        Route::post("/apostar_ficha_en_partida_obligatoria",[PartidaController::class, 'apostar_ficha_en_partida_obligatoria']);
 
     });
 });
 
-Route::post('/vincular_dispositivo', [LinkCodeController::class, 'verify'])->name('link_code.verify');
+
 
 
 // Route::post('/get_ganador', [JugadasController::class, 'get_ganador']);

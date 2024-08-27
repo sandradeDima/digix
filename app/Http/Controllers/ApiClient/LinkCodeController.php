@@ -27,13 +27,6 @@ class LinkCodeController extends Controller
 
     public function verify(Request $request)
     {
-        // $code = $request->input('code');
-        // $table= $this->mesaRepository->first_codigo('codigo',$code);
-        // $count_device = Dispositivo::active()->where('mesa_id',$table->id)->count();
-
-        // $silla= $this->sillaRepository->get_silla_mesa($table->id);
-        
-        // return $silla;
 
         try {
             $code = $request->input('code');

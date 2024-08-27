@@ -60,13 +60,14 @@ class PartidaRepository extends BaseRepository
         }
 
 
-        $ronda=Ronda::where("estado_ronda","=",'activo')->where('id','=',$ronda_id)->first();
-
-        $ronda->cantidad_ficha_bote=
+        $ronda=Ronda::active()->where('id','=',$ronda_id)->first();
+        $ronda->monto_bote= floatval($apuesta_total);
         $ronda->save();
 
+       $total_bote= Ronda::active()->where('partida_id', '=',  $ronda->partida_id)->sum('monto_bote');
+
         $partida=Partida::where('id','=',$ronda->partida_id)->first();
-        $partida->monto_total_bote=$apuesta_total;
+        $partida->monto_total_bote=$total_bote;
         $partida->save();
 
 

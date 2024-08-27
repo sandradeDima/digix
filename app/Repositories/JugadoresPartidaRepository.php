@@ -88,6 +88,24 @@ class JugadoresPartidaRepository extends BaseRepository
             ->where('is_big_blind',true)
             ->first();
     }
+    public function verify_apuesta_small_blind($partida_id){
+        $mod_jp=  $this->model->active()
+            ->where('partida_id',$partida_id)
+            ->where('is_small_blind',true)
+            ->where('monto_apuesta','>',0)
+            ->first();
+        return $mod_jp? true:false;
+    }
+    public function verify_apuesta_big_blind($partida_id){
+        $mod_jp_sm= $this->first_is_small_blind($partida_id);
+        $apuesta= $mod_jp_sm->monto_apuesta * 2;
+        $mod_jp=  $this->model->active()
+            ->where('partida_id',$partida_id)
+            ->where('is_big_blind',true)
+            ->where('monto_apuesta','=',$apuesta)
+            ->first();
+        return $mod_jp? true:false;
+    }
   
 
 
