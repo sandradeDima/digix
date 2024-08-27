@@ -43,7 +43,12 @@ class PartidaRepository extends BaseRepository
             ->get();
     }
 
-    
+    public function get_ganador($jugador_con_cartas,$mesa_comunitaria ){
+
+
+    }
+
+
 
 
 

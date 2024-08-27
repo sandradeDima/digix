@@ -9,6 +9,7 @@ use App\Models\Partida;
 use App\Models\PartidaCartas;
 use App\Models\Ronda;
 use App\Models\Silla;
+use App\Repositories\AccionRepository;
 use App\Repositories\CartasRepository;
 use App\Repositories\MesaRepository;
 use App\Repositories\DispositivoRepository;
@@ -25,13 +26,14 @@ use Illuminate\Support\Facades\DB;
 class PartidaController extends Controller
 {
 
-    private $mesaRepository, $dispositivoRepository,$sillaRepository,$jugadoresPartidaRepository,$partidaRepository,$cartasRepository;
+    private $mesaRepository, $dispositivoRepository,$sillaRepository,$jugadoresPartidaRepository,$partidaRepository,$cartasRepository,$accionesRepository;
     public function __construct(MesaRepository $mesaRepository,
                                 DispositivoRepository $dispositivoRepository,
                                 SillaRepository $sillaRepository,
                                 JugadoresPartidaRepository $jugadoresPartidaRepository,
                                 PartidaRepository $partidaRepository,
                                 CartasRepository $cartasRepository,
+                                AccionRepository $accionesRepository,
                                 )
 
     {
@@ -44,6 +46,7 @@ class PartidaController extends Controller
 
         $this->jugadoresPartidaRepository= $jugadoresPartidaRepository;
         $this->partidaRepository = $partidaRepository;
+        $this->accionesRepository = $accionesRepository;
 
     }
 
@@ -87,13 +90,17 @@ class PartidaController extends Controller
 
 
 
+
             $ronda=new Ronda();
             $ronda->nombre=$name_ronda;
             $ronda->nro_ronda=$nro_ronda;
+            if($nro_ronda>1){
+                $ronda->estado_ronda='inactivo';
+            }
+
             $ronda->cartas_comunitarias=json_encode($cartas_comunitarias);
             $ronda->partida_id=$partida_id;
             $ronda->save();
-
 
 
     }
@@ -123,7 +130,7 @@ class PartidaController extends Controller
 
 
 
-        DB::beginTransaction();
+
         try{
             $partida=Partida::where('mesa_id','=',$request->mesa_id)
                 ->where(function($query) {
@@ -131,7 +138,7 @@ class PartidaController extends Controller
                 })
                 ->latest()->first();
             if($partida){
-
+                DB::beginTransaction();
                 $partida->estado_partida='en_curso';
                 $partida->save();
 
@@ -157,13 +164,7 @@ class PartidaController extends Controller
                     }
 
                 }
-                /*
-                $cartas_usadas= array();
-                $cartas_usadas=$this->actualizar_cartas_usadas($cartas_usadas,$cartas_preflop);
-                $flop=$this->get_next_cartas(  3);
-                $cartas_ronda=array();
-                $cartas_ronda=array_push( $cartas_ronda,$cartas_ronda );
-                */
+
 
                 $cartas_usadas= array();
                 $cartas_usadas=$this->actualizar_cartas_usadas($cartas_usadas,$cartas_preflop);
@@ -184,19 +185,27 @@ class PartidaController extends Controller
 
 
 
+                $dato=array();
+                $dato["partida"]=Partida::where('id','=',$partida->id)->first();
+                $dato["jugadores"]=$jugadores;
+                $dato["cartas_comunitarias_pre_flop"]=$cartas_preflop;
+                $dato["cartas_usadas"]=$cartas_usadas;
+                $dato["partida_cartas"]=PartidaCartas::where('partida_id','=',$partida->id)->get();
+                $dato["rondas"]=Ronda::where('partida_id','=',$partida->id)->get();
 
+                $this->accionesRepository->guardar_accion($dato);
 
                 DB::commit();
                 return response()->json([
                     'status' => 'success',
                     'code'=>200,
-                    'message' => '¡Partida actualizada exitosamente!',
+                    'message' => '¡Partida iniciada exitosamente!',
                     'cartas'=>$cartas_barajadas
 
                 ], 200);
             }
 
-
+            DB::rollBack();
             return response()->json([
                 'status' => 'success',
                 'code'=>200,
@@ -282,22 +291,11 @@ class PartidaController extends Controller
     }
     public function crear_partida(Request $request){
 
-
-/*
-        $resp= $this->create_jugadores_partida(30,1);
-         return response()->json([
-             'status' => 'error',
-             'code'=>200,
-             'message' => '',
-             'data' => $resp,
-         ], 200);
-  */
-
         try{
 
 
 
-           // $mesa= Mesa:: withCount('dispositivos as count_dispositivos')->findOrFail($request->mesa_id);
+
             $mesa=  $this->mesaRepository->get_mesa_id($request->mesa_id);
              if($mesa->total_user_dispositivos< $mesa->min_jugadores){
                  return response()->json([
@@ -309,7 +307,11 @@ class PartidaController extends Controller
              }
             $partida_en_curso= Partida::active()->where('mesa_id','=',$mesa->id)->where('estado_partida','=','en_espera')->first();
 
+
+
             if(!$partida_en_curso ){
+
+
                 DB::beginTransaction();
                 $dato=  Partida::max('id');
                 $newid=     $dato+1;
@@ -317,7 +319,12 @@ class PartidaController extends Controller
                 $partida->codigo= "M".$mesa->id."P".$newid;
                 $partida->mesa_id= $mesa->id;
                 $partida->fecha_hora_iniciado= now();
+
+
                 $partida->save();
+
+
+
 
                 $this->create_jugadores_partida($partida->id,$request->mesa_id);
 
@@ -326,30 +333,11 @@ class PartidaController extends Controller
                 $m_mesa->estado_mesa= 'ocupado';
                 $m_mesa->update();
 
-                /*
-               // $dispositivos=Dispositivo::active()->where('mesa_id','=',$mesa->id)->get();
-                $sillas=Silla::active()->where('mesa_id','=',$mesa->id)->whereNotNull('dispositivo_id')->get();
 
-
-
-
-                foreach ($sillas as $silla) {
-                    $user_dispo=UserDispositivo::where('dispositivo_id','=',$silla->dispositivo_id)->first();
-
-                   if($user_dispo ){
-
-
-                       $jugador= new JugadoresPartida();
-                       $jugador->posicion_jugador_en_silla=$silla->orden;
-                       $jugador->partida_id=$partida->id;
-                       $jugador->user_id= $user_dispo->user_id;
-
-                       $jugador->save();
-                   }
-
-
-                }
-                */
+                $dato=array();
+                $dato["partida"]=Partida::where('id','=',$partida->id)->first();
+                $dato["mesa"]=$m_mesa;
+                $this->accionesRepository->guardar_accion($dato);
 
                 DB::commit();
 
@@ -361,7 +349,7 @@ class PartidaController extends Controller
                     'data' => $partida,
                 ], 200);
             }else{
-
+                DB::rollBack();
                 return response()->json([
                     'estatus'=>'error',
                     'code'=>200,
@@ -387,24 +375,33 @@ class PartidaController extends Controller
 
     public function create_jugadores_partida($partida_id,$mesa_id){
 
-        $m_sillas= $this->sillaRepository->get_sillas_para_ubicar_user_mesa($mesa_id);
 
-        foreach ($m_sillas as $key=> $item_s) {
-            $m_user = UserDispositivo::getConectedDeviceUser($item_s->dispositivo_id);
-            if($m_user){
-                $item= new JugadoresPartida();
-                $item->cantidad_ficha_jugador = 0;
-                $item->posicion_jugador_en_silla = $item_s->orden;
-                $item->is_small_blind = false;
-                $item->is_big_blind = false;
-                $item->monto_apuesta = 0;
-                $item->partida_id = $partida_id;
-                $item->user_id = $m_user->id;
-                $item->save();
+
+            $m_sillas= $this->sillaRepository->get_sillas_para_ubicar_user_mesa($mesa_id);
+
+            foreach ($m_sillas as $key=> $item_s) {
+                $m_user = UserDispositivo::getConectedDeviceUser($item_s->dispositivo_id);
+                if($m_user){
+                    $item= new JugadoresPartida();
+                    $item->cantidad_ficha_jugador = 0;
+                    $item->posicion_jugador_en_silla = $item_s->orden;
+                    $item->is_small_blind = false;
+                    $item->is_big_blind = false;
+                    $item->monto_apuesta = 0;
+                    $item->partida_id = $partida_id;
+                    $item->user_id = $m_user->id;
+                    $item->save();
+                }
             }
-        }
 
-       $this->asignar_roles($partida_id,$mesa_id);
+            $this->asignar_roles($partida_id,$mesa_id);
+
+
+
+
+
+
+
 
     }
     public function asignar_roles($partida_id,$mesa_id){

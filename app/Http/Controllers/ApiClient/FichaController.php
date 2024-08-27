@@ -4,6 +4,7 @@ namespace App\Http\Controllers\ApiClient;
 
 use App\Models\Ficha;
 use App\Http\Controllers\Controller;
+use App\Repositories\PartidaRepository;
 use Illuminate\Http\Request;
 use App\Repositories\FichaRepository;
 use App\Repositories\SaldoRepository;
@@ -12,12 +13,13 @@ use Exception;
 
 class FichaController extends Controller
 {
-    private $fichaRepository,$saldoRepository, $transaccionRepository;
-    public function __construct(fichaRepository  $fichaRepository,SaldoRepository $saldoRepository ,TransaccionRepository $transaccionRepository )
+    private $fichaRepository,$saldoRepository, $transaccionRepository,$partidaRepository;
+    public function __construct(fichaRepository  $fichaRepository,SaldoRepository $saldoRepository ,TransaccionRepository $transaccionRepository, PartidaRepository $partidaRepository )
     {
         $this->fichaRepository = $fichaRepository;
         $this->saldoRepository = $saldoRepository;
         $this->transaccionRepository= $transaccionRepository;
+        $this->partidaRepository= $partidaRepository;
     }
     public function get_saldo(){
         try {
@@ -40,7 +42,7 @@ class FichaController extends Controller
                 'message' => $th->getMessage()
             ], 500);
         }
-           
+
         }
 
     public function get_fichas(){
@@ -53,7 +55,7 @@ class FichaController extends Controller
                 'code'=>200,
                 'message' => 'Dato recuperado exitosamente!',
                 'data' => $fichas,
-            ], 200);          
+            ], 200);
         }
     } catch (\Throwable $th) {
         //throw $th;
@@ -64,7 +66,7 @@ class FichaController extends Controller
             'message' => $th->getMessage()
         ], 500);
     }
-       
+
     }
     public function create_ficha(Request $Request){
         try {
@@ -81,7 +83,7 @@ class FichaController extends Controller
                         $model->valor=$valor_ficha;
                         $model->user_id= $user_id;
                         $model->save();
-                        
+
                         $saldo->saldo -= $valor_ficha;
                         $saldo->update();
 
@@ -96,7 +98,7 @@ class FichaController extends Controller
                        }else{
                            return $this->messageError(500, $resp->message);
                        }
-                      
+
                     }else{
                        return  $this->messageError(403,'Se denegó el registro porque no cuenta con saldo suficiente.');
                     }
@@ -105,7 +107,7 @@ class FichaController extends Controller
                     return $this->messageError(403,'Se denegó el registro porque no cuenta con saldo.');
                 }
 
-              
+
             }
         } catch (\Throwable $th) {
             return response()->json([
@@ -115,7 +117,7 @@ class FichaController extends Controller
                 'message' => $th->getMessage()
             ], 500);
         }
-           
+
     }
 
     public function messageError($cod_error,$message){
@@ -125,6 +127,17 @@ class FichaController extends Controller
             'message' => $message,
             'data' => null,
         ], $cod_error);
+    }
+
+    public function get_ganador(Request $request){
+
+        $jugador_con_cartas=$request->jugador_con_cartas;
+        $cartas_comunitarias=$request->cartas_comunitarias;
+
+        return response()->json([
+
+            'data' => $this->partidaRepository->get_ganador($jugador_con_cartas,$cartas_comunitarias),
+        ], 200);
     }
 
 }

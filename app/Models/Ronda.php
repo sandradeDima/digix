@@ -16,7 +16,8 @@ class Ronda extends Model
         'estado_ronda',
         'es_ganador',
         'cantidad_ficha_bote',
-        'partida_id'
+        'partida_id',
+        'cartas_comunitarias'
     ];
 
     protected $hidden = [
