@@ -27,4 +27,16 @@ class Ronda extends Model
     public function user(){
         return $this->belongsTo(User::class );
     }
+    public function apuestas_en_rondas(){
+        return $this->hasMany(ApuestaEnRonda::class);
+    }
+
+    public static function find_apuesta_mayor_ronda($partida_id)
+    {        
+        $model_ra = self::where('partida_id', $partida_id)
+            ->withMax('apuestas_en_rondas', 'monto')
+        
+        ->get();
+        return $model_ra;
+    }
 }

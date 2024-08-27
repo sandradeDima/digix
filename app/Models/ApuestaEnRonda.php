@@ -32,5 +32,9 @@ class ApuestaEnRonda extends Model
         ->first();
         return $model_ra;
     }
+    public function ronda(){
+        return $this->belongsTo(Ronda::class);
+    }
+
 
 }
