@@ -46,6 +46,9 @@ class User extends Authenticatable
     public function scopeActive($query){
         return $query->where('estado','activo');
     }
+    public function scopeJugador($query){
+        return $query->where('rol','jugador');
+    }
 
     /**
      * The attributes that should be cast.

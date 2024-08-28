@@ -47,7 +47,7 @@ class AuthController extends Controller
                 UserDispositivo::conectedUserDispositivo($user->id,$device->id);
                 Silla::ocuparSilla($device->id);
             }
-            $user_informacion= User::where('id',$user->id)->with('saldo','fichas')->first();
+            $user_informacion= User::where('id',$user->id)->select('id','name','username','email')->withSum('saldo as saldo','saldo')->with('fichas')->first();
            
             return response()->json([
                 'status'=>'success',
