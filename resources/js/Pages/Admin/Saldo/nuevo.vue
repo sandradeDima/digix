@@ -23,16 +23,29 @@ const props = defineProps({
         user_id: null,
     })
     const listUsers = ref([]);
+    const error_saldo = ref(false);
 const submit = () => {
-    form.post(route('saldo.store'), form)
-    //form.post(route('dispositivo.store'), form)
     
+    if(validateMonto()){
+        form.post(route('saldo.store'), form)    
+    }
+    //form.post(route('saldo.store'), form)
 }
 const cargarUsers = ()=>{
     listUsers.value =  props.users.map((item) => {
-         return { value: item.id, label: (item.name) }
-     })
+        return { value: item.id, label: (item.name) }
+    })
 }
+const validateMonto = ()=>{
+    if(form.saldo % 5 == 0) {
+        error_saldo.value=false;
+        return true;
+    } else {
+        error_saldo.value=true;
+        return false;
+    }
+}
+    
 onMounted(() => {
   cargarUsers();
 });
@@ -73,6 +86,8 @@ onMounted(() => {
                             required
                         />
                         <InputError class="mt-1" :message="form.errors.valor " />
+                        <InputError class="mt-1" :message="'El monto a agregar solo es permitido múltiplos de 5'" v-if="error_saldo" />
+
                     </div>
                     
                     <PrimaryButton :class="{ 'opacity-25': form.processing }" :disabled="form.processing">

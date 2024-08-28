@@ -94,12 +94,12 @@ Route::group(
         Route::get('/create-saldo', [SaldoController::class, 'create'])->name('saldo.create');
         Route::post('/store-saldo', [SaldoController::class, 'store'])->name('saldo.store');
         Route::post('/delete-saldo', [SaldoController::class, 'delete'])->name('saldo.delete');
-
+        Route::get('/saldo-show/{id}', [SaldoController::class, 'show'])->name('saldo.show');
 
 
     });
 }
 );
 
-//Route::get('/prueba', [PruebaController::class, 'index'])->name('prueba.index');
+Route::get('/prueba', [PruebaController::class, 'index'])->name('prueba.index');
 

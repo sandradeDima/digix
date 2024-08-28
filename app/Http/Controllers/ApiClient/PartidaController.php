@@ -67,10 +67,16 @@ class PartidaController extends Controller
     public function apostar_ficha_en_partida_obligatoria(Request $request){
       
         try {
+            
+
             $user_id= $request->user()->id;
             $user_saldo= User::get_saldo_user($user_id);
             $saldo=$user_saldo->saldo_sum_saldo;
             $monto_apuesta= $request->valor_ficha;
+            if($monto_apuesta % 5 !== 0) {
+                return $this->messageErrorOrSuccess('errors',403,'La apuesta debe ser un múltiplo de 5.',null);
+            }
+
             if(!is_null($saldo) && $saldo >= $monto_apuesta){
                 
                 $partida_id= $request->partida_id;
@@ -121,7 +127,10 @@ class PartidaController extends Controller
             $user_saldo= User::get_saldo_user($user_id);
             $saldo=$user_saldo->saldo_sum_saldo;
             $monto_apuesta= $request->valor_ficha;
-           
+            //return $monto_apuesta;
+            if($monto_apuesta % 5 !== 0) {
+                return $this->messageErrorOrSuccess('errors',403,'La apuesta debe ser un múltiplo de 5.',null);
+            }
             if(!is_null($saldo) && $saldo >= $monto_apuesta){
                 
                 $partida_id= $request->partida_id;

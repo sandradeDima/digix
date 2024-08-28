@@ -8,15 +8,17 @@ use App\Repositories\DispositivoRepository;
 use Inertia\Inertia;
 use App\Models\Dispositivo;
 use App\Http\Requests\DispositivoRequest;
+use App\Repositories\SillaRepository;
 use Illuminate\Support\Str;
 class DispositivoControlller extends Controller
 {
-    private $dispositivoRepository;
-    public function __construct(DispositivoRepository $dispositivoRepository)
+    private $dispositivoRepository,$sillaRepository;
+    public function __construct(DispositivoRepository $dispositivoRepository, SillaRepository $sillaRepository)
     {
         $this->middleware('auth:sanctum');
         $this->middleware('admin');
         $this->dispositivoRepository = $dispositivoRepository;
+        $this->sillaRepository= $sillaRepository;
     
     }
 
@@ -52,8 +54,13 @@ class DispositivoControlller extends Controller
     public function delete(Request $request)
     {
         $item= $this->dispositivoRepository->first_key($request->id);
-        $item->estado = 'inactivo';
-        $item->update();
+        $item_silla= $this->sillaRepository->first_codigo('dispositivo_id',$item->id);
+
+        $item_silla->dispositivo_id=null;
+        $item_silla->update();
+        // $item->estado = 'inactivo';
+        // $item->update();
+        $item->delete();
         return to_route('dispositivo.index');
     }
 

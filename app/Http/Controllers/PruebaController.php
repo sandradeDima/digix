@@ -41,9 +41,12 @@ class PruebaController extends Controller
     
     }
     public function index(){
-        $user=User::where('email','=','player1@player.com')->with('saldo','fichas')
+        /*
+        $user=User::where('email','=','player1@player.com')->withSum('saldo as saldo','saldo')
+    
         ->first();
         return $user;
+        */
 
         //$jugadores = $this->jugadoresPartidaRepository->get_jugadores_partida(13);
         //$totalPartidas= $this->partidaRepository->get_partidas_activo_en_mesa(1);
@@ -53,12 +56,11 @@ class PruebaController extends Controller
         $count_jugadores = $this->jugadoresPartidaRepository->count_jugadores_partida(16);
         $cartas_repartidas= Cartas::repartirCartasAJugadores($count_jugadores);
         
-        return $cartas_repartidas;
+        //return $cartas_repartidas;
         $cartas_restantes= $cartas_repartidas['cartasRestantes'];
 
         $cartas_comunitarias= Cartas::repartirCartasComunitarias($cartas_restantes);
       //  return $cartas_comunitarias;
-
         return response()->json([
             $cartas_comunitarias
         ]);

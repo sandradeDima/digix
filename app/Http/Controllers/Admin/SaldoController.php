@@ -33,6 +33,19 @@ class SaldoController extends Controller
             'users'=>$users
         ]);
     }
+    public function show($id){
+        $transaciones= User::where('id',$id)->withSum('saldo', 'saldo')
+        ->with(['transacciones' => function($query){
+            $query->orderBy('fecha_transaccion','desc');
+        }])
+        
+        ->first();
+       // return $transaciones;
+        return Inertia::render('Admin/Saldo/show',[
+            'lista'=>$transaciones
+        ]);
+        
+    }
     public function store(Request $request)
     {
         try {

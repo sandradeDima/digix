@@ -110,7 +110,10 @@ class User extends Authenticatable
         return $model_ra;
         
     }
-
+    public function jugadores_partidas(){
+        return $this->belongsToMany(JugadoresPartida::class);
+    }
+  
 
 
 }
