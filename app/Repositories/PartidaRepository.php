@@ -19,6 +19,15 @@ class PartidaRepository extends BaseRepository
             ->orderBy('created_at', 'asc')
             ->paginate(10);
     }
+    public function first_partida($mesa_id)
+    {
+        return $this->model->active()
+        ->where('mesa_id',$mesa_id)
+        ->where('estado_partida','en_espera')
+        ->orwhere('estado_partida','en_curso')
+        ->select('id','codigo','monto_total_bote','estado_partida','mesa_id','tipo_poker','estado_juego')->first();
+    }
+
 
 
     public function all()

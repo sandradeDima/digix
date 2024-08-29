@@ -38,5 +38,5 @@ class JugadoresPartida extends Model
         return $this->belongsTo(Partida::class);
     }
 
-
+   
 }

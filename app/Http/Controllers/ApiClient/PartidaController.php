@@ -43,16 +43,94 @@ class PartidaController extends Controller
 
     public function get_partida_mesa(Request $request){
         try {
-            $mesa= $this->mesaRepository->first_codigo('codigo',$request->codigo_mesa);
-            $partida= $this->partidaRepository->get_partida_mesa_jugadores($mesa->id);
-            
-            return response()->json([
-                'status' => 'success',
-                'code'=>200,
-                'message' => 'Datos recuperado exitosamente!',
-                'data' => $partida,
-            ], 200);
 
+            $mesa= $this->mesaRepository->first_codigo('codigo',$request->codigo_mesa);
+            // $partida= $this->partidaRepository->get_partida_mesa_jugadores($mesa->id);
+            $partida= $this->partidaRepository->first_partida($mesa->id);
+          //  return $partida;
+            $partida_id=$partida->id;
+            /*
+            $partida= $this->partidaRepository->get_partida_mesa_jugadores($mesa->id);
+            $user= User::where('id',$request->user()->id)->with('jugadores_partidas')
+            ->with(['jugadores_partidas as detalle' => function($query) use($partida_id){
+                $query->where('partida_id',$partida_id);
+            }])
+            ->first();
+*/
+            $users = DB::table('users')
+            ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
+            ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
+            ->join('saldos as s', 'users.id', '=', 's.user_id')
+            ->where('partidas.id', $partida_id)
+            // ->select('users.*', DB::raw('SUM(saldo) as saldo_total'))
+            // ->select('users.id','users.name','users.username','jugadores_partida.*')
+            ->select('users.id','users.name','users.username','users.email','users.profile_photo_path','s.saldo',
+                'jp.is_dealer','jp.is_small_blind','jp.is_big_blind','jp.user_id','jp.partida_id','jp.monto_apuesta','jp.posicion_jugador_en_silla')
+            // ->groupBy('users.id','users.name','users.username','jugadores_partida.id')
+           // ->groupBy('users.id','jugadores_partida.id')
+            ->get();
+
+            $resultado = [];
+       // return $user;
+/*
+        $user = DB::table('users')
+            ->join('jugadores_partida as jp', 'users.id', '=', 'jugadores_partida.user_id')
+            ->join('partidas', 'jugadores_partida.partida_id', '=', 'partidas.id')
+            ->where('partidas.id', $partida_id)
+            // ->select('users.*', DB::raw('SUM(saldo) as saldo_total'))
+            // ->select('users.id','users.name','users.username','jugadores_partida.*')
+            ->select('users.*','jp.is_dealer','jp.is_small_blind','jp.user_id','jp.partida_id')
+            // ->groupBy('users.id','users.name','users.username','jugadores_partida.id')
+           // ->groupBy('users.id','jugadores_partida.id')
+            ->get();
+*/
+
+        return response()->json([
+            'status' => 'success',
+            'code'=>200,
+            'message' => 'Datos recuperado exitosamente!',
+            'partida' => $partida,
+            'jugadores_partida'=>$users
+        ], 200);
+/*
+
+        foreach ($users as $jugador) {
+            $jugadorId = $jugador->id;
+            
+            if (!isset($resultado[$jugadorId])) {
+                $resultado[$jugadorId] = [
+                    'id' => $jugador->id,
+                    'name' => $jugador->name,
+                    'username' => $jugador->username,
+                    'email'=>$jugador->email,
+                    'profile_photo_path'=>$jugador->profile_photo_path,
+                    'detalle' => [] // Subobjeto para jugadores_partida
+                ];
+            }
+           // return $resultado;
+            $resultado[$jugadorId]['detalle'][] = [
+              //  'id' => $jugador->id,
+                'partida_id' => $jugador->partida_id,
+                'user_id' => $jugador->user_id,
+                'is_dealer' => $jugador->is_dealer, 
+                'is_small_blind'=>$jugador->is_small_blind,
+                'is_big_blind'=>$jugador->is_big_blind,
+                'monto_apuesta'=>$jugador->monto_apuesta,
+                'posicion_jugador_en_silla'=>$jugador->posicion_jugador_en_silla,
+
+            ];
+        }
+        $jugadoresConDetalles = collect($resultado)->values();
+
+        return response()->json([
+            'status' => 'success',
+            'code'=>200,
+            'message' => 'Datos recuperado exitosamente!',
+            'partida' => $partida,
+            'jugadores_partida'=>$jugadoresConDetalles
+        ], 200);
+            
+*/
 
         }  catch (\Exception $e) {
             return response()->json([

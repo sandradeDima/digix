@@ -114,8 +114,16 @@ class User extends Authenticatable
         
     }
     public function jugadores_partidas(){
-        return $this->belongsToMany(JugadoresPartida::class);
+        return $this->hasMany(JugadoresPartida::class);
     }
+
+    public function partidas()
+    {
+        return $this->belongsToMany(Partida::class, 'jugadores_partida', 'jugador_id', 'partida_id')
+                    ->withPivot('otro_campo'); // Agrega otros campos si es necesario
+    }
+
+
   
 
 
