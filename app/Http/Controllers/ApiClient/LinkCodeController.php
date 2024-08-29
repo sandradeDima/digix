@@ -32,6 +32,9 @@ class LinkCodeController extends Controller
             $code = $request->input('code');
             $code_device = $request->input('code_device');
             $isValid = LinkCode::isValidCode($code);
+            // $link_code= LinkCode::getLinkCode($code);
+            // return $link_code;
+
 
             $exist_device= Dispositivo::existDevice($code_device);
             $isVinculado= Dispositivo::isVinculado($code_device);
@@ -50,6 +53,7 @@ class LinkCodeController extends Controller
             if($isValid) {
                 if(!$code_used){
                         $link_code= LinkCode::getLinkCode($code);
+                        
                         $table= $this->mesaRepository->first_codigo('codigo',$link_code->code_table);
                         $count_device = Dispositivo::active()->where('mesa_id',$table->id)->count();
 
@@ -112,12 +116,20 @@ class LinkCodeController extends Controller
                     ,200]);
                 }
 
+                // $informacion= [
+                //     'codigo_dispositivo'=>$device->codigo_dispositivo,
+                //     'nombre_dispositivo'=>$device->nombre, 
+                //     'codigo_mesa'=>$link_code->code_table
+                // ];
+
                 return response()->json([
                     'status' => 'success',
                     'code'=>200,
                     'message' => 'Código válido, registrado y vinculado correctamente!',
-                    'data' => $device,
+                    'codigo_dispositivo' => $device->codigo_dispositivo,
+                    'codigo_mesa' => $link_code->code_table
                     ],200);
+
             } else {
                 return response()->json([
                     'status' => 'error',
