@@ -62,7 +62,7 @@ class AuthController extends Controller
 
             return response()->json([
                 'status'=>'success',
-                'data'=>$informacion,
+                'jugador'=>$informacion,
                 'token'=>$token,
                 'message'=>'Inicio de sesión exitoso- Bienvenido de nuevo, ' . $user->name . '!',
             ], 200);
