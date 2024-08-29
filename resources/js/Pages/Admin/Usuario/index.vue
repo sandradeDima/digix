@@ -77,7 +77,14 @@ const showSweetMessage = (estado) => {
                             <td>{{item.rol}}</td>
                             <td v-if="item.rol!=='administrador'">
                                 <div class="btnopciones-crud">
-                                  
+                                    <inertia-link
+                                        :href="route(url_page.edit,item.id)"
+                                        class="btn btn-info btn-sm text-black btn-opciones"
+                                        as="button"
+                                        type="button"
+                                    >
+                                        <i class="fas fa-edit"></i>
+                                    </inertia-link>
                                     <button class="btn btn-danger btn-sm" @click="delete_Registro(item.id)"><i class="fas fa-trash-alt"></i></button>
                                 </div>
                             </td>

@@ -26,8 +26,8 @@ class UsuarioRequest extends FormRequest
             return [
                 'username'=>'required|string',
                 'name' => 'required|string|max:50',
-                'email' => 'required|string|email|max:255|unique:users,username,'.$this->id,
-                'password' => 'required|min:6|max:50',
+                'email' => 'required|string|email|max:255|unique:users,email,'.$this->id,
+                //'password' => 'required|min:6|max:50',
             ];
         }else{
             return [

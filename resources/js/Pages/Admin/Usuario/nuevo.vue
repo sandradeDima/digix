@@ -8,7 +8,7 @@ import CancelButton from '@/Components/CancelButton.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInputNormal.vue';
-defineProps({ errors: Object })
+const props= defineProps({ errors: Object,passw:String })
     // const form = reactive({
     //     codigo_dispositivo: null,
     //     nombre: null,
@@ -27,7 +27,7 @@ defineProps({ errors: Object })
         name: null,
         username: null,
         email:null,
-        password:null
+        password:props.passw
     })
 const submit = () => {
     form.post(route(url_page.store), form)
@@ -96,7 +96,7 @@ const submit = () => {
                     <PrimaryButton :class="{ 'opacity-25': form.processing }" :disabled="form.processing">
                         Guardar
                     </PrimaryButton>
-                    <CancelButton  :href="route('dispositivo.index')">
+                    <CancelButton  :href="route('user.index')">
                         Cancelar
                     </CancelButton>
 

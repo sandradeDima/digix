@@ -78,7 +78,9 @@ Route::group(
         Route::get('/users', [UsuarioController::class, 'index'])->name('user.index');
         Route::get('/users-create', [UsuarioController::class, 'create'])->name('user.create');
         Route::post('/users-store', [UsuarioController::class, 'store'])->name('user.store');
-        Route::post('/delete-user', [UsuarioController::class, 'delete'])->name('user.delete');
+        Route::get('/users-edit/{id}', [UsuarioController::class, 'edit'])->name('user.edit');
+        Route::post('/users-update', [UsuarioController::class, 'update'])->name('user.update');
+        Route::post('/user-delete', [UsuarioController::class, 'eliminar'])->name('user.delete');
         Route::get('/cartas', [CartaController::class, 'index'])->name('carta.index');
 
 
