@@ -373,8 +373,6 @@ class PartidaController extends Controller
 
     public function create_jugadores_partida($partida_id,$mesa_id){
 
-
-
             $m_sillas= $this->sillaRepository->get_sillas_para_ubicar_user_mesa($mesa_id);
 
             foreach ($m_sillas as $key=> $item_s) {
@@ -393,14 +391,6 @@ class PartidaController extends Controller
             }
 
             $this->asignar_roles($partida_id,$mesa_id);
-
-
-
-
-
-
-
-
     }
     public function asignar_roles($partida_id,$mesa_id){
 
