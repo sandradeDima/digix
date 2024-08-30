@@ -4,7 +4,9 @@ namespace App\Repositories;
 
 use App\Models\ApuestaEnRonda;
 use App\Models\Partida;
+use App\Models\PartidaCartas;
 use App\Models\Ronda;
+use Illuminate\Support\Facades\DB;
 
 class PartidaRepository extends BaseRepository
 {
@@ -46,9 +48,38 @@ class PartidaRepository extends BaseRepository
     }
 
 
-    public function get_ganador($jugador_con_cartas,$mesa_comunitaria ){
+    public function get_ganador($partida_id ){
+
+       $jugadores=PartidaCartas::with('carta')->where('partida_id', $partida_id)->get();
+
+        $agrupadoPorUsuario = collect($jugadores)->groupBy('user_id')->map(function ($items, $key) {
+            return [
+                'nivel'=>0,
+                'user_id' => $key,
+                'cartas' => $items->map(function ($item) {
+                    return $item['carta'];
+                })->toArray()
+            ];
+        })->values()->toArray();
+
+       // return $agrupadoPorUsuario;
 
 
+        $rondas=Ronda::active()->where('nro_ronda','>',1)->where('partida_id','=',$partida_id)->pluck('cartas_comunitarias');
+
+        $resp= $rondas->map(function ($cartas){
+            return  json_decode($cartas,true);
+        });
+
+       $cartas=array();
+
+       foreach ($resp as $items){
+           foreach ($items as $carta){
+               array_push($cartas, $carta );
+           }
+       }
+
+       return $cartas;
     }
   public function actualizar_bote($ronda_id ){
 

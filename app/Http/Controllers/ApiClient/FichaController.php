@@ -131,12 +131,12 @@ class FichaController extends Controller
 
     public function get_ganador(Request $request){
 
-        $jugador_con_cartas=$request->jugador_con_cartas;
-        $cartas_comunitarias=$request->cartas_comunitarias;
+
+
 
         return response()->json([
 
-            'data' => $this->partidaRepository->get_ganador($jugador_con_cartas,$cartas_comunitarias),
+            'data' => $this->partidaRepository->get_ganador($request->partida_id),
         ], 200);
     }
     public function actualizar_bote(Request $request){

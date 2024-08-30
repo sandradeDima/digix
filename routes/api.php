@@ -75,7 +75,7 @@ Route::group([
         Route::post('/crear_ficha', [FichaController::class, 'create_ficha']);
 
         Route::post("/get_cartas_partida_jugador", [UserController::class, 'get_cartas_partida_jugador']);
-      //  Route::post("/get_ganador", [FichaController::class, 'get_ganador']);
+     //  Route::post("/get_ganador", [FichaController::class, 'get_ganador']);
       Route::post("/actualizar_bote", [FichaController::class, 'actualizar_bote']);
 
 
@@ -86,10 +86,12 @@ Route::group([
         Route::post("/apostar_ficha_en_partida",[PartidaController::class, 'apostar_ficha_en_partida']);
         Route::post("/apostar_ficha_en_partida_obligatoria",[PartidaController::class, 'apostar_ficha_en_partida_obligatoria']);
 
+        Route::post('/get_ganador2', [JugadasController::class, 'get_ganador2']);
+
     });
 });
 
 
 
 
-// Route::post('/get_ganador', [JugadasController::class, 'get_ganador']);
+ Route::post('/get_ganador', [JugadasController::class, 'get_ganador']);
