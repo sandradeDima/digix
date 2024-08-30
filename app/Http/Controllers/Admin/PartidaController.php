@@ -88,15 +88,11 @@ class PartidaController extends Controller
     }
     public function crear_rondas( $partida_id,$name_ronda,$nro_ronda,$cartas_comunitarias){
 
-
-
-
-
             $ronda=new Ronda();
             $ronda->nombre=$name_ronda;
             $ronda->nro_ronda=$nro_ronda;
             if($nro_ronda>1){
-                $ronda->estado_ronda='inactivo';
+                $ronda->estado_ronda='pendiente';
             }
 
             $ronda->cartas_comunitarias=json_encode($cartas_comunitarias);
@@ -138,7 +134,7 @@ class PartidaController extends Controller
             if($partida){
                 DB::beginTransaction();
                 $partida->estado_partida='en_curso';
-                $partida->save();
+                $partida->update();
 
                 $jugadores=JugadoresPartida::active()->where('partida_id','=',$partida->id)->get();
                 $cartas_barajadas=Cartas::barajar();

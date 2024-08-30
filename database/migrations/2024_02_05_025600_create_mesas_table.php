@@ -27,7 +27,7 @@ return new class extends Migration
             $table->decimal('big_blind',8,2)->default(0); //siempre es mayoy a la ciega menor
             $table->integer('time_bank')->default(3);  //gratuito
             $table->integer('max_time_bank')->default(5); //comprando con fichas maximo
-            $table->string('tiempo_turno')->default(2); //segundos
+            $table->integer('tiempo_turno')->default(20); //segundos
 
 
             // $table->unsignedInteger('dealer')->nullable();

@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('nro_ronda');
             $table->string('nombre'); //preflop, flop, turn, river
-            $table->string('estado_ronda')->default('activo');
+            $table->string('estado_ronda')->default('pendiente');  // pendiente , en_curso, finalizado,cancelado
             $table->decimal('monto_bote',10,2)->default(0);
             $table->json('cartas_comunitarias');
             $table->foreignId('partida_id')->constrained('partidas');

@@ -62,7 +62,6 @@ class PartidaRepository extends BaseRepository
     public function get_partidas_finalizado_grupo_iniciado_mesa($mesa_id){
         return $this->model->active()
             ->where('mesa_id',$mesa_id)
-            ->where('estado_partida','finalizado')
             ->where('estado_juego','iniciado')
             ->get();
     }

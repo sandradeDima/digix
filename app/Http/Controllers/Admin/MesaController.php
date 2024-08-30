@@ -32,6 +32,7 @@ class MesaController extends Controller
     public function index(){
 
        // return $this->mesaRepository->allp();
+     //  return  $this->partidaRepository->get_partidas_finalizado_grupo_iniciado_mesa(1);
 
         return Inertia::render('Admin/Mesa/index',['lista'=>$this->mesaRepository->allp()]);
     }
@@ -115,6 +116,9 @@ class MesaController extends Controller
     public function finalizar_grupo(Request $request){
         $partidas = $this->partidaRepository->get_partidas_finalizado_grupo_iniciado_mesa($request->id);
         foreach ($partidas as $key => $value) {
+            if($value->estado_partida=='en_espera'){
+                $value->estado_partida='cancelado';
+            }
             $value->estado_juego= 'finalizado';
             $value->update();
         }
