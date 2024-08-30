@@ -65,7 +65,7 @@ class PartidaController extends Controller
             // ->select('users.*', DB::raw('SUM(saldo) as saldo_total'))
             // ->select('users.id','users.name','users.username','jugadores_partida.*')
             ->select('users.id','users.name','users.username','users.email','users.profile_photo_path','s.saldo',
-                'jp.is_dealer','jp.is_small_blind','jp.is_big_blind','jp.user_id','jp.partida_id','jp.monto_apuesta','jp.posicion_jugador_en_silla')
+                'jp.id as jp_id','jp.is_dealer','jp.is_small_blind','jp.is_big_blind','jp.user_id','jp.partida_id','jp.monto_apuesta','jp.posicion_jugador_en_silla')
             // ->groupBy('users.id','users.name','users.username','jugadores_partida.id')
            // ->groupBy('users.id','jugadores_partida.id')
             ->get();
@@ -84,7 +84,7 @@ class PartidaController extends Controller
            // ->groupBy('users.id','jugadores_partida.id')
             ->get();
 */
-
+/*
         return response()->json([
             'status' => 'success',
             'code'=>200,
@@ -92,7 +92,9 @@ class PartidaController extends Controller
             'partida' => $partida,
             'jugadores_partida'=>$users
         ], 200);
-/*
+ */
+
+
 
         foreach ($users as $jugador) {
             $jugadorId = $jugador->id;
@@ -109,7 +111,7 @@ class PartidaController extends Controller
             }
            // return $resultado;
             $resultado[$jugadorId]['detalle'][] = [
-              //  'id' => $jugador->id,
+                'id' => $jugador->jp_id,
                 'partida_id' => $jugador->partida_id,
                 'user_id' => $jugador->user_id,
                 'is_dealer' => $jugador->is_dealer, 
@@ -130,7 +132,7 @@ class PartidaController extends Controller
             'jugadores_partida'=>$jugadoresConDetalles
         ], 200);
             
-*/
+
 
         }  catch (\Exception $e) {
             return response()->json([
