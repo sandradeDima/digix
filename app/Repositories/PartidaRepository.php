@@ -5,6 +5,8 @@ namespace App\Repositories;
 use App\Models\ApuestaEnRonda;
 use App\Models\Partida;
 use App\Models\Ronda;
+use Illuminate\Support\Facades\DB;
+
 
 class PartidaRepository extends BaseRepository
 {
@@ -21,11 +23,22 @@ class PartidaRepository extends BaseRepository
     }
     public function first_partida($mesa_id)
     {
+        $partidasConMesas = DB::table('partidas as p')
+        ->join('mesas as m', 'p.mesa_id', '=', 'm.id')
+        ->where('p.mesa_id',$mesa_id)
+        ->where('estado_partida','en_espera')
+        ->orwhere('estado_partida','en_curso')
+        ->select('p.id','p.codigo','p.monto_total_bote','p.estado_partida','p.mesa_id','p.tipo_poker','p.estado_juego',
+             'm.descripcion as nombre_mesa', 'm.tiempo_turno','m.time_bank','m.max_time_bank')
+        ->first();
+        return $partidasConMesas;
+/*
         return $this->model->active()
         ->where('mesa_id',$mesa_id)
         ->where('estado_partida','en_espera')
         ->orwhere('estado_partida','en_curso')
         ->select('id','codigo','monto_total_bote','estado_partida','mesa_id','tipo_poker','estado_juego')->first();
+        */
     }
 
 

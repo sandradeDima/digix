@@ -5,17 +5,20 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Repositories\UsuarioRepository;
+use App\Repositories\SaldoRepository;
 use App\Http\Requests\UsuarioRequest;
 use Inertia\Inertia;
 use App\Models\User;
+use App\Models\Saldo;
 use Illuminate\Support\Str;
-
+use Illuminate\Support\Facades\DB;
 class UsuarioController extends Controller
 {
-    private $usuarioRepository;
-    public function __construct(UsuarioRepository $usuarioRepository)
+    private $usuarioRepository, $saldoRepository;
+    public function __construct(UsuarioRepository $usuarioRepository,SaldoRepository $saldoRepository)
     {
         $this->usuarioRepository = $usuarioRepository;
+        $this->saldoRepository = $saldoRepository;
     }
 
     public function index(){
@@ -44,13 +47,29 @@ class UsuarioController extends Controller
     }
     public function store(UsuarioRequest $request)
     {
-        $item= new User();
-        $item->name = $request->name;
-        $item->username = $request->username;
-        $item->email = $request->email;
-        $item->password = bcrypt($request->password);
-        $item->save();
-        return to_route('user.index');
+        try {
+            DB::beginTransaction();
+            $item= new User();
+            $item->name = $request->name;
+            $item->username = $request->username;
+            $item->email = $request->email;
+            $item->password = bcrypt($request->password);
+            $item->save();
+            
+            $item_s= new Saldo();
+            $item_s->saldo = 0;
+            $item_s->fecha_actualizacion= $this->saldoRepository->get_current_date();
+            $item_s->user_id = $item->id;
+            $item_s->save();
+            DB::commit();
+        
+            return to_route('user.index');    
+            
+        } catch (\Throwable $th) {
+            //throw $th;
+            DB::rollBack();
+        }
+        
     }
     public function edit($id)
     {

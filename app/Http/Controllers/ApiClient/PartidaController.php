@@ -49,29 +49,26 @@ class PartidaController extends Controller
     public function get_partida_mesa(Request $request){
         try {
 
-            
-
             $mesa= $this->mesaRepository->first_codigo('codigo',$request->codigo_mesa);
-        //     $m_sillas= $this->sillaRepository->get_sillas_para_ubicar_user_mesa($mesa->id);
-
-        // if(count($m_sillas) >= 2){
-        //     return "valid";
-            
-        // }
-        // return "novalid";
             //$partida= $this->partidaRepository->get_partida_mesa_jugadores($mesa->id);
             //return $partida;
-            
             $partida= $this->partidaRepository->first_partida($mesa->id);
-
             if(is_null($partida)){
                 //crear
                 //return 'crear';
                 $this->crear_partida($mesa->id);
-            }else{
-               // return "edi";
-                //actualizar
+            }else if($partida->estado_partida==='en_espera'){
+                //return "en espera";
+                //actualizar;
                 $this->create_jugadores_partida($partida->id,$mesa->id);
+            }else if($partida->estado_partida==='en_curso'){
+                return response()->json([
+                    'status' => 'success',
+                    'code'=>200,
+                    'message' => 'El juego está en curso. Podrás unirte una vez que haya finalizado. ¡Gracias por tu paciencia!',
+                    'partida' => $partida,
+                    'jugadores_partida'=>[]
+                ], 200);
             }
              
 
@@ -90,16 +87,12 @@ class PartidaController extends Controller
             $users = DB::table('users')
             ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
             ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
-            ->join('saldos as s', 'users.id', '=', 's.user_id')
+         //   ->join('saldos as s', 'users.id', '=', 's.user_id')
             ->where('partidas.id', $partida_id)
             ->where('partidas.estado_partida', 'en_espera')
             ->orWhere('partidas.estado_partida', 'en_cuerso')
-            // ->select('users.*', DB::raw('SUM(saldo) as saldo_total'))
-            // ->select('users.id','users.name','users.username','jugadores_partida.*')
-            ->select('users.id','users.name','users.username','users.email','users.profile_photo_path','s.saldo',
+            ->select('users.id','users.name','users.username','users.email','users.profile_photo_path',
                 'jp.id as jp_id','jp.is_dealer','jp.is_small_blind','jp.is_big_blind','jp.user_id','jp.partida_id','jp.monto_apuesta','jp.posicion_jugador_en_silla')
-            // ->groupBy('users.id','users.name','users.username','jugadores_partida.id')
-           // ->groupBy('users.id','jugadores_partida.id')
             ->get();
 
             $resultado = [];
