@@ -59,8 +59,8 @@ class PartidaController extends Controller
             
         // }
         // return "novalid";
-
-            //return $m_sillas;
+            //$partida= $this->partidaRepository->get_partida_mesa_jugadores($mesa->id);
+            //return $partida;
             
             $partida= $this->partidaRepository->first_partida($mesa->id);
 
@@ -76,7 +76,7 @@ class PartidaController extends Controller
              
 
             // $partida= $this->partidaRepository->get_partida_mesa_jugadores($mesa->id);
-            $partida= $this->partidaRepository->first_partida($mesa->id);
+          //  $partida= $this->partidaRepository->first_partida($mesa->id);
           //  return $partida;
             $partida_id=$partida->id;
             /*
@@ -92,6 +92,8 @@ class PartidaController extends Controller
             ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
             ->join('saldos as s', 'users.id', '=', 's.user_id')
             ->where('partidas.id', $partida_id)
+            ->where('partidas.estado_partida', 'en_espera')
+            ->orWhere('partidas.estado_partida', 'en_cuerso')
             // ->select('users.*', DB::raw('SUM(saldo) as saldo_total'))
             // ->select('users.id','users.name','users.username','jugadores_partida.*')
             ->select('users.id','users.name','users.username','users.email','users.profile_photo_path','s.saldo',
@@ -101,7 +103,7 @@ class PartidaController extends Controller
             ->get();
 
             $resultado = [];
-       // return $user;
+       //return $users;
 /*
         return response()->json([
             'status' => 'success',
@@ -208,18 +210,25 @@ class PartidaController extends Controller
     public function create_jugadores_partida($partida_id,$mesa_id){
 
         $m_sillas= $this->sillaRepository->get_sillas_para_ubicar_user_mesa($mesa_id);
+        
         foreach ($m_sillas as $key=> $item_s) {
             $m_user = UserDispositivo::getConectedDeviceUser($item_s->dispositivo_id);
-            if($m_user){
-                $item= new JugadoresPartida();
-                $item->cantidad_ficha_jugador = 0;
-                $item->posicion_jugador_en_silla = $item_s->orden;
-                $item->is_small_blind = false;
-                $item->is_big_blind = false;
-                $item->monto_apuesta = 0;
-                $item->partida_id = $partida_id;
-                $item->user_id = $m_user->id;
-                $item->save();
+            
+            if(!is_null($m_user)){
+                $user_en_espera = $this->jugadoresPartidaRepository->verify_jugador_en_espera_partida($partida_id,$m_user->id);
+                if($user_en_espera){
+                    continue;
+                }else{
+                    $item= new JugadoresPartida();
+                    $item->cantidad_ficha_jugador = 0;
+                    $item->posicion_jugador_en_silla = $item_s->orden;
+                    $item->is_small_blind = false;
+                    $item->is_big_blind = false;
+                    $item->monto_apuesta = 0;
+                    $item->partida_id = $partida_id;
+                    $item->user_id = $m_user->id;
+                    $item->save();
+                }
             }
         }
         if(count($m_sillas) >= 2){
@@ -231,6 +240,8 @@ public function asignar_roles($partida_id,$mesa_id){
 
     $jugadores = $this->jugadoresPartidaRepository->get_jugadores_partida($partida_id);
     $totalPartidas= $this->partidaRepository->get_partidas_activo_en_mesa($mesa_id);
+    //reset roles
+    $this->reset_roles_asignados($partida_id);
 
     if($totalPartidas>=1 && !empty($jugadores)){
             if(count($jugadores)==2){
@@ -275,6 +286,15 @@ public function asignar_roles($partida_id,$mesa_id){
             }
     }
 
+}
+public function reset_roles_asignados($partida_id){
+    $jugadores = $this->jugadoresPartidaRepository->get_jugadores_partida($partida_id);
+    foreach ($jugadores as $key=> $item_jp) {
+            $item_jp->is_dealer=false;
+            $item_jp->is_small_blind=false;
+            $item_jp->is_big_blind=false;
+            $item_jp->update();
+    }
 }
 
 
