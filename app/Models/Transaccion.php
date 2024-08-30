@@ -27,4 +27,10 @@ class Transaccion extends Model
         return $this->belongsTo(User::class );
     }
 
+    public function saldo(){
+        return $this->belongsTo(Saldo::class );
+    }
+    
+
+
 }

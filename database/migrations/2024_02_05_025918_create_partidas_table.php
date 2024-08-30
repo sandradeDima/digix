@@ -20,6 +20,9 @@ return new class extends Migration
             $table->string('estado_partida')->default("en_espera"); //en_espera,en_curso,pausa,finalizado,cancelado
             $table->string('tipo_poker')->default("Texas Hold em");
             $table->string('estado_juego')->default('iniciado'); // iniciado y cerrado
+            $table->integer('tiempo_turno')->default(30); // Tiempo de turno en segundos
+            $table->integer('time_bank')->default(60); // Time Bank en segundos
+            
             $table->string('estado')->default('activo');
             $table->foreignId('ganador_id')->nullable()->constrained('users');
             $table->unsignedBigInteger('mesa_id');

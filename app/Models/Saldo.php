@@ -24,6 +24,10 @@ class Saldo extends Model
     public function user(){
         return $this->belongsTo(User::class );
     }
+
+    public function transacciones(){
+        return $this->hasMany(Transaccion::class);
+    }
   
 
  

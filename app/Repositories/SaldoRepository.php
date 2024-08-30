@@ -31,7 +31,6 @@ class SaldoRepository extends BaseRepository
     public function allFiltro($filtro)
     {
 
-
         return $this->model->active()
             ->orderBy('created_at', 'desc')
             ->where('nombre', 'LIKE', "%$filtro%")
@@ -45,6 +44,14 @@ class SaldoRepository extends BaseRepository
             ->orderBy('created_at', 'asc')
             ->get();
     }
+    public function get_transaccioens_user()
+    {
+        return $this->model->active()->with('transacciones')
+            ->orderBy('created_at', 'asc')
+            ->get();
+    }
+
+    
 
     // api
     public function get_saldo_user($user_id){

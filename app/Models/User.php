@@ -46,6 +46,9 @@ class User extends Authenticatable
     public function scopeActive($query){
         return $query->where('estado','activo');
     }
+    public function scopeJugador($query){
+        return $query->where('rol','jugador');
+    }
 
     /**
      * The attributes that should be cast.
@@ -101,6 +104,27 @@ class User extends Authenticatable
         return $this->HasMany(UserDispositivo::class,'user_id','id');
     }
 
+    public static function get_saldo_user($id)
+    {        
+        $model_ra = self::where('id', $id)
+            ->withSum('saldo', 'saldo')
+       // ->orderBy('apuestas_en_rondas_max_monto','desc')
+        ->first();
+        return $model_ra;
+        
+    }
+    public function jugadores_partidas(){
+        return $this->hasMany(JugadoresPartida::class);
+    }
+
+    public function partidas()
+    {
+        return $this->belongsToMany(Partida::class, 'jugadores_partida', 'jugador_id', 'partida_id')
+                    ->withPivot('otro_campo'); // Agrega otros campos si es necesario
+    }
+
+
+  
 
 
 }

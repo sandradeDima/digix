@@ -12,6 +12,7 @@ import Pagination from "../../GlobalComponents/Pagination.vue";
         index:'saldo.index',
         create:'saldo.create',
         edit:'saldo.edit',
+        show:'saldo.show',
         delete:'saldo.delete',
      
     }
@@ -76,14 +77,14 @@ const showSweetMessage = (estado) => {
                            
                             <td>
                                 <div class="btnopciones-crud">
-                                  <!-- <inertia-link
-                                        :href="route(url_page.edit,item.slug)"
+                                  <inertia-link
+                                        :href="route(url_page.show,item.user.id)"
                                         class="btn btn-info btn-sm text-black btn-opciones"
                                         as="button"
                                         type="button"
                                     >
-                                        <i class="fas fa-edit"></i>
-                                    </inertia-link> -->
+                                        <i class="fas fa-eye"></i>
+                                    </inertia-link> 
                                     <button class="btn btn-danger btn-sm" @click="delete_Registro(item.id)"><i class="fas fa-trash-alt"></i></button>
 
                                 </div>

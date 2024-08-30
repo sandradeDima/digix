@@ -33,7 +33,7 @@ class PartidaController extends Controller
                                 JugadoresPartidaRepository $jugadoresPartidaRepository,
                                 PartidaRepository $partidaRepository,
                                 CartasRepository $cartasRepository,
-                                AccionRepository $accionesRepository,
+                                AccionRepository $accionesRepository
 
                                 )
 
@@ -88,15 +88,11 @@ class PartidaController extends Controller
     }
     public function crear_rondas( $partida_id,$name_ronda,$nro_ronda,$cartas_comunitarias){
 
-
-
-
-
             $ronda=new Ronda();
             $ronda->nombre=$name_ronda;
             $ronda->nro_ronda=$nro_ronda;
             if($nro_ronda>1){
-                $ronda->estado_ronda='inactivo';
+                $ronda->estado_ronda='pendiente';
             }
 
             $ronda->cartas_comunitarias=json_encode($cartas_comunitarias);
@@ -138,7 +134,7 @@ class PartidaController extends Controller
             if($partida){
                 DB::beginTransaction();
                 $partida->estado_partida='en_curso';
-                $partida->save();
+                $partida->update();
 
                 $jugadores=JugadoresPartida::active()->where('partida_id','=',$partida->id)->get();
                 $cartas_barajadas=Cartas::barajar();
@@ -370,8 +366,6 @@ class PartidaController extends Controller
 
     public function create_jugadores_partida($partida_id,$mesa_id){
 
-
-
             $m_sillas= $this->sillaRepository->get_sillas_para_ubicar_user_mesa($mesa_id);
 
             foreach ($m_sillas as $key=> $item_s) {
@@ -390,14 +384,6 @@ class PartidaController extends Controller
             }
 
             $this->asignar_roles($partida_id,$mesa_id);
-
-
-
-
-
-
-
-
     }
     public function asignar_roles($partida_id,$mesa_id){
 

@@ -14,14 +14,20 @@ use App\Http\Requests\MesaRequest;
 use App\Models\UserDispositivo;
 use Illuminate\Support\Str;
 use App\Repositories\JugadoresPartidaRepository;
+use App\Repositories\PartidaRepository;
+
+Use App\Models\Cartas;
 
 class PruebaController extends Controller
 {
-    private $mesaRepository, $dispositivoRepository,$sillaRepository,$jugadoresPartidaRepository;
+    private $mesaRepository, $dispositivoRepository,$sillaRepository,
+    $jugadoresPartidaRepository,$partidaRepository;
     public function __construct(MesaRepository $mesaRepository, 
     DispositivoRepository $dispositivoRepository, 
     SillaRepository $sillaRepository,
-    JugadoresPartidaRepository $jugadoresPartidaRepository
+    JugadoresPartidaRepository $jugadoresPartidaRepository,
+    PartidaRepository $partidaRepository
+    
     )
     {
         // $this->middleware('auth:sanctum');
@@ -30,27 +36,63 @@ class PruebaController extends Controller
         $this->dispositivoRepository= $dispositivoRepository;
         $this->sillaRepository= $sillaRepository;
         $this->jugadoresPartidaRepository= $jugadoresPartidaRepository;
+        $this->partidaRepository = $partidaRepository;
+        
     
     }
     public function index(){
-        $jugadores = $this->jugadoresPartidaRepository->get_jugadores_partida($partida_id);
-        $jp_dealer = $this->jugadoresPartidaRepository->find_jugador_dealer($partida_id);
+        /*
+        $user=User::where('email','=','player1@player.com')->withSum('saldo as saldo','saldo')
+    
+        ->first();
+        return $user;
+        */
 
-        return $jugadores;
+        //$jugadores = $this->jugadoresPartidaRepository->get_jugadores_partida(13);
+        //$totalPartidas= $this->partidaRepository->get_partidas_activo_en_mesa(1);
 
-            for ($i=0; $i < count($jugadores) ; $i++) { 
-                $item_jp= $jugadores[$i];
-                if($item_jp->is_dealer){
-                    $nuevoDealer= $jugadores[$i + 1];
-                    $nuevoDealer->is_dealer=true;
-                    $nuevoDealer->update();
+       // $carta_barajada= Cartas::barajar();
 
-                    $item_jp->is_dealer= false;
-                    $item_jp->update();
-                    $i++;
-                } 
-            }
+        $count_jugadores = $this->jugadoresPartidaRepository->count_jugadores_partida(16);
+        $cartas_repartidas= Cartas::repartirCartasAJugadores($count_jugadores);
         
+        //return $cartas_repartidas;
+        $cartas_restantes= $cartas_repartidas['cartasRestantes'];
+
+        $cartas_comunitarias= Cartas::repartirCartasComunitarias($cartas_restantes);
+      //  return $cartas_comunitarias;
+        return response()->json([
+            $cartas_comunitarias
+        ]);
+
+       // return $totalPartidas;
+        if($totalPartidas>=1 && !empty($jugadores)){
+
+            // for ($partida = 0; $partida < $totalPartidas; $partida++) {
+            //     if($partida == ($totalPartidas-1)){
+            //         $numJugadores = count($jugadores);
+            //         $dealerIndex = $partida % $numJugadores;
+            //         $smallBlindIndex = ($dealerIndex + 1) % $numJugadores;
+            //         $bigBlindIndex = ($dealerIndex + 2) % $numJugadores;
+                
+            //         $dealer = $jugadores[$dealerIndex];
+            //         $smallBlind = $jugadores[$smallBlindIndex];
+            //         $bigBlind = $jugadores[$bigBlindIndex];
+
+            //         $dealer->is_dealer=true;
+            //         $dealer->update();
+
+            //         $smallBlind->is_small_blind=true;
+            //         $smallBlind->update();
+
+            //         $bigBlind->is_big_blind= true;
+            //         $bigBlind->update();
+            //     }
+            // }
+        }
+       return $jugadores;
+
+
         
     }
 

@@ -13,7 +13,7 @@ class UsuarioRepository extends BaseRepository
 
     public function allp()
     {
-        return $this->model->active()
+        return $this->model->active()->jugador()
             ->orderBy('created_at', 'desc')
             ->paginate(10);
     }

@@ -80,7 +80,8 @@ Route::group([
 
 
 
-        Route::post("/get_partida_mesa",[PartidaController::class, 'get_partida_mesa']);
+        //Route::post("/get_partida_mesa",[PartidaController::class, 'get_partida_mesa']);
+        Route::post("/get_info_mesa",[PartidaController::class, 'get_partida_mesa']);
 
         Route::post("/apostar_ficha_en_partida_obligatoria",[PartidaController::class, 'apostar_ficha_en_partida_obligatoria']);
         Route::post("/apostar_ficha_en_partida",[PartidaController::class, 'apostar_ficha_en_partida']);

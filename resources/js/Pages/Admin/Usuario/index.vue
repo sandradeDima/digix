@@ -7,7 +7,7 @@ import Pagination from "../../GlobalComponents/Pagination.vue";
         lista: Array,
         title: String,
     });
-    const title='Usuarios';
+    const title='Jugadores';
     const url_page = {
         index:'user.index',
         create:'user.create',
@@ -44,12 +44,12 @@ const showSweetMessage = (estado) => {
                 <div class="d-flex justify-content-between">
                     <div><h3 class="card-title">Lista de {{title }}</h3></div>
                     <div>
-                        <!-- <inertia-link
+                        <inertia-link
                         :href="route(url_page.create)"
                         class="btn btn-primary btn-sm float-right"
                         type="button"
                         >Crear Nuevo
-                        </inertia-link> -->
+                        </inertia-link>
                     </div>
                 </div>
 
@@ -77,7 +77,14 @@ const showSweetMessage = (estado) => {
                             <td>{{item.rol}}</td>
                             <td v-if="item.rol!=='administrador'">
                                 <div class="btnopciones-crud">
-                                  
+                                    <inertia-link
+                                        :href="route(url_page.edit,item.id)"
+                                        class="btn btn-info btn-sm text-black btn-opciones"
+                                        as="button"
+                                        type="button"
+                                    >
+                                        <i class="fas fa-edit"></i>
+                                    </inertia-link>
                                     <button class="btn btn-danger btn-sm" @click="delete_Registro(item.id)"><i class="fas fa-trash-alt"></i></button>
                                 </div>
                             </td>
