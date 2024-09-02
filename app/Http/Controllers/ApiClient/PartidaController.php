@@ -53,6 +53,10 @@ class PartidaController extends Controller
             //$partida= $this->partidaRepository->get_partida_mesa_jugadores($mesa->id);
             //return $partida;
             $partida= $this->partidaRepository->first_partida($mesa->id);
+            // $rondas= $this->partidaRepository->get_partida_ronda($partida->id);
+            
+
+            // return $rondas;
             if(is_null($partida)){
                 //crear
                 //return 'crear';
@@ -87,7 +91,7 @@ class PartidaController extends Controller
             $users = DB::table('users')
             ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
             ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
-         //   ->join('saldos as s', 'users.id', '=', 's.user_id')
+            //->join('rondas as r', 'partidad.id', '=', 'r.ronda')
             ->where('partidas.id', $partida_id)
             ->where('partidas.estado_partida', 'en_espera')
             ->orWhere('partidas.estado_partida', 'en_cuerso')

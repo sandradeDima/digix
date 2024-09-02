@@ -64,4 +64,8 @@ class Partida extends Model
     public function jugadores_partidas(){
         return $this->hasMany(JugadoresPartida::class);
     }
+    
+    public function rondas(){
+        return $this->hasMany(Ronda::class);
+    }
 }

@@ -40,7 +40,12 @@ class PartidaRepository extends BaseRepository
         ->select('id','codigo','monto_total_bote','estado_partida','mesa_id','tipo_poker','estado_juego')->first();
         */
     }
-
+    public function get_partida_ronda($partida_id)
+    {
+        return $this->model->active()->where('id',$partida_id)->with('rondas')
+            ->orderBy('created_at', 'asc')
+            ->first();
+    }
 
 
     public function all()
