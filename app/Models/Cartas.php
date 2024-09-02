@@ -17,7 +17,7 @@ class Cartas extends Model
     protected $hidden = [
         'created_at',
         'updated_at',
-        'id'
+        //'id'
     ];
 
      //metodos 
@@ -37,7 +37,9 @@ class Cartas extends Model
         $cartasBarajadas = self::barajar();
         $jugadorManos = [];
         for ($i = 0; $i < $num_jugadores; $i++) {
-            $jugadorManos[$i] = $cartasBarajadas->slice($i * 2, 2);
+            // $jugadorManos[$i] = $cartasBarajadas->slice($i * 2, 2);
+            $carta = (object)$cartasBarajadas->slice($i * 2, 2);
+            array_push($jugadorManos, $carta);
         }
         $cartasRestantes = $cartasBarajadas->slice($num_jugadores * 2);
         //$cartas_restantes= $cartasRestantes->toArray();

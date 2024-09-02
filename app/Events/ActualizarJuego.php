@@ -19,10 +19,12 @@ class ActualizarJuego implements  ShouldBroadcast
      */
 
     public $mesa;
+    public $datos;
 
-    public function __construct($mesa)
+    public function __construct($mesa, $datos)
     {
         $this->mesa = $mesa;
+        $this->datos = $datos;
     }
 
     /**

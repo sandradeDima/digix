@@ -66,45 +66,38 @@ class PartidaController extends Controller
 
             $verify_jugador=false;
 
+            //verifixa si el user ya esta en la partida
             if(!is_null($partida)){
                 $verify_jugador= $this->jugadoresPartidaRepository->verify_jugador_partida($partida->id,$user_id);
             }
-            
-            if(!$verify_jugador){
-                if(is_null($partida)){
-                    //crear
-                    //return 'crear';
-                    $this->crear_partida($mesa->id);
-                    ActualizarJuego::dispatch($mesa);
-                }else if($partida->estado_partida==='en_espera'){
-                    //actualizar;
-                    $this->create_jugadores_partida($partida->id,$mesa->id);
-                    ActualizarJuego::dispatch($mesa);
-                }else if($partida->estado_partida==='en_curso'){
-                    return response()->json([
-                        'status' => 'success',
-                        'code'=>200,
-                        'message' => 'El juego está en curso. Podrás unirte una vez que haya finalizado. ¡Gracias por tu paciencia!',
-                        'partida' => $partida,
-                        'jugadores_partida'=>[]
-                    ], 200);
-                }
-            }
-             
-             
 
-            // $partida= $this->partidaRepository->get_partida_mesa_jugadores($mesa->id);
-          //  $partida= $this->partidaRepository->first_partida($mesa->id);
-          //  return $partida;
+
+
+            //user nuevo no existe partida , crea la partida
+            if(is_null($partida)){
+                $this->crear_partida($mesa->id);
+                ActualizarJuego::dispatch($mesa);
+            }
+            //user se conecta si ya existe la partida se une a la partida en espera
+            if($partida->estado_partida==='en_espera'){
+                $this->create_jugadores_partida($partida->id,$mesa->id);
+                ActualizarJuego::dispatch($mesa);
+            }
+            //si un usuario se conecta y la partida ya esta en curso , no podra unirse
+            if($partida->estado_partida==='en_curso'){
+                return response()->json([
+                    'status' => 'success',
+                    'code'=>200,
+                    'message' => 'El juego está en curso. Podrás unirte una vez que haya finalizado. ¡Gracias por tu paciencia!',
+                    'partida' => $partida,
+                    'jugadores_partida'=>[]
+                ], 200);
+            }
+
+        
+    
             $partida_id=$partida->id;
-            /*
-            $partida= $this->partidaRepository->get_partida_mesa_jugadores($mesa->id);
-            $user= User::where('id',$request->user()->id)->with('jugadores_partidas')
-            ->with(['jugadores_partidas as detalle' => function($query) use($partida_id){
-                $query->where('partida_id',$partida_id);
-            }])
-            ->first();
-*/
+
             $users = DB::table('users')
             ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
             ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
@@ -117,16 +110,7 @@ class PartidaController extends Controller
             ->get();
 
             $resultado = [];
-       //return $users;
-/*
-        return response()->json([
-            'status' => 'success',
-            'code'=>200,
-            'message' => 'Datos recuperado exitosamente!',
-            'partida' => $partida,
-            'jugadores_partida'=>$users
-        ], 200);
- */
+
 
         foreach ($users as $jugador) {
             $jugadorId = $jugador->id;

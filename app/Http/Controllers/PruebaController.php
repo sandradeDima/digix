@@ -56,7 +56,16 @@ class PruebaController extends Controller
         $count_jugadores = $this->jugadoresPartidaRepository->count_jugadores_partida(29);
         $cartas_repartidas= Cartas::repartirCartasAJugadores($count_jugadores);
         
-        return $cartas_repartidas['jugadorManos'];
+        // $arr_cartas=  $cartas_repartidas['jugadorManos'];
+        // for ($i=0; $i < count($arr_cartas) ; $i++) {
+        //     arr_cartas 
+        //     for ($i=0; $i < ; $i++) { 
+                
+        //     }
+        // }
+
+        
+
         $cartas_restantes= $cartas_repartidas['cartasRestantes'];
 
         $cartas_comunitarias= Cartas::repartirCartasComunitarias($cartas_restantes);

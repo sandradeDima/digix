@@ -22,6 +22,7 @@ return new class extends Migration
             $table->decimal('monto_apuesta',8,2)->default(0);
             $table->foreignId('partida_id')->constrained('partidas');
             $table->foreignId('user_id')->constrained('users');
+            $table->string('user_retirado')->default('no');
             $table->string('estado')->default('activo');
             $table->timestamps();
         });
