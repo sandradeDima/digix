@@ -72,6 +72,7 @@ class UserSeeder extends Seeder
                 'password' => Hash::make("player5"),
             ]
         );
+      /*  
       Mesa::create([
           'codigo' => "mesa-1",
           'estado_mesa' => "disponible",
@@ -167,6 +168,6 @@ class UserSeeder extends Seeder
       ]);
 
 
-
+*/
     }
 }
