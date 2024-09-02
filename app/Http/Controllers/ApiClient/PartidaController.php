@@ -53,10 +53,14 @@ class PartidaController extends Controller
             //$partida= $this->partidaRepository->get_partida_mesa_jugadores($mesa->id);
             //return $partida;
             $partida= $this->partidaRepository->first_partida($mesa->id);
-            // $rondas= $this->partidaRepository->get_partida_ronda($partida->id);
             
+            
+            // if(!is_null($partida)){
+                
+            //     $rondas= $this->partidaRepository->get_partida_ronda($partida->id);
+            // }
 
-            // return $rondas;
+             
             if(is_null($partida)){
                 //crear
                 //return 'crear';
