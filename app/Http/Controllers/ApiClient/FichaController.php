@@ -73,8 +73,11 @@ class FichaController extends Controller
 
             $user_id = auth()->user()->id;
             $valor_ficha= $Request->valor_ficha;
+            if($valor_ficha % 5 !== 0) {
+                return $this->messageErrorOrSuccess('errors',200,'La apuesta debe ser un múltiplo de 5.',null);
+            }
 
-
+           // return 'valido';
             if($user_id){
                 $saldo= $this->saldoRepository->get_saldo_user($user_id);
                 if($saldo){
@@ -131,12 +134,12 @@ class FichaController extends Controller
 
     public function get_ganador(Request $request){
 
-        $jugador_con_cartas=$request->jugador_con_cartas;
-        $cartas_comunitarias=$request->cartas_comunitarias;
+
+
 
         return response()->json([
 
-            'data' => $this->partidaRepository->get_ganador($jugador_con_cartas,$cartas_comunitarias),
+            'data' => $this->partidaRepository->get_ganador($request->partida_id),
         ], 200);
     }
     public function actualizar_bote(Request $request){
@@ -147,6 +150,14 @@ class FichaController extends Controller
 
             'data' => $this->partidaRepository->actualizar_bote($request->ronda_id),
         ], 200);
+    }
+    public function messageErrorOrSuccess($status,$cod_error,$message,$data){
+        return response()->json([
+            'status' => $status,
+            'code'=>$cod_error,
+            'message' => $message,
+            'data' => $data,
+        ], $cod_error);
     }
 
 }

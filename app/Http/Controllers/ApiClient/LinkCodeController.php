@@ -32,6 +32,9 @@ class LinkCodeController extends Controller
             $code = $request->input('code');
             $code_device = $request->input('code_device');
             $isValid = LinkCode::isValidCode($code);
+            // $link_code= LinkCode::getLinkCode($code);
+            // return $link_code;
+
 
             $exist_device= Dispositivo::existDevice($code_device);
             $isVinculado= Dispositivo::isVinculado($code_device);
@@ -40,16 +43,17 @@ class LinkCodeController extends Controller
             if($inactivo_device){
                 return response()->json([
                     'status' => 'error',
-                    'code'=>403,
+                    'code'=>200,
                     'message' => 'Se denegó el acceso ya que el dispositivo se encuentra inactivo, debe informar al Administrador',
                     'data' => null
-                ],403);
+                ],200);
             }
 
             $device=null;
             if($isValid) {
                 if(!$code_used){
                         $link_code= LinkCode::getLinkCode($code);
+                        
                         $table= $this->mesaRepository->first_codigo('codigo',$link_code->code_table);
                         $count_device = Dispositivo::active()->where('mesa_id',$table->id)->count();
 
@@ -89,39 +93,47 @@ class LinkCodeController extends Controller
                             }else{
                                 return response()->json([
                                     'status' => 'error',
-                                    'code'=>409,
+                                    'code'=>200,
                                     'message' => 'El dispositivo que ingresó ya se encuentra registrado.',
                                     'data' => null
-                                ],409);
+                                ],200);
                             }
                         }else{
                             return response()->json([
                                 'status' => 'error',
-                                'code'=>403,
+                                'code'=>200,
                                 'message' => 'Se denegó el registro ya que el máximo permitido es: '.$table->max_jugadores .' jugadores',
                                 'data' => null
-                            ],403);
+                            ],200);
                         }
 
                 }else{
                     return response()->json([
                         'status' => 'error',
-                        'code'=>409,
+                        'code'=>200,
                         'message' => 'El código que ingresó ya fue utilizado.',
                         'data' => null
-                    ,409]);
+                    ,200]);
                 }
+
+                // $informacion= [
+                //     'codigo_dispositivo'=>$device->codigo_dispositivo,
+                //     'nombre_dispositivo'=>$device->nombre, 
+                //     'codigo_mesa'=>$link_code->code_table
+                // ];
 
                 return response()->json([
                     'status' => 'success',
                     'code'=>200,
                     'message' => 'Código válido, registrado y vinculado correctamente!',
-                    'data' => $device,
+                    'codigo_dispositivo' => $device->codigo_dispositivo,
+                    'codigo_mesa' => $link_code->code_table
                     ],200);
+
             } else {
                 return response()->json([
                     'status' => 'error',
-                    'code'=>400,
+                    'code'=>200,
                     'message' => 'Código incorrecto o ya ha expirado',
                     'data' => null
 
@@ -160,20 +172,20 @@ class LinkCodeController extends Controller
             }else{
                 return response()->json([
                     'status' => 'error',
-                    'code'=>404,
+                    'code'=>200,
                     'message' => 'Dispositivo no encontrado',
                     'data'=>null,
-                ], 404);
+                ], 200);
             }
 
 
         } catch (ModelNotFoundException $e) {
             return response()->json([
                 'status' => 'error',
-                'code'=>404,
+                'code'=>200,
                 'message' => 'Recurso no encontrado',
                 'errors' => null
-            ], 404);
+            ], 200);
         } catch (\Exception $e) {
             return response()->json([
                 'status' => 'error',
@@ -208,10 +220,10 @@ class LinkCodeController extends Controller
             }else{
                 return response()->json([
                     'status' => 'error',
-                    'code'=>404,
+                    'code'=>200,
                     'message' => 'Dispositivo no encontrado',
                     'data'=>null,
-                ], 404);
+                ], 200);
             }
 
 

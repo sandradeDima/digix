@@ -68,6 +68,7 @@ watch(twoFactorEnabled, () => {
                             v-model="form.codigo"
                             type="text"
                             required
+                            disabled
                         />
                         <InputError class="mt-1" :message="form.errors.codigo_dispositivo " />
                     </div>
@@ -78,6 +79,7 @@ watch(twoFactorEnabled, () => {
                             v-model="form.descripcion"
                             type="text"
                             required
+                            disabled
                         />
                         <InputError class="mt-1" :message="form.errors.nombre" />
                     </div>

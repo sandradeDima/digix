@@ -10,7 +10,7 @@ class PartidaCartas extends Model
 
     use HasFactory;
     protected $table="partida_cartas";
-    protected $fillable = [
+    protected $fillable=[
         'id',
         'partida_id',
         'carta_id',

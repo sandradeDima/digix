@@ -26,7 +26,32 @@ class MesaRepository extends BaseRepository
 
       */
 
+      
+  
+  
+        //   return $this->model->active()
+        //       ->orderBy('created_at', 'desc')
+        //       ->paginate(10);
+      
 
+      return  DB::table('mesas')
+        ->leftJoin('dispositivos', 'mesas.id', '=', 'dispositivos.mesa_id')
+        ->leftJoin('user_dispositivo', 'dispositivos.id', '=', 'user_dispositivo.dispositivo_id')
+        ->join('sillas as s', 'mesas.id', '=', 's.mesa_id')
+        ->select('mesas.id', 'mesas.descripcion','mesas.slug','mesas.min_jugadores', 'mesas.max_jugadores','mesas.min_apuesta','mesas.estado_mesa' ,
+            DB::raw('COUNT(DISTINCT dispositivos.id ) as total_user_dispositivos'),
+            DB::raw("COUNT(DISTINCT user_dispositivo.dispositivo_id ) as total_user_dispositivos_conectados "),  
+            DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_espera') as partidas_en_espera"),
+            DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_curso') as partidas_en_curso"),
+            DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_pausa') as partidas_en_pausa"),
+            DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_juego = 'iniciado') as estado_juego_participados"),
+            DB::raw("(SELECT COUNT(*) FROM sillas WHERE sillas.mesa_id = mesas.id AND sillas.estado_silla = 'ocupado') as cant_silla_ocupado")
+
+      )
+      ->groupBy('mesas.id', 'mesas.descripcion','mesas.slug','mesas.min_jugadores', 'mesas.max_jugadores','mesas.min_apuesta','mesas.estado_mesa')
+      ->paginate(10);
+
+/*
        return  DB::table('mesas')
             ->leftJoin('dispositivos', 'mesas.id', '=', 'dispositivos.mesa_id')
             ->leftJoin('user_dispositivo', 'dispositivos.id', '=', 'user_dispositivo.dispositivo_id')
@@ -42,7 +67,7 @@ class MesaRepository extends BaseRepository
             ->groupBy('mesas.id', 'mesas.descripcion','mesas.slug','mesas.min_jugadores', 'mesas.max_jugadores','mesas.min_apuesta','mesas.estado_mesa')
             ->paginate(10);
 
-
+*/
 
         /*
       return  DB::table('mesas')

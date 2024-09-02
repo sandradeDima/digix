@@ -31,6 +31,14 @@ class JugadoresPartidaRepository extends BaseRepository
          ->orderBy('posicion_jugador_en_silla','asc')
          ->get();
     }
+    public function verify_jugador_en_espera_partida($partida_id,$user_id){
+        $m_jp= $this->model->active()
+        ->where('partida_id',$partida_id)
+        ->where('user_id',$user_id)
+        ->first();
+
+        return $m_jp ? true: false;
+   }
     public function count_jugadores_partida($partida_id){
         return $this->model->active()
         ->where('partida_id',$partida_id)
@@ -102,6 +110,7 @@ class JugadoresPartidaRepository extends BaseRepository
         $mod_jp=  $this->model->active()
             ->where('partida_id',$partida_id)
             ->where('is_big_blind',true)
+            ->where('monto_apuesta','>',0)
             ->where('monto_apuesta','=',$apuesta)
             ->first();
         return $mod_jp? true:false;

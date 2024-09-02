@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Carbon\Carbon;
 
 class ApuestaEnRonda extends Model
 {
@@ -35,6 +36,59 @@ class ApuestaEnRonda extends Model
     public function ronda(){
         return $this->belongsTo(Ronda::class);
     }
+
+
+
+    public function reducirTiempo($segundos)
+    {
+        $this->tiempo_restante -= $segundos;
+        if ($this->tiempo_restante < 0) {
+            if ($this->time_bank > 0) {
+                $this->time_bank += $this->tiempo_restante; // Usa el banco de tiempo si es necesario
+                $this->tiempo_restante = 0;
+            } else {
+                $this->tiempo_restante = 0;
+            }
+        }
+        $this->save();
+    }
+    public function reiniciarTiempo($tiempoInicial = 30)
+    {
+        $this->tiempo_restante = $tiempoInicial;
+        $this->save();
+    }
+
+    public function tiempoAgotado()
+    {
+        return $this->tiempo_restante <= 0 && $this->time_bank <= 0;
+    }
+
+    public function actualizarUltimaAccion()
+    {
+        $this->ultima_accion = Carbon::now();
+        $this->save();
+    }
+
+    public function reducirTiempo2($segundos)
+    {
+        $this->tiempo_restante -= $segundos;
+        if ($this->tiempo_restante < 0) {
+            $this->tiempo_restante = 0;
+        }
+        $this->save();
+    }
+
+    // public function reiniciarTiempo($segundos = 60)
+    // {
+    //     $this->tiempo_restante = $segundos;
+    //     $this->save();
+    // }
+
+    // public function tiempoAgotado()
+    // {
+    //     return $this->tiempo_restante <= 0;
+    // }
+
 
 
 }

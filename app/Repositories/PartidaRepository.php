@@ -4,7 +4,12 @@ namespace App\Repositories;
 
 use App\Models\ApuestaEnRonda;
 use App\Models\Partida;
+use App\Models\PartidaCartas;
 use App\Models\Ronda;
+use Illuminate\Support\Facades\DB;
+
+
+
 
 class PartidaRepository extends BaseRepository
 {
@@ -18,6 +23,31 @@ class PartidaRepository extends BaseRepository
         return $this->model->active()->with('mesa')
             ->orderBy('created_at', 'asc')
             ->paginate(10);
+    }
+    public function first_partida($mesa_id)
+    {
+        $partidasConMesas = DB::table('partidas as p')
+        ->join('mesas as m', 'p.mesa_id', '=', 'm.id')
+        ->where('p.mesa_id',$mesa_id)
+        ->where('estado_partida','en_espera')
+        ->orwhere('estado_partida','en_curso')
+        ->select('p.id','p.codigo','p.monto_total_bote','p.estado_partida','p.mesa_id','p.tipo_poker','p.estado_juego',
+             'm.descripcion as nombre_mesa', 'm.tiempo_turno','m.time_bank','m.max_time_bank')
+        ->first();
+        return $partidasConMesas;
+/*
+        return $this->model->active()
+        ->where('mesa_id',$mesa_id)
+        ->where('estado_partida','en_espera')
+        ->orwhere('estado_partida','en_curso')
+        ->select('id','codigo','monto_total_bote','estado_partida','mesa_id','tipo_poker','estado_juego')->first();
+        */
+    }
+    public function get_partida_ronda($partida_id)
+    {
+        return $this->model->active()->where('id',$partida_id)->with('rondas')
+            ->orderBy('created_at', 'asc')
+            ->first();
     }
 
 
@@ -40,15 +70,43 @@ class PartidaRepository extends BaseRepository
     public function get_partidas_finalizado_grupo_iniciado_mesa($mesa_id){
         return $this->model->active()
             ->where('mesa_id',$mesa_id)
-            ->where('estado_partida','finalizado')
             ->where('estado_juego','iniciado')
             ->get();
     }
 
 
-    public function get_ganador($jugador_con_cartas,$mesa_comunitaria ){
+    public function get_ganador($partida_id ){
+
+       $jugadores=PartidaCartas::with('carta')->where('partida_id', $partida_id)->get();
+
+        $agrupadoPorUsuario = collect($jugadores)->groupBy('user_id')->map(function ($items, $key) {
+            return [
+                'nivel'=>0,
+                'user_id' => $key,
+                'cartas' => $items->map(function ($item) {
+                    return $item['carta'];
+                })->toArray()
+            ];
+        })->values()->toArray();
+
+       // return $agrupadoPorUsuario;
 
 
+        $rondas=Ronda::active()->where('nro_ronda','>',1)->where('partida_id','=',$partida_id)->pluck('cartas_comunitarias');
+
+        $resp= $rondas->map(function ($cartas){
+            return  json_decode($cartas,true);
+        });
+
+       $cartas=array();
+
+       foreach ($resp as $items){
+           foreach ($items as $carta){
+               array_push($cartas, $carta );
+           }
+       }
+
+       return $cartas;
     }
   public function actualizar_bote($ronda_id ){
 

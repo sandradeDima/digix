@@ -240,7 +240,8 @@ const validar_crear_partida=(mesa)=>{
    return false;
 }
 const validar_iniciar_partida=(mesa)=>{
-    if( mesa.total_user_dispositivos_conectados>= mesa.min_jugadores  && mesa.partidas_en_espera===1  ){
+    console.log("m",mesa);
+    if( mesa.cant_silla_ocupado >= mesa.min_jugadores  && mesa.partidas_en_espera===1  ){
         return true;
     }
    return false;
@@ -329,7 +330,7 @@ onMounted(() => {
                             </td>
                             <td>
 
-                                <span class="badge bg-info text-dark fs-5" v-if="item.total_user_dispositivos_conectados>=1">{{item.total_user_dispositivos_conectados}}</span>
+                                <span class="badge text-dark fs-5" style="background:green" v-if="item.total_user_dispositivos_conectados>=1">{{item.total_user_dispositivos_conectados}}</span>
                                 <span class="badge  text-dark fs-5" style="background:gray" v-else>{{item.total_user_dispositivos_conectados}}</span>
 
                             </td>
@@ -366,7 +367,7 @@ onMounted(() => {
                                     >
                                         Sillas
                                     </inertia-link>
-                                    <button
+                                    <!-- <button
                                               v-if="validar_crear_partida(item)"
                                         class="btn btn-info btn-sm ms-1"
                                         as="button"
@@ -374,7 +375,7 @@ onMounted(() => {
                                         @click="show_pregunta(item)"
                                     >
                                         Crear Partida
-                                    </button>
+                                    </button> -->
                                     <button
                                         v-if="validar_iniciar_partida(item)"
                                         class="btn btn-info btn-sm ms-1"
@@ -405,13 +406,13 @@ onMounted(() => {
                                         Continuar Partida
                                     </button>
                                     <button
-                                        
+                                        v-if="(item.estado_juego_participados >= 1 )"
                                         class="btn btn-primary btn-sm ms-1"
                                         as="button"
                                         type="button"
                                         @click="finalizar_grupo(item.id)"
                                     >
-                                        Finalizar grupos
+                                        Finalizar grupo participado
                                     </button>
 
                                 </div>

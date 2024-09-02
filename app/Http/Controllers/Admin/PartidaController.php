@@ -33,7 +33,7 @@ class PartidaController extends Controller
                                 JugadoresPartidaRepository $jugadoresPartidaRepository,
                                 PartidaRepository $partidaRepository,
                                 CartasRepository $cartasRepository,
-                                AccionRepository $accionesRepository,
+                                AccionRepository $accionesRepository
 
                                 )
 
@@ -88,15 +88,11 @@ class PartidaController extends Controller
     }
     public function crear_rondas( $partida_id,$name_ronda,$nro_ronda,$cartas_comunitarias){
 
-
-
-
-
             $ronda=new Ronda();
             $ronda->nombre=$name_ronda;
             $ronda->nro_ronda=$nro_ronda;
             if($nro_ronda>1){
-                $ronda->estado_ronda='inactivo';
+                $ronda->estado_ronda='pendiente';
             }
 
             $ronda->cartas_comunitarias=json_encode($cartas_comunitarias);
@@ -135,10 +131,22 @@ class PartidaController extends Controller
                     $query->where('estado_partida', '=', 'en_espera');
                 })
                 ->latest()->first();
+
+            
             if($partida){
+                $m_jp_sm = $this->jugadoresPartidaRepository->verify_apuesta_small_blind($partida->id);
+                $m_jp_big = $this->jugadoresPartidaRepository->verify_apuesta_big_blind($partida->id);
+                if(!$m_jp_sm || !$m_jp_big){
+                    return response()->json([
+                        'status' => 'success',
+                        'code'=>200,
+                        'message' => 'La apuesta de small blind y big blind aún no se ha completado, debe realizarse para inciar',
+                    ], 200);
+                }
+
                 DB::beginTransaction();
                 $partida->estado_partida='en_curso';
-                $partida->save();
+                $partida->update();
 
                 $jugadores=JugadoresPartida::active()->where('partida_id','=',$partida->id)->get();
                 $cartas_barajadas=Cartas::barajar();
@@ -147,30 +155,27 @@ class PartidaController extends Controller
 
                     $cartas_preflop=[];
                 foreach ($jugadores as $jugador ){
-
                 $contador=0;
                     while ($contador<$cartas_por_jugador ){
-
                         $partida_carta=new PartidaCartas();
                         $partida_carta->carta_id=$cartas_barajadas[$index]->id;
                         $partida_carta->user_id=$jugador->user_id;
                         $partida_carta->partida_id=$jugador->partida_id;
                         $partida_carta->save();
                         $contador++;
-                        $index++;
                         array_push( $cartas_preflop,$cartas_barajadas[$index] );
+                        $index++;
                     }
-
                 }
 
 
                 $cartas_usadas= array();
                 $cartas_usadas=$this->actualizar_cartas_usadas($cartas_usadas,$cartas_preflop);
-                $this->crear_rondas($partida->id, 'preflop',1,$cartas_preflop );
+                $this->crear_rondas($partida->id, 'preflop',1,$cartas_preflop);
 
                 $flop=$this->get_next_cartas( $cartas_barajadas, $cartas_usadas,3);
                 $cartas_usadas=$this->actualizar_cartas_usadas($cartas_usadas,$flop);
-                $this->crear_rondas($partida->id, 'flop',2,$flop );
+                $this->crear_rondas($partida->id, 'flop',2,$flop);
 
                 $turn=$this->get_next_cartas( $cartas_barajadas, $cartas_usadas,1);
                 $this->crear_rondas($partida->id, 'turn',3,$turn );
@@ -373,8 +378,6 @@ class PartidaController extends Controller
 
     public function create_jugadores_partida($partida_id,$mesa_id){
 
-
-
             $m_sillas= $this->sillaRepository->get_sillas_para_ubicar_user_mesa($mesa_id);
 
             foreach ($m_sillas as $key=> $item_s) {
@@ -393,14 +396,6 @@ class PartidaController extends Controller
             }
 
             $this->asignar_roles($partida_id,$mesa_id);
-
-
-
-
-
-
-
-
     }
     public function asignar_roles($partida_id,$mesa_id){
 

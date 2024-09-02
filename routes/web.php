@@ -76,7 +76,11 @@ Route::group(
 
 
         Route::get('/users', [UsuarioController::class, 'index'])->name('user.index');
-        Route::post('/delete-user', [UsuarioController::class, 'delete'])->name('user.delete');
+        Route::get('/users-create', [UsuarioController::class, 'create'])->name('user.create');
+        Route::post('/users-store', [UsuarioController::class, 'store'])->name('user.store');
+        Route::get('/users-edit/{id}', [UsuarioController::class, 'edit'])->name('user.edit');
+        Route::post('/users-update', [UsuarioController::class, 'update'])->name('user.update');
+        Route::post('/user-delete', [UsuarioController::class, 'eliminar'])->name('user.delete');
         Route::get('/cartas', [CartaController::class, 'index'])->name('carta.index');
 
 
@@ -94,12 +98,12 @@ Route::group(
         Route::get('/create-saldo', [SaldoController::class, 'create'])->name('saldo.create');
         Route::post('/store-saldo', [SaldoController::class, 'store'])->name('saldo.store');
         Route::post('/delete-saldo', [SaldoController::class, 'delete'])->name('saldo.delete');
-
+        Route::get('/saldo-show/{id}', [SaldoController::class, 'show'])->name('saldo.show');
 
 
     });
 }
 );
 
-//Route::get('/prueba', [PruebaController::class, 'index'])->name('prueba.index');
+Route::get('/prueba', [PruebaController::class, 'index'])->name('prueba.index');
 
