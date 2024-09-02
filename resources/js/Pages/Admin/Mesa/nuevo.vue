@@ -12,7 +12,7 @@ import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
 defineProps({ errors: Object})
     const form = useForm({
        // codigo: null,
-        descripcion: null,
+        descripcion: 'MESA DIGIXPOKER',
         max_jugadores:null
     })
 const submit = () => {
@@ -58,6 +58,7 @@ const showSweetMessage = (estado) => {
                             v-model="form.descripcion"
                             type="text"
                             required
+                            disabled
                         />
                         <InputError class="mt-1" :message="form.errors.descripcion" />
                     </div>
