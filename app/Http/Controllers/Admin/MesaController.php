@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Events\MesaCreated;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Repositories\MesaRepository;
@@ -46,6 +47,7 @@ class MesaController extends Controller
         $item->descripcion = $request->descripcion;
         $item->max_jugadores = $request->max_jugadores;
         $item->save();
+        MesaCreated::dispatch($item);
         return to_route('mesa.index');
 
     }
@@ -119,7 +121,7 @@ class MesaController extends Controller
             $value->update();
         }
         return to_route('mesa.index');
-        
+
     }
 
 

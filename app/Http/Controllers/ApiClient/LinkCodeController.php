@@ -25,7 +25,7 @@ class LinkCodeController extends Controller
 
     }
 
-    public function verify(Request $request)
+    public function  verify(Request $request)
     {
 
         try {
