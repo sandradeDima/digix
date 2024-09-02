@@ -470,7 +470,8 @@ public function get_ganador_del_empate_nivel10($listado){
     {
 
         $jugadores=$this->cargar_jugadores($request);
-       return  $this->obtenerObjetosConNivelMasBajo($jugadores);
+        // return $jugadores;
+       return  $this->obtenerNivelMasBajo($jugadores);
 /*
          $hay_empate_ganador=$this->hay_empate2($jugadores);
 
@@ -503,6 +504,27 @@ public function get_ganador_del_empate_nivel10($listado){
 
        return $jugadores;
     }
+    function obtenerNivelMasBajo($datos) {
+        $nivelMasBajo = min(array_column($datos, 'nivel'));
+        foreach ($datos as $item) {
+            if ($item['nivel'] === $nivelMasBajo) {
+                return $item;
+            }
+        }
+        return null;
+    }
+ function listaNivelMasBajo($datos) {
+       $lista= array();
+        $nivelMasBajo = min(array_column($datos, 'nivel'));
+        foreach ($datos as $item) {
+            if ($item['nivel'] === $nivelMasBajo) {
+                array_push($lista, $item);
+             //   return $item;
+            }
+        }
+        return $lista;
+    }
+
     function obtenerObjetosConNivelMasBajo($array) {
         // Encuentra el nivel más bajo
         $nivelMasBajo = min(array_column($array, 'nivel'));

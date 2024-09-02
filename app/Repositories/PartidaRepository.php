@@ -9,7 +9,7 @@ use App\Models\Ronda;
 use Illuminate\Support\Facades\DB;
 
 
- 
+
 
 class PartidaRepository extends BaseRepository
 {
