@@ -11,7 +11,7 @@ import TextInput from '@/Components/TextInput.vue';
 import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
 defineProps({ errors: Object})
     const form = useForm({
-        codigo: null,
+       // codigo: null,
         descripcion: null,
         max_jugadores:null
     })
@@ -41,7 +41,7 @@ const showSweetMessage = (estado) => {
             </div>
             <div class="card-body">
                 <form @submit.prevent="submit">
-                    <div class="mb-3">
+                    <!-- <div class="mb-3">
                         <InputLabel for="codigo" value="Código" />
                         <TextInput
                             id="codigo"
@@ -50,7 +50,7 @@ const showSweetMessage = (estado) => {
                             required
                         />
                         <InputError class="mt-1" :message="form.errors.codigo " />
-                    </div>
+                    </div> -->
                     <div class="mb-3">
                         <label for="codigo" class="form-label">Descripción</label>
                         <TextInput

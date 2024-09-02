@@ -110,6 +110,7 @@ class JugadoresPartidaRepository extends BaseRepository
         $mod_jp=  $this->model->active()
             ->where('partida_id',$partida_id)
             ->where('is_big_blind',true)
+            ->where('monto_apuesta','>',0)
             ->where('monto_apuesta','=',$apuesta)
             ->first();
         return $mod_jp? true:false;

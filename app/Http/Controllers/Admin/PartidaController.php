@@ -131,7 +131,19 @@ class PartidaController extends Controller
                     $query->where('estado_partida', '=', 'en_espera');
                 })
                 ->latest()->first();
+
+            
             if($partida){
+                $m_jp_sm = $this->jugadoresPartidaRepository->verify_apuesta_small_blind($partida->id);
+                $m_jp_big = $this->jugadoresPartidaRepository->verify_apuesta_big_blind($partida->id);
+                if(!$m_jp_sm || !$m_jp_big){
+                    return response()->json([
+                        'status' => 'success',
+                        'code'=>200,
+                        'message' => 'La apuesta de small blind y big blind aún no se ha completado, debe realizarse para inciar',
+                    ], 200);
+                }
+
                 DB::beginTransaction();
                 $partida->estado_partida='en_curso';
                 $partida->update();

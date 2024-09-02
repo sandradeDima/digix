@@ -26,6 +26,14 @@ class MesaRepository extends BaseRepository
 
       */
 
+      
+  
+  
+        //   return $this->model->active()
+        //       ->orderBy('created_at', 'desc')
+        //       ->paginate(10);
+      
+
       return  DB::table('mesas')
         ->leftJoin('dispositivos', 'mesas.id', '=', 'dispositivos.mesa_id')
         ->leftJoin('user_dispositivo', 'dispositivos.id', '=', 'user_dispositivo.dispositivo_id')
