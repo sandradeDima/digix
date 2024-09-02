@@ -25,6 +25,11 @@ use App\Http\Controllers\Admin\PartidaController;
 |
 */
 
+Route::get('/prueba-channel', function (){
+    $mesa = \App\Models\Mesa::find(1);
+    \App\Events\ActualizarJuego::dispatch($mesa);
+    return "evento enviado";
+});
 Route::get('/', function () {
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
