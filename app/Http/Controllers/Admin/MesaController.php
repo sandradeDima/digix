@@ -9,6 +9,7 @@ use App\Repositories\DispositivoRepository;
 use App\Repositories\SillaRepository;
 use Inertia\Inertia;
 use App\Models\Mesa;
+use App\Models\Silla;
 use App\Models\Dispositivo;
 use App\Models\User;
 use App\Http\Requests\MesaRequest;
@@ -31,7 +32,7 @@ class MesaController extends Controller
     }
     public function index(){
 
-        return $this->mesaRepository->allp();
+       // return $this->mesaRepository->allp();
      //  return  $this->partidaRepository->get_partidas_finalizado_grupo_iniciado_mesa(1);
 
         return Inertia::render('Admin/Mesa/index',['lista'=>$this->mesaRepository->allp()]);
@@ -45,9 +46,22 @@ class MesaController extends Controller
         $item= new Mesa();
         $maxId = Mesa::max('id');
         $item->codigo = 'mesa-'.($maxId+1);
-        $item->descripcion = $request->descripcion;
+        $item->descripcion = $request->descripcion.' '.($maxId+1);
         $item->max_jugadores = $request->max_jugadores;
         $item->save();
+
+        for ($i=1; $i < 10 ; $i++) {
+            $maxIdS = Silla::max('id'); 
+            Silla::create([
+                'nro_silla'=>$i,
+                'codigo'=>'S0'.($maxIdS+1),
+                'orden' => $i,
+                'ganador' => false,
+                'estado_silla' => "disponible",
+                'mesa_id' => $item->id,
+            ]);
+        }
+
         return to_route('mesa.index');
 
     }
