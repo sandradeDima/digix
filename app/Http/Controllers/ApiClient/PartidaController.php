@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\ApiClient;
 
+use App\Events\ActualizarJuego;
 use App\Models\User;
 use App\Models\Ronda;
 use App\Models\Partida;
@@ -65,10 +66,12 @@ class PartidaController extends Controller
                 //crear
                 //return 'crear';
                 $this->crear_partida($mesa->id);
+                ActualizarJuego::dispatch($mesa);
             }else if($partida->estado_partida==='en_espera'){
                 //return "en espera";
                 //actualizar;
                 $this->create_jugadores_partida($partida->id,$mesa->id);
+                ActualizarJuego::dispatch($mesa);
             }else if($partida->estado_partida==='en_curso'){
                 return response()->json([
                     'status' => 'success',
