@@ -33,7 +33,7 @@ class ActualizarJuego implements  ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new PrivateChannel('channel-mesa-'.$this->mesa->id),
+            new Channel('channel-mesa-'.$this->mesa->id),
         ];
     }
 }
