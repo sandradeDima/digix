@@ -143,30 +143,27 @@ class PartidaController extends Controller
 
                     $cartas_preflop=[];
                 foreach ($jugadores as $jugador ){
-
                 $contador=0;
                     while ($contador<$cartas_por_jugador ){
-
                         $partida_carta=new PartidaCartas();
                         $partida_carta->carta_id=$cartas_barajadas[$index]->id;
                         $partida_carta->user_id=$jugador->user_id;
                         $partida_carta->partida_id=$jugador->partida_id;
                         $partida_carta->save();
                         $contador++;
-                        $index++;
                         array_push( $cartas_preflop,$cartas_barajadas[$index] );
+                        $index++;
                     }
-
                 }
 
 
                 $cartas_usadas= array();
                 $cartas_usadas=$this->actualizar_cartas_usadas($cartas_usadas,$cartas_preflop);
-                $this->crear_rondas($partida->id, 'preflop',1,$cartas_preflop );
+                $this->crear_rondas($partida->id, 'preflop',1,$cartas_preflop);
 
                 $flop=$this->get_next_cartas( $cartas_barajadas, $cartas_usadas,3);
                 $cartas_usadas=$this->actualizar_cartas_usadas($cartas_usadas,$flop);
-                $this->crear_rondas($partida->id, 'flop',2,$flop );
+                $this->crear_rondas($partida->id, 'flop',2,$flop);
 
                 $turn=$this->get_next_cartas( $cartas_barajadas, $cartas_usadas,1);
                 $this->crear_rondas($partida->id, 'turn',3,$turn );
