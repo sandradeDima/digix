@@ -470,8 +470,12 @@ public function get_ganador_del_empate_nivel10($listado){
     {
 
         $jugadores=$this->cargar_jugadores($request);
-        // return $jugadores;
-       return  $this->obtenerNivelMasBajo($jugadores);
+          return $jugadores;
+       $listado_jugadas=  $this->listaNivelMasBajo($jugadores);
+       if(count($listado_jugadas)==1){
+           return $listado_jugadas[0];
+       }
+       return "buscar des empate";
 /*
          $hay_empate_ganador=$this->hay_empate2($jugadores);
 
