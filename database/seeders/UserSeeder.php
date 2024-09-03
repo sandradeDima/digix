@@ -83,7 +83,7 @@ class UserSeeder extends Seeder
         $item_s->save();
 
 
-        User::create([
+        $user4= User::create([
                 'name' => "player 4",
                 'username' => "player4",
                 'email' => "player4@player.com",
@@ -91,9 +91,14 @@ class UserSeeder extends Seeder
                 'profile_photo_path'=>'/images/default_user.jpg',
             ]
         );
+        $item_s= new Saldo();
+        $item_s->saldo = 0;
+        $item_s->fecha_actualizacion= now();
+        $item_s->user_id = $user4->id;
+        $item_s->save();
 
 
-        User::create([
+        $user5= User::create([
                 'name' => "player 5",
                 'username' => "player5",
                 'email' => "player5@player.com",
@@ -101,6 +106,12 @@ class UserSeeder extends Seeder
                 'profile_photo_path'=>'/images/default_user.jpg',
             ]
         );
+        $item_s= new Saldo();
+        $item_s->saldo = 0;
+        $item_s->fecha_actualizacion= now();
+        $item_s->user_id = $user5->id;
+        $item_s->save();
+
       /*  
       Mesa::create([
           'codigo' => "mesa-1",
