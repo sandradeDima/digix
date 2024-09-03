@@ -210,7 +210,7 @@ class PartidaController extends Controller
         }
             $jugadoresConDetalles = collect($resultado)->values();
 
-            ActualizarJuego::dispatch($mesa,$partida,$jugadoresConDetalles);
+          //  ActualizarJuego::dispatch($mesa,$partida,$jugadoresConDetalles);
 
             return response()->json([
             'status' => 'success',

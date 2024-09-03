@@ -6,6 +6,7 @@ use App\Models\Partida;
 use App\Models\Mesa;
 use App\Models\Silla;
 use App\Models\User;
+use App\Models\Saldo;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -23,37 +24,63 @@ class UserSeeder extends Seeder
 
 
 
-      User::create([
+     $user= User::create([
           'name' => "admin",
           'username' => "admin",
           'email' => "admin@gmail.com",
           'password' => Hash::make("mipassword"),
+          'profile_photo_path' => '/images/default_user.jpg',
           'rol'=>'administrador'
       ]);
+    $item_s= new Saldo();
+    $item_s->saldo = 0;
+    $item_s->fecha_actualizacion= now();
+    $item_s->user_id = $user->id;
+    $item_s->save();
 
-      User::create([
+
+    $user1=  User::create([
           'name' => "player 1",
           'username' => "player1",
           'email' => "player1@player.com",
           'password' => Hash::make("player1"),
+          'profile_photo_path'=>'/images/default_user.jpg',
       ]);
+    $item_s= new Saldo();
+    $item_s->saldo = 0;
+    $item_s->fecha_actualizacion= now();
+    $item_s->user_id = $user1->id;
+    $item_s->save();
 
-      User::create([
+
+    $user2=  User::create([
               'name' => "player 2",
               'username' => "player2",
               'email' => "player2@player.com",
               'password' => Hash::make("player2"),
+              'profile_photo_path'=>'/images/default_user.jpg',
           ]
       );
+    $item_s= new Saldo();
+    $item_s->saldo = 0;
+    $item_s->fecha_actualizacion= now();
+    $item_s->user_id = $user2->id;
+    $item_s->save();
 
 
-          User::create([
+        $user3=  User::create([
                 'name' => "player 3",
                 'username' => "player3",
                 'email' => "player3@player.com",
                 'password' => Hash::make("player3"),
+                'profile_photo_path'=>'/images/default_user.jpg',
             ]
         );
+        $item_s= new Saldo();
+        $item_s->saldo = 0;
+        $item_s->fecha_actualizacion= now();
+        $item_s->user_id = $user3->id;
+        $item_s->save();
 
 
         User::create([
@@ -61,6 +88,7 @@ class UserSeeder extends Seeder
                 'username' => "player4",
                 'email' => "player4@player.com",
                 'password' => Hash::make("player4"),
+                'profile_photo_path'=>'/images/default_user.jpg',
             ]
         );
 
@@ -70,6 +98,7 @@ class UserSeeder extends Seeder
                 'username' => "player5",
                 'email' => "player5@player.com",
                 'password' => Hash::make("player5"),
+                'profile_photo_path'=>'/images/default_user.jpg',
             ]
         );
       /*  
