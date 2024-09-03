@@ -28,7 +28,7 @@ use App\Http\Controllers\Admin\PartidaController;
 Route::get('/prueba-channel', function (){
 
    $mesa = \App\Models\Mesa::find(1);
-    PartidaController::get_partida_mesa_local($mesa->id);
+    App\Http\Controllers\Admin\PartidaController::get_partida_mesa_local($mesa->id);
     return "evento enviado";
 });
 Route::get('/', function () {
