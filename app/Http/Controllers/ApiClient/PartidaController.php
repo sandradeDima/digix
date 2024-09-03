@@ -76,7 +76,7 @@ class PartidaController extends Controller
             }
 
 
-            
+
 
             $users = DB::table('users')
             ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
@@ -200,7 +200,7 @@ class PartidaController extends Controller
                 ];
             }
            // return $resultado;
-            $resultado[$jugadorId]['detalle'] = [
+            $resultado[$jugadorId]['detalle'][] = [
                 'id' => $jugador->jp_id,
                 'partida_id' => $jugador->partida_id,
                 'user_id' => $jugador->user_id,
