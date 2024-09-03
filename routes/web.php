@@ -27,6 +27,9 @@ use App\Http\Controllers\PruebaController;
 
 Route::get('/prueba-channel/{mesaId}', [PartidaController::class, 'get_partida_mesa_local']);
 Route::get('/', function () {
+    if (Auth::check()) {
+        return redirect()->route('admin.home');
+    }
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),

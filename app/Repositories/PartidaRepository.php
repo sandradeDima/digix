@@ -118,11 +118,11 @@ class PartidaRepository extends BaseRepository
         }
 
 
-        $ronda=Ronda::active()->where('id','=',$ronda_id)->first();
+        $ronda=Ronda::where('id','=',$ronda_id)->first();
         $ronda->monto_bote= floatval($apuesta_total);
         $ronda->save();
 
-       $total_bote= Ronda::active()->where('partida_id', '=',  $ronda->partida_id)->sum('monto_bote');
+       $total_bote= Ronda::Encurso()->where('partida_id', '=',  $ronda->partida_id)->sum('monto_bote');
 
         $partida=Partida::where('id','=',$ronda->partida_id)->first();
         $partida->monto_total_bote=$total_bote;
