@@ -43,12 +43,12 @@
             <inertia-link :href="route('mesa.index')"
                           :active="route().current('mesa.index')" class="nav-link">
                  <span class="sidebar-icon">
-               <i class="fas fa-house-user"></i>
+                    <i class="fas fa-table"></i>
                         </span>
                 <span class="sidebar-text">Mesas </span>
             </inertia-link>
         </li>
-        <li class="nav-item">
+        <!-- <li class="nav-item">
             <span
                 class="nav-link  collapsed  d-flex justify-content-between align-items-center"
                 data-bs-toggle="collapse" data-bs-target="#submenu-app">
@@ -88,13 +88,23 @@
                    
                 </ul>
             </div>
-        </li>
+        </li> -->
+            <li class="nav-item " :class="{ 'active': route().current('dispositivo.index')}">
+                <inertia-link :href="route('dispositivo.index')"
+                            :active="route().current('dispositivo.index')" class="nav-link">
+                    <span class="sidebar-icon">
+                        <i class="fas fa-tablet-alt"></i>
+                            </span>
+                    <span class="sidebar-text">Dispositivos </span>
+                </inertia-link>
+            </li>
+            
        
         <li class="nav-item " :class="{ 'active': route().current('user.index')}">
             <inertia-link :href="route('user.index')"
                           :active="route().current('user.index')" class="nav-link">
                  <span class="sidebar-icon">
-               <i class="fas fa-house-user"></i>
+                    <i class="fas fa-users"></i>
                         </span>
                 <span class="sidebar-text">Jugadores </span>
             </inertia-link>
@@ -103,7 +113,7 @@
             <inertia-link :href="route('carta.index')"
                           :active="route().current('carta.index')" class="nav-link">
                  <span class="sidebar-icon">
-               <i class="fas fa-house-user"></i>
+                    <i class="fas fa-layer-group"></i>
                         </span>
                 <span class="sidebar-text">Cartas </span>
             </inertia-link>
@@ -123,6 +133,7 @@
                  <span class="sidebar-icon">
                <!-- <i class="fas fa-house-user"></i> -->
                <i class="fas fa-money-check-alt"></i>
+               
                         </span>
                 <span class="sidebar-text">Saldo </span>
             </inertia-link>
