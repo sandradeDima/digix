@@ -466,16 +466,88 @@ public function get_ganador_del_empate_nivel10($listado){
 
 
     }
+    function obtenerGanadorDoblePareja($jugadas) {
+        // Asignar valores numéricos a las cartas J, Q, K, A para facilitar la comparación
+        $valores = [
+            '2' => 2, '3' => 3, '4' => 4, '5' => 5, '6' => 6,
+            '7' => 7, '8' => 8, '9' => 9, '10' => 10,
+            'J' => 11, 'Q' => 12, 'K' => 13, 'A' => 14
+        ];
+
+        // Procesar cada jugada
+        foreach ($jugadas as &$jugada) {
+            $cartas = $jugada['cartas'];
+
+            // Ordena las cartas por valor descendente
+            usort($cartas, function($a, $b) use ($valores) {
+                return $valores[$b['valor']] <=> $valores[$a['valor']];
+            });
+
+            // Agrupa las cartas por valor
+            $grupos = [];
+            foreach ($cartas as $carta) {
+                $valor = $valores[$carta['valor']];
+                if (!isset($grupos[$valor])) {
+                    $grupos[$valor] = [];
+                }
+                $grupos[$valor][] = $carta;
+            }
+
+            // Extrae las dos parejas y el kicker
+            $parejas = [];
+            $kicker = null;
+            foreach ($grupos as $valor => $cartasGrupo) {
+                if (count($cartasGrupo) >= 2) {
+                    $parejas[] = $valor;
+                } else {
+                    $kicker = $valor;
+                }
+            }
+
+            // Ordena las parejas de mayor a menor
+            rsort($parejas);
+
+            // Guardar los valores clave para el desempate en la jugada
+            $jugada['parejaAlta'] = $parejas[0];
+            $jugada['parejaBaja'] = $parejas[1];
+            $jugada['kicker'] = $kicker;
+        }
+
+        // Ordenar las jugadas para determinar la ganadora
+        usort($jugadas, function($a, $b) {
+            // Compara la pareja más alta
+            if ($a['parejaAlta'] !== $b['parejaAlta']) {
+                return $b['parejaAlta'] <=> $a['parejaAlta'];
+            }
+            // Compara la segunda pareja
+            if ($a['parejaBaja'] !== $b['parejaBaja']) {
+                return $b['parejaBaja'] <=> $a['parejaBaja'];
+            }
+            // Compara el kicker
+            return $b['kicker'] <=> $a['kicker'];
+        });
+
+        // Retorna solo la jugada ganadora
+        return $jugadas[0];
+    }
     public function get_ganador($request)
     {
 
         $jugadores=$this->cargar_jugadores($request);
-          return $jugadores;
+         // return $jugadores;
        $listado_jugadas=  $this->listaNivelMasBajo($jugadores);
        if(count($listado_jugadas)==1){
            return $listado_jugadas[0];
        }
-       return "buscar des empate";
+
+
+        if($listado_jugadas[0]["nivel"]==8){
+            return $this->obtenerGanadorDoblePareja($listado_jugadas);
+        }
+
+        return $listado_jugadas;
+        return "buscar des empate";
+
 /*
          $hay_empate_ganador=$this->hay_empate2($jugadores);
 
@@ -604,21 +676,21 @@ public function get_ganador_del_empate_nivel10($listado){
 
         $listado_completo=$this->unir_cartas($cartas,$mesa);
         $respuesta= $this->esEscaleraReal($listado_completo);
+        $dato=array();
+
          if(!is_null($respuesta)){
-             $dato=array();
              $dato["resultado"]=true ;
-             $dato["nivel"]=1;
-             $dato["cartas"]=$respuesta;
-             $dato["user_id"]=$user_id;
-             return $dato;
+         }else{
+             $dato["resultado"]=false;
          }
 
-        $dato=array();
-        $dato["resultado"]=false;
         $dato["nivel"]=1;
         $dato["cartas"]=$respuesta;
         $dato["user_id"]=$user_id;
+        $dato["mano"]="Escalera Real";
         return $dato;
+
+
 
 
 
@@ -689,23 +761,25 @@ public function get_ganador_del_empate_nivel10($listado){
 
     public function es_escalera_color($cartas,$mesa,$user_id){
         $listado=$this->unir_cartas($cartas,$mesa);
-//return $listado;
         $respuest=$this->esEscaleraDeColor($listado);
+        $resp=$this->tieneElementoEnArray($respuest,$cartas);
 
-        if(!is_null($respuest)){
-            $dato=array();
-            $dato["resultado"]=true;
-            $dato["nivel"]=2;
-            $dato["user_id"]=$user_id;
-            $dato["cartas"]=$respuest;
-            return $dato;
-        }
         $dato=array();
-        $dato["resultado"]=false;
+        if(!is_null($respuest) &&  $resp){
+                 $dato["resultado"]=true;
+                 $dato["cartas"]=$respuest;
+        }else{
+            $dato["resultado"]=false;
+            $dato["cartas"]=null;
+        }
         $dato["nivel"]=2;
         $dato["user_id"]=$user_id;
-        $dato["cartas"]=null;
+        $dato["mano"]="Escalera color";
         return $dato;
+
+
+
+
 
 
     }
@@ -716,23 +790,21 @@ public function get_ganador_del_empate_nivel10($listado){
     public function es_poker($cartas,$mesa,$user_id){
         $listado=$this->unir_cartas($cartas,$mesa);
         $res=$this->esPoker($listado);
-
-          if(!is_null( $res)){
-
-            $dato=array();
-            $dato["resultado"]=  true;
-            $dato["nivel"]=3;
-            $dato["user_id"]=$user_id;
-            $dato["cartas"]=$res;
-            return $dato;
-        }
-
         $dato=array();
-        $dato["resultado"]=  false;
+          if(!is_null( $res)){
+              $dato["resultado"]=  true;
+          }else{
+              $dato["resultado"]=  false;
+          }
+
+
         $dato["nivel"]=3;
         $dato["user_id"]=$user_id;
-        $dato["cartas"]=null;
+        $dato["cartas"]=$res;
+        $dato["mano"]="Poker";
         return $dato;
+
+
 }
 
 
@@ -744,21 +816,20 @@ public function get_ganador_del_empate_nivel10($listado){
         $resp= $this->esFullHouse($listado);
 
         $dato=array();
-   if( !is_null($resp) ){
+           if( !is_null($resp) ){
 
-       $dato["resultado"]= true;
-       $dato["nivel"]=4;
-       $dato["user_id"]=$user_id;
-       $dato["cartas"]=$resp;
-       return $dato;
-   }
+               $dato["resultado"]= true;
+           }else{
+               $dato["resultado"]= false;
+           }
 
-
-        $dato["resultado"]=  false;
         $dato["nivel"]=4;
-        $dato["cartas"]=null;
         $dato["user_id"]=$user_id;
+        $dato["cartas"]=$resp;
+        $dato["mano"]="Full House";
         return $dato;
+
+
     }
 
 
@@ -774,6 +845,7 @@ public function get_ganador_del_empate_nivel10($listado){
         $dato["nivel"]=5;
         $dato["user_id"]=$user_id;
         $dato["cartas"]=$respuesta;
+        $dato["mano"]="Color";
 
 return $dato;
 
@@ -795,6 +867,7 @@ return $dato;
         $dato["nivel"]=6;
         $dato["user_id"]=$user_id;
         $dato["cartas"]=$respuesta;
+        $dato["mano"]="Escalera";
         return $dato;
 
     }
@@ -814,6 +887,7 @@ return $dato;
              $dato["nivel"]=7;
              $dato["user_id"]=$user_id;
              $dato["cartas"]=$res;
+             $dato["mano"]="Trio";
              return $dato;
 
 
@@ -833,6 +907,7 @@ return $dato;
         $dato["nivel"]=8;
         $dato["cartas"]=$listado2;
         $dato["user_id"]=$user_id;
+        $dato["mano"]="Doble Pareja";
         return $dato;
 
     }
@@ -851,6 +926,7 @@ return $dato;
         $dato["nivel"]=9;
         $dato["user_id"]=$user_id;
         $dato["cartas"]=$res;
+        $dato["mano"]="Pareja";
         return $dato;
 
 
@@ -874,12 +950,27 @@ return $dato;
          $dato["nivel"]=10;
          $dato["user_id"]=$user_id;
          $dato["cartas"]=$new_listado;
+         $dato["mano"]="Carta Más Alta";
          return $dato;
 
 
     }
 
     /*funciones*/
+
+    function tieneElementoEnArray($cartas_ganadoras, $jugador) {
+          if(! is_null( $cartas_ganadoras) ){
+              foreach ($jugador as $cartaJugador) {
+                  foreach ($cartas_ganadoras as $cartaM) {
+                      if ($cartaJugador['palo'] === $cartaM['palo'] && $cartaJugador['valor'] === $cartaM['valor']) {
+                          return true; // Al menos un elemento coincide
+                      }
+                  }
+              }
+          }
+
+        return false; // Ningún elemento coincide
+    }
 
     function valorToNumero($valor) {
         $orden = ['2' => 2, '3' => 3, '4' => 4, '5' => 5, '6' => 6, '7' => 7, '8' => 8, '9' => 9, '10' => 10,

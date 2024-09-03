@@ -31,6 +31,9 @@ Route::get('/prueba-channel', function (){
     return "evento enviado";
 });
 Route::get('/', function () {
+    if (Auth::check()) {
+        return redirect()->route('admin.home');
+    }
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),
