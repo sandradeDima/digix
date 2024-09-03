@@ -35,7 +35,7 @@ class PartidaController extends Controller
                                 )
 
     {
-        $this->middleware('auth:api');
+        $this->middleware('auth:api')->except(['get_partida_mesa_local']);
         $this->mesaRepository = $mesaRepository;
         $this->dispositivoRepository= $dispositivoRepository;
         $this->sillaRepository= $sillaRepository;
