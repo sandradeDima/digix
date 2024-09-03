@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ApiClient\PartidaController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -12,7 +13,6 @@ use App\Http\Controllers\Admin\LinkCodeController;
 use App\Http\Controllers\Admin\FichaController;
 use App\Http\Controllers\Admin\SaldoController;
 use App\Http\Controllers\PruebaController;
-use App\Http\Controllers\Admin\PartidaController;
 
 /*
 |--------------------------------------------------------------------------
@@ -25,12 +25,7 @@ use App\Http\Controllers\Admin\PartidaController;
 |
 */
 
-Route::get('/prueba-channel', function (){
-
-   $mesa = \App\Models\Mesa::find(1);
-    App\Http\Controllers\Admin\PartidaController::get_partida_mesa_local($mesa->codigo);
-    return "evento enviado";
-});
+Route::get('/prueba-channel/{mesaId}', [PartidaController::class, 'get_partida_mesa_local']);
 Route::get('/', function () {
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
