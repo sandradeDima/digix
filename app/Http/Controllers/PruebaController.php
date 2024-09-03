@@ -49,14 +49,23 @@ class PruebaController extends Controller
         */
 
         //$jugadores = $this->jugadoresPartidaRepository->get_jugadores_partida(13);
-        //$totalPartidas= $this->partidaRepository->get_partidas_activo_en_mesa(1);
+      //  $totalPartidas= $this->partidaRepository->get_partidas_activo_en_mesa(1);
 
        // $carta_barajada= Cartas::barajar();
 
-        $count_jugadores = $this->jugadoresPartidaRepository->count_jugadores_partida(16);
+        $count_jugadores = $this->jugadoresPartidaRepository->count_jugadores_partida(29);
         $cartas_repartidas= Cartas::repartirCartasAJugadores($count_jugadores);
         
-        //return $cartas_repartidas;
+        // $arr_cartas=  $cartas_repartidas['jugadorManos'];
+        // for ($i=0; $i < count($arr_cartas) ; $i++) {
+        //     arr_cartas 
+        //     for ($i=0; $i < ; $i++) { 
+                
+        //     }
+        // }
+
+        
+
         $cartas_restantes= $cartas_repartidas['cartasRestantes'];
 
         $cartas_comunitarias= Cartas::repartirCartasComunitarias($cartas_restantes);

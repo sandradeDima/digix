@@ -140,7 +140,7 @@ class PartidaController extends Controller
                     return response()->json([
                         'status' => 'success',
                         'code'=>200,
-                        'message' => 'La apuesta de small blind y big blind aún no se ha completado, debe realizarse para inciar',
+                        'message' => 'La apuesta de small blind y big blind aún no se ha completado, primero debe realizarse para continuar.',
                     ], 200);
                 }
 
@@ -150,10 +150,17 @@ class PartidaController extends Controller
 
                 $jugadores=JugadoresPartida::active()->where('partida_id','=',$partida->id)->get();
                 $cartas_barajadas=Cartas::barajar();
+
+
+                //cartas para jugadores
+
+                // $count_jugadores = $this->jugadoresPartidaRepository->count_jugadores_partida($partida->id);
+                // $cartas_repartidas= Cartas::repartirCartasAJugadores($count_jugadores);
+
                 $cartas_por_jugador=2;
                     $index=0;
-
                     $cartas_preflop=[];
+                    
                 foreach ($jugadores as $jugador ){
                 $contador=0;
                     while ($contador<$cartas_por_jugador ){

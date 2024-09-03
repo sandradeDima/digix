@@ -18,11 +18,16 @@ class ActualizarJuego implements  ShouldBroadcast
      * Create a new event instance.
      */
 
-    public $mesa;
+    public $mesaId;
+    public $partida;
+    public $detalles;
 
-    public function __construct($mesa)
+    public function __construct($mesa, $partida,$detalles)
     {
-        $this->mesa = $mesa;
+        $this->mesaId = $mesa->id;
+        $this->partida = $partida;
+        $this->detalles = $detalles;
+
     }
 
     /**
@@ -33,7 +38,7 @@ class ActualizarJuego implements  ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new Channel('channel-mesa-'.$this->mesa->id),
+            new Channel('channel-mesa-'.$this->mesaId),
         ];
     }
 }

@@ -115,6 +115,21 @@ class JugadoresPartidaRepository extends BaseRepository
             ->first();
         return $mod_jp? true:false;
     }
+    public function verify_jugador_partida($partidaId,$userId){
+        $mod_jp=  $this->model->active()
+        ->where('partida_id',$partidaId)
+        ->where('user_id',$userId)
+        ->first();
+    return $mod_jp? true:false;
+    }
+    public function user_retirada_del_juego($partidaId,$userId){
+        return $this->model->active()
+            ->where('partida_id',$partidaId)
+            ->where('user_id',$userId)
+            ->first();
+        //return $mod_jp? true:false;
+        
+    }
   
 
 
