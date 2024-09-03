@@ -39,7 +39,7 @@ class JugadasController extends Controller
     //  return $agrupadoPorUsuario;
 
 
-        $rondas=Ronda::active()->where('nro_ronda','>',1)->where('partida_id','=',$request->partida_id)->pluck('cartas_comunitarias');
+        $rondas=Ronda::where('nro_ronda','>',1)->where('partida_id','=',$request->partida_id)->pluck('cartas_comunitarias');
 
         $resp= $rondas->map(function ($cartas){
             return  json_decode($cartas,true);
@@ -70,10 +70,10 @@ class JugadasController extends Controller
        // $dato["jugadores"]=$lista;
 
 
-//return $dato;
+        // return $dato;
 
         return response()->json([
-            'ganadorx'=>$this->juegoRepository->get_ganador($dato)
+            'ganador'=>$this->juegoRepository->get_ganador($dato)
         ], 200);
     }
     public function get_ganador(Request $request)

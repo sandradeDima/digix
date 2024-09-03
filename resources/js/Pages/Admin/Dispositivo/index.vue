@@ -17,7 +17,8 @@ import Pagination from "../../GlobalComponents/Pagination.vue";
     }
 
    const delete_Registro = async (id)=>{
-    let resp =  await Sweetpage_message.delete_register_confirmation();
+    let title_sw= '¿Estas seguro que deses desvincular el dispositivo?';
+    let resp =  await Sweetpage_message.accion_con_confirmation(title_sw);
     if(resp){
         router.post(route(url_page.delete), {
             id: id,
@@ -85,16 +86,16 @@ const showSweetMessage = (estado) => {
                             </td>
                             <td>
                                 <div class="btnopciones-crud">
-                                  <inertia-link
+                                  <!-- <inertia-link
                                         :href="route(url_page.edit,item.slug)"
                                         class="btn btn-info btn-sm text-black btn-opciones"
                                         as="button"
                                         type="button"
                                     >
                                         <i class="fas fa-edit"></i>
-                                    </inertia-link>
-                                    <button class="btn btn-danger btn-sm" @click="delete_Registro(item.id)"><i class="fas fa-trash-alt"></i></button>
-                                    <inertia-link  v-if="item.vinculado"
+                                    </inertia-link> -->
+                                    <button class="btn btn-danger btn-sm" @click="delete_Registro(item.id)">Desvincular</button> 
+                                    <!-- <inertia-link  v-if="item.vinculado"
                                             method="post"
                                             :href="route('dispositivo.desvincular',{'id':item.id})"
                                             as="button"
@@ -102,7 +103,7 @@ const showSweetMessage = (estado) => {
                                             class="btn btn-secondary btn-sm text-black btn-opciones"
                                         >
                                            Desvincular
-                                    </inertia-link>
+                                    </inertia-link> -->
 
                                 </div>
                             </td>

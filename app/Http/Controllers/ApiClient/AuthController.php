@@ -11,32 +11,46 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Passport\Token;
 use Illuminate\Support\Facades\Validator;
+use App\Repositories\PartidaRepository;
+use App\Repositories\JugadoresPartidaRepository;
+
 
 class AuthController extends Controller
 {
-    public function __construct()
+    private $jugadoresPartidaRepository,$partidaRepository; 
+    public function __construct(PartidaRepository $partidaRepository,JugadoresPartidaRepository $jugadoresPartidaRepository)
     {
         $this->middleware('auth:api', ['except' => ['login','register']]);
+        $this->jugadoresPartidaRepository= $jugadoresPartidaRepository;
+        $this->partidaRepository= $partidaRepository;
+
     }
     public function login(Request $request)
     {
         $user=User::where('username','=',$request->usuario)->first();
         $codDevice=null;
-        if($request->codigo_dispositivo){
-            $codDevice= $request->codigo_dispositivo;
-            $device= Dispositivo::findDevice($codDevice);
-            if($device){
-            }else{
-                return response()->json([
-                    'status' => 'error',
-                    'code'=>404,
-                    'message' => 'El código dispositivo no coincide con ningun registro',
-                    'data' => null
-                ],404);
-            }
-           
+        $codigo_dispositivo= $request->codigo_dispositivo;
+        if(!$codigo_dispositivo){
+            return response()->json([
+                'status' => 'error',
+                'code'=>200,
+                'message' => 'El código dispositivo es requerido.',
+                'data' => null
+            ],200);
         }
-
+        
+        $codDevice= $request->codigo_dispositivo;
+        $device= Dispositivo::findDevice($codDevice);
+        if($device){
+        }else{
+            return response()->json([
+                'status' => 'error',
+                'code'=>404,
+                'message' => 'El código dispositivo no coincide con ningun registro',
+                'data' => null
+            ],404);
+        }
+        
         if(!is_null($user) && Hash::check($request->password, $user->password) && $user->estado=="activo"){
 
             Token::where('user_id', $user->id)
@@ -47,7 +61,7 @@ class AuthController extends Controller
                 UserDispositivo::conectedUserDispositivo($user->id,$device->id);
                 Silla::ocuparSilla($device->id);
             }
-            $user_informacion= User::where('id',$user->id)->select('id','name','username','email')->withSum('saldo as saldo','saldo')->first();
+            $user_informacion= User::where('id',$user->id)->select('id','name','username','email','profile_photo_path')->withSum('saldo as saldo','saldo')->first();
            
             $saldo = $user_informacion->saldo ?? 0;
             $informacion = [
@@ -56,7 +70,7 @@ class AuthController extends Controller
                 'username' => $user_informacion->username,
                 'email'=>$user_informacion->email,
                 'saldo' => $saldo,
-                'profile_photo_url'=>$user_informacion->profile_photo_url,
+                'profile_photo_path'=>$user_informacion->profile_photo_path,
                 
             ];
 
@@ -113,6 +127,13 @@ class AuthController extends Controller
                     if($itemConected){
                         UserDispositivo::disconectedUserDispositivo($itemConected->id);
                         Silla::desocuparSilla($device->id);
+
+                        //retirar de la partida
+                        //verificar si el user esta en una partida activa
+
+                        //$user_partida= $this->jugadoresPartidaRepository->user_retirada_del_juego($patida_id,$request->user()->id);
+
+
                         $request->user()->token()->revoke();
                         return response()->json([
                             'status' => 'success',

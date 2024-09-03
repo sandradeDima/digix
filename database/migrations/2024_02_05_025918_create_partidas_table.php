@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('codigo')->unique(); // M1-P1, M1-P2, M1-P3, M1-P4
             $table->string('fecha_hora_iniciado');
             $table->string('fecha_hora_finalizado')->nullable();
-            $table->decimal('monto_total_bote',10,2)->default(0);
+            $table->integer('monto_total_bote')->default(0);
             $table->string('estado_partida')->default("en_espera"); //en_espera,en_curso,pausa,finalizado,cancelado
             $table->string('tipo_poker')->default("Texas Hold em");
             $table->string('estado_juego')->default('iniciado'); // iniciado y cerrado

@@ -76,16 +76,18 @@ class PartidaController extends Controller
             }
 
 
+            
+
             $users = DB::table('users')
-                ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
-                ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
-                //->join('rondas as r', 'partidad.id', '=', 'r.ronda')
-                ->where('partidas.id', $partida->id)
-                ->where('partidas.estado_partida', 'en_espera')
-                ->orWhere('partidas.estado_partida', 'en_curso')
-                ->select('users.id','users.name','users.username','users.email','users.profile_photo_path',
-                    'jp.id as jp_id','jp.is_dealer','jp.is_small_blind','jp.is_big_blind','jp.user_id','jp.partida_id','jp.monto_apuesta','jp.posicion_jugador_en_silla')
-                ->get();
+            ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
+            ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
+            ->join('saldos as s', 'users.id', '=', 's.user_id')
+            ->where('partidas.id', $partida->id)
+            ->where('partidas.estado_partida', 'en_espera')
+            ->orWhere('partidas.estado_partida', 'en_curso')
+            ->select('users.id','users.name','users.username','users.email','users.profile_photo_path','s.saldo',
+                'jp.id as jp_id','jp.is_dealer','jp.is_small_blind','jp.is_big_blind','jp.user_id','jp.partida_id','jp.monto_apuesta','jp.posicion_jugador_en_silla')
+            ->get();
 
             $resultado = [];
 
@@ -99,6 +101,7 @@ class PartidaController extends Controller
                         'name' => $jugador->name,
                         'username' => $jugador->username,
                         'email'=>$jugador->email,
+                        'saldo'=>$jugador->saldo,
                         'profile_photo_path'=>$jugador->profile_photo_path,
                         'detalle' => [] // Subobjeto para jugadores_partida
                     ];
@@ -171,17 +174,17 @@ class PartidaController extends Controller
             $users = DB::table('users')
             ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
             ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
-            //->join('rondas as r', 'partidad.id', '=', 'r.ronda')
+            ->join('saldos as s', 'users.id', '=', 's.user_id')
             ->where('partidas.id', $partida->id)
             ->where('partidas.estado_partida', 'en_espera')
             ->orWhere('partidas.estado_partida', 'en_curso')
-            ->select('users.id','users.name','users.username','users.email','users.profile_photo_path',
+            ->select('users.id','users.name','users.username','users.email','users.profile_photo_path','s.saldo',
                 'jp.id as jp_id','jp.is_dealer','jp.is_small_blind','jp.is_big_blind','jp.user_id','jp.partida_id','jp.monto_apuesta','jp.posicion_jugador_en_silla')
             ->get();
 
             $resultado = [];
 
-
+            //return $users;
             foreach ($users as $jugador) {
             $jugadorId = $jugador->id;
 
@@ -191,6 +194,7 @@ class PartidaController extends Controller
                     'name' => $jugador->name,
                     'username' => $jugador->username,
                     'email'=>$jugador->email,
+                    'saldo'=>$jugador->saldo,
                     'profile_photo_path'=>$jugador->profile_photo_path,
                     'detalle' => [] // Subobjeto para jugadores_partida
                 ];
@@ -394,10 +398,10 @@ public function reset_roles_asignados($partida_id){
                 $role_sm_blind_user->monto_apuesta= $monto_apuesta;
                 $role_sm_blind_user->update();
                 return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$role_sm_blind_user);
-            }else if(!empty($role_big_blind_user)){
+            }else if(!is_null($role_big_blind_user)){
                 $small= $this->jugadoresPartidaRepository->first_is_small_blind($partida_id);
                 $verify= $this->jugadoresPartidaRepository->verify_apuesta_small_blind($partida_id);
-                if(!empty($small) && $verify){
+                if(!is_null($small) && $verify){
                     $monto_sm= $small->monto_apuesta*2;
                     if($monto_apuesta == $monto_sm){
                         $role_big_blind_user->monto_apuesta= $monto_apuesta;
