@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('saldos', function (Blueprint $table) {
             $table->id();
-            $table->decimal('saldo',10,2);
+            $table->integer('saldo')->default(0);
             $table->timestamp('fecha_actualizacion');
             $table->string('estado')->default('activo');
             $table->foreignId('user_id')->constrained('users')->onUpdate('cascade')->onDelete('cascade');
