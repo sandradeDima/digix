@@ -321,10 +321,10 @@ public function reset_roles_asignados($partida_id){
                 $role_sm_blind_user->monto_apuesta= $monto_apuesta;
                 $role_sm_blind_user->update();
                 return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$role_sm_blind_user);
-            }else if(!empty($role_big_blind_user)){
+            }else if(!is_null($role_big_blind_user)){
                 $small= $this->jugadoresPartidaRepository->first_is_small_blind($partida_id);
                 $verify= $this->jugadoresPartidaRepository->verify_apuesta_small_blind($partida_id);
-                if(!empty($small) && $verify){
+                if(!is_null($small) && $verify){
                     $monto_sm= $small->monto_apuesta*2;
                     if($monto_apuesta == $monto_sm){
                         $role_big_blind_user->monto_apuesta= $monto_apuesta;

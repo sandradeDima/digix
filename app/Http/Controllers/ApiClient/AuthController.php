@@ -11,12 +11,16 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Passport\Token;
 use Illuminate\Support\Facades\Validator;
+use App\Repositories\JugadoresPartidaRepository;
 
 class AuthController extends Controller
 {
-    public function __construct()
+    private $jugadoresPartidaRepository; 
+    public function __construct(JugadoresPartidaRepository $jugadoresPartidaRepository)
     {
         $this->middleware('auth:api', ['except' => ['login','register']]);
+        $this->jugadoresPartidaRepository= $jugadoresPartidaRepository;
+
     }
     public function login(Request $request)
     {
@@ -113,6 +117,12 @@ class AuthController extends Controller
                     if($itemConected){
                         UserDispositivo::disconectedUserDispositivo($itemConected->id);
                         Silla::desocuparSilla($device->id);
+
+                        //retirar de la partida
+
+                        //$user_partida= $this->jugadoresPartidaRepository->user_retirada_del_juego($patida_id,$request->user()->id);
+
+
                         $request->user()->token()->revoke();
                         return response()->json([
                             'status' => 'success',
