@@ -18,13 +18,16 @@ class ActualizarJuego implements  ShouldBroadcast
      * Create a new event instance.
      */
 
-    public $mesa;
-    public $datos;
+    public $mesaId;
+    public $partida;
+    public $detalles;
 
-    public function __construct($mesa, $datos)
+    public function __construct($mesa, $partida,$detalles)
     {
-        $this->mesa = $mesa;
-        $this->datos = $datos;
+        $this->mesaId = $mesa->id;
+        $this->partida = $partida;
+        $this->detalles = $detalles;
+
     }
 
     /**
