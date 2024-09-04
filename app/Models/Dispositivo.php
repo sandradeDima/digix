@@ -58,6 +58,14 @@ class Dispositivo extends Model
             ->first();
         return $device;
     }
+    public static function findDeviceId($id)
+    {
+        $device = self::active()->where('id',$id)
+            ->whereNotNull('mesa_id')
+            ->where('vinculado',1)
+            ->first();
+        return $device;
+    }
     public static function isInactive($code)
     {
         $device = self::where('codigo_dispositivo',$code)

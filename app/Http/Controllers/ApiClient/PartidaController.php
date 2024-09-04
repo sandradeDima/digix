@@ -176,6 +176,7 @@ class PartidaController extends Controller
             ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
             ->join('saldos as s', 'users.id', '=', 's.user_id')
             ->where('partidas.id', $partida->id)
+            ->where('jp.user_retirado','no')
             ->where('partidas.estado_partida', 'en_espera')
             ->orWhere('partidas.estado_partida', 'en_curso')
             ->select('users.id','users.name','users.username','users.email','users.profile_photo_path','s.saldo',
@@ -280,15 +281,10 @@ class PartidaController extends Controller
         }
 
     }
-
-
     public function create_jugadores_partida($partida_id,$mesa_id){
-
         $m_sillas= $this->sillaRepository->get_sillas_para_ubicar_user_mesa($mesa_id);
-
         foreach ($m_sillas as $key=> $item_s) {
             $m_user = UserDispositivo::getConectedDeviceUser($item_s->dispositivo_id);
-
             if(!is_null($m_user)){
                 $user_en_espera = $this->jugadoresPartidaRepository->verify_jugador_en_espera_partida($partida_id,$m_user->id);
                 if($user_en_espera){
@@ -310,6 +306,34 @@ class PartidaController extends Controller
             $this->asignar_roles($partida_id,$mesa_id);
         }
 
+}
+
+//posiblemente se implemente
+public function create_jugador_partida_user($partida_id,$mesa_id,$userId){
+    //este es la opcion de crear cada jugador
+    $m_sillas= $this->sillaRepository->get_sillas_para_ubicar_user_mesa($mesa_id);
+    foreach ($m_sillas as $key=> $item_s) {
+        $m_user = UserDispositivo::getConectedDeviceUser($item_s->dispositivo_id);
+        if(!is_null($m_user)){
+            $user_en_espera = $this->jugadoresPartidaRepository->verify_jugador_en_espera_partida($partida_id,$userId);
+            if($user_en_espera){
+                continue;
+            }else if($m_user->id === $userId){
+                $item= new JugadoresPartida();
+                $item->cantidad_ficha_jugador = 0;
+                $item->posicion_jugador_en_silla = $item_s->orden;
+                $item->is_small_blind = false;
+                $item->is_big_blind = false;
+                $item->monto_apuesta = 0;
+                $item->partida_id = $partida_id;
+                $item->user_id = $m_user->id;
+                $item->save();
+            }
+        }
+    }
+    if(count($m_sillas) >= 2){
+        $this->asignar_roles($partida_id,$mesa_id);
+    }
 }
 public function asignar_roles($partida_id,$mesa_id){
 

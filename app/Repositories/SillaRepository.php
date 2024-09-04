@@ -53,6 +53,12 @@ class SillaRepository extends BaseRepository
         ->orderBy('orden','asc')
         ->first();
     }
+    public function first_silla_dispositivo($dispositivoId){
+        return $this->model->active()
+        ->where('dispositivo_id',$dispositivoId)
+        ->where('estado_silla','ocupado')
+        ->first();
+    }
 
   
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\ApiClient;
 use App\Models\User;
+use App\Models\Mesa;
 use App\Models\Dispositivo;
 use App\Models\Silla;
 use App\Models\UserDispositivo;
@@ -13,16 +14,19 @@ use Laravel\Passport\Token;
 use Illuminate\Support\Facades\Validator;
 use App\Repositories\PartidaRepository;
 use App\Repositories\JugadoresPartidaRepository;
+use App\Repositories\SillaRepository;
+
 
 
 class AuthController extends Controller
 {
-    private $jugadoresPartidaRepository,$partidaRepository; 
-    public function __construct(PartidaRepository $partidaRepository,JugadoresPartidaRepository $jugadoresPartidaRepository)
+    private $jugadoresPartidaRepository,$partidaRepository,$sillaRepository; 
+    public function __construct(PartidaRepository $partidaRepository,JugadoresPartidaRepository $jugadoresPartidaRepository,SillaRepository $sillaRepository)
     {
         $this->middleware('auth:api', ['except' => ['login','register']]);
         $this->jugadoresPartidaRepository= $jugadoresPartidaRepository;
         $this->partidaRepository= $partidaRepository;
+        $this->sillaRepository= $sillaRepository;
 
     }
     public function login(Request $request)
@@ -41,15 +45,20 @@ class AuthController extends Controller
         
         $codDevice= $request->codigo_dispositivo;
         $device= Dispositivo::findDevice($codDevice);
-        if($device){
-        }else{
+        if(is_null($device)){
             return response()->json([
                 'status' => 'error',
-                'code'=>404,
+                'code'=>200,
                 'message' => 'El código dispositivo no coincide con ningun registro',
                 'data' => null
-            ],404);
+            ],200);
         }
+        // $conectado= UserDispositivo::isConectedUser($user->id,$device->id);
+        // //el usuario solo puede loguearse en un dispositivo
+        // if(!is_null($conectado)){
+        //     UserDispositivo::disconectedUserDispositivo($user->id,$device->id);
+        //     Silla::desocuparSilla($device->id);
+        // }
         
         if(!is_null($user) && Hash::check($request->password, $user->password) && $user->estado=="activo"){
 
@@ -118,46 +127,29 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         try {
-            $codDevice=null;
-            if($request->codigo_dispositivo){
-                $codDevice= $request->codigo_dispositivo;
-                $device= Dispositivo::findDevice($codDevice);
-                if($device){
-                    $itemConected= UserDispositivo::isConectedUser($request->user()->id,$device->id);
-                    if($itemConected){
-                        UserDispositivo::disconectedUserDispositivo($itemConected->id);
-                        Silla::desocuparSilla($device->id);
 
-                        //retirar de la partida
-                        //verificar si el user esta en una partida activa
+            $userId = $request->user()->id;
 
-                        //$user_partida= $this->jugadoresPartidaRepository->user_retirada_del_juego($patida_id,$request->user()->id);
+            //user nuevo no existe partida , crea la partida
+            $userDevice= UserDispositivo::getConexionActivoUser($userId);
+            if(is_null($userDevice)){
+                return response()->json([
+                    'status' => 'error',
+                    'code'=>200,
+                    'message' => 'Ups..! error inesperado de sesión',
+                    'data' => null
+                ],200); 
+            }
 
+            $device= Dispositivo::findDeviceId($userDevice->dispositivo_id);
+            $silla_mesa = $this->sillaRepository->first_silla_dispositivo($device->id);
+            $partida= $this->partidaRepository->first_partida($silla_mesa->mesa_id);
 
-                        $request->user()->token()->revoke();
-                        return response()->json([
-                            'status' => 'success',
-                            'code'=>200,
-                            'message' => 'Cierre de sesión exitoso. ¡Hasta pronto, ' . $request->user()->name . '!',
-                            'data' => null
-                        ]);
-                    }else{
-                        return response()->json([
-                            'status' => 'error',
-                            'code'=>409,
-                            'message' => 'Ups error inesperado de sesión',
-                            'data' => null
-                        ],409); 
-                    }
-                }else{
-                    return response()->json([
-                        'status' => 'error',
-                        'code'=>404,
-                        'message' => 'El código dispositivo no coincide con el registro',
-                        'data' => null
-                    ],404);
-                }
-            }else{
+            $user_partida = $this->jugadoresPartidaRepository->first_user_retirada_del_juego($partida->id,$userId);
+            //jugador que no se unió a ninguna partida
+            if(is_null($user_partida)){
+                UserDispositivo::disconectedUserDispositivo($userDevice->id);
+                Silla::desocuparSilla($device->id);
                 $request->user()->token()->revoke();
                 return response()->json([
                     'status' => 'success',
@@ -166,6 +158,29 @@ class AuthController extends Controller
                     'data' => null
                 ]);
             }
+            //jugador que esta en una partida
+            $user_partida->user_retirado= 'si';
+            $user_partida->update();
+            $cant_jugadores = $this->jugadoresPartidaRepository->count_jugadores_partida($partida->id);
+            UserDispositivo::disconectedUserDispositivo($userDevice->id);
+            Silla::desocuparSilla($device->id);
+            if($cant_jugadores==0){
+                $mesa= Mesa::find($silla_mesa->mesa_id);
+                $mesa->estado_mesa= 'disponible';
+                $mesa->update();
+
+                $partida->estado_partida='cancelado';
+                $partida->update();
+            }
+            $request->user()->token()->revoke();
+            return response()->json([
+                'status' => 'success',
+                'code'=>200,
+                'message' => 'Cierre de sesión exitoso. ¡Hasta pronto, ' . $request->user()->name . '!',
+                'data' => null
+            ]);
+            
+        
            
         } catch (\Throwable $th) {
             //throw $th;
