@@ -76,7 +76,7 @@ class PartidaController extends Controller
             }
 
 
-            
+
 
             $users = DB::table('users')
             ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
