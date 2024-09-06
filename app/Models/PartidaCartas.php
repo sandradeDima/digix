@@ -26,7 +26,8 @@ class PartidaCartas extends Model
         return $this->belongsTo(User::class ,'user_id','id');
     }
     public function carta(){
-        return $this->belongsTo(Cartas::class ,'carta_id','id');
+        return $this->belongsTo(Cartas::class);
+        // 'carta_id','id'
     }
         public function partida(){
         return $this->belongsTo(Partida::class ,'partida_id','id');

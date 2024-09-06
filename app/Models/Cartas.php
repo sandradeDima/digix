@@ -37,9 +37,8 @@ class Cartas extends Model
         $cartasBarajadas = self::barajar();
         $jugadorManos = [];
         for ($i = 0; $i < $num_jugadores; $i++) {
-            // $jugadorManos[$i] = $cartasBarajadas->slice($i * 2, 2);
-            $carta = (object)$cartasBarajadas->slice($i * 2, 2);
-            array_push($jugadorManos, $carta);
+            $jugadorManos[$i] = $cartasBarajadas->slice($i * 2, 2);
+            //array_push($jugadorManos, (object)$cartasBarajadas->slice($i * 2, 2));
         }
         $cartasRestantes = $cartasBarajadas->slice($num_jugadores * 2);
         //$cartas_restantes= $cartasRestantes->toArray();
@@ -57,6 +56,7 @@ class Cartas extends Model
         // river
         $carta_river = $cartas_restantes->slice(4, 1);
         $comunitarias = $carta_flop->merge($carta_turn)->merge($carta_river);
+        $coeb= get_object_vars($carta_flop);
         return [
             'flop' => $carta_flop,
             'turn' => $carta_turn,
@@ -70,6 +70,9 @@ class Cartas extends Model
     public function repartirCarta() {
         return array_pop($this->cartas);  // Retira la última carta del mazo
     }
-    
+    public function partida_cartas(){
+        return $this->hasMany(PartidaCartas::class);
+        // 'carta_id','id'
+    }
 
 }
