@@ -148,7 +148,7 @@ class PartidaController extends Controller
 
     public function get_partida_mesa(Request $request){
         try {
-
+            $userId = $request->user()->id;
             $mesa= $this->mesaRepository->first_codigo('codigo',$request->codigo_mesa);
             $partida= $this->partidaRepository->first_partida($mesa->id);
 
@@ -163,7 +163,7 @@ class PartidaController extends Controller
             }
             //si un usuario se conecta y la partida ya esta en curso , no podra unirse
             if($partida->estado_partida==='en_curso'){
-                $userId = $request->user()->id;
+              //  $userId = $request->user()->id;
                 $verify_jugador = $this->jugadoresPartidaRepository->verify_jugador_partida($partida->id,$userId);
                 if(!$verify_jugador){
                     return response()->json([
@@ -176,6 +176,8 @@ class PartidaController extends Controller
                 }
             }
 
+           // $partida_ronda= $this->partidaRepository->get_partida_ronda($partida->id);
+         
 
             $users = DB::table('users')
             ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
@@ -190,7 +192,7 @@ class PartidaController extends Controller
             ->get();
 
             $resultado = [];
-
+            $ronda= Ronda::where('partida_id',$partida->id)->first();
             //return $users;
             foreach ($users as $jugador) {
             $jugadorId = $jugador->id;
@@ -207,6 +209,15 @@ class PartidaController extends Controller
                 ];
             }
            // return $resultado;
+           $idRondas=[];
+        
+        //    foreach ($partida_ronda->rondas as $valor){
+        //        array_push($idRondas, $valor->id);
+        //    }
+
+           $apuesta= ApuestaEnRonda::where('ronda_id',$ronda->id)->where('user_id',$jugador->id)->select('monto')->first();
+           
+
             $resultado[$jugadorId]['detalle'][] =[
                 'id' => $jugador->jp_id,
                 'partida_id' => $jugador->partida_id,
@@ -216,6 +227,7 @@ class PartidaController extends Controller
                 'is_big_blind'=>$jugador->is_big_blind,
                 'monto_apuesta'=>$jugador->monto_apuesta,
                 'posicion_jugador_en_silla'=>$jugador->posicion_jugador_en_silla,
+                'apuesta'=>$apuesta? $apuesta->monto :0,
 
             ];
         }
@@ -627,6 +639,7 @@ class PartidaController extends Controller
         }
 
     }
+    
 
     public function apostar_ficha_en_partida(Request $request){
         try {
@@ -645,6 +658,159 @@ class PartidaController extends Controller
             $partida_id= $request->partida_id;
             $accion_j= $request->accion_jugador;
             $ronda_id= $request->ronda_id;
+
+            //verificar que ya apostaron smmal y big
+            $role_sm_blind= $this->jugadoresPartidaRepository->verify_apuesta_small_blind($partida_id);
+            $role_big_blind= $this->jugadoresPartidaRepository->verify_apuesta_big_blind($partida_id);
+
+            if($role_sm_blind && $role_big_blind){
+                $big= $this->jugadoresPartidaRepository->first_is_big_blind($partida_id);
+                //$apuesta_mayor = ApuestaEnRonda::find_apuesta_mayor($ronda_id);
+                $item_max_apuesta = Ronda::find_apuesta_mayor_ronda($partida_id);
+                $apuesta_mayor= $item_max_apuesta->apuestas_en_rondas_max_monto;
+
+                $apuesta_mayor_en_curso=0;
+                if(!$apuesta_mayor){
+                    if($big->monto_apuesta > $apuesta_mayor){
+                        $apuesta_mayor_en_curso= $big->monto_apuesta;
+                    }else if($apuesta_mayor > $big->monto_apuesta){
+                        $apuesta_mayor_en_curso= $apuesta_mayor;
+                    }
+                }else{
+                    $apuesta_mayor_en_curso= $big->monto_apuesta;
+                }
+
+                if(!is_null($big)){
+                    if($accion_j=='igualar'){
+                        if($monto_apuesta == $apuesta_mayor_en_curso){
+                            $model_r = new ApuestaEnRonda();
+                            $model_r->monto= $monto_apuesta;
+                            $model_r->accion_jugador= $request->accion_jugador;
+                            $model_r->ronda_id= $ronda_id;
+                            $model_r->user_id= $user_id;
+                            $model_r->save();
+                            return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
+
+                        }else{
+                            return $this->messageErrorOrSuccess('errors',403,'El monto apostado no corresponde al mínimo de apuesta',null);
+                        }
+                    }else if($accion_j== 'pasar'){
+                        $model_r = new ApuestaEnRonda();
+                        $model_r->monto= 0;
+                        $model_r->accion_jugador= 'pasar';
+                        $model_r->ronda_id= $ronda_id;
+                        $model_r->user_id= $user_id;
+                        $model_r->save();
+                        return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
+
+                    }else if($accion_j == 'subir'){
+                        if($monto_apuesta > $apuesta_mayor_en_curso){
+                            $model_r = new ApuestaEnRonda();
+                            $model_r->monto= $monto_apuesta;
+                            $model_r->accion_jugador= $request->accion_jugador;
+                            $model_r->ronda_id= $ronda_id;
+                            $model_r->user_id= $user_id;
+                            $model_r->save();
+                            return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
+
+                        }else{
+                            return $this->messageErrorOrSuccess('errors',403,'El monto apostado no corresponde al mínimo de apuesta',null);
+                        }
+                    }else if($accion_j== 'retirarse'){
+                        $model_r = new ApuestaEnRonda();
+                        $model_r->monto= 0;
+                        $model_r->accion_jugador= 'retirado';
+                        $model_r->ronda_id= $ronda_id;
+                        $model_r->user_id= $user_id;
+                        $model_r->save();
+                        return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
+
+                    }
+                }
+            }else{
+                return $this->messageErrorOrSuccess('error',403,'El small blind y big blind deben realizar apuestas inicialmente como indica la regla del juego',null);
+            }
+
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'code'=>500,
+                'message' => 'An error occurred',
+                'errors' => $th->getMessage()
+            ], 500);
+        }
+
+
+
+    }
+
+    public function guardar_apuestas_jugador(Request $request){
+        try {
+            $user_id= $request->user()->id;
+            $user_saldo= User::get_saldo_user($user_id);
+            $saldo=$user_saldo->saldo_sum_saldo;
+            $monto_apuesta= $request->valor_ficha;
+            if($monto_apuesta % 5 !== 0) {
+                return $this->messageErrorOrSuccess('errors',403,'La apuesta debe ser un múltiplo de 5.',null);
+            }
+            if($saldo < $monto_apuesta){
+                return $this->messageErrorOrSuccess('errors',403,'Saldo insuficiente, debe cargar saldo a su cuenta.',null);
+            }
+
+            $partida_id= $request->partida_id;
+            $accion_j= $request->accion_jugador;
+            $ronda_id= $request->ronda_id;
+            
+
+            //para small y big
+           // $partida_id= $request->partida_id;
+            $role_sm_blind_user= $this->jugadoresPartidaRepository->get_is_small_blind($partida_id,$user_id);
+            $role_big_blind_user= $this->jugadoresPartidaRepository->get_is_big_blind($partida_id,$user_id);
+
+            //return "ok";
+
+            if($accion_j=='small_blind' || $accion_j=='big_blind'){
+                $ronda= Ronda::where('partida_id',$partida_id)->first();
+                if(!is_null($role_sm_blind_user)){
+                    $role_sm_blind_user->monto_apuesta= $monto_apuesta;
+                    $role_sm_blind_user->update();
+
+                    
+                    $model_r = new ApuestaEnRonda();
+                    $model_r->monto= $monto_apuesta;
+                    $model_r->accion_jugador= $request->accion_jugador;
+                    $model_r->ronda_id= $ronda->id;
+                    $model_r->user_id= $user_id;
+                    $model_r->save();
+
+                    return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$role_sm_blind_user);
+                }else if(!is_null($role_big_blind_user)){
+                    $small= $this->jugadoresPartidaRepository->first_is_small_blind($partida_id);
+                    $verify= $this->jugadoresPartidaRepository->verify_apuesta_small_blind($partida_id);
+                    if(!is_null($small) && $verify){
+                        $monto_sm= $small->monto_apuesta*2;
+                        if($monto_apuesta == $monto_sm){
+                            $role_big_blind_user->monto_apuesta= $monto_apuesta;
+                            $role_big_blind_user->update();
+
+                            $model_r = new ApuestaEnRonda();
+                            $model_r->monto= $monto_apuesta;
+                            $model_r->accion_jugador= $request->accion_jugador;
+                            $model_r->ronda_id= $ronda->id;
+                            $model_r->user_id= $user_id;
+                            $model_r->save();
+
+                            return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$role_big_blind_user);
+                        }
+                    }
+                }
+            }
+
+            
+
+                //end
+
 
             //verificar que ya apostaron smmal y big
             $role_sm_blind= $this->jugadoresPartidaRepository->verify_apuesta_small_blind($partida_id);

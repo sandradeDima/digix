@@ -89,7 +89,7 @@ Route::group([
         
         Route::post("/apostar_ficha_en_partida_obligatoria",[PartidaController::class, 'apostar_ficha_en_partida_obligatoria']);
         Route::post("/apostar_ficha_en_partida",[PartidaController::class, 'apostar_ficha_en_partida']);
-        Route::post("/apostar_ficha_en_partida_obligatoria",[PartidaController::class, 'apostar_ficha_en_partida_obligatoria']);
+        Route::post("/guardar_apuestas_jugador",[PartidaController::class, 'guardar_apuestas_jugador']);
 
         Route::post('/get_ganador2', [JugadasController::class, 'get_ganador2']);
 
