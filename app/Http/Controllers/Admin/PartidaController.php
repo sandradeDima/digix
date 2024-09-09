@@ -187,17 +187,17 @@ class PartidaController extends Controller
                 $cartas_turn = $this->cargarCartas($cartasTurn);
                 $cartas_river = $this->cargarCartas($cartasRiver);
         
-                /*
+
                 $this->crear_rondas($partidaId,'preflop',1,$cartas_preflop);
                 $this->crear_rondas($partidaId,'flop',2,$cartas_flop);
                 $this->crear_rondas($partidaId,'turn',3,$cartas_turn);
                 $this->crear_rondas($partidaId,'river',4,$cartas_river);
-                */
+            
+            /*                
                 $this->crear_rondas($partidaId,'flop',1,$cartas_flop);
                 $this->crear_rondas($partidaId,'turn',2,$cartas_turn);
-                $this->crear_rondas($partidaId,'river',3,$cartas_river);
-                
-
+                $this->crear_rondas($partidaId,'river',3,$cartas_river);    
+            */
 
             /*
                 $cartas_por_jugador=2;

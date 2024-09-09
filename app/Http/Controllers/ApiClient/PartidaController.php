@@ -148,10 +148,10 @@ class PartidaController extends Controller
 
     public function get_partida_mesa(Request $request){
         try {
-            $userId = $request->user()->id;
+            
             $mesa= $this->mesaRepository->first_codigo('codigo',$request->codigo_mesa);
             $partida= $this->partidaRepository->first_partida($mesa->id);
-
+            $user = auth("api")->user();
             //user nuevo no existe partida , crea la partida
             if(is_null($partida)){
                 $partida = $this->crear_partida($mesa->id);
@@ -164,7 +164,7 @@ class PartidaController extends Controller
             //si un usuario se conecta y la partida ya esta en curso , no podra unirse
             if($partida->estado_partida==='en_curso'){
               //  $userId = $request->user()->id;
-                $verify_jugador = $this->jugadoresPartidaRepository->verify_jugador_partida($partida->id,$userId);
+                $verify_jugador = $this->jugadoresPartidaRepository->verify_jugador_partida($partida->id,$user->id);
                 if(!$verify_jugador){
                     return response()->json([
                         'status' => 'success',
@@ -589,7 +589,8 @@ class PartidaController extends Controller
     public function apostar_ficha_en_partida_obligatoria(Request $request){
 
         try {
-            $user_id= $request->user()->id;
+            $user= auth('api')->user();
+            $user_id= $user->id;
             $user_saldo= User::get_saldo_user($user_id);
             $saldo=$user_saldo->saldo_sum_saldo;
             $monto_apuesta= $request->valor_ficha;
@@ -643,7 +644,9 @@ class PartidaController extends Controller
 
     public function apostar_ficha_en_partida(Request $request){
         try {
-            $user_id= $request->user()->id;
+            
+            $user= auth('api')->user();
+            $user_id= $user->id;
             $user_saldo= User::get_saldo_user($user_id);
             $saldo=$user_saldo->saldo_sum_saldo;
             $monto_apuesta= $request->valor_ficha;
@@ -747,24 +750,25 @@ class PartidaController extends Controller
 
     public function guardar_apuestas_jugador(Request $request){
         try {
-            $user_id= $request->user()->id;
+            $user= auth('api')->user();
+            $user_id= $user->id;
+
             $user_saldo= User::get_saldo_user($user_id);
             $saldo=$user_saldo->saldo_sum_saldo;
             $monto_apuesta= $request->valor_ficha;
             if($monto_apuesta % 5 !== 0) {
-                return $this->messageErrorOrSuccess('errors',403,'La apuesta debe ser un múltiplo de 5.',null);
+                return $this->messageErrorOrSuccess('errors',200,'La apuesta debe ser un múltiplo de 5.',null);
             }
             if($saldo < $monto_apuesta){
-                return $this->messageErrorOrSuccess('errors',403,'Saldo insuficiente, debe cargar saldo a su cuenta.',null);
+                return $this->messageErrorOrSuccess('errors',200,'Saldo insuficiente, debe cargar saldo a su cuenta.',null);
             }
 
             $partida_id= $request->partida_id;
             $accion_j= $request->accion_jugador;
-            $ronda_id= $request->ronda_id;
+           // $ronda_id= $request->ronda_id;
             
 
             //para small y big
-           // $partida_id= $request->partida_id;
             $role_sm_blind_user= $this->jugadoresPartidaRepository->get_is_small_blind($partida_id,$user_id);
             $role_big_blind_user= $this->jugadoresPartidaRepository->get_is_big_blind($partida_id,$user_id);
 
