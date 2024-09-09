@@ -24,6 +24,10 @@ class Ronda extends Model
         'created_at',
         'updated_at',
     ];
+    protected $casts = [
+        'cartas_comunitarias' => 'array',  // Si ya definiste esto, no necesitarás json_decode manualmente
+    ];
+    
     public function scopeActive($query){
         return $query->where('estado_ronda','activo');
     }

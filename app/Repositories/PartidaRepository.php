@@ -49,6 +49,14 @@ class PartidaRepository extends BaseRepository
             ->orderBy('created_at', 'asc')
             ->first();
     }
+    public function get_partida_ronda_cartas($partidaId,$nroRonda){
+        return $this->model->active()->where('id',$partidaId)
+        ->with(['rondas' => function($query) use($nroRonda){
+            $query->where('nro_ronda','<=',$nroRonda)->orderBy('nro_ronda','asc');
+        }])
+        ->orderBy('created_at', 'asc')
+        ->first();
+    }
 
 
     public function all()

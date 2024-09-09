@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\ApiClient\PartidaController;
+use App\Http\Controllers\Admin\PartidaController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
