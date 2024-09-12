@@ -29,6 +29,7 @@ class JugadoresPartidaRepository extends BaseRepository
          return $this->model->active()
          ->where('partida_id',$partida_id)
          ->where('user_retirado','no')
+         ->where('estado_jugador','activo')
          ->orderBy('posicion_jugador_en_silla','asc')
          ->get();
     }
@@ -44,6 +45,7 @@ class JugadoresPartidaRepository extends BaseRepository
         return $this->model->active()
         ->where('partida_id',$partida_id)
         ->where('user_retirado','no')
+        ->where('estado_jugador','activo')
         ->orderBy('posicion_jugador_en_silla','asc')
         ->count();
    }
@@ -122,7 +124,15 @@ class JugadoresPartidaRepository extends BaseRepository
         ->where('partida_id',$partidaId)
         ->where('user_id',$userId)
         ->first();
-    return $mod_jp? true:false;
+        return $mod_jp? true:false;
+    }
+    public function verify_jugador_partida_sala_espera($partidaId,$userId){
+        $mod_jp=  $this->model->active()
+        ->where('partida_id',$partidaId)
+        ->where('user_id',$userId)
+        ->where('estado_jugador','sala_espera')
+        ->first();
+        return $mod_jp? true:false;
     }
     public function first_user_retirada_del_juego($partidaId,$userId){
         return $this->model->active()

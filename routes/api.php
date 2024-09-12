@@ -85,6 +85,8 @@ Route::group([
         Route::post("/get_cartas_comunitarias",[PartidaController::class, 'get_cartas_comunitarias']);
         Route::post("/get_rondas_partida",[PartidaController::class, 'get_rondas_partida']);
         Route::post("/get_repartir_cartas_preflop",[PartidaController::class, 'get_repartir_cartas_preflop']);
+        Route::post("/iniciar_partida",[PartidaController::class, 'iniciar_partida']);
+        
         
         
         Route::post("/apostar_ficha_en_partida_obligatoria",[PartidaController::class, 'apostar_ficha_en_partida_obligatoria']);

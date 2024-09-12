@@ -9,27 +9,31 @@ use App\Repositories\SillaRepository;
 use Inertia\Inertia;
 use App\Models\Mesa;
 use App\Models\Dispositivo;
+use App\Models\JugadoresPartida;
+
 use App\Models\User;
 use App\Http\Requests\MesaRequest;
 use App\Models\UserDispositivo;
 use Illuminate\Support\Str;
 use App\Repositories\JugadoresPartidaRepository;
 use App\Repositories\PartidaRepository;
+use App\Repositories\RondaRepository;
+use App\Models\ApuestaEnRonda;
 
 use App\Models\Cartas;
 use App\Models\PartidaCartas;
 use App\Models\Ronda;
-use PhpParser\Node\Expr\Cast\Object_;
-
+use Illuminate\Support\Facades\DB;
 class PruebaController extends Controller
 {
-    private $mesaRepository, $dispositivoRepository,$sillaRepository,
+    private $mesaRepository, $dispositivoRepository,$sillaRepository,$rondaRepository,
     $jugadoresPartidaRepository,$partidaRepository;
     public function __construct(MesaRepository $mesaRepository, 
     DispositivoRepository $dispositivoRepository, 
     SillaRepository $sillaRepository,
     JugadoresPartidaRepository $jugadoresPartidaRepository,
-    PartidaRepository $partidaRepository
+    PartidaRepository $partidaRepository,
+    RondaRepository $rondaRepository
     
     )
     {
@@ -40,10 +44,69 @@ class PruebaController extends Controller
         $this->sillaRepository= $sillaRepository;
         $this->jugadoresPartidaRepository= $jugadoresPartidaRepository;
         $this->partidaRepository = $partidaRepository;
+        $this->rondaRepository = $rondaRepository;
         
     
     }
     public function index(){
+
+        return Ronda::find_apuesta_user_rondas(3,1,4);
+
+        return ApuestaEnRonda::where('ronda_id',21)
+                ->where('user_id',4)->select(DB::raw('SUM(monto) as monto'))->get()
+                ->map(function($apuesta) {
+                    $apuesta->monto = $apuesta->monto ?? 0;
+                    return $apuesta;
+                })
+                ->first();
+
+        return $this->rondaRepository->getSumaTotalApuestasEnRondas(3);
+        return $this->rondaRepository->getSumaTotalRondas(3);
+
+        $totalPartidas= $this->partidaRepository->get_partidas_activo_en_mesa(1);
+        $m_sillas= $this->sillaRepository->get_sillas_para_ubicar_user_mesa(1);
+        return $m_sillas;
+
+        $m_sillas= $this->sillaRepository->get_sillas_para_ubicar_user_mesa(1);
+        //return $m_sillas;
+        foreach ($m_sillas as $key=> $item_s) {
+            $m_user = UserDispositivo::getConectedDeviceUser($item_s->dispositivo_id);
+            //return $m_user;
+            if(!is_null($m_user)){
+                $user_en_espera = $this->jugadoresPartidaRepository->verify_jugador_en_espera_partida(3,$m_user->id);
+                
+                if($user_en_espera){
+                    /*
+                    $user = auth("api")->user();
+                    
+                    $item_jugador=  JugadoresPartida::active()->jugadorSalaEspera($user->id)->first();
+                    if(!is_null($item_jugador)){
+                        $item_jugador->estado_jugador = 'activo';
+                        $item_jugador->update();
+                    }
+                    */
+
+                    continue;
+                }else{
+                    $item= new JugadoresPartida();
+                    $item->cantidad_ficha_jugador = 0;
+                    $item->posicion_jugador_en_silla = $item_s->orden;
+                    $item->is_small_blind = false;
+                    $item->is_big_blind = false;
+                    $item->monto_apuesta = 0;
+                    $item->partida_id = 3;
+                    $item->user_id = $m_user->id;
+                    $item->estado_jugador = 'sala_espera';
+                    $item->save();
+                }
+            }
+        }
+
+
+        return "muybien";
+
+
+
         /*
         $user=User::where('email','=','player1@player.com')->withSum('saldo as saldo','saldo')
     

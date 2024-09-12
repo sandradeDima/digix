@@ -125,7 +125,8 @@ class PartidaController extends Controller
     {
 
         try{
-            $partida=Partida::where('mesa_id','=',$request->mesa_id)
+            $mesa= $this->mesaRepository->first_key($request->mesa_id);
+            $partida=Partida::where('mesa_id','=',$mesa->id)
                 ->where(function($query) {
                     $query->where('estado_partida', '=', 'en_espera');
                 })
@@ -252,8 +253,8 @@ class PartidaController extends Controller
 
                 DB::commit();
 
-                $resp = $this->emitir_evento_get_partida_mesa($partida->mesa_id);
-
+                //$resp = $this->emitir_evento_get_partida_mesa($partida->mesa_id);
+                $resp = $this->partidaRepository->emitir_evento_get_partida_mesa($mesa->codigo);
                 if(!$resp){
                     return response()->json([
                         'status' => 'success',
@@ -292,74 +293,6 @@ class PartidaController extends Controller
                     'message' => $th->getMessage()
                 ], 500);
             }
-
-
-
-
-    }
-    public function emitir_evento_get_partida_mesa($codigoMesa){
-        
-        try {
-            $mesa= $this->mesaRepository->first_codigo('codigo',$codigoMesa);
-            $partida= $this->partidaRepository->first_partida($mesa->id);
-
-
-            $users = DB::table('users')
-            ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
-            ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
-            ->join('saldos as s', 'users.id', '=', 's.user_id')
-            ->where('partidas.id', $partida->id)
-            ->where('jp.user_retirado','no')
-            ->where('partidas.estado_partida', 'en_espera')
-            ->orWhere('partidas.estado_partida', 'en_curso')
-            ->select('users.id','users.name','users.username','users.email','users.profile_photo_path','s.saldo',
-                'jp.id as jp_id','jp.is_dealer','jp.is_small_blind','jp.is_big_blind','jp.user_id','jp.partida_id','jp.monto_apuesta','jp.posicion_jugador_en_silla')
-            ->get();
-
-            $resultado = [];
-
-            //return $users;
-            foreach ($users as $jugador) {
-            $jugadorId = $jugador->id;
-
-            if (!isset($resultado[$jugadorId])) {
-                $resultado[$jugadorId] = [
-                    'id' => $jugador->id,
-                    'name' => $jugador->name,
-                    'username' => $jugador->username,
-                    'email'=>$jugador->email,
-                    'saldo'=>$jugador->saldo,
-                    'profile_photo_path'=>$jugador->profile_photo_path,
-                    'detalle' => [] // Subobjeto para jugadores_partida
-                ];
-            }
-           // return $resultado;
-            $resultado[$jugadorId]['detalle'][] =[
-                'id' => $jugador->jp_id,
-                'partida_id' => $jugador->partida_id,
-                'user_id' => $jugador->user_id,
-                'is_dealer' => $jugador->is_dealer,
-                'is_small_blind'=>$jugador->is_small_blind,
-                'is_big_blind'=>$jugador->is_big_blind,
-                'monto_apuesta'=>$jugador->monto_apuesta,
-                'posicion_jugador_en_silla'=>$jugador->posicion_jugador_en_silla,
-
-            ];
-        }
-            $jugadoresConDetalles = collect($resultado)->values();
-            ActualizarJuego::dispatch($mesa,$partida,$jugadoresConDetalles);
-            return true;
-
-
-
-        }  catch (\Exception $e) {
-            return response()->json([
-                'status' => 'error',
-                'code'=>500,
-                'message' => 'An error occurred',
-                'errors' => $e->getMessage()
-            ], 500);
-        }
 
     }
 

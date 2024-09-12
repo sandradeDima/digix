@@ -23,6 +23,7 @@ return new class extends Migration
             $table->foreignId('partida_id')->constrained('partidas');
             $table->foreignId('user_id')->constrained('users');
             $table->string('user_retirado')->default('no'); // no y si solo se toma encuenta ajugadores no retirado
+            $table->enum('estado_jugador',['sala_espera', 'activo', 'finalizado'])->default('sala_espera'); //sala_espera , activo , finalizado
             $table->string('estado')->default('activo');
             $table->timestamps();
         });

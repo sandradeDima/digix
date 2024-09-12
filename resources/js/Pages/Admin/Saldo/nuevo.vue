@@ -93,7 +93,7 @@ onMounted(() => {
                     <PrimaryButton :class="{ 'opacity-25': form.processing }" :disabled="form.processing">
                         Guardar
                     </PrimaryButton>
-                    <CancelButton  :href="route('ficha.index')">
+                    <CancelButton  :href="route('saldo.index')">
                         Cancelar
                     </CancelButton>
 

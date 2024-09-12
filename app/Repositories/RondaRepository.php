@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Models\Ronda;
+use Illuminate\Support\Facades\DB;
+
+class RondaRepository extends BaseRepository
+{
+    public function __construct(Ronda $ronda)
+    {
+        parent::__construct($ronda);
+    }
+    public function first_ronda_partida($partidaId){
+        return $this->model->where('partida_id', $partidaId)
+        ->where('nombre','preflop')
+        ->first();
+    }
+    public function first_ronda_en_curso($partidaId){
+        return $this->model->where('partida_id', $partidaId)
+        ->where('estado_ronda','en_curso')
+        ->first();
+    }
+    public function find_apuestas_ronda_user($partidaId, $userId){
+        return $this->model->where('partida_id', $partidaId)
+        ->withSum(['apuestas_en_rondas as monto_apuestas' => function ($query) use($userId) {
+            $query->where('user_id',$userId);
+        }],'monto')
+        ->first();
+    }
+
+
+    public function getSumaTotalApuestasEnRondas($partidaId)
+    {
+        return $this->model->where('partida_id', $partidaId)
+            ->withSum('apuestas_en_rondas as monto_apuesta_ronda',  DB::raw('COALESCE(monto, 0)'))
+            ->get()
+            ->map(function($apuesta) {
+                $apuesta->monto_apuesta_ronda = $apuesta->monto_apuesta_ronda ?? 0;
+                return $apuesta;
+            });
+    }
+    
+    public function getSumaTotalRondas($partidaId)
+    {           
+        return $this->model->where('partida_id', $partidaId)
+            ->withSum('apuestas_en_rondas', 'monto')
+            ->select('partida_id',DB::raw('SUM(monto_bote) as total_bote'))
+            ->groupBy('partida_id')
+            ->get();
+    }
+    public function totalBoteRonda($partidaId){
+        $dato= $this->getSumaTotalApuestasEnRondas($partidaId);
+        return  $dato->sum('monto_apuesta_ronda');
+    }
+    public function actualizarApuestasRonda($partidaId)
+    {
+        $datos= self::getSumaTotalApuestasEnRondas($partidaId);
+            foreach($datos as $valor){
+                if($valor->monto_apuesta_ronda>0){
+                    $item_r= Ronda::find($valor->id);
+                    $item_r->monto_bote = $valor->monto_apuesta_ronda;
+                    $item_r->update();
+                }
+                
+        }
+           
+    }
+    
+    
+  
+
+
+
+
+}
