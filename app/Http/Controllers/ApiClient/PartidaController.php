@@ -236,7 +236,10 @@ class PartidaController extends Controller
             if(!is_null($ronda_en_curso)){
                 $apuesta= ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id,$jugador->id);
             }
-            $cartas_user = $this->get_repartir_cartas_preflop_user($partida->id,$jugador->id);
+            $cartas_user=[];
+            if($partida->estado_partida!='en_espera'){
+                $cartas_user = $this->get_repartir_cartas_preflop_user($partida->id,$jugador->id);
+            }            
            
             $resultado[$jugadorId]['detalle'][] =[
                 'id' => $jugador->jp_id,
