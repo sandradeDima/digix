@@ -6,16 +6,19 @@ use App\Models\ApuestaEnRonda;
 use App\Models\Partida;
 use App\Models\PartidaCartas;
 use App\Models\Ronda;
+use App\Repositories\MesaRepository;
 use Illuminate\Support\Facades\DB;
-
+use App\Events\ActualizarJuego;
 
 
 
 class PartidaRepository extends BaseRepository
 {
-    public function __construct(Partida $partida)
+    protected $mesaRepository,$partidaRepository;
+    public function __construct(Partida $partida,MesaRepository $mesaRepository)
     {
         parent::__construct($partida);
+        $this->mesaRepository = $mesaRepository;
     }
 
     public function allp()
@@ -48,6 +51,14 @@ class PartidaRepository extends BaseRepository
         return $this->model->active()->where('id',$partida_id)->with('rondas')
             ->orderBy('created_at', 'asc')
             ->first();
+    }
+    public function get_partida_ronda_cartas($partidaId,$nroRonda){
+        return $this->model->active()->where('id',$partidaId)
+        ->with(['rondas' => function($query) use($nroRonda){
+            $query->where('nro_ronda','<=',$nroRonda)->orderBy('nro_ronda','asc');
+        }])
+        ->orderBy('created_at', 'asc')
+        ->first();
     }
 
 
@@ -108,7 +119,7 @@ class PartidaRepository extends BaseRepository
 
        return $cartas;
     }
-  public function actualizar_bote($ronda_id ){
+    function actualizar_bote($ronda_id ){
 
         $apuestas_rondas=ApuestaEnRonda::where('ronda_id','=',$ronda_id)->where('accion_jugador','=','subir')->get();
 
@@ -144,22 +155,70 @@ class PartidaRepository extends BaseRepository
             ->orwhere('estado_partida','en_curso')
             ->first();
     }
-    // public function verify_is_small_blind($mesa_id,$user_id){
-    //     $model_p=  $this->model->active()
-    //         ->with(['jugadores_partidas' => function($query) use($user_id){
-    //             $query->where('estado','=','activo')
-    //                 ->where('is_small_blind',true)
-    //                 ->where('user_id',$user_id);
-    //         }])
-    //         ->where('mesa_id',$mesa_id)
-    //         ->where('estado_partida','en_espera')
-    //         ->orwhere('estado_partida','en_curso')
-    //         ->first();
-    //     if(count($model_p->jugadores_partidas)==1){
-    //          return true;
-    //      }
-    //      return false;
-    // }
+    public function emitir_evento_get_partida_mesa($codigoMesa){
+        
+        try {
+            $mesa= $this->mesaRepository->first_codigo('codigo',$codigoMesa);
+            $partida= $this->first_partida($mesa->id);
+            $users = DB::table('users')
+            ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
+            ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
+            ->join('saldos as s', 'users.id', '=', 's.user_id')
+            ->where('partidas.id', $partida->id)
+            ->where('jp.user_retirado','no')
+            ->where('partidas.estado_partida', 'en_espera')
+            ->orWhere('partidas.estado_partida', 'en_curso')
+            ->select('users.id','users.name','users.username','users.email','users.profile_photo_path','s.saldo',
+                'jp.id as jp_id','jp.is_dealer','jp.is_small_blind','jp.is_big_blind','jp.user_id','jp.partida_id','jp.monto_apuesta','jp.posicion_jugador_en_silla')
+            ->get();
+
+            $resultado = [];
+
+            //return $users;
+            $ronda= Ronda::where('partida_id',$partida->id)->ordeBy('nro_ronda','asc')->first();
+            foreach ($users as $jugador) {
+            $jugadorId = $jugador->id;
+
+            if (!isset($resultado[$jugadorId])) {
+                $resultado[$jugadorId] = [
+                    'id' => $jugador->id,
+                    'name' => $jugador->name,
+                    'username' => $jugador->username,
+                    'email'=>$jugador->email,
+                    'saldo'=>$jugador->saldo,
+                    'profile_photo_path'=>$jugador->profile_photo_path,
+                    'detalle' => [] // Subobjeto para jugadores_partida
+                ];
+            }
+           // return $resultado;
+            $apuesta= ApuestaEnRonda::where('ronda_id',$ronda->id)->where('user_id',$jugador->id)->select('monto')->first();
+            $resultado[$jugadorId]['detalle'][] =[
+                'id' => $jugador->jp_id,
+                'partida_id' => $jugador->partida_id,
+                'user_id' => $jugador->user_id,
+                'is_dealer' => $jugador->is_dealer,
+                'is_small_blind'=>$jugador->is_small_blind,
+                'is_big_blind'=>$jugador->is_big_blind,
+                'monto_apuesta'=>$jugador->monto_apuesta,
+                'posicion_jugador_en_silla'=>$jugador->posicion_jugador_en_silla,
+                'apuesta'=>$apuesta? $apuesta->monto :0,
+            ];
+        }
+            $jugadoresConDetalles = collect($resultado)->values();
+            ActualizarJuego::dispatch($mesa,$partida,$jugadoresConDetalles);
+            return true;
+            
+        }  catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'code'=>500,
+                'message' => 'An error occurred',
+                'errors' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+
 
 
 

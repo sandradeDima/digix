@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('fichas', function (Blueprint $table) {
             $table->id();
             $table->string('nombre')->default('F');
-            $table->decimal('valor',8,2);
+            $table->integer('valor');
             $table->foreignId('user_id')->constrained('users');
             $table->timestamps();
         });

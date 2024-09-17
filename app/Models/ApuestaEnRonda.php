@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Carbon\Carbon;
-
+use Illuminate\Support\Facades\DB;
 class ApuestaEnRonda extends Model
 {
     use HasFactory;
@@ -32,6 +32,16 @@ class ApuestaEnRonda extends Model
         ->orderBy('monto','desc')
         ->first();
         return $model_ra;
+    }
+    public static function first_apuesta_ronda_user($rondaId,$userId){        
+        return self::where('ronda_id',$rondaId)
+                ->where('user_id',$userId)->select(DB::raw('SUM(monto) as monto'))->get()
+                ->map(function($apuesta) {
+                    $apuesta->monto = $apuesta->monto ?? 0;
+                    return $apuesta;
+                })
+                ->first();
+
     }
     public function ronda(){
         return $this->belongsTo(Ronda::class);

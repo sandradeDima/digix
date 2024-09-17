@@ -17,14 +17,14 @@ return new class extends Migration
             $table->string('descripcion');
             $table->integer('max_jugadores')->default(9);
             $table->integer('min_jugadores')->default(2);
-            $table->decimal('min_apuesta',8,2)->default(10);
+            $table->integer('min_apuesta')->default(5);
             $table->string('estado_mesa')->default('disponible'); //inactivo ,activa, en espera, finalizada
             $table->string('slug')->unique();
             $table->string('estado')->default('activo');
 
-            $table->decimal('straddle',8,2)->default(0); //generalmente es el valor de la ciega mayor
-            $table->decimal('small_blind',8,2)->default(0);
-            $table->decimal('big_blind',8,2)->default(0); //siempre es mayoy a la ciega menor
+            $table->integer('straddle')->default(0); //generalmente es el valor de la ciega mayor
+            $table->integer('small_blind')->default(0);
+            $table->integer('big_blind')->default(0); //siempre es mayoy a la ciega menor
             $table->integer('time_bank')->default(3);  //gratuito
             $table->integer('max_time_bank')->default(5); //comprando con fichas maximo
             $table->integer('tiempo_turno')->default(20); //segundos

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('apuestas_en_ronda', function (Blueprint $table) {
             $table->id();
-            $table->decimal('monto',10,2);
+            $table->integer('monto');
             $table->string('accion_jugador'); //igualar,pasar,subir,retirarse
             $table->foreignId('ronda_id')->constrained('rondas');
             //$table->foreignId('ficha_id')->constrained('fichas');

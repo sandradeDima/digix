@@ -13,7 +13,7 @@ use App\Http\Controllers\Admin\LinkCodeController;
 use App\Http\Controllers\Admin\FichaController;
 use App\Http\Controllers\Admin\SaldoController;
 use App\Http\Controllers\PruebaController;
-
+use Illuminate\Support\Facades\Auth;
 /*
 |--------------------------------------------------------------------------
 | Web Routes

@@ -68,6 +68,14 @@ class UserDispositivo extends Model
         $user= User::find($datoUD->user_id);
         return $user;
     }
+    public static function getConexionActivoUser($userId){
+        $datoUD = self::where('user_id',$userId)
+            ->whereNull('fecha_hr_desconectado')
+            ->where('estado_conectado',true)
+            ->first();
+        return $datoUD;
+    }
+
 
 
     public function user(){

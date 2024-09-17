@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('transacciones', function (Blueprint $table) {
             $table->id();
-            $table->decimal('monto',10,2);
-            $table->enum('tipo_transaccion',['ingreso','salida']);
+            $table->integer('monto')->default(0);
+            $table->string('tipo_transaccion'); //'ingreso','salida';
             $table->timestamp('fecha_transaccion');
             $table->foreignId('user_id')->constrained('users')->onUpdate('cascade')->onDelete('cascade');
             $table->timestamps();

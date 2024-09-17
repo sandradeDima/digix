@@ -30,6 +30,8 @@ class ActualizarJuego implements  ShouldBroadcast
 
     }
 
+
+
     /**
      * Get the channels the event should broadcast on.
      *
@@ -41,4 +43,11 @@ class ActualizarJuego implements  ShouldBroadcast
             new Channel('channel-mesa-'.$this->mesaId),
         ];
     }
+
+    public function broadcastAs(): string
+    {
+        return 'actualizar-juego';
+    }
+
+
 }

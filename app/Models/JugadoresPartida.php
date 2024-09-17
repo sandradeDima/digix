@@ -20,6 +20,7 @@ class JugadoresPartida extends Model
         'monto_apuesta',
         'partida_id',
         'user_id',
+        'estado_jugador',
         'estado'
     ];
 
@@ -29,6 +30,9 @@ class JugadoresPartida extends Model
     ];
     public function scopeActive($query){
         return $query->where('estado','activo');
+    }
+    public function scopeJugadorSalaEspera($query,$partidaId, $userId){
+        return $query->where('estado_jugador','sala_espera',)->where('partida_id',$partidaId)->where('user_id',$userId);
     }
 
     public function user(){
