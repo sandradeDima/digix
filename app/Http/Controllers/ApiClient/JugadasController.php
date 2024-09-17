@@ -55,10 +55,10 @@ class JugadasController extends Controller
 
 
 
-        $lista=array();
-       /* foreach ($agrupadoPorUsuario  as  $item){
-            array_push($lista,$item["cartas"]);
-        }*/
+        /*  $lista=array();
+        foreach ($agrupadoPorUsuario  as  $item){
+             array_push($lista,$item["cartas"]);
+         }*/
 
 
         $dato=array();
@@ -70,7 +70,7 @@ class JugadasController extends Controller
        // $dato["jugadores"]=$lista;
 
 
-        // return $dato;
+       // return $dato;
 
         return response()->json([
             'ganador'=>$this->juegoRepository->get_ganador($dato)

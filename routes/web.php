@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\ApiClient\PartidaController;
+use App\Http\Controllers\Admin\PartidaController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -26,10 +26,13 @@ use App\Http\Controllers\PruebaController;
 */
 
 Route::get('/prueba-channel/{mesaId}', [PartidaController::class, 'get_partida_mesa_local']);
+
+
 Route::get('/', function () {
-    if (Auth::check()) {
+     if (Auth::check()) {
         return redirect()->route('admin.home');
     }
+
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),
@@ -45,6 +48,7 @@ Route::group(
         'namespace'=>'Admin'
     ], function(){
 
+   // Route::post('/pausar_partida', [PartidaController::class, 'pausar_partida'])->name('partida.pausar');
     Route::middleware(['auth:sanctum','admin'])->group(function () {
         Route::get('/home', [AdminController::class, 'index'])->name('admin.home');
 
@@ -74,9 +78,7 @@ Route::group(
         Route::post('/pausar_partida', [PartidaController::class, 'pausar_partida'])->name('partida.pausar');
         Route::post('/continuar_partida', [PartidaController::class, 'continuar_partida'])->name('partida.continuar');
 
-         Route::get('/test', [PartidaController::class, 'test'])->name('partida.test');
-
-
+      //   Route::get('/test', [PartidaController::class, 'test'])->name('partida.test');
 
 
         Route::get('/users', [UsuarioController::class, 'index'])->name('user.index');

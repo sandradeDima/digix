@@ -466,6 +466,57 @@ public function get_ganador_del_empate_nivel10($listado){
 
 
     }
+    function sortCardsByValue($cards, $values) {
+        usort($cards, function($a, $b) use ($values) {
+            return $values[$b['valor']] - $values[$a['valor']];
+        });
+        return $cards;
+    }
+    function compareFlushes($hand1, $hand2, $values) {
+        // Ordenamos las cartas de ambas manos de mayor a menor
+        $sortedHand1 = $this->sortCardsByValue($hand1['cartas'], $values);
+        $sortedHand2 = $this->sortCardsByValue($hand2['cartas'], $values);
+
+        // Comparamos las cartas una por una
+        for ($i = 0; $i < 5; $i++) {
+            $value1 = $values[$sortedHand1[$i]['valor']];
+            $value2 = $values[$sortedHand2[$i]['valor']];
+
+            if ($value1 > $value2) {
+                return 1; // La primera mano es mejor
+            } elseif ($value2 > $value1) {
+                return -1; // La segunda mano es mejor
+            }
+        }
+
+        return 0; // Empate total
+    }
+    function obtenerGanadorColor($hands) {
+        // Asignamos los valores numéricos a las cartas con letras
+        $values = [
+            '2' => 2, '3' => 3, '4' => 4, '5' => 5, '6' => 6, '7' => 7, '8' => 8, '9' => 9, '10' => 10,
+            'J' => 11, 'Q' => 12, 'K' => 13, 'A' => 14
+        ];
+
+        // Función para ordenar una mano de Color de mayor a menor
+
+
+        // Función para comparar dos manos carta por carta
+
+
+        // Inicializamos la mejor mano
+        $bestHand = $hands[0];
+
+        // Iteramos sobre las demás manos y comparamos
+        for ($i = 1; $i < count($hands); $i++) {
+            $result = $this->compareFlushes($bestHand, $hands[$i], $values);
+            if ($result == -1) {
+                $bestHand = $hands[$i]; // Actualizamos la mejor mano si la mano actual es mejor
+            }
+        }
+
+        return $bestHand;
+    }
     function obtenerGanadorDoblePareja($jugadas) {
         // Asignar valores numéricos a las cartas J, Q, K, A para facilitar la comparación
         $valores = [
@@ -544,6 +595,16 @@ public function get_ganador_del_empate_nivel10($listado){
         if($listado_jugadas[0]["nivel"]==8){
             return $this->obtenerGanadorDoblePareja($listado_jugadas);
         }
+        if($listado_jugadas[0]["nivel"]==3){
+             return $this->obtenerGanadorPoker($listado_jugadas);
+        }
+         if($listado_jugadas[0]["nivel"]==4){
+                     return $this->obtenerGanadorFullHouse($listado_jugadas);
+                }
+
+         if($listado_jugadas[0]["nivel"]==5){
+                     return $this->obtenerGanadorColor($listado_jugadas);
+                }
 
         return $listado_jugadas;
         return "buscar des empate";
@@ -789,7 +850,7 @@ public function get_ganador_del_empate_nivel10($listado){
 
     public function es_poker($cartas,$mesa,$user_id){
         $listado=$this->unir_cartas($cartas,$mesa);
-        $res=$this->esPoker($listado);
+        $res=$this->esPoker2($listado);
         $dato=array();
           if(!is_null( $res)){
               $dato["resultado"]=  true;
@@ -855,18 +916,20 @@ return $dato;
 
     public function es_escalera($cartas,$mesas,$user_id){
             $cartas=$this->unir_cartas($cartas,$mesas);
-
            $respuesta= $this->esEscalera2($cartas);
+        $resp=$this->tieneElementoEnArray($respuesta,$cartas);
 
         $dato=array();
-        if(!is_null($respuesta)){
+        if(!is_null($respuesta) &&  $resp){
             $dato["resultado"]=  true;
+            $dato["cartas"]=$respuesta;
         }else{
             $dato["resultado"]=  false;
+            $dato["cartas"]=null;
         }
         $dato["nivel"]=6;
         $dato["user_id"]=$user_id;
-        $dato["cartas"]=$respuesta;
+
         $dato["mano"]="Escalera";
         return $dato;
 
@@ -1208,6 +1271,7 @@ return $dato;
         }
 
     }
+
     function esEscalera2($cartas) {
 
         $valoresMap = [
@@ -1217,38 +1281,48 @@ return $dato;
             '2' => 2, '1' => 14 // A se puede considerar como 1 o 14
         ];
 
-
-        $valores = array_map(function($carta) use ($valoresMap) {
-            return $valoresMap[$carta['valor']];
+        // Convertir las cartas a valores y mantener los palos
+        $cartasConValor = array_map(function($carta) use ($valoresMap) {
+            return [
+                'valor' => $valoresMap[$carta['valor']],
+                'palo' => $carta['palo'],
+                'valorOriginal' => $carta['valor']
+            ];
         }, $cartas);
 
+        // Obtener solo los valores únicos
+        $valoresUnicos = array_unique(array_column($cartasConValor, 'valor'));
+        sort($valoresUnicos);
 
-        $valores = array_unique($valores);
-        sort($valores);
-
-
-        if (in_array(14, $valores)) {
-            $valores[] = 1;
+        // Verificar si hay un As (14) y agregarlo como 1
+        if (in_array(14, $valoresUnicos)) {
+            $valoresUnicos[] = 1;
         }
 
+        // Recorrer los valores en busca de una escalera
+        for ($i = 0; $i <= count($valoresUnicos) - 5; $i++) {
+            if ($valoresUnicos[$i] + 1 == $valoresUnicos[$i + 1] &&
+                $valoresUnicos[$i] + 2 == $valoresUnicos[$i + 2] &&
+                $valoresUnicos[$i] + 3 == $valoresUnicos[$i + 3] &&
+                $valoresUnicos[$i] + 4 == $valoresUnicos[$i + 4]) {
 
-        for ($i = 0; $i <= count($valores) - 5; $i++) {
-            if ($valores[$i] + 1 == $valores[$i + 1] &&
-                $valores[$i] + 2 == $valores[$i + 2] &&
-                $valores[$i] + 3 == $valores[$i + 3] &&
-                $valores[$i] + 4 == $valores[$i + 4]) {
-
-
-                return [
-                    ['valor' => $valores[$i], 'palo' => null],
-                    ['valor' => $valores[$i + 1], 'palo' => null],
-                    ['valor' => $valores[$i + 2], 'palo' => null],
-                    ['valor' => $valores[$i + 3], 'palo' => null],
-                    ['valor' => $valores[$i + 4], 'palo' => null]
-                ];
+                // Encontrar las cartas originales correspondientes a los valores de la escalera
+                $escalera = [];
+                for ($j = 0; $j < 5; $j++) {
+                    foreach ($cartasConValor as $carta) {
+                        if ($carta['valor'] == $valoresUnicos[$i + $j] ||
+                            ($valoresUnicos[$i + $j] == 1 && $carta['valor'] == 14)) {
+                            $escalera[] = [
+                                'valor' => $carta['valorOriginal'],
+                                'palo' => $carta['palo']
+                            ];
+                            break; // Salir del loop una vez que la carta correspondiente sea encontrada
+                        }
+                    }
+                }
+                return $escalera;
             }
         }
-
 
         return null;
     }
@@ -1272,6 +1346,54 @@ return $dato;
         }
 
         return null;
+    }
+
+    function obtenerGanadorFullHouse($hands) {
+        // Asignamos los valores numéricos a las cartas con letras
+        $values = [
+            '2' => 2, '3' => 3, '4' => 4, '5' => 5, '6' => 6, '7' => 7, '8' => 8, '9' => 9, '10' => 10,
+            'J' => 11, 'Q' => 12, 'K' => 13, 'A' => 14
+        ];
+
+        // Función para obtener el valor numérico del par de una mano
+        function getPairValue($cards, $values) {
+            $valueCount = [];
+
+            // Contamos cuántas veces aparece cada valor
+            foreach ($cards as $card) {
+                $valor = $card['valor'];
+                if (!isset($valueCount[$valor])) {
+                    $valueCount[$valor] = 0;
+                }
+                $valueCount[$valor]++;
+            }
+
+            // Buscamos el par (el valor que aparece 2 veces)
+            foreach ($valueCount as $valor => $count) {
+                if ($count == 2) {
+                    return $values[$valor];
+                }
+            }
+
+            return 0; // Esto no debería pasar, pero es un fallback en caso de error
+        }
+
+        // Inicializamos la mejor mano y el valor más alto del par
+        $bestHand = null;
+        $highestPairValue = 0;
+
+        // Iteramos sobre cada mano para encontrar el mejor par
+        foreach ($hands as $hand) {
+            $pairValue = getPairValue($hand['cartas'], $values);
+
+            // Si el par actual es mejor que el anterior, actualizamos la mejor mano
+            if ($pairValue > $highestPairValue) {
+                $highestPairValue = $pairValue;
+                $bestHand = $hand;
+            }
+        }
+
+        return $bestHand;
     }
     function esFullHouse($cartas) {
 
@@ -1301,6 +1423,112 @@ return $dato;
             return array_merge($trio, $par);
         }
 
+        return null;
+    }
+
+
+
+    function obtenerGanadorPoker(array $jugadas) {
+        $mejorMano = null;
+        $mejorKicker = null;
+        $valorMejorKicker = -1; // Iniciamos con un valor muy bajo
+
+        foreach ($jugadas as $jugada) {
+            // Filtrar las cartas que no sean las repetidas (en este caso, excluimos las cartas de "K")
+            $kickers = array_filter($jugada['cartas'], function($carta) {
+                return $carta['valor'] !== 'K';
+            });
+
+            // Si hay al menos una carta kicker válida
+            if (!empty($kickers)) {
+                // Encontrar la carta kicker de mayor valor
+                usort($kickers, function($a, $b) {
+                    return $this->compararValorCarta($b['valor']) - $this->compararValorCarta($a['valor']);
+                });
+
+                $kickerActual = $kickers[0]; // La carta kicker más alta
+
+                // Comparamos con el mejor kicker encontrado hasta ahora
+                $valorActual = $this->compararValorCarta($kickerActual['valor']);
+                if ($valorActual > $valorMejorKicker) {
+                    $valorMejorKicker = $valorActual;
+                    $mejorKicker = $kickerActual;
+                    $mejorMano = $jugada;
+                }
+            }
+        }
+
+        return $mejorMano;
+    }
+
+
+    function compararCartas($cartaA, $cartaB) {
+        $valores = ['2' => 2, '3' => 3, '4' => 4, '5' => 5, '6' => 6, '7' => 7, '8' => 8, '9' => 9, '10' => 10, 'J' => 11, 'Q' => 12, 'K' => 13, 'A' => 14];
+        return $valores[$cartaA['valor']] <=> $valores[$cartaB['valor']];
+    }
+
+    function compararValorCarta($valor) {
+        $valores = [
+            '2' => 2, '3' => 3, '4' => 4, '5' => 5, '6' => 6, '7' => 7,
+            '8' => 8, '9' => 9, '10' => 10, 'J' => 11, 'Q' => 12, 'K' => 13, 'A' => 14 // As = 14
+        ];
+        return $valores[$valor];
+    }
+    function esPoker2($cartas) {
+        // Contar la cantidad de cada valor de carta
+        $valorCount = [];
+        foreach ($cartas as $carta) {
+            $valor = $carta['valor'];
+            if (!isset($valorCount[$valor])) {
+                $valorCount[$valor] = 0;
+            }
+            $valorCount[$valor]++;
+        }
+
+        // Buscar si hay cuatro cartas del mismo valor
+        $poker = null;
+        foreach ($valorCount as $valor => $count) {
+            if ($count >= 4) {
+                // Encontramos un póker (mínimo 4 cartas del mismo valor)
+                $poker = $valor;
+                break;
+            }
+        }
+
+        // Si encontramos un póker, seleccionamos las 4 cartas del mismo valor
+        if ($poker) {
+            $pokerCartas = [];
+            $kickerCartas = [];
+
+            foreach ($cartas as $carta) {
+                if ($carta['valor'] === $poker) {
+                    $pokerCartas[] = $carta;
+                } else {
+                    $kickerCartas[] = $carta;
+                }
+            }
+
+            // Obtener las dos cartas del jugador (primeros dos elementos)
+            $cartasJugador = array_slice($cartas, 0, 2);
+
+            // Filtrar las cartas kicker del jugador excluyendo la carta del mismo valor que el poker
+            $kickerCartasJugador = array_filter($cartasJugador, function($carta) use ($poker) {
+                return $carta['valor'] !== $poker;
+            });
+
+            // Agregar las cartas kicker del jugador a las kickerCartas
+            $kickerCartas = array_merge($kickerCartas, $kickerCartasJugador);
+
+            // Ordenar las cartas kicker por valor descendente para seleccionar la más alta
+            usort($kickerCartas, function($a, $b) {
+                return $this->compararValorCarta($b['valor']) - $this->compararValorCarta($a['valor']);
+            });
+
+            // Retornar la jugada con las 4 cartas del póker y la mejor carta kicker
+            return array_merge($pokerCartas, [$kickerCartas[0]]);
+        }
+
+        // Si no hay un póker, retornamos null
         return null;
     }
     function esPoker($cartas) {
