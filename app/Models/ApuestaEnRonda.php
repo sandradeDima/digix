@@ -43,6 +43,25 @@ class ApuestaEnRonda extends Model
                 ->first();
 
     }
+    public static function find_apuesta_mayor_rondas($idsRonda)
+    {
+        $model_ra = self::whereIn('ronda_id', $idsRonda)
+        ->select(DB::raw('SUM(monto) as monto'))
+        ->orderBy('monto','desc')
+        ->groupBy('user_id')
+        ->first();
+        return $model_ra;
+    }
+    public static function find_apuestas_user($idsRonda,$userId)
+    {
+        return  self::whereIn('ronda_id', $idsRonda)
+        ->where('user_id',$userId)
+        ->select(DB::raw('SUM(monto) as monto'))
+        ->orderBy('monto','desc')
+        ->groupBy('user_id')
+        ->first();
+        
+    }
     public function ronda(){
         return $this->belongsTo(Ronda::class);
     }

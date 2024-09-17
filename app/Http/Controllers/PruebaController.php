@@ -49,8 +49,11 @@ class PruebaController extends Controller
     
     }
     public function index(){
-
-        return Ronda::find_apuesta_user_rondas(3,1,4);
+        //$ids= Ronda::where('partida_id',3)->pluck('id');
+      
+       // return ApuestaEnRonda::find_apuesta_mayor_rondas($ids);
+        return $this->rondaRepository->find_apuestas_ronda_user(3,2);
+        return Ronda::find_apuesta_user_rondas(3,4);
 
         return ApuestaEnRonda::where('ronda_id',21)
                 ->where('user_id',4)->select(DB::raw('SUM(monto) as monto'))->get()
@@ -60,7 +63,7 @@ class PruebaController extends Controller
                 })
                 ->first();
 
-        return $this->rondaRepository->getSumaTotalApuestasEnRondas(3);
+        
         return $this->rondaRepository->getSumaTotalRondas(3);
 
         $totalPartidas= $this->partidaRepository->get_partidas_activo_en_mesa(1);

@@ -22,11 +22,11 @@ class RondaRepository extends BaseRepository
         ->first();
     }
     public function find_apuestas_ronda_user($partidaId, $userId){
-        return $this->model->where('partida_id', $partidaId)
+        return $this->model->where('partida_id', $partidaId)->with('apuestas_en_rondas')
         ->withSum(['apuestas_en_rondas as monto_apuestas' => function ($query) use($userId) {
             $query->where('user_id',$userId);
         }],'monto')
-        ->first();
+        ->get();
     }
 
 
@@ -40,7 +40,25 @@ class RondaRepository extends BaseRepository
                 return $apuesta;
             });
     }
-    
+    public function getApuestasMaximaEnRondas($partidaId)
+    {
+        //return $this->model->where('partida_id', $partidaId)
+        return $this->model->where('partida_id', $partidaId)
+        ->withSum(['apuestas_en_rondas as monto_apuestas' => function ($query)  {
+            $query->groupBy('user_id');
+        }],'monto')
+        ->get();
+
+        return $this->model->where('ronda_id',$rondaId)
+        ->where('user_id',$userId)->select(DB::raw('SUM(monto) as monto'))->get()
+        ->map(function($apuesta) {
+            $apuesta->monto = $apuesta->monto ?? 0;
+            return $apuesta;
+        })
+        ->first();
+
+    }
+
     public function getSumaTotalRondas($partidaId)
     {           
         return $this->model->where('partida_id', $partidaId)

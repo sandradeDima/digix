@@ -24,9 +24,11 @@ class Ronda extends Model
         'created_at',
         'updated_at',
     ];
+    
     protected $casts = [
         'cartas_comunitarias' => 'array',  // Si ya definiste esto, no necesitarás json_decode manualmente
     ];
+    
     
     public function scopeActive($query){
         return $query->where('estado_ronda','activo');
@@ -49,7 +51,7 @@ class Ronda extends Model
         ->first();
         return $model_ra;
     }
-    public static function find_apuesta_user_rondas($partida_id,$rondaId, $userId){
+    public static function find_apuesta_user_rondas($partida_id,$userId){
         return self::where('partida_id', $partida_id)
         ->withSum(['apuestas_en_rondas as monto_apuestas' => function ($query) use($userId) {
             $query->where('user_id',$userId);

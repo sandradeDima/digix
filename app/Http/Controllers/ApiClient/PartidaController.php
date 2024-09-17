@@ -576,7 +576,7 @@ class PartidaController extends Controller
         if($nro_ronda>1){
             $ronda->estado_ronda='pendiente';
         }
-        $ronda->cartas_comunitarias=json_encode($cartas_comunitarias);
+        $ronda->cartas_comunitarias= json_encode($cartas_comunitarias);
         $ronda->partida_id=$partida_id;
         $ronda->save();
     }
@@ -680,7 +680,8 @@ class PartidaController extends Controller
             $resultado = [];
             $arrar_cartas_r= $partida_ronda->rondas;
             foreach ($arrar_cartas_r as $key => $ronda) {
-                $this->actualizar_ronda($ronda->id,$ronda->estado_ronda);
+               $this->actualizar_ronda($ronda->id,$ronda->estado_ronda);
+
                //validacion para que finalice en orden
                /*
                 if($key > 0) {
@@ -701,24 +702,25 @@ class PartidaController extends Controller
                         $comunitarias = json_decode($cartas_flop);
                     }
                     if($key==2){
-                        $cartas_flop= $arrar_cartas_r[$key-1]->cartas_comunitarias;
-                        $cartas_turn= $arrar_cartas_r[$key]->cartas_comunitarias;
+                        $cartas_flop= json_decode($arrar_cartas_r[$key-1]->cartas_comunitarias);
+                        $cartas_turn= json_decode($arrar_cartas_r[$key]->cartas_comunitarias);
                         foreach ($cartas_turn as $key => $value) {
                            array_push($cartas_flop,(object)$value);    
                         }
-                        $comunitarias = json_decode($cartas_flop);
+                        $comunitarias = $cartas_flop;
                     }
                     if($key==3){
-                        $cartas_flop= $arrar_cartas_r[$key-2]->cartas_comunitarias;
-                        $cartas_turn= $arrar_cartas_r[$key-1]->cartas_comunitarias;
-                        $cartas_river= $arrar_cartas_r[$key]->cartas_comunitarias;
-                        foreach ($cartas_turn as $key => $value) {
-                            array_push($cartas_flop,(object)$value);    
+                        $cartas_flop= json_decode($arrar_cartas_r[$key-2]->cartas_comunitarias);
+                        $cartas_turn= json_decode($arrar_cartas_r[$key-1]->cartas_comunitarias);
+                        $cartas_river=json_decode($arrar_cartas_r[$key]->cartas_comunitarias);
+                        foreach ($cartas_turn as $key => $value_t) {
+                            array_push($cartas_flop, (object)$value_t);    
                         }
                         foreach ($cartas_river as $key => $value) {
                             array_push($cartas_flop,(object)$value);    
                         }
                         $comunitarias = $cartas_flop;
+                        
                     }
 
                     if(!isset($resultado[$key])) {
@@ -804,7 +806,7 @@ class PartidaController extends Controller
         */
     }
 
-    public function _user1(Request $request){
+    public function get_repartir_cartas_preflop(Request $request){
         $partidaId= $request->partida_id;
 
      
@@ -1050,7 +1052,7 @@ class PartidaController extends Controller
         try {
             $user= auth('api')->user();
             $user_id= $user->id;
-
+    //return $user;
             $user_saldo= User::get_saldo_user($user_id);
             $saldo=$user_saldo->saldo_sum_saldo;
             $monto_apuesta= $request->valor_ficha;
@@ -1124,13 +1126,18 @@ class PartidaController extends Controller
             if($role_sm_blind && $role_big_blind){
 
                 $ronda_en_curso= $this->rondaRepository->first_ronda_en_curso($partida_id);
+                $ids_ronda= Ronda::where('partida_id',$partida_id)->pluck('id');
 
                 //if($ronda_en_curso->nro_ronda===1){}
                     $big= $this->jugadoresPartidaRepository->first_is_big_blind($partida_id);
-                    $item_max_apuesta = Ronda::find_apuesta_mayor_ronda($partida_id);
-                    $apuesta_mayor= $item_max_apuesta->apuestas_en_rondas_max_monto;
+                    //$item_max_apuesta = Ronda::find_apuesta_mayor_ronda($partida_id);
+                    
+                    $item_max_apuesta= ApuestaEnRonda::find_apuesta_mayor_rondas($ids_ronda);
+                    //return $item_max_apuesta;
+                    $apuesta_mayor_en_curso= $item_max_apuesta->monto;
                 
-                    $apuesta_mayor_en_curso=0;
+                    
+                    /*
                     if(!$apuesta_mayor){
                         if($big->monto_apuesta > $apuesta_mayor){
                             $apuesta_mayor_en_curso= $big->monto_apuesta;
@@ -1140,7 +1147,7 @@ class PartidaController extends Controller
                     }else{
                         $apuesta_mayor_en_curso= $big->monto_apuesta;
                     }
-                
+                */
 
              
 
@@ -1148,8 +1155,12 @@ class PartidaController extends Controller
              
                 if(!is_null($big)){
                     if($accion_j=='igualar'){
-                        $apuesta_user= ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id,$user_id);
+                        $apuesta_user= ApuestaEnRonda::find_apuestas_user($ids_ronda,$user_id);
+                        // $monto_result= $monto_apuesta + $apuesta_user->monto;
+                        //$apuesta_user= $this->rondaRepository->find_apuestas_ronda_user($partida_id,$user_id); 
+                        //return $apuesta_user;
                         $monto_result= $monto_apuesta + $apuesta_user->monto;
+                        
                         if($monto_result == $apuesta_mayor_en_curso){
                             $model_r = new ApuestaEnRonda();
                             $model_r->monto= $monto_apuesta;
@@ -1175,10 +1186,10 @@ class PartidaController extends Controller
 
                     }else if($accion_j == 'subir'){
                         //$apuesta_user= ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id,$user_id);
-                        $apuesta_user= $this->rondaRepository->find_apuestas_ronda_user($partida_id,$user_id); 
-                        //$apuestafind_apuestas_ronda_user
+                        $apuesta_user= ApuestaEnRonda::find_apuestas_user($ids_ronda,$user_id);
+                        //$apuesta_user= $this->rondaRepository->find_apuestas_ronda_user($partida_id,$user_id); 
                         $monto_result= $monto_apuesta + $apuesta_user->monto;
-                        return $monto_result;
+                       // return $monto_result;
                         if($monto_result > $apuesta_mayor_en_curso){
                             $model_r = new ApuestaEnRonda();
                             $model_r->monto= $monto_apuesta;
