@@ -1185,7 +1185,7 @@ class PartidaController extends Controller
                             return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
 
                         }else{
-                            return $this->messageErrorOrSuccess('errors',403,'El monto apostado no corresponde al mínimo de apuesta',null);
+                            return $this->messageErrorOrSuccess('errors',200,'El monto apostado no corresponde al mínimo de apuesta',null);
                         }
                     }else if($accion_j== 'retirarse'){
                         $model_r = new ApuestaEnRonda();
@@ -1205,7 +1205,7 @@ class PartidaController extends Controller
                     
                 }
             }else{
-                return $this->messageErrorOrSuccess('error',403,'El small blind y big blind deben realizar apuestas inicialmente como indica la regla del juego',null);
+                return $this->messageErrorOrSuccess('error',200,'El small blind y big blind deben realizar apuestas inicialmente como indica la regla del juego',null);
             }
 
 
