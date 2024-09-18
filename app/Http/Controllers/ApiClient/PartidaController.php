@@ -226,19 +226,14 @@ class PartidaController extends Controller
                     'detalle' => [] // Subobjeto para jugadores_partida
                 ];
             }
-           // return $resultado;
-           $idRondas=[];
         
-        //    foreach ($partida_ronda->rondas as $valor){
-        //        array_push($idRondas, $valor->id);
-        //    }
             $apuesta=null;
             if(!is_null($ronda_en_curso)){
                 $apuesta= ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id,$jugador->id);
             }
             $cartas_user=[];
             if($partida->estado_partida!='en_espera'){
-                $cartas_user = $this->get_repartir_cartas_preflop_user($partida->id,$jugador->id);
+                $cartas_user = $this->get_cartas_preflop_user($partida->id,$jugador->id);
             }            
            
             $resultado[$jugadorId]['detalle'][] =[
@@ -592,71 +587,6 @@ class PartidaController extends Controller
     }
 
 
-    public function emitir_evento_get_partida_mesa($codigoMesa){
-        
-        try {
-            $mesa= $this->mesaRepository->first_codigo('codigo',$codigoMesa);
-            $partida= $this->partidaRepository->first_partida($mesa->id);
-
-
-            $users = DB::table('users')
-            ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
-            ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
-            ->join('saldos as s', 'users.id', '=', 's.user_id')
-            ->where('partidas.id', $partida->id)
-            ->where('jp.user_retirado','no')
-            ->where('partidas.estado_partida', 'en_espera')
-            ->orWhere('partidas.estado_partida', 'en_curso')
-            ->select('users.id','users.name','users.username','users.email','users.profile_photo_path','s.saldo',
-                'jp.id as jp_id','jp.is_dealer','jp.is_small_blind','jp.is_big_blind','jp.user_id','jp.partida_id','jp.monto_apuesta','jp.posicion_jugador_en_silla')
-            ->get();
-
-            $resultado = [];
-
-            //return $users;
-            foreach ($users as $jugador) {
-            $jugadorId = $jugador->id;
-
-            if (!isset($resultado[$jugadorId])) {
-                $resultado[$jugadorId] = [
-                    'id' => $jugador->id,
-                    'name' => $jugador->name,
-                    'username' => $jugador->username,
-                    'email'=>$jugador->email,
-                    'saldo'=>$jugador->saldo,
-                    'profile_photo_path'=>$jugador->profile_photo_path,
-                    'detalle' => [] // Subobjeto para jugadores_partida
-                ];
-            }
-           // return $resultado;
-            $resultado[$jugadorId]['detalle'][] =[
-                'id' => $jugador->jp_id,
-                'partida_id' => $jugador->partida_id,
-                'user_id' => $jugador->user_id,
-                'is_dealer' => $jugador->is_dealer,
-                'is_small_blind'=>$jugador->is_small_blind,
-                'is_big_blind'=>$jugador->is_big_blind,
-                'monto_apuesta'=>$jugador->monto_apuesta,
-                'posicion_jugador_en_silla'=>$jugador->posicion_jugador_en_silla,
-            ];
-        }
-            $jugadoresConDetalles = collect($resultado)->values();
-            ActualizarJuego::dispatch($mesa,$partida,$jugadoresConDetalles);
-            return true;
-
-        }  catch (\Exception $e) {
-            return response()->json([
-                'status' => 'error',
-                'code'=>500,
-                'message' => 'An error occurred',
-                'errors' => $e->getMessage()
-            ], 500);
-        }
-    }
-
-
-
-
 
 
 
@@ -678,9 +608,10 @@ class PartidaController extends Controller
             $partida_ronda= $this->partidaRepository->get_partida_ronda_cartas($partidaId,$nroRonda);
 
             $resultado = [];
+            $estadoRonda='';
             $arrar_cartas_r= $partida_ronda->rondas;
             foreach ($arrar_cartas_r as $key => $ronda) {
-               $this->actualizar_ronda($ronda->id,$ronda->estado_ronda);
+               
 
                //validacion para que finalice en orden
                /*
@@ -695,7 +626,11 @@ class PartidaController extends Controller
                 }
                 */
 
+                $estadoRonda= $this->actualizar_ronda($ronda->id,$ronda->estado_ronda);
                 if($nroRonda == $ronda->nro_ronda){
+                    // $estado= $nroRonda==4 ? 'en_curso':'pendiente';
+                    // $estadoRonda = $this->actualizar_ronda($ronda->id,$estado);
+
                     $comunitarias=null;
                     if($key==1){
                         $cartas_flop= $arrar_cartas_r[$key]->cartas_comunitarias;
@@ -728,7 +663,8 @@ class PartidaController extends Controller
                             'id' => $ronda->id,
                             'nro_ronda' => $ronda->nro_ronda,
                             'nombre' => $ronda->nombre,
-                            'estado_ronda'=>$ronda->estado_ronda=='pendiente'?'en_curso':'finalizado',
+                            // 'estado_ronda'=>$ronda->estado_ronda=='pendiente'?'en_curso':'finalizado',
+                            'estado_ronda'=>$estadoRonda->estado_ronda,
                             'monto_bote'=>$ronda->monto_bote,
                             'cartas_comunitarias'=>$comunitarias
                         ];
@@ -753,42 +689,15 @@ class PartidaController extends Controller
         $itemR= Ronda::find($rondaId);
         $itemR->estado_ronda = $estado==='pendiente'? 'en_curso':'finalizado';
         $itemR->update();
-    }
-    public function get_repartir_cartas_preflop_user($partidaId, $userId){
-        if(!$partidaId){
-            return response()->json([
-                'status' => 'error',
-                'code'=>200,
-                'message' => 'El id partida es requerido.',
-                'data' => null
-            ],200);
-        }
-        /*
-        $jugadoresCartas = PartidaCartas::where('partida_id',$partidaId)
-        ->select('user_id', 'partida_id', DB::raw('json_arrayagg(carta_id) as cartas'))
-        ->groupBy('user_id', 'partida_id')
-        ->get();
-*/
-        
-        $jugadoresCartas=PartidaCartas::with('carta')->where('partida_id', $partidaId)->get();
-        $agrupadoPorUsuario = collect($jugadoresCartas)->groupBy('user_id')->map(function ($items, $key) {
-            return [
-                'user_id' => $key,
-                'cartas' => $items->map(function ($item) {
-                    return $item['carta'];
-                })->toArray()
-            ];
-        })->values()->toArray();
 
-        $cartas_jp=[];
-        foreach ($agrupadoPorUsuario as $key => $value_jc) {
-            $value_item= (object)$value_jc;
-            if($value_item->user_id === $userId){
-                $cartas_jp= $value_item->cartas;
-                break;
-            }
-        }
-        return $cartas_jp;
+        return $itemR;
+    }
+    public function get_cartas_preflop_user($partidaId, $userId){
+        $jugadoresCartas=PartidaCartas::with('carta')->where('partida_id', $partidaId)->where('user_id',$userId)->get();
+        $cartas= $jugadoresCartas->map(function ($item, $key){
+            return $item['carta'];
+        });
+        return $cartas;
     }
 
     public function get_repartir_cartas_preflop(Request $request){

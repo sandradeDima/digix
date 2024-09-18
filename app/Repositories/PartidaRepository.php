@@ -160,14 +160,16 @@ class PartidaRepository extends BaseRepository
         try {
             $mesa= $this->mesaRepository->first_codigo('codigo',$codigoMesa);
             $partida= $this->first_partida($mesa->id);
+            
             $users = DB::table('users')
             ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
             ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
             ->join('saldos as s', 'users.id', '=', 's.user_id')
             ->where('partidas.id', $partida->id)
             ->where('jp.user_retirado','no')
-            ->where('partidas.estado_partida', 'en_espera')
-            ->orWhere('partidas.estado_partida', 'en_curso')
+            ->where('jp.estado_jugador','=','activo')
+           // ->where('partidas.estado_partida', 'en_espera')
+            //->orWhere('partidas.estado_partida', 'en_curso')
             ->select('users.id','users.name','users.username','users.email','users.profile_photo_path','s.saldo',
                 'jp.id as jp_id','jp.is_dealer','jp.is_small_blind','jp.is_big_blind','jp.user_id','jp.partida_id','jp.monto_apuesta','jp.posicion_jugador_en_silla')
             ->get();
@@ -175,7 +177,7 @@ class PartidaRepository extends BaseRepository
             $resultado = [];
 
             //return $users;
-            $ronda= Ronda::where('partida_id',$partida->id)->ordeBy('nro_ronda','asc')->first();
+            $ronda_en_curso= Ronda::where('partida_id',$partida->id)->ordeBy('nro_ronda','asc')->first();
             foreach ($users as $jugador) {
             $jugadorId = $jugador->id;
 
@@ -190,8 +192,17 @@ class PartidaRepository extends BaseRepository
                     'detalle' => [] // Subobjeto para jugadores_partida
                 ];
             }
-           // return $resultado;
-            $apuesta= ApuestaEnRonda::where('ronda_id',$ronda->id)->where('user_id',$jugador->id)->select('monto')->first();
+            $apuesta=null;
+            if(!is_null($ronda_en_curso)){
+                $apuesta= ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id,$jugador->id);
+            }
+            $cartas_user=[];
+            if($partida->estado_partida!='en_espera'){
+                $cartas_user = $this->get_cartas_preflop_user($partida->id,$jugador->id);
+            }
+
+
+            // $apuesta= ApuestaEnRonda::where('ronda_id',$ronda->id)->where('user_id',$jugador->id)->select('monto')->first();
             $resultado[$jugadorId]['detalle'][] =[
                 'id' => $jugador->jp_id,
                 'partida_id' => $jugador->partida_id,
@@ -216,6 +227,13 @@ class PartidaRepository extends BaseRepository
                 'errors' => $e->getMessage()
             ], 500);
         }
+    }
+    public function get_cartas_preflop_user($partidaId, $userId){
+        $jugadoresCartas=PartidaCartas::with('carta')->where('partida_id', $partidaId)->where('user_id',$userId)->get();
+        $cartas= $jugadoresCartas->map(function ($item, $key){
+            return $item['carta'];
+        });
+        return $cartas;
     }
 
 
