@@ -755,9 +755,6 @@ class PartidaController extends Controller
         $itemR->update();
     }
     public function get_repartir_cartas_preflop_user($partidaId, $userId){
-        //return "ok";
-        // $partidaId= $request->partida_id;
-        // $userId= $request->userId;
         if(!$partidaId){
             return response()->json([
                 'status' => 'error',
@@ -766,44 +763,32 @@ class PartidaController extends Controller
                 'data' => null
             ],200);
         }
+        /*
         $jugadoresCartas = PartidaCartas::where('partida_id',$partidaId)
         ->select('user_id', 'partida_id', DB::raw('json_arrayagg(carta_id) as cartas'))
         ->groupBy('user_id', 'partida_id')
         ->get();
+*/
         
-        $resultado=[];
-        foreach ($jugadoresCartas as $key => $jugador_carta) {
-            $resultado[$jugador_carta->user_id] = [
-                'user_id' => $jugador_carta->user_id,
-                'partida_id' => $jugador_carta->partida_id
+        $jugadoresCartas=PartidaCartas::with('carta')->where('partida_id', $partidaId)->get();
+        $agrupadoPorUsuario = collect($jugadoresCartas)->groupBy('user_id')->map(function ($items, $key) {
+            return [
+                'user_id' => $key,
+                'cartas' => $items->map(function ($item) {
+                    return $item['carta'];
+                })->toArray()
             ];
-            $carts= json_decode($jugador_carta->cartas);
-            $cartas_jpu=[];
-            foreach ($carts as $key => $value) {
-                $item_c = Cartas::find($value);
-                array_push($cartas_jpu, $item_c);
-            }
-            $resultado[$jugador_carta->user_id]['cartas']= $cartas_jpu;
-        }
-        $jugadoresConDetallesCartas = collect($resultado)->values();
+        })->values()->toArray();
 
-        $cartas=[];
-        foreach ($jugadoresConDetallesCartas as $key => $valor_c) {
-            if($valor_c['user_id'] == $userId){
-                $cartas=$valor_c['cartas'];
+        $cartas_jp=[];
+        foreach ($agrupadoPorUsuario as $key => $value_jc) {
+            $value_item= (object)$value_jc;
+            if($value_item->user_id === $userId){
+                $cartas_jp= $value_item->cartas;
                 break;
             }
         }
-        return $cartas;
-        /*
-        return response()->json([
-            'status' => 'success',
-            'code'=>200,
-            'message' => 'Dato recuperado exitosamente.!',
-            'jugador_cartas'=>$jugadoresConDetallesCartas,
-        ], 200);
-
-        */
+        return $cartas_jp;
     }
 
     public function get_repartir_cartas_preflop(Request $request){
@@ -1052,7 +1037,6 @@ class PartidaController extends Controller
         try {
             $user= auth('api')->user();
             $user_id= $user->id;
-    //return $user;
             $user_saldo= User::get_saldo_user($user_id);
             $saldo=$user_saldo->saldo_sum_saldo;
             $monto_apuesta= $request->valor_ficha;
@@ -1210,6 +1194,11 @@ class PartidaController extends Controller
                         $model_r->ronda_id= $ronda_en_curso->id;
                         $model_r->user_id= $user_id;
                         $model_r->save();
+
+                        $user_partida = $this->jugadoresPartidaRepository->first_user_retirada_del_juego($partida_id,$user_id);
+                        $user_partida->user_retirado= 'si';
+                        $user_partida->update();
+
                         return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
 
                     }

@@ -36,7 +36,7 @@ class JugadasController extends Controller
             ];
         })->values()->toArray();
 
-    //  return $agrupadoPorUsuario;
+     return $agrupadoPorUsuario;
 
 
         $rondas=Ronda::where('nro_ronda','>',1)->where('partida_id','=',$request->partida_id)->pluck('cartas_comunitarias');
