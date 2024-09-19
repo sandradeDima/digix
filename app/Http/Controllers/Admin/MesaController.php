@@ -13,15 +13,20 @@ use App\Models\Mesa;
 use App\Models\Silla;
 use App\Models\Dispositivo;
 use App\Models\User;
+use App\Models\ApuestaEnRonda;
+use App\Models\PartidaCartas;
 use App\Http\Requests\MesaRequest;
 use App\Models\UserDispositivo;
 use App\Repositories\PartidaRepository;
+use App\Repositories\RondaRepository;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 
 class MesaController extends Controller
 {
-    private $mesaRepository, $dispositivoRepository,$sillaRepository,$partidaRepository;
-    public function __construct(MesaRepository $mesaRepository, DispositivoRepository $dispositivoRepository, SillaRepository $sillaRepository,PartidaRepository $partidaRepository)
+    private $mesaRepository, $dispositivoRepository,$sillaRepository,$partidaRepository,$rondaRepository;
+    public function __construct(MesaRepository $mesaRepository, DispositivoRepository $dispositivoRepository, SillaRepository $sillaRepository,
+        PartidaRepository $partidaRepository, RondaRepository $rondaRepository)
     {
         // $this->middleware('auth:sanctum');
         // $this->middleware('admin');
@@ -29,6 +34,7 @@ class MesaController extends Controller
         $this->dispositivoRepository= $dispositivoRepository;
         $this->sillaRepository= $sillaRepository;
         $this->partidaRepository= $partidaRepository;
+        $this->rondaRepository= $rondaRepository;
 
     }
     public function index(){
@@ -142,6 +148,84 @@ class MesaController extends Controller
         return to_route('mesa.index');
 
     }
+    public function controlar_juego($slug){
+        $mesa= $this->mesaRepository->first_slug($slug);
+
+        // informacion de la partida
+        //$mesa= $this->mesaRepository->first_codigo('codigo',$mesa->codigo_mesa);
+        
+        $partida= $this->partidaRepository->first_partida($mesa->id);
+
+        
+        $users = DB::table('users')
+        ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
+        ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
+        ->join('saldos as s', 'users.id', '=', 's.user_id')
+        ->where('partidas.id', $partida->id)
+        // ->where('jp.user_retirado','no')
+        ->where('jp.estado_jugador','=','activo')
+        ->select('users.id','users.name','users.username','users.email','users.profile_photo_path','s.saldo',
+            'jp.id as jp_id','jp.is_dealer','jp.is_small_blind','jp.is_big_blind','jp.user_id','jp.partida_id','jp.monto_apuesta','jp.posicion_jugador_en_silla')
+        ->get();
+
+        $resultado = [];
+        $ronda_en_curso= $this->rondaRepository->first_ronda_en_curso($partida->id);
+        //return $users;
+        foreach ($users as $jugador) {
+        $jugadorId = $jugador->id;
+
+        if (!isset($resultado[$jugadorId])) {
+                $resultado[$jugadorId] = [
+                    'id' => $jugador->id,
+                    'name' => $jugador->name,
+                    'username' => $jugador->username,
+                    'email'=>$jugador->email,
+                    'saldo'=>$jugador->saldo,
+                    'profile_photo_path'=>$jugador->profile_photo_path,
+                    'detalle' => [] // Subobjeto para jugadores_partida
+                ];
+            }
+        
+            $apuesta=null;
+            if(!is_null($ronda_en_curso)){
+                $apuesta= ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id,$jugador->id);
+            }
+            $cartas_user=[];
+            if($partida->estado_partida!='en_espera'){
+                $cartas_user = $this->get_cartas_preflop_user($partida->id,$jugador->id);
+            }            
+            $resultado[$jugadorId]['detalle'] = (object)[
+                'id' => $jugador->jp_id,
+                'partida_id' => $jugador->partida_id,
+                'user_id' => $jugador->user_id,
+                'is_dealer' => $jugador->is_dealer,
+                'is_small_blind'=>$jugador->is_small_blind,
+                'is_big_blind'=>$jugador->is_big_blind,
+                'monto_apuesta'=>$jugador->monto_apuesta,
+                'posicion_jugador_en_silla'=>$jugador->posicion_jugador_en_silla,
+                'apuesta'=>$apuesta? $apuesta->monto :0,
+                'cartas'=>$cartas_user,
+
+            ];
+        }
+        $jugadoresConDetalles = collect($resultado)->values();
+
+
+        return Inertia::render('Admin/Mesa/Partials/Mesa_controlJuego',[
+            'mesa'=>$mesa,
+            'partida' => $partida, //object
+            'jugadores_partida'=>$jugadoresConDetalles  //array
+        ]);
+
+    }
+    public function get_cartas_preflop_user($partidaId, $userId){
+        $jugadoresCartas=PartidaCartas::with('carta')->where('partida_id', $partidaId)->where('user_id',$userId)->get();
+        $cartas= $jugadoresCartas->map(function ($item, $key){
+            return $item['carta'];
+        });
+        return $cartas;
+    }
+    
 
 
 }

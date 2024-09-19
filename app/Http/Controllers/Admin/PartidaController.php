@@ -555,6 +555,90 @@ class PartidaController extends Controller
 
     }
 
+    public function get_cartas_comunitarias(Request $request){
+        try {
+            $partidaId= $request->partida_id;
+            $nroRonda = $request->nro_ronda;
+            if(!$partidaId){
+                return response()->json([
+                    'status' => 'error',
+                    'code'=>200,
+                    'message' => 'El id partida es requerido.',
+                    'data' => null
+                ],200);
+            }
+
+
+            $partida_ronda= $this->partidaRepository->get_partida_ronda_cartas($partidaId,$nroRonda);
+
+            $resultado = [];
+            $estadoRonda='';
+            $arrar_cartas_r= $partida_ronda->rondas;
+            foreach ($arrar_cartas_r as $key => $ronda) {
+               // $estadoRonda= $this->actualizar_ronda($ronda->id,$ronda->estado_ronda);
+                if($nroRonda == $ronda->nro_ronda){
+                    // $estado= $nroRonda==4 ? 'en_curso':'pendiente';
+                    // $estadoRonda = $this->actualizar_ronda($ronda->id,$estado);
+                    $comunitarias=null;
+                    if($key==1){
+                        $cartas_flop= $arrar_cartas_r[$key]->cartas_comunitarias;
+                        $comunitarias = json_decode($cartas_flop);
+                    }
+                    if($key==2){
+                        $cartas_flop= json_decode($arrar_cartas_r[$key-1]->cartas_comunitarias);
+                        $cartas_turn= json_decode($arrar_cartas_r[$key]->cartas_comunitarias);
+                        foreach ($cartas_turn as $key => $value) {
+                           array_push($cartas_flop,(object)$value);    
+                        }
+                        $comunitarias = $cartas_flop;
+                    }
+                    if($key==3){
+                        $cartas_flop= json_decode($arrar_cartas_r[$key-2]->cartas_comunitarias);
+                        $cartas_turn= json_decode($arrar_cartas_r[$key-1]->cartas_comunitarias);
+                        $cartas_river=json_decode($arrar_cartas_r[$key]->cartas_comunitarias);
+                        foreach ($cartas_turn as $key => $value_t) {
+                            array_push($cartas_flop, (object)$value_t);    
+                        }
+                        foreach ($cartas_river as $key => $value) {
+                            array_push($cartas_flop,(object)$value);    
+                        }
+                        $comunitarias = $cartas_flop;
+                    }
+                    if(!isset($resultado[$key])) {
+                        $resultado[$key] = [
+                            'id' => $ronda->id,
+                            'nro_ronda' => $ronda->nro_ronda,
+                            'nombre' => $ronda->nombre,
+                           // 'estado_ronda'=>$estadoRonda->estado_ronda,
+                            'monto_bote'=>$ronda->monto_bote,
+                            'cartas_comunitarias'=>$comunitarias
+                        ];
+                    }
+                }
+            }
+            
+            $ronda_cartas_comunitarias = collect($resultado)->values();
+
+            return response()->json([
+                'status' => 'success',
+                'code'=>200,
+                'message' => 'El id partida es requerido.',
+                'ronda' => $ronda_cartas_comunitarias,
+            ],200);
+
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'code'=>500,
+                'message' => 'An error occurred',
+                'errors' => $th->getMessage()
+            ], 500);
+
+        }
+    }
+
+
     public function messageError($cod_error,$message){
         return response()->json([
             'status' => 'errors',

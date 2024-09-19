@@ -20,7 +20,8 @@ import Pagination from "../../GlobalComponents/Pagination.vue";
         dispositivos:'mesa.dispositivos',
         sillas:'mesa.sillas',
         crear_partida:'mesa.crear_partida',
-        finalizar_grupo:'mesa.finalizar_grupo'
+        finalizar_grupo:'mesa.finalizar_grupo',
+        controlar_juego:'mesa.controlar_juego'
     }
      var mesa_selec=null;
 
@@ -414,6 +415,15 @@ onMounted(() => {
                                     >
                                         Finalizar grupo participado
                                     </button>
+
+                                    <inertia-link
+                                        :href="route(url_page.controlar_juego,item.slug)"
+                                        class="btn btn-secondary btn-sm ms-1"
+                                        as="button"
+                                        type="button"
+                                    >
+                                        Controlar Juego
+                                    </inertia-link>
 
                                 </div>
                             </td>
