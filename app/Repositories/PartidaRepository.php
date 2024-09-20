@@ -34,6 +34,7 @@ class PartidaRepository extends BaseRepository
         ->where('p.mesa_id',$mesa_id)
         ->where('estado_partida','en_espera')
         ->orwhere('estado_partida','en_curso')
+        ->orwhere('estado_partida','en_pausa')
         ->select('p.id','p.codigo','p.monto_total_bote','p.estado_partida','p.mesa_id','p.tipo_poker','p.estado_juego',
              'm.descripcion as nombre_mesa', 'm.tiempo_turno','m.time_bank','m.max_time_bank')
         ->first();
@@ -235,6 +236,76 @@ class PartidaRepository extends BaseRepository
         });
         return $cartas;
     }
+
+    
+    public function get_cartas_comunitarias_ronda_en_curso($partidaId, $nroRonda){
+        try {
+            if(!$partidaId){
+                return response()->json([
+                    'status' => 'error',
+                    'code'=>200,
+                    'message' => 'El id partida es requerido.',
+                    'data' => null
+                ],200);
+            }
+
+            $partida_ronda= $this->get_partida_ronda_cartas($partidaId,$nroRonda);
+
+            $resultado = null;
+            $arrar_cartas_r= $partida_ronda->rondas;
+            foreach ($arrar_cartas_r as $key => $ronda) {
+                if($nroRonda == $ronda->nro_ronda){
+                    $comunitarias=null;
+                    if($key==1){
+                        $cartas_flop= $arrar_cartas_r[$key]->cartas_comunitarias;
+                        $comunitarias = json_decode($cartas_flop);
+                    }
+                    if($key==2){
+                        $cartas_flop= json_decode($arrar_cartas_r[$key-1]->cartas_comunitarias);
+                        $cartas_turn= json_decode($arrar_cartas_r[$key]->cartas_comunitarias);
+                        foreach ($cartas_turn as $key => $value) {
+                           array_push($cartas_flop,(object)$value);    
+                        }
+                        $comunitarias = $cartas_flop;
+                    }
+                    if($key==3){
+                        $cartas_flop= json_decode($arrar_cartas_r[$key-2]->cartas_comunitarias);
+                        $cartas_turn= json_decode($arrar_cartas_r[$key-1]->cartas_comunitarias);
+                        $cartas_river=json_decode($arrar_cartas_r[$key]->cartas_comunitarias);
+                        foreach ($cartas_turn as $key => $value_t) {
+                            array_push($cartas_flop, (object)$value_t);    
+                        }
+                        foreach ($cartas_river as $key => $value) {
+                            array_push($cartas_flop,(object)$value);    
+                        }
+                        $comunitarias = $cartas_flop;
+                    }
+
+                    if(!isset($resultado[$key])) {
+                        $resultado = (object)[
+                            'id' => $ronda->id,
+                            'nro_ronda' => $ronda->nro_ronda,
+                            'nombre' => $ronda->nombre,
+                            'monto_bote'=>$ronda->monto_bote,
+                            'cartas_comunitarias'=>$comunitarias
+                        ];
+                    }
+                }
+            }
+            return $resultado->cartas_comunitarias;
+            //$ronda_cartas_comunitarias = collect($resultado)->values();
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'code'=>500,
+                'message' => 'An error occurred',
+                'errors' => $th->getMessage()
+            ], 500);
+
+        }
+    }
+
 
 
 

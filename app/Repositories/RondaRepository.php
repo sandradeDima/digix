@@ -79,10 +79,13 @@ class RondaRepository extends BaseRepository
                     $item_r= Ronda::find($valor->id);
                     $item_r->monto_bote = $valor->monto_apuesta_ronda;
                     $item_r->update();
-                }
-                
+                }       
         }
-           
+    }
+    public function get_ronda_ejecutado($partidaId,$nroRonda){
+        return $this->model->where('partida_id', $partidaId)
+            ->where('nro_ronda',$nroRonda)
+            ->first();
     }
     
     

@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\Auth;
 |
 */
 
-Route::get('/prueba-channel/{mesaId}', [PartidaController::class, 'get_partida_mesa_local']);
+Route::get('/prueba-channel/{mesaId}', [App\Http\Controllers\ApiClient\PartidaController::class, 'get_partida_mesa_local']);
 
 
 Route::get('/', function () {

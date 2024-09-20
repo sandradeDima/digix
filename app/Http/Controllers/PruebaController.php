@@ -49,6 +49,10 @@ class PruebaController extends Controller
     
     }
     public function index(){
+
+        // Definir un array con algunos textos en negrita usando etiquetas HTML
+        
+
         //$ids= Ronda::where('partida_id',3)->pluck('id');
       
        // return ApuestaEnRonda::find_apuesta_mayor_rondas($ids);
