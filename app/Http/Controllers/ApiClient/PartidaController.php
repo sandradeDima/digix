@@ -117,8 +117,15 @@ class PartidaController extends Controller
             $resultado = [];
             //$ronda= Ronda::where('partida_id',$partida->id)->first();
             $ronda_en_curso= $this->rondaRepository->first_ronda_en_curso($partida->id);
+            $cartas_cumunitarias=[];
+            if($partida->estado_partida != 'en_espera'){
+                if(is_null($ronda_en_curso)){
+                    $cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id,4);
+                }else{
+                    $cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
+                }
+            }
 
-            $cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
             //return $users;
             foreach ($users as $jugador) {
             $jugadorId = $jugador->id;
@@ -247,10 +254,16 @@ class PartidaController extends Controller
             $resultado = [];
             //$ronda= Ronda::where('partida_id',$partida->id)->first();
             $ronda_en_curso= $this->rondaRepository->first_ronda_en_curso($partida->id);
-
-            $cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
+            $cartas_cumunitarias=[];
+            if($partida->estado_partida != 'en_espera'){
+                if(is_null($ronda_en_curso)){
+                    $cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id,4);
+                }else{
+                    $cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
+                }
+            }
             //return $users;
-            foreach ($users as $jugador) {
+        foreach ($users as $jugador) {
             $jugadorId = $jugador->id;
 
             if (!isset($resultado[$jugadorId])) {
@@ -272,6 +285,7 @@ class PartidaController extends Controller
             $cartas_user=[];
             if($partida->estado_partida!='en_espera'){
                 $cartas_user = $this->get_cartas_preflop_user($partida->id,$jugador->id);
+                
             }            
            
             $resultado[$jugadorId]['detalle'][] =[
