@@ -199,11 +199,9 @@ class PartidaController extends Controller
             //return $partida;
             $user = auth("api")->user();
             //user nuevo no existe partida , crea la partida
-            if(is_null($partida)){
-                
+            if(is_null($partida)){   
                 $partida = $this->crear_partida($mesa->id);
             }
-            //return "nore";
 
             //user se conecta si ya existe la partida se une a la partida en espera
             if($partida->estado_partida==='en_espera'){
