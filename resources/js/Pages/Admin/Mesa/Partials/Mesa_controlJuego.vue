@@ -123,15 +123,17 @@ async function action_post_inciar_partida(mesaId){
     let data={
         mesa_id:mesaId,
     };
+
     let resp= await axios.post("/admin/iniciar_partida",data,null);
     console.log("respuesta ",resp);
+
     if(validar_respuesta(resp.data)){
         mostrar_mensaje('Partida',resp.data.message);
         reloadPage();
     }else{
         mostrar_mensaje('Partida',resp.data.message);
     }
-
+    location.reload();
 }
 async function action_post_pausar_partida(mesaId){
     let data={
@@ -209,7 +211,7 @@ const cargarDatos=()=>{
                         <h3 class="text-center text-uppercase">Control del juego de la partida</h3>
                     </div>
                     <div class="col-md-4 mb-3">
-                        <PrimaryButton type="buttom" @click="show_pregunta_iniciar_partida(props.mesa.id)" >
+                        <PrimaryButton type="buttom" @click="show_pregunta_iniciar_partida(props.mesa.id)" v-if="props.jugadores_partida.length >1" >
                             Iniciar Partida
                         </PrimaryButton>
                         <PrimaryButton type="buttom" @click="show_pregunta_pausar_partida(props.mesa.id)" v-if="props.partida.estado_partida != 'en_espera'">
@@ -219,9 +221,9 @@ const cargarDatos=()=>{
                         
                     </div>
 
-                    <div class="col-md-8">
+                    <div class="col-md-8" v-if="props.partida.estado_partida != 'en_espera'">
                         <PrimaryButton type="buttom" @click="submitPreflop()" >
-                            Mostrar Carta Preflop
+                             Cartas Preflop
                         </PrimaryButton>
                         
                         <div class="border border-3 p-2 d-flex flex-wrap">

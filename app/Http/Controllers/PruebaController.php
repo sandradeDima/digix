@@ -49,7 +49,7 @@ class PruebaController extends Controller
     
     }
     public function index(){
-
+        return $this->jugadoresPartidaRepository->get_jugadores_partida(6);
         // Definir un array con algunos textos en negrita usando etiquetas HTML
         
 

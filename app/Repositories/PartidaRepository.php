@@ -261,14 +261,6 @@ class PartidaRepository extends BaseRepository
     
     public function get_cartas_comunitarias_ronda_en_curso($partidaId, $nroRonda){
         try {
-            if(!$partidaId){
-                return response()->json([
-                    'status' => 'error',
-                    'code'=>200,
-                    'message' => 'El id partida es requerido.',
-                    'data' => null
-                ],200);
-            }
 
             $partida_ronda= $this->get_partida_ronda_cartas($partidaId,$nroRonda);
 

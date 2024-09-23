@@ -14,6 +14,7 @@ use App\Repositories\CartasRepository;
 use App\Repositories\MesaRepository;
 use App\Repositories\DispositivoRepository;
 use App\Repositories\SillaRepository;
+use App\Models\ApuestaEnRonda;
 
 use App\Models\JugadoresPartida;
 use App\Http\Controllers\Controller;
@@ -21,13 +22,14 @@ use App\Models\UserDispositivo;
 use App\Repositories\JugadoresPartidaRepository;
 use App\Repositories\PartidaRepository;
 use App\Repositories\RondaRepository;
+use App\Repositories\SaldoRepository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class PartidaController extends Controller
 {
 
-    private $mesaRepository, $dispositivoRepository,$sillaRepository,$jugadoresPartidaRepository,$partidaRepository,$cartasRepository,$accionesRepository,$rondaRepository;
+    private $mesaRepository, $dispositivoRepository,$sillaRepository,$jugadoresPartidaRepository,$partidaRepository,$cartasRepository,$accionesRepository,$rondaRepository,$saldoRepository;
     public function __construct(MesaRepository $mesaRepository,
                                 DispositivoRepository $dispositivoRepository,
                                 SillaRepository $sillaRepository,
@@ -35,7 +37,8 @@ class PartidaController extends Controller
                                 PartidaRepository $partidaRepository,
                                 CartasRepository $cartasRepository,
                                 AccionRepository $accionesRepository,
-                                RondaRepository $rondaRepository
+                                RondaRepository $rondaRepository,
+                                SaldoRepository $saldoRepository
                                 )
 
     {
@@ -50,6 +53,7 @@ class PartidaController extends Controller
         $this->partidaRepository = $partidaRepository;
         $this->accionesRepository = $accionesRepository;
         $this->rondaRepository= $rondaRepository;
+        $this->saldoRepository = $saldoRepository;
 
     }
 
@@ -198,6 +202,50 @@ class PartidaController extends Controller
                 $this->crear_rondas($partidaId,'flop',2,$cartas_flop);
                 $this->crear_rondas($partidaId,'turn',3,$cartas_turn);
                 $this->crear_rondas($partidaId,'river',4,$cartas_river);
+
+                //aplicar descuento de apuestas a ciega menor y ciega mayor
+                
+                $ronda = $this->rondaRepository->first_ronda_partida($partidaId);
+                foreach ($jugadores as $key => $item) {
+                    $role_sm_blind_user= $this->jugadoresPartidaRepository->get_is_small_blind($item->partida_id,$item->user_id);
+                    $role_big_blind_user= $this->jugadoresPartidaRepository->get_is_big_blind($item->partida_id,$item->user_id);    
+                    if(!is_null($role_sm_blind_user)){
+
+                        $role_sm_blind_user->monto_apuesta= $mesa->small_blind;
+                        $role_sm_blind_user->update();
+
+                        $model_r = new ApuestaEnRonda();
+                        $model_r->monto= $mesa->small_blind;
+                        $model_r->accion_jugador= 'small_blind';
+                        $model_r->ronda_id= $ronda->id;
+                        $model_r->user_id= $item->user_id;
+                        $model_r->save();
+
+                        $ronda->estado_ronda= 'en_curso';
+                        $ronda->update();
+                        
+                        $this->saldoRepository->descontarSaldoApuesta($item->user_id, $mesa->small_blind);
+                        $this->partidaRepository->actualizarBotePartida($partidaId, $mesa->small_blind);
+                    }   
+                    if(!is_null($role_big_blind_user)){
+                        $role_big_blind_user->monto_apuesta= $mesa->big_blind;
+                        $role_big_blind_user->update();
+
+                        $model_rm = new ApuestaEnRonda();
+                        $model_rm->monto= $mesa->big_blind;
+                        $model_rm->accion_jugador= 'big_blind';
+                        $model_rm->ronda_id= $ronda->id;
+                        $model_rm->user_id= $item->user_id;
+                        $model_rm->save();
+
+                        $ronda->estado_ronda= 'en_curso';
+                        $ronda->update();
+
+                        $this->saldoRepository->descontarSaldoApuesta($item->user_id, $mesa->big_blind);
+                        $this->partidaRepository->actualizarBotePartida($partidaId,$mesa->big_blind);
+                    }
+                }
+                
     
 
                 $dato=array();

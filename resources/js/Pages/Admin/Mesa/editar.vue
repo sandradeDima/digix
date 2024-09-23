@@ -2,7 +2,7 @@
 import AppLayout from "@/Layouts/AppLayout.vue";
 // import Card from './Partials/Card';
 import { Head ,router,Link ,useForm} from '@inertiajs/vue3';
-import { reactive,computed ,watch} from 'vue';
+import { reactive,computed ,watch,ref } from 'vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
@@ -12,7 +12,7 @@ import CancelButton from '@/Components/CancelButton.vue';
 const props = defineProps({
     mesa: Object,
 });
-
+const error = ref('')
     const form = useForm({
         id:props.mesa.id,
         codigo: props.mesa.codigo,
@@ -40,6 +40,19 @@ watch(twoFactorEnabled, () => {
     form.big_blind = Number(form.small_blind)*2;
     form.straddle= form.big_blind;
 });
+const validateMultipleOfFive = () => {
+      if (form.small_blind % 5 !== 0) {
+        error.value = 'El número debe ser múltiplo de 5.'
+      } else {
+        error.value = ''
+      }
+    }
+    const validateMultiplo5 = ()=>{
+        if(error.value !=''){
+            return true;
+        }
+        return false;
+    }
 
 
 </script>
@@ -117,9 +130,11 @@ watch(twoFactorEnabled, () => {
                             id="small_blind"
                             v-model="form.small_blind"
                             type="text"
+                            @input="validateMultipleOfFive" 
                             required
                         />
                         <InputError class="mt-1" :message="form.errors.small_blind" />
+                        <small class="text-danger" v-if="error">{{ error }}</small>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label for="mx_jugador" class="form-label">Big blind</label>
@@ -166,7 +181,7 @@ watch(twoFactorEnabled, () => {
                 </div>
 
                 </div>
-                    <PrimaryButton :class="{ 'opacity-25': form.processing }" :disabled="form.processing">
+                    <PrimaryButton :class="{ 'opacity-25': form.processing }" :disabled="form.processing || validateMultiplo5()">
                         Guardar
                     </PrimaryButton>
                     <CancelButton  :href="route('mesa.index')">

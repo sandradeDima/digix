@@ -59,6 +59,11 @@ class SaldoRepository extends BaseRepository
             ->where('user_id',$user_id)
             ->first();
     }
+    public function descontarSaldoApuesta($userId, $valorApuesta){
+        $msaldo = $this->get_saldo_user($userId);
+        $msaldo->saldo -= $valorApuesta;
+        $msaldo->update(); 
+    }
 
 
 
