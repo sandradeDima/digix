@@ -90,6 +90,8 @@ function  mostrar_mensaje(titulo,texto){
          confirmButtonText: "Si"
      }).then((result) => {
          if (result.isConfirmed) {
+
+             console.log("mesa ",mesa);
              this.mesa_selec=mesa;
              this.action_post_inciar_partida();
          }
