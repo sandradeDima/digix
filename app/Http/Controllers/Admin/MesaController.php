@@ -41,7 +41,7 @@ class MesaController extends Controller
 
 
 
-     //  return  $this->partidaRepository->get_partidas_finalizado_grupo_iniciado_mesa(1);
+       //return  $this->mesaRepository->allp();
 
         return Inertia::render('Admin/Mesa/index',['lista'=>$this->mesaRepository->allp()]);
     }

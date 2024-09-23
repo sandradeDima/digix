@@ -1,1 +1,0 @@
-import{o as e,c as a,w as o,u as t,I as s,a as r}from"./app-DqyAfAuc.js";const i=r("img",{src:"/images/logodigix.jpg",alt:"digixpoker",class:"logo-digixpoker",style:{"max-width":"10rem"}},null,-1),g={__name:"AuthenticationCardLogo",setup(c){return(_,n)=>(e(),a(t(s),{href:"/"},{default:o(()=>[i]),_:1}))}};export{g as _};
