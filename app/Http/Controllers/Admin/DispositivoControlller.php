@@ -60,6 +60,7 @@ class DispositivoControlller extends Controller
         $item->vinculado = 0;
         $item->mesa_id = NULL;
         $item_silla->update();
+        
         $item->update();
         // $item->estado = 'inactivo';
         // $item->update();

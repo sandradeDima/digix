@@ -196,11 +196,14 @@ class PartidaController extends Controller
             
             $mesa= $this->mesaRepository->first_codigo('codigo',$request->codigo_mesa);
             $partida= $this->partidaRepository->first_partida($mesa->id);
+            //return $partida;
             $user = auth("api")->user();
             //user nuevo no existe partida , crea la partida
             if(is_null($partida)){
+                
                 $partida = $this->crear_partida($mesa->id);
             }
+            //return "nore";
 
             //user se conecta si ya existe la partida se une a la partida en espera
             if($partida->estado_partida==='en_espera'){
