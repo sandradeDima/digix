@@ -202,7 +202,6 @@ class PartidaController extends Controller
             if(is_null($partida)){   
                 $partida = $this->crear_partida($mesa->id);
             }
-
             //user se conecta si ya existe la partida se une a la partida en espera
             if($partida->estado_partida==='en_espera'){
                 $this->create_jugadores_partida($partida->id,$mesa->id);
@@ -340,8 +339,13 @@ class PartidaController extends Controller
                 $partida= new Partida();
                 $partida->codigo= "M".$mesa->id."P".$newid;
                 $partida->mesa_id= $mesa->id;
+                $partida->estado_partida= 'en_espera';
+                $partida->monto_total_bote=0;
+                $partida->tipo_poker='Texas Hold em';
+                $partida->estado_juego='iniciado';
                 $partida->fecha_hora_iniciado= now();
                 $partida->save();
+                $partida= $this->partidaRepository->first_partida($mesa->id);
 
                 $this->create_jugadores_partida($partida->id,$mesa_id);
 
