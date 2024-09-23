@@ -20,13 +20,15 @@ class ActualizarJuego implements  ShouldBroadcast
 
     public $mesaId;
     public $partida;
-    public $detalles;
+    public $jugadores;
+    public $cartas_comunitarias;
 
     public function __construct($mesa, $partida,$detalles)
     {
         $this->mesaId = $mesa->id;
         $this->partida = $partida;
-        $this->detalles = $detalles;
+        $this->jugadores = $detalles;
+        $this->cartas_comunitarias = $partida->cartas_comunitarias;
 
     }
 
@@ -41,6 +43,15 @@ class ActualizarJuego implements  ShouldBroadcast
     {
         return [
             new Channel('channel-mesa-'.$this->mesaId),
+        ];
+    }
+
+    public function broadcastWith(): array
+    {
+        return [
+            'partida' => $this->partida,
+            'jugadores' => $this->jugadores,
+            'cartas_comunitarias' => $this->cartas_comunitarias,
         ];
     }
 
