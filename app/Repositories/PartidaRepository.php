@@ -7,6 +7,7 @@ use App\Models\Partida;
 use App\Models\PartidaCartas;
 use App\Models\Ronda;
 use App\Repositories\MesaRepository;
+use App\Repositories\RondaRepository;
 use Illuminate\Support\Facades\DB;
 use App\Events\ActualizarJuego;
 
@@ -14,11 +15,12 @@ use App\Events\ActualizarJuego;
 
 class PartidaRepository extends BaseRepository
 {
-    protected $mesaRepository,$partidaRepository;
-    public function __construct(Partida $partida,MesaRepository $mesaRepository)
+    protected $mesaRepository,$partidaRepository,$rondaRepository;
+    public function __construct(Partida $partida,MesaRepository $mesaRepository,RondaRepository $rondaRepository)
     {
         parent::__construct($partida);
         $this->mesaRepository = $mesaRepository;
+        $this->rondaRepository= $rondaRepository;
     }
 
     public function allp()
@@ -175,11 +177,21 @@ class PartidaRepository extends BaseRepository
                 'jp.id as jp_id','jp.is_dealer','jp.is_small_blind','jp.is_big_blind','jp.user_id','jp.partida_id','jp.monto_apuesta','jp.posicion_jugador_en_silla')
             ->get();
 
+          //  return $users;
             $resultado = [];
-
+            //$ronda= Ronda::where('partida_id',$partida->id)->first();
+            $ronda_en_curso= $this->rondaRepository->first_ronda_en_curso($partida->id);
+            $cartas_cumunitarias=[];
+            if($partida->estado_partida != 'en_espera'){
+                if(!is_null($ronda_en_curso)){
+                    $cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
+                   // $cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id,4);
+                }else{
+                    //$cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
+                }
+            }
             //return $users;
-            $ronda_en_curso= Ronda::where('partida_id',$partida->id)->ordeBy('nro_ronda','asc')->first();
-            foreach ($users as $jugador) {
+        foreach ($users as $jugador) {
             $jugadorId = $jugador->id;
 
             if (!isset($resultado[$jugadorId])) {
@@ -193,6 +205,7 @@ class PartidaRepository extends BaseRepository
                     'detalle' => [] // Subobjeto para jugadores_partida
                 ];
             }
+        
             $apuesta=null;
             if(!is_null($ronda_en_curso)){
                 $apuesta= ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id,$jugador->id);
@@ -200,10 +213,9 @@ class PartidaRepository extends BaseRepository
             $cartas_user=[];
             if($partida->estado_partida!='en_espera'){
                 $cartas_user = $this->get_cartas_preflop_user($partida->id,$jugador->id);
-            }
-
-
-            // $apuesta= ApuestaEnRonda::where('ronda_id',$ronda->id)->where('user_id',$jugador->id)->select('monto')->first();
+                
+            }            
+           
             $resultado[$jugadorId]['detalle'][] =[
                 'id' => $jugador->jp_id,
                 'partida_id' => $jugador->partida_id,
@@ -214,9 +226,12 @@ class PartidaRepository extends BaseRepository
                 'monto_apuesta'=>$jugador->monto_apuesta,
                 'posicion_jugador_en_silla'=>$jugador->posicion_jugador_en_silla,
                 'apuesta'=>$apuesta? $apuesta->monto :0,
+                'cartas'=>$cartas_user,
+
             ];
         }
             $jugadoresConDetalles = collect($resultado)->values();
+
             ActualizarJuego::dispatch($mesa,$partida,$jugadoresConDetalles);
             return true;
             
