@@ -310,10 +310,10 @@ onMounted(() => {
                             <th scope="col">#</th>
                             <!-- <th scope="col">Código</th> -->
                             <th scope="col">Descripción</th>
-                            <th scope="col">Max. Jugadores</th>
-                            <th scope="col">Min. Apuesta</th>
+                            <th scope="col">Max. Jug.</th>
+                            <!-- <th scope="col">Min. Apuesta</th> -->
                             <th scope="col">Cant. Disp.</th>
-                            <th scope="col">Cant. Disp. contectado</th>
+                            <th scope="col">Disp. contectado</th>
                             <th scope="col">Estado Mesa</th>
                             <th scope="col">Estado Partida</th>
                             <th scope="col">Acción</th>
@@ -326,7 +326,7 @@ onMounted(() => {
                             <!-- <td>{{item.codigo}}</td> -->
                             <td>{{item.descripcion}}</td>
                             <td>{{item.max_jugadores}}</td>
-                            <td>{{item.min_apuesta}}</td>
+                            <!-- <td>{{item.min_apuesta}}</td> -->
                             <td>
                                 <span class="badge bg-info text-dark fs-5" v-if="item.total_user_dispositivos>=1">{{item.total_user_dispositivos}}</span>
                                 <span class="badge  text-dark fs-5" style="background:gray" v-else>{{item.total_user_dispositivos}}</span>
@@ -379,7 +379,7 @@ onMounted(() => {
                                     >
                                         Crear Partida
                                     </button> -->
-                                    <button
+                                    <!-- <button
                                         v-if="validar_iniciar_partida(item)"
                                         class="btn btn-info btn-sm ms-1"
                                         as="button"
@@ -407,7 +407,15 @@ onMounted(() => {
                                         @click="show_pregunta_continuar_partida(item)"
                                     >
                                         Continuar Partida
-                                    </button>
+                                    </button> -->
+                                    <inertia-link
+                                        :href="route(url_page.controlar_juego,item.slug)"
+                                        class="btn btn-info btn-sm ms-1"
+                                        as="button"
+                                        type="button"
+                                    >
+                                        Controlar Juego
+                                    </inertia-link>
                                     <button
                                         v-if="(item.estado_juego_participados >= 1 )"
                                         class="btn btn-primary btn-sm ms-1"
@@ -415,17 +423,10 @@ onMounted(() => {
                                         type="button"
                                         @click="finalizar_grupo(item.id)"
                                     >
-                                        Finalizar grupo participado
+                                        Finalizar juegos
                                     </button>
 
-                                    <inertia-link
-                                        :href="route(url_page.controlar_juego,item.slug)"
-                                        class="btn btn-secondary btn-sm ms-1"
-                                        as="button"
-                                        type="button"
-                                    >
-                                        Controlar Juego
-                                    </inertia-link>
+                               
 
                                 </div>
                             </td>

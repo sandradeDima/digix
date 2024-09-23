@@ -1005,6 +1005,8 @@ class PartidaController extends Controller
                 return $this->messageErrorOrSuccess('errors',200,'Saldo insuficiente, debe cargar saldo a su cuenta.',null);
             }
 
+
+
             $partida_id= $request->partida_id;
             $accion_j= $request->accion_jugador;
            // $ronda_id= $request->ronda_id;
@@ -1031,6 +1033,7 @@ class PartidaController extends Controller
                     $ronda->update();
 
                     $this->rondaRepository->actualizarApuestasRonda($partida_id);
+                    $this->partidaRepository->actualizarBotePartida($partida_id,$monto_apuesta);
 
                     return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$role_sm_blind_user);
                 }else if(!is_null($role_big_blind_user)){
@@ -1049,6 +1052,7 @@ class PartidaController extends Controller
                             $model_r->user_id= $user_id;
                             $model_r->save();
                             $this->rondaRepository->actualizarApuestasRonda($partida_id);
+                            $this->partidaRepository->actualizarBotePartida($partida_id,$monto_apuesta);
 
                             return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$role_big_blind_user);
                         }
@@ -1112,6 +1116,7 @@ class PartidaController extends Controller
                             $model_r->save();
 
                             $this->rondaRepository->actualizarApuestasRonda($partida_id);
+                            $this->partidaRepository->actualizarBotePartida($partida_id,$monto_apuesta);
                             return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
 
                         }else{
@@ -1140,6 +1145,7 @@ class PartidaController extends Controller
                             $model_r->user_id= $user_id;
                             $model_r->save();
                             $this->rondaRepository->actualizarApuestasRonda($partida_id);
+                            $this->partidaRepository->actualizarBotePartida($partida_id,$monto_apuesta);
                             return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
 
                         }else{

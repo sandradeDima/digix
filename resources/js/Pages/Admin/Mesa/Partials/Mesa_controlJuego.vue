@@ -32,6 +32,7 @@ const listDevices = ref([]);
 var mesa_selec=null;
 
 const copied = ref(false);
+const showCartasJugador = ref(false);
 
 const form = useForm({
         codigo_dispositivo: 0,
@@ -46,9 +47,12 @@ const onloadList = () => {
     }
     
 };
-const submit = () => {
-    console.log("lis",checkedListDevice);
-    router.post(route('mesa.estore_dispositivo'), {
+const submitPreflop = () => {
+    console.log("lis",showCartasJugador);
+    showCartasJugador.value= true;
+
+    /*
+    router.post(route('partida.repartircarta_preflop'), {
         mesa_id:props.mesa.id,
         selected_dispositivos:checkedListDevice.value,
     },{
@@ -56,6 +60,8 @@ const submit = () => {
         onSuccess: () => showSweetMessage(true),
         onError: () => showSweetMessage(false),
     });
+    */
+
 }
 const submitCartasComunitarias = (nroRonda,nombRonda,estadoFinal) => {
     return axios.post(route('partida.get_cartas_comunitarias'),{
@@ -206,7 +212,7 @@ const cargarDatos=()=>{
                         <PrimaryButton type="buttom" @click="show_pregunta_iniciar_partida(props.mesa.id)" >
                             Iniciar Partida
                         </PrimaryButton>
-                        <PrimaryButton type="buttom" @click="show_pregunta_pausar_partida(props.mesa.id)" >
+                        <PrimaryButton type="buttom" @click="show_pregunta_pausar_partida(props.mesa.id)" v-if="props.partida.estado_partida != 'en_espera'">
                             <span v-if="props.partida.estado_partida==='en_curso'">Pausar Partida</span>
                             <span v-if="props.partida.estado_partida==='en_pausa'">Continuar Partida</span>
                         </PrimaryButton>
@@ -214,8 +220,8 @@ const cargarDatos=()=>{
                     </div>
 
                     <div class="col-md-8">
-                        <PrimaryButton type="buttom" @click="submit()" >
-                            Repartir Carta Preflop
+                        <PrimaryButton type="buttom" @click="submitPreflop()" >
+                            Mostrar Carta Preflop
                         </PrimaryButton>
                         
                         <div class="border border-3 p-2 d-flex flex-wrap">
@@ -229,9 +235,10 @@ const cargarDatos=()=>{
                             <PrimaryButton type="buttom" @click="submitCartasComunitarias(4,'river',false)" >
                                 Mostrar Carta comunitaria River
                             </PrimaryButton>
-                            <PrimaryButton type="buttom" @click="submitCartasComunitarias(4,'river',true)" >
+                            <button class="btn btn-danger" type="buttom" @click="submitCartasComunitarias(4,'river',true)">
                                 Finalizar ronda
-                            </PrimaryButton>
+                            </button>
+                            
 
                         </div>
 
@@ -275,7 +282,7 @@ const cargarDatos=()=>{
                                 </div>
                                 <div class="card-footer p-2">
                                     <span class="me-2 fs-6"><b>Cartas:</b></span>
-                                    <div class="d-flex justify-content-center gap-2">
+                                    <div class="d-flex justify-content-center gap-2" v-if="showCartasJugador">
                                         <div class="card border border-2" style="width: 5rem;"  v-for="(itemcarta, index) in item.detalle.cartas" :key="index" >
                                             <div class="card-body p-1">
                                                 <h6>{{itemcarta.valor}}</h6>
@@ -283,6 +290,9 @@ const cargarDatos=()=>{
                                                 <h6 class="card-footer p-1 text-end">{{itemcarta.valor}}</h6>
                                             </div>
                                         </div>
+                                    </div>
+                                    <div class="d-flex justify-content-center">
+                                        <small>Sin cartas</small>
                                     </div>
                                     
                                 </div>

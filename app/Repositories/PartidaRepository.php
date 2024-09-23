@@ -49,6 +49,12 @@ class PartidaRepository extends BaseRepository
         ->select('id','codigo','monto_total_bote','estado_partida','mesa_id','tipo_poker','estado_juego')->first();
         */
     }
+    public function actualizarBotePartida($partidaId, $valorFicha){
+        $m_p=  $this->model->active()->where('id',$partidaId)->first();
+        $m_p->monto_total_bote += $valorFicha;
+        $m_p->update();
+
+    }
     public function get_partida_ronda($partida_id)
     {
         return $this->model->active()->where('id',$partida_id)->with('rondas')

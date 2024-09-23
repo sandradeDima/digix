@@ -43,14 +43,14 @@ const showSweetMessage = (estado) => {
             <div class="card-header bg-default">
                 <div class="d-flex justify-content-between">
                     <div><h3 class="card-title">Lista de dispositivos</h3></div>
-                    <div>
+                    <!-- <div>
                         <inertia-link
                         :href="route(url_page.create)"
                         class="btn btn-primary btn-sm float-right"
                         type="button"
                         >Crear Nuevo
                         </inertia-link>
-                    </div>
+                    </div> -->
                 </div>
 
             </div>
