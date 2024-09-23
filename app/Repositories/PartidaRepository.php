@@ -252,6 +252,10 @@ class PartidaRepository extends BaseRepository
             $partida_ronda= $this->get_partida_ronda_cartas($partidaId,$nroRonda);
 
             $resultado = null;
+            if(is_null($partida_ronda)){
+                return [];
+            }
+
             $arrar_cartas_r= $partida_ronda->rondas;
             foreach ($arrar_cartas_r as $key => $ronda) {
                 if($nroRonda == $ronda->nro_ronda){

@@ -97,9 +97,6 @@ class PartidaController extends Controller
                 }
             }
 
-            // $partida_ronda= $this->partidaRepository->get_partida_ronda($partida->id);
-
-
             $users = DB::table('users')
             ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
             ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
@@ -107,13 +104,14 @@ class PartidaController extends Controller
             ->where('partidas.id', $partida->id)
             ->where('jp.user_retirado','no')
             ->where('jp.estado_jugador','=','activo')
+            // ->orWhere('jp.estado_jugador','=','sala_espera')
             // ->where('partidas.estado_partida', 'en_espera')
             //->orWhere('partidas.estado_partida', 'en_curso')
             ->select('users.id','users.name','users.username','users.email','users.profile_photo_path','s.saldo',
                 'jp.id as jp_id','jp.is_dealer','jp.is_small_blind','jp.is_big_blind','jp.user_id','jp.partida_id','jp.monto_apuesta','jp.posicion_jugador_en_silla')
             ->get();
 
-            //  return $users;
+          return $users;
             $resultado = [];
             //$ronda= Ronda::where('partida_id',$partida->id)->first();
             $ronda_en_curso= $this->rondaRepository->first_ronda_en_curso($partida->id);
@@ -121,7 +119,7 @@ class PartidaController extends Controller
             if($partida->estado_partida != 'en_espera'){
                 if(is_null($ronda_en_curso)){
                     $cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id,4);
-                }else{
+                }else if(!is_null($ronda_en_curso)){
                     $cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
                 }
             }
@@ -256,10 +254,11 @@ class PartidaController extends Controller
             $ronda_en_curso= $this->rondaRepository->first_ronda_en_curso($partida->id);
             $cartas_cumunitarias=[];
             if($partida->estado_partida != 'en_espera'){
-                if(is_null($ronda_en_curso)){
-                    $cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id,4);
-                }else{
+                if(!is_null($ronda_en_curso)){
                     $cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
+                   // $cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id,4);
+                }else{
+                    //$cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
                 }
             }
             //return $users;
@@ -395,7 +394,7 @@ class PartidaController extends Controller
                         $item->monto_apuesta = 0;
                         $item->partida_id = $partida_id;
                         $item->user_id = $m_user->id;
-                        $item->estado_jugador = 'sala_espera';
+                        $item->estado_jugador = $m_user->id===$user->id?'activo':'sala_espera';
                         $item->save();
                     }
                 }
