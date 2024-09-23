@@ -170,7 +170,17 @@ class MesaController extends Controller
 
         $resultado = [];
         $ronda_en_curso= $this->rondaRepository->first_ronda_en_curso($partida->id);
-        //return $users;
+
+        $cartas_cumunitarias=[];
+        if($partida->estado_partida != 'en_espera'){
+            if(is_null($ronda_en_curso)){
+                $cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id,4);
+            }else{
+                $cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
+            }
+        }
+
+
         foreach ($users as $jugador) {
         $jugadorId = $jugador->id;
 
@@ -214,7 +224,8 @@ class MesaController extends Controller
         return Inertia::render('Admin/Mesa/Partials/Mesa_controlJuego',[
             'mesa'=>$mesa,
             'partida' => $partida, //object
-            'jugadores_partida'=>$jugadoresConDetalles  //array
+            'jugadores_partida'=>$jugadoresConDetalles,  //array
+            'cartas_comunitarias'=>$cartas_cumunitarias
         ]);
 
     }

@@ -87,6 +87,14 @@ class RondaRepository extends BaseRepository
             ->where('nro_ronda',$nroRonda)
             ->first();
     }
+    public function finalizar_ultima_ronda($partidaId,$nroRonda){
+        $model_r=  $this->model->where('partida_id', $partidaId)
+        ->where('nro_ronda',$nroRonda)
+        ->first();
+        $model_r->estado_ronda= 'finalizado';
+        $model_r->update();
+        return $model_r;
+    }
     
     
   

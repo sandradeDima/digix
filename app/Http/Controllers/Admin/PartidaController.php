@@ -517,16 +517,22 @@ class PartidaController extends Controller
             $partidaId= $request->partida_id;
             $nroRonda = $request->nro_ronda;
 
+
             $partida_ronda= $this->partidaRepository->get_partida_ronda_cartas($partidaId,$nroRonda);
 
             $ronda_eje= $this->rondaRepository->get_ronda_ejecutado($partidaId,$nroRonda);
-            if($ronda_eje->estado_ronda==='finalizado'){
+            if($ronda_eje->estado_ronda==='finalizado' || $ronda_eje->estado_ronda==='en_curso'){
                 return response()->json([
                     'status' => 'success',
-                    'code'=>200,
-                    'message' => 'Los datos para la ronda'.$nroRonda.' ya fueron consultado',
+                    'code'=>403,
+                    'message' => 'Los datos para la ronda '.$ronda_eje->nombre.' ya fueron consultados',
                     'ronda' => null,
                 ],200);
+            }
+
+            if($request->estadoFinal){
+                $nroRonda=4;
+                $ronda_fin= $this->rondaRepository->finalizar_ultima_ronda($partidaId,$nroRonda);
             }
 
             $resultado =null;

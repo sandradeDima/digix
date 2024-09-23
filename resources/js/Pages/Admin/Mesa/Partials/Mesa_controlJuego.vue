@@ -19,11 +19,12 @@ const props = defineProps({
     mesa: Object,
     partida: Object,
     jugadores_partida: Array,
+    cartas_comunitarias:Array,
     lista: Array,
     
  })
 
- const ronda = ref(null);
+const ronda = ref(null);
 const cartasComunitarias = ref([]);
 const checkedNames = ref([]);
 const checkedListDevice = ref([]);
@@ -45,24 +46,6 @@ const onloadList = () => {
     }
     
 };
-const cargarDispositivos = ()=>{
-    console.log('disp',props.dispositivos);
-     listDevices.value =  props.dispositivos.map((item) => {
-         return { value: item.codigo_dispositivo, label: (item.codigo_dispositivo+' '+item.nombre) }
-     })
-}
-
-const showModal = (id) => {
-    console.log("selectid", id);
-    form.codigo_mesa=id;
-    setupKey.value=null;
-    // confirmVincularSilla.value = true;
-};
-
-const closeModal = () => {
-    form.reset();
-};
-
 const submit = () => {
     console.log("lis",checkedListDevice);
     router.post(route('mesa.estore_dispositivo'), {
@@ -74,16 +57,20 @@ const submit = () => {
         onError: () => showSweetMessage(false),
     });
 }
-const submitCartasComunitarias = (nroRonda,nombRonda) => {
+const submitCartasComunitarias = (nroRonda,nombRonda,estadoFinal) => {
     return axios.post(route('partida.get_cartas_comunitarias'),{
         mesa_id:props.mesa.id,
         partida_id:props.partida.id,
         ronda_nombre:nombRonda,
-        nro_ronda:nroRonda
+        nro_ronda:nroRonda,
+        estadoFinal:estadoFinal
     }).then(response => {
         console.log("res",response);
-        ronda.value= response.data.ronda;
-        cartasComunitarias.value = response.data.ronda.cartas_comunitarias;
+        let resp=response.data;
+        if(resp.code===200){
+            ronda.value= response.data.ronda;
+            cartasComunitarias.value = response.data.ronda.cartas_comunitarias;
+        }
         mostrar_mensaje('Cartas',response.data.message);
     });
 
@@ -92,12 +79,6 @@ const submitCartasComunitarias = (nroRonda,nombRonda) => {
 const showSweetMessage = (estado) => {
     Sweetpage_message.show_message_alert(estado);
 };
-const submitGenerate = () => {
-    return axios.post(route('link_code.generate'),form).then(response => {
-        console.log("res",response);
-        setupKey.value = response.data.code;
-    });
-}
 const reloadPage = ()=>{
     router.get(route('mesa.controlar_juego',props.mesa.slug));
 }
@@ -171,6 +152,17 @@ function  mostrar_mensaje(titulo,texto){
     });
 }
 
+onMounted(() => {
+    cargarDatos();
+});
+
+const cargarDatos=()=>{
+    cartasComunitarias.value = props.cartas_comunitarias;
+
+}
+
+
+
 
 
 
@@ -210,7 +202,7 @@ function  mostrar_mensaje(titulo,texto){
                     <div class="col-12 mb-2">
                         <h3 class="text-center text-uppercase">Control del juego de la partida</h3>
                     </div>
-                    <div class="col-md-6 mb-3">
+                    <div class="col-md-4 mb-3">
                         <PrimaryButton type="buttom" @click="show_pregunta_iniciar_partida(props.mesa.id)" >
                             Iniciar Partida
                         </PrimaryButton>
@@ -221,20 +213,27 @@ function  mostrar_mensaje(titulo,texto){
                         
                     </div>
 
-                    <div class="col-md-6">
+                    <div class="col-md-8">
                         <PrimaryButton type="buttom" @click="submit()" >
                             Repartir Carta Preflop
                         </PrimaryButton>
                         
-                        <PrimaryButton type="buttom" @click="submitCartasComunitarias(2,'flop')" >
-                            Mostrar Carta comunitaria Flop 
-                        </PrimaryButton>
-                        <PrimaryButton type="buttom" @click="submitCartasComunitarias(3,'turn')" >
-                            Mostrar Carta comunitaria Turn
-                        </PrimaryButton>
-                        <PrimaryButton type="buttom" @click="submitCartasComunitarias(4,'river')" >
-                            Mostrar Carta comunitaria River
-                        </PrimaryButton>
+                        <div class="border border-3 p-2 d-flex flex-wrap">
+
+                            <PrimaryButton type="buttom" @click="submitCartasComunitarias(2,'flop',false)" >
+                                Mostrar Carta comunitaria Flop 
+                            </PrimaryButton>
+                            <PrimaryButton type="buttom" @click="submitCartasComunitarias(3,'turn',false)" >
+                                Mostrar Carta comunitaria Turn
+                            </PrimaryButton>
+                            <PrimaryButton type="buttom" @click="submitCartasComunitarias(4,'river',false)" >
+                                Mostrar Carta comunitaria River
+                            </PrimaryButton>
+                            <PrimaryButton type="buttom" @click="submitCartasComunitarias(4,'river',true)" >
+                                Finalizar ronda
+                            </PrimaryButton>
+
+                        </div>
 
                     </div>
 
