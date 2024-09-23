@@ -163,7 +163,7 @@ class PartidaRepository extends BaseRepository
         try {
             $mesa= $this->mesaRepository->first_codigo('codigo',$codigoMesa);
             $partida= $this->first_partida($mesa->id);
-            
+          
             $users = DB::table('users')
             ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
             ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
@@ -182,6 +182,7 @@ class PartidaRepository extends BaseRepository
             //$ronda= Ronda::where('partida_id',$partida->id)->first();
             $ronda_en_curso= $this->rondaRepository->first_ronda_en_curso($partida->id);
             $cartas_cumunitarias=[];
+
             if($partida->estado_partida != 'en_espera'){
                 if(!is_null($ronda_en_curso)){
                     $cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
@@ -190,49 +191,48 @@ class PartidaRepository extends BaseRepository
                     //$cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
                 }
             }
-            //return $users;
-        foreach ($users as $jugador) {
-            $jugadorId = $jugador->id;
+            
+            foreach ($users as $jugador) {
+                $jugadorId = $jugador->id;
+                if (!isset($resultado[$jugadorId])) {
+                    $resultado[$jugadorId] = [
+                        'id' => $jugador->id,
+                        'name' => $jugador->name,
+                        'username' => $jugador->username,
+                        'email'=>$jugador->email,
+                        'saldo'=>$jugador->saldo,
+                        'profile_photo_path'=>$jugador->profile_photo_path,
+                        'detalle' => [] // Subobjeto para jugadores_partida
+                    ];
+                }
+            
+                $apuesta=null;
+                if(!is_null($ronda_en_curso)){
+                    $apuesta= ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id,$jugador->id);
+                }
+                $cartas_user=[];
+                if($partida->estado_partida!='en_espera'){
+                    $cartas_user = $this->get_cartas_preflop_user($partida->id,$jugador->id);
+                    
+                }            
+            
+                $resultado[$jugadorId]['detalle'][] =[
+                    'id' => $jugador->jp_id,
+                    'partida_id' => $jugador->partida_id,
+                    'user_id' => $jugador->user_id,
+                    'is_dealer' => $jugador->is_dealer,
+                    'is_small_blind'=>$jugador->is_small_blind,
+                    'is_big_blind'=>$jugador->is_big_blind,
+                    'monto_apuesta'=>$jugador->monto_apuesta,
+                    'posicion_jugador_en_silla'=>$jugador->posicion_jugador_en_silla,
+                    'apuesta'=>$apuesta? $apuesta->monto :0,
+                    'cartas'=>$cartas_user,
 
-            if (!isset($resultado[$jugadorId])) {
-                $resultado[$jugadorId] = [
-                    'id' => $jugador->id,
-                    'name' => $jugador->name,
-                    'username' => $jugador->username,
-                    'email'=>$jugador->email,
-                    'saldo'=>$jugador->saldo,
-                    'profile_photo_path'=>$jugador->profile_photo_path,
-                    'detalle' => [] // Subobjeto para jugadores_partida
                 ];
             }
-        
-            $apuesta=null;
-            if(!is_null($ronda_en_curso)){
-                $apuesta= ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id,$jugador->id);
-            }
-            $cartas_user=[];
-            if($partida->estado_partida!='en_espera'){
-                $cartas_user = $this->get_cartas_preflop_user($partida->id,$jugador->id);
-                
-            }            
-           
-            $resultado[$jugadorId]['detalle'][] =[
-                'id' => $jugador->jp_id,
-                'partida_id' => $jugador->partida_id,
-                'user_id' => $jugador->user_id,
-                'is_dealer' => $jugador->is_dealer,
-                'is_small_blind'=>$jugador->is_small_blind,
-                'is_big_blind'=>$jugador->is_big_blind,
-                'monto_apuesta'=>$jugador->monto_apuesta,
-                'posicion_jugador_en_silla'=>$jugador->posicion_jugador_en_silla,
-                'apuesta'=>$apuesta? $apuesta->monto :0,
-                'cartas'=>$cartas_user,
+            $jugadores = collect($resultado)->values();
 
-            ];
-        }
-            $jugadoresConDetalles = collect($resultado)->values();
-
-            ActualizarJuego::dispatch($mesa,$partida,$jugadoresConDetalles);
+            ActualizarJuego::dispatch($mesa,$partida,$jugadores,$cartas_cumunitarias);
             return true;
             
         }  catch (\Exception $e) {

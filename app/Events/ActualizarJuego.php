@@ -23,12 +23,12 @@ class ActualizarJuego implements  ShouldBroadcast
     public $jugadores;
     public $cartas_comunitarias;
 
-    public function __construct($mesa, $partida,$detalles)
+    public function __construct($mesa, $partida,$jugadores,$cartas_comunitarias)
     {
         $this->mesaId = $mesa->id;
         $this->partida = $partida;
-        $this->jugadores = $detalles;
-        $this->cartas_comunitarias = $partida->cartas_comunitarias;
+        $this->jugadores = $jugadores;
+        $this->cartas_comunitarias = $cartas_comunitarias;
 
     }
 
