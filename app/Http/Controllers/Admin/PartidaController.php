@@ -248,26 +248,7 @@ class PartidaController extends Controller
                 }
 
                 //asignar turno
-                $this->asignarPrimerTurno($partidaId);
-
-                // $totalPartidas= $this->partidaRepository->get_partidas_activo_en_mesa($mesa->id);
-                // if($totalPartidas>=1 && !empty($jugadores)){
-                //     if(count($jugadores)==2){
-                //         $partida = $totalPartidas-1;
-                //         $numJugadores = count($jugadores);
-                //         $dealerIndex = $partida % $numJugadores;
-                //         $dealer = $jugadores[$dealerIndex];
-                        
-                //         $dealer->es_turno=true;
-                //         $dealer->update();
-                //     }
-                //     if(count($jugadores)>=3){
-                        
-                //     }
-
-                // }
-                
-                                
+                $this->asignarPrimerTurno($partidaId);          
     
 
                 $dato=array();
