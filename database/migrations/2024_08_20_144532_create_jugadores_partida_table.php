@@ -19,6 +19,7 @@ return new class extends Migration
             $table->boolean('is_dealer')->default(false);
             $table->boolean('is_small_blind')->default(false);
             $table->boolean('is_big_blind')->default(false);
+            $table->string('es_turno')->default('no');
             $table->integer('monto_apuesta')->default(0);
             $table->foreignId('partida_id')->constrained('partidas');
             $table->foreignId('user_id')->constrained('users');

@@ -140,6 +140,26 @@ class JugadoresPartidaRepository extends BaseRepository
             ->where('user_id',$userId)
             ->first();
     }
+
+    public function siguienteJugador($partidaId,$posicionJugadorBigBlind){
+        return $this->model->active()
+            ->where('partida_id', $partidaId)
+            ->where('posicion_jugador_en_silla', '>', $posicionJugadorBigBlind)
+            ->orderBy('posicion_jugador_en_silla')
+            ->first();
+    }
+    public function getPrimerJugador($partidaId){
+        return $this->model->active()
+            ->where('partida_id', $partidaId)
+            ->orderBy('posicion_jugador_en_silla')
+            ->first();
+    }
+    public function jugadorTurnoActual($partidaId){
+        return $this->model->active()
+            ->where('partida_id', $partidaId)
+            ->where('es_turno', true)
+            ->first();
+    }
   
 
 

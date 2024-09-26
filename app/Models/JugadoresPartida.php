@@ -17,6 +17,7 @@ class JugadoresPartida extends Model
         'es_ganador',
         'is_small_blind',
         'is_big_blind',
+        'es_turno',
         'monto_apuesta',
         'partida_id',
         'user_id',

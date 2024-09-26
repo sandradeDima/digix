@@ -129,6 +129,7 @@ class PartidaController extends Controller
     }
     public function iniciar_partida(Request $request)
     {
+        
 
         try{
             $mesa= $this->mesaRepository->first_key($request->mesa_id);
@@ -137,7 +138,8 @@ class PartidaController extends Controller
                     $query->where('estado_partida', '=', 'en_espera');
                 })
                 ->latest()->first();
-            
+            $this->asignarPrimerTurno($partida->id);
+            return "ok";
             $partida_encurso=Partida::where('mesa_id','=',$mesa->id)
                 ->where(function($query) {
                     $query->where('estado_partida', '=', 'en_curso')->orWhere('estado_partida','en_pausa');
@@ -245,7 +247,28 @@ class PartidaController extends Controller
                         $this->partidaRepository->actualizarBotePartida($partidaId,$mesa->big_blind);
                     }
                 }
+
+                //asignar turno
+                $this->asignarPrimerTurno($partidaId);
+
+                // $totalPartidas= $this->partidaRepository->get_partidas_activo_en_mesa($mesa->id);
+                // if($totalPartidas>=1 && !empty($jugadores)){
+                //     if(count($jugadores)==2){
+                //         $partida = $totalPartidas-1;
+                //         $numJugadores = count($jugadores);
+                //         $dealerIndex = $partida % $numJugadores;
+                //         $dealer = $jugadores[$dealerIndex];
+                        
+                //         $dealer->es_turno=true;
+                //         $dealer->update();
+                //     }
+                //     if(count($jugadores)>=3){
+                        
+                //     }
+
+                // }
                 
+                                
     
 
                 $dato=array();
@@ -301,6 +324,22 @@ class PartidaController extends Controller
             }
 
     }
+    public function asignarPrimerTurno($partidaId){
+        // Obtener al jugador que tiene el Big Blind
+        $jugadorBigBlind = $this->jugadoresPartidaRepository->first_is_big_blind($partidaId);    
+        if ($jugadorBigBlind) {
+            $siguienteJugador = $this->jugadoresPartidaRepository->siguienteJugador($partidaId,$jugadorBigBlind->posicion_jugador_en_silla);
+            if (!$siguienteJugador) {
+                $siguienteJugador = $this->jugadoresPartidaRepository->getPrimerJugador($partidaId);
+            }
+
+            if ($siguienteJugador) {
+                $siguienteJugador->es_turno = true;
+                $siguienteJugador->update();
+            }
+        }
+    }
+
 
     public function cargarCartas($cartas){
         $carta_ronda=[];

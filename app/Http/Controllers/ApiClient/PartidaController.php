@@ -245,7 +245,7 @@ class PartidaController extends Controller
            // ->where('partidas.estado_partida', 'en_espera')
             //->orWhere('partidas.estado_partida', 'en_curso')
             ->select('users.id','users.name','users.username','users.email','users.profile_photo_path','s.saldo',
-                'jp.id as jp_id','jp.is_dealer','jp.is_small_blind','jp.is_big_blind','jp.user_id','jp.partida_id','jp.monto_apuesta','jp.posicion_jugador_en_silla')
+                'jp.id as jp_id','jp.is_dealer','jp.is_small_blind','jp.is_big_blind','jp.es_turno','jp.user_id','jp.partida_id','jp.monto_apuesta','jp.posicion_jugador_en_silla')
             ->get();
 
           //  return $users;
@@ -294,6 +294,7 @@ class PartidaController extends Controller
                     'is_dealer' => $jugador->is_dealer,
                     'is_small_blind'=>$jugador->is_small_blind,
                     'is_big_blind'=>$jugador->is_big_blind,
+                    'es_turno'=>$jugador->es_turno,
                     'monto_apuesta'=>$jugador->monto_apuesta,
                     'posicion_jugador_en_silla'=>$jugador->posicion_jugador_en_silla,
                     'apuesta'=>$apuesta? $apuesta->monto :0,
@@ -1117,6 +1118,7 @@ class PartidaController extends Controller
 
                             $this->rondaRepository->actualizarApuestasRonda($partida_id);
                             $this->partidaRepository->actualizarBotePartida($partida_id,$monto_apuesta);
+                            $this->avanzarTurno($partida_id);
                             return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
 
                         }else{
@@ -1129,6 +1131,7 @@ class PartidaController extends Controller
                         $model_r->ronda_id= $ronda_en_curso->id;
                         $model_r->user_id= $user_id;
                         $model_r->save();
+                        $this->avanzarTurno($partida_id);
                         return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
 
                     }else if($accion_j == 'subir'){
@@ -1146,6 +1149,7 @@ class PartidaController extends Controller
                             $model_r->save();
                             $this->rondaRepository->actualizarApuestasRonda($partida_id);
                             $this->partidaRepository->actualizarBotePartida($partida_id,$monto_apuesta);
+                            $this->avanzarTurno($partida_id);
                             return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
 
                         }else{
@@ -1162,7 +1166,7 @@ class PartidaController extends Controller
                         $user_partida = $this->jugadoresPartidaRepository->first_user_retirada_del_juego($partida_id,$user_id);
                         $user_partida->user_retirado= 'si';
                         $user_partida->update();
-
+                        $this->avanzarTurno($partida_id);
                         return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
 
                     }
@@ -1185,6 +1189,29 @@ class PartidaController extends Controller
 
 
     }
+    public function avanzarTurno($partidaId){
+    $jugadorActual = $this->jugadoresPartidaRepository->jugadorTurnoActual($partidaId);
+
+    if ($jugadorActual) {
+        $jugadorActual->es_turno = false;
+        $jugadorActual->update();
+
+        // Encontrar al siguiente jugador en el orden
+        $siguienteJugador = $this->jugadoresPartidaRepository->siguienteJugador($partidaId,$jugadorActual->posicion_jugador_en_silla);
+        if (!$siguienteJugador) {
+            $siguienteJugador = $this->jugadoresPartidaRepository->getPrimerJugador($partidaId);
+        }
+
+        // Asignar el turno al siguiente jugador
+        if ($siguienteJugador) {
+            $siguienteJugador->es_turno = true;
+            $siguienteJugador->update();
+        }
+    }
+}
+
+
+
     public function messageErrorOrSuccess($status,$cod_error,$message,$data){
         return response()->json([
             'status' => $status,
