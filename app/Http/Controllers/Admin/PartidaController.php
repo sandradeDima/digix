@@ -138,8 +138,7 @@ class PartidaController extends Controller
                     $query->where('estado_partida', '=', 'en_espera');
                 })
                 ->latest()->first();
-            $this->asignarPrimerTurno($partida->id);
-            return "ok";
+            
             $partida_encurso=Partida::where('mesa_id','=',$mesa->id)
                 ->where(function($query) {
                     $query->where('estado_partida', '=', 'en_curso')->orWhere('estado_partida','en_pausa');
