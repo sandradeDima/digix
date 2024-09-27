@@ -64,6 +64,13 @@ class SaldoRepository extends BaseRepository
         $msaldo->saldo -= $valorApuesta;
         $msaldo->update(); 
     }
+    public function verifySaldoAceptado($userId,$montoMinimo){
+        $msaldo = $this->get_saldo_user($userId);
+        if($msaldo->saldo > $montoMinimo){
+            return true;
+        }
+        return false;
+    }
 
 
 

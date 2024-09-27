@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->integer('monto');
             $table->string('accion_jugador'); //igualar,pasar,subir,retirarse
-            $table->foreignId('ronda_id')->constrained('rondas');
+            $table->foreignId('ronda_id')->constrained('rondas')->onUpdate('cascade')->onDelete('cascade');;
             //$table->foreignId('ficha_id')->constrained('fichas');
             //$table->integer('tiempo_restante')->default(60); // Tiempo en segundos
             //$table->integer('time_bank')->default(60); // Tiempo adicional en segundos

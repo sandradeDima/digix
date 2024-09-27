@@ -155,6 +155,24 @@ class PartidaController extends Controller
             
             
             if($partida){
+                $jugadores = $this->jugadoresPartidaRepository->get_jugadores_partida($partida->id);
+                $conSaldoInferior=false;
+                foreach ($jugadores as $key => $item) {
+                   $validate=  $this->saldoRepository->verifySaldoAceptado($item->user_id, $mesa->big_blind);
+                   if($validate){
+                        continue;
+                   }else{
+                        $conSaldoInferior=true;
+                   }
+                }
+                if($conSaldoInferior){
+                    return response()->json([
+                        'status' => 'success',
+                        'code'=>200,
+                        'message' => 'Existe jugador con saldo insuficiente,por favor debe cargar su saldo.',    
+                    ], 200);
+                }
+
   
                 DB::beginTransaction();
                 $partida->estado_partida='en_curso';
@@ -162,10 +180,10 @@ class PartidaController extends Controller
 
                 //cartas para jugadores
                 $partidaId= $partida->id;
-                $count_jugadores = $this->jugadoresPartidaRepository->count_jugadores_partida($partidaId);
-                $jugadores = $this->jugadoresPartidaRepository->get_jugadores_partida($partidaId);
+            //    $count_jugadores = $this->jugadoresPartidaRepository->count_jugadores_partida($partidaId);
+                //$jugadores = $this->jugadoresPartidaRepository->get_jugadores_partida($partidaId);
                // return $jugadores;
-                $cartas_repartidas= Cartas::repartirCartasAJugadores($count_jugadores);
+                $cartas_repartidas= Cartas::repartirCartasAJugadores(count($jugadores));
                 
                 $arr_cartas=  $cartas_repartidas['jugadorManos'];
                 $cartas_restantes= $cartas_repartidas['cartasRestantes'];
@@ -252,7 +270,7 @@ class PartidaController extends Controller
     
 
                 $dato=array();
-                $dato["partida"]=Partida::where('id','=',$partida->id)->first();
+                $dato["partida"]=$partida;
                 $dato["jugadores"]=$jugadores;
                 $dato["cartas_comunitarias_pre_flop"]=$cartas_preflop;
                 $dato["cartas_usadas"]=$cartasComunitarias;
@@ -584,10 +602,20 @@ class PartidaController extends Controller
             $partidaId= $request->partida_id;
             $nroRonda = $request->nro_ronda;
 
-
             $partida_ronda= $this->partidaRepository->get_partida_ronda_cartas($partidaId,$nroRonda);
 
             $ronda_eje= $this->rondaRepository->get_ronda_ejecutado($partidaId,$nroRonda);
+            
+            if($request->estadoFinal){
+                $this->rondaRepository->finalizar_ultima_ronda($partidaId,$nroRonda);
+                return response()->json([
+                    'status' => 'success',
+                    'code'=>200,
+                    'message' => 'Los datos para la ronda '.$ronda_eje->nombre.' fue finalizado',
+                    'ronda' => null,
+                ],200);
+            }
+
             if($ronda_eje->estado_ronda==='finalizado' || $ronda_eje->estado_ronda==='en_curso'){
                 return response()->json([
                     'status' => 'success',
@@ -597,10 +625,6 @@ class PartidaController extends Controller
                 ],200);
             }
 
-            if($request->estadoFinal){
-                $nroRonda=4;
-                $ronda_fin= $this->rondaRepository->finalizar_ultima_ronda($partidaId,$nroRonda);
-            }
 
             $resultado =null;
             $estadoRonda='';

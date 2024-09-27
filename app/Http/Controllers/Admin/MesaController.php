@@ -166,7 +166,7 @@ class MesaController extends Controller
         // ->where('jp.user_retirado','no')
         ->where('jp.estado_jugador','=','activo')
         ->select('users.id','users.name','users.username','users.email','users.profile_photo_path','s.saldo',
-            'jp.id as jp_id','jp.is_dealer','jp.is_small_blind','jp.is_big_blind','jp.user_id','jp.partida_id','jp.monto_apuesta','jp.posicion_jugador_en_silla')
+            'jp.id as jp_id','jp.is_dealer','jp.is_small_blind','jp.is_big_blind','jp.es_turno','jp.user_id','jp.partida_id','jp.monto_apuesta','jp.posicion_jugador_en_silla')
         ->get();
 
         $resultado = [];
@@ -174,7 +174,15 @@ class MesaController extends Controller
 
         $cartas_cumunitarias=[];
     
-
+        $cartas_cumunitarias=[];
+        if($partida->estado_partida != 'en_espera'){
+            if(!is_null($ronda_en_curso)){
+                $cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
+               // $cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id,4);
+            }else{
+                //$cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
+            }
+        }
 
         foreach ($users as $jugador) {
         $jugadorId = $jugador->id;
@@ -206,6 +214,7 @@ class MesaController extends Controller
                 'is_dealer' => $jugador->is_dealer,
                 'is_small_blind'=>$jugador->is_small_blind,
                 'is_big_blind'=>$jugador->is_big_blind,
+                'es_turno'=>$jugador->es_turno,
                 'monto_apuesta'=>$jugador->monto_apuesta,
                 'posicion_jugador_en_silla'=>$jugador->posicion_jugador_en_silla,
                 'apuesta'=>$apuesta? $apuesta->monto :0,
@@ -220,7 +229,8 @@ class MesaController extends Controller
             'mesa'=>$mesa,
             'partida' => $partida, //object
             'jugadores_partida'=>$jugadoresConDetalles,  //array
-            'cartas_comunitarias'=>$cartas_cumunitarias
+            'cartas_comunitarias'=>$cartas_cumunitarias,
+            'ronda_disponible'=>$ronda_en_curso? $ronda_en_curso->nro_ronda+1:1,
         ]);
 
     }

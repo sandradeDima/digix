@@ -21,6 +21,7 @@ const props = defineProps({
     jugadores_partida: Array,
     cartas_comunitarias:Array,
     lista: Array,
+    ronda_disponible:Number
     
  })
 
@@ -73,9 +74,10 @@ const submitCartasComunitarias = (nroRonda,nombRonda,estadoFinal) => {
     }).then(response => {
         console.log("res",response);
         let resp=response.data;
-        if(resp.code===200){
+        if(resp.code===200 && resp.ronda!==null){
             ronda.value= response.data.ronda;
             cartasComunitarias.value = response.data.ronda.cartas_comunitarias;
+            reloadPage();
         }
         mostrar_mensaje('Cartas',response.data.message);
     });
@@ -133,7 +135,7 @@ async function action_post_inciar_partida(mesaId){
     }else{
         mostrar_mensaje('Partida',resp.data.message);
     }
-    location.reload();
+    //location.reload();
 }
 async function action_post_pausar_partida(mesaId){
     let data={
@@ -226,25 +228,32 @@ const cargarDatos=()=>{
                              Cartas Preflop
                         </PrimaryButton>
                         
-                        <div class="border border-3 p-2 d-flex flex-wrap">
+                        <div class="border border-3 p-2 d-flex flex-wrap" v-if="props.ronda_disponible>1">
 
-                            <PrimaryButton type="buttom" @click="submitCartasComunitarias(2,'flop',false)" >
+                            <PrimaryButton type="buttom" @click="submitCartasComunitarias(2,'flop',false)" v-if="2 <= props.ronda_disponible">
                                 Mostrar Carta comunitaria Flop 
                             </PrimaryButton>
-                            <PrimaryButton type="buttom" @click="submitCartasComunitarias(3,'turn',false)" >
+                            <PrimaryButton type="buttom" @click="submitCartasComunitarias(3,'turn',false)" v-if="3 <= props.ronda_disponible">
                                 Mostrar Carta comunitaria Turn
                             </PrimaryButton>
-                            <PrimaryButton type="buttom" @click="submitCartasComunitarias(4,'river',false)" >
+                            <PrimaryButton type="buttom" @click="submitCartasComunitarias(4,'river',false)" v-if="4 <= props.ronda_disponible">
                                 Mostrar Carta comunitaria River
                             </PrimaryButton>
-                            <button class="btn btn-danger" type="buttom" @click="submitCartasComunitarias(4,'river',true)">
+                            <button class="btn btn-danger" type="buttom" @click="submitCartasComunitarias(4,'river',true)" v-if="5 <= props.ronda_disponible">
                                 Finalizar ronda
                             </button>
                             
 
                         </div>
+                        <div class="border border-3 p-2 d-flex flex-wrap" v-else>
+                            <p>Las rondas ya fueron finalizadas</p>
+                        </div>
+
 
                     </div>
+                    <pre>
+                        {{ronda_disponible}}
+                    </pre>
 
                     <!-- <div class="col-md-6">
                         <p class="fw-500 mb-1 text-uppercase"> <strong> Partida de la mesa </strong></p>
@@ -272,9 +281,9 @@ const cargarDatos=()=>{
                                     <h5 class="card-title mb-1">{{item.username}}</h5>
                                     
                                     <b>Rol: </b>
-                                    <small class="" v-if="item.detalle.is_dealer">Dealer</small>
-                                    <small v-if="item.detalle.is_small_blind">Small blind</small>
-                                    <small v-if="item.detalle.is_big_blind">Big Blind</small>
+                                    <small class="" v-if="item.detalle.is_dealer">Dealer </small>
+                                    <small v-if="item.detalle.is_small_blind"> Small blind</small>
+                                    <small v-if="item.detalle.is_big_blind"> Big Blind</small>
                                     
                                     <p class="m-0"><b>Posición: </b>{{item.detalle.posicion_jugador_en_silla}}</p>
                                     <div class="flex">

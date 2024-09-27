@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('user_dispositivo', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users');
-            $table->foreignId('dispositivo_id')->constrained('dispositivos')->onUpdate('cascade')->onDelete('cascade');;
+            $table->foreignId('dispositivo_id')->constrained('dispositivos')->onUpdate('cascade')->onDelete('cascade');
             $table->timestamp('fecha_hr_conectado');
             $table->timestamp('fecha_hr_desconectado')->nullable();
             $table->boolean('estado_conectado')->default(1);
