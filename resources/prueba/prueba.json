@@ -1,98 +1,36 @@
 
     //  cartas para jugadores comunitarias
 [
-
-    {
-        "id": 17,
-        "valor": "5",
-        "palo": "corazones"
-    },
-    {
-        "id": 27,
-        "valor": "7",
-        "palo": "diamantes"
-    },
-    {
-        "id": 39,
-        "valor": "10",
-        "palo": "diamantes"
-    },
-    {
-        "id": 15,
-        "valor": "4",
-        "palo": "diamantes"
-    },
-    {
-        "id": 31,
-        "valor": "8",
-        "palo": "diamantes"
-    },
     {
         "id": 26,
         "valor": "7",
         "palo": "picas"
+    },
+    {
+        "id": 9,
+        "valor": "3",
+        "palo": "corazones"
+    },
+    {
+        "id": 24,
+        "valor": "6",
+        "palo": "treboles"
+    },
+    {
+        "id": 5,
+        "valor": "2",
+        "palo": "corazones"
+    },
+    {
+        "id": 29,
+        "valor": "8",
+        "palo": "corazones"
     }
+
+ 
 ],
 {
-    "jugadores_partida": [
-        {
-            "id": 2,
-            "name": "player 1",
-            "username": "player1",
-            "email": "player1@player.com",
-            "saldo": 200,
-            "cartas": [
-                    {
-                        "id": 17,
-                        "valor": "5",
-                        "palo": "corazones"
-                    },
-                    {
-                        "id": 27,
-                        "valor": "7",
-                        "palo": "diamantes"
-                    }
-            ]
-        },
-        {
-            "id": 3,
-            "name": "player 2",
-            "username": "player2",
-            "email": "player2@player.com",
-            "saldo": 100,
-            "cartas": [
-                    {
-                        "id": 39,
-                        "valor": "10",
-                        "palo": "diamantes"
-                    },
-                    {
-                        "id": 15,
-                        "valor": "4",
-                        "palo": "diamantes"
-                    }
-            ]
-        },
-        {
-            "id": 4,
-            "name": "player 3",
-            "username": "player3",
-            "email": "player3@player.com",
-            "saldo": 500,
-            "cartas": [
-                        {
-                            "id": 31,
-                            "valor": "8",
-                            "palo": "diamantes"
-                        },
-                        {
-                            "id": 26,
-                            "valor": "7",
-                            "palo": "picas"
-                        }
-                    ]
-        }
-    ]
+  
 }
 
 // cartas counitarias

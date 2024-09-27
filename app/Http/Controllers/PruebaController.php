@@ -49,6 +49,23 @@ class PruebaController extends Controller
     
     }
     public function index(){
+
+        $rondas=Ronda::where('nro_ronda','>',1)->where('partida_id','=',12)->pluck('cartas_comunitarias');
+
+        $comunitarias= $rondas->map(function ($cartas){
+            return  json_decode($cartas,true);
+        });
+       // return $comunitarias;
+        $cartas_comunitarias=[];
+        foreach ($comunitarias as $key => $value) {
+            foreach ($value as $key => $itemcarta) {
+                array_push($cartas_comunitarias,(object)$itemcarta);  
+            }
+        }
+        return response()->json([
+            'cartas_comunitarias'=>$cartas_comunitarias
+        ]);
+
         return $this->jugadoresPartidaRepository->get_jugadores_partida(7);
         // Definir un array con algunos textos en negrita usando etiquetas HTML
         

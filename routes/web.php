@@ -111,6 +111,10 @@ Route::group(
         Route::post('/delete-saldo', [SaldoController::class, 'delete'])->name('saldo.delete');
         Route::get('/saldo-show/{id}', [SaldoController::class, 'show'])->name('saldo.show');
 
+        Route::post('/get_ganador', [PartidaController::class, 'get_ganador2']);
+        Route::post("/get_cartas_comunitarias_finalizadas",[PartidaController::class, 'get_cartas_comunitarias_finalizadas'])->name('partida.get_cartas_comunitarias_finalizadas');
+    
+        
 
     });
 }

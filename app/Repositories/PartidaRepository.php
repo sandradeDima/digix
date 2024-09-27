@@ -180,7 +180,7 @@ class PartidaRepository extends BaseRepository
            // ->where('partidas.estado_partida', 'en_espera')
             //->orWhere('partidas.estado_partida', 'en_curso')
             ->select('users.id','users.name','users.username','users.email','users.profile_photo_path','s.saldo',
-               'jp.id as jp_id','jp.is_dealer','jp.is_small_blind','jp.is_big_blind','jp.es_turno','jp.user_id','jp.partida_id','jp.monto_apuesta','jp.posicion_jugador_en_silla')
+              'jp.id as jp_id','jp.is_dealer','jp.is_small_blind','jp.is_big_blind','jp.es_turno','jp.es_ganador','jp.user_id','jp.partida_id','jp.monto_apuesta','jp.posicion_jugador_en_silla')
             ->get();
 
           //  return $users;
@@ -230,6 +230,7 @@ class PartidaRepository extends BaseRepository
                     'is_small_blind'=>$jugador->is_small_blind,
                     'is_big_blind'=>$jugador->is_big_blind,
                     'es_turno'=>$jugador->es_turno,
+                    'es_ganador'=>$jugador->es_ganador,
                     'monto_apuesta'=>$jugador->monto_apuesta,
                     'posicion_jugador_en_silla'=>$jugador->posicion_jugador_en_silla,
                     'apuesta'=>$apuesta? $apuesta->monto :0,

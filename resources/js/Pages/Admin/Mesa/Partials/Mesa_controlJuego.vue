@@ -170,8 +170,32 @@ const cargarDatos=()=>{
     cartasComunitarias.value = props.cartas_comunitarias;
 
 }
+const getGanador = async(partidaId)=>{
+    let data={
+        partida_id:partidaId,
+    };
 
+    let resp= await axios.post("/admin/get_ganador",data);
+    console.log("respuesta ",resp);
+    
+    if(resp.data.code==200){
+        reloadPage();
+    }
 
+    mostrar_mensaje('Partida',resp.data.message);
+    
+}
+
+const getCartasComunitarias = async(partidaId)=>{
+    let data={
+        partidaId:partidaId,
+    };
+    let resp= await axios.post("/admin/get_cartas_comunitarias_finalizadas",data);
+    console.log("respuesta ",resp);
+    cartasComunitarias.value = resp.data.cartas_comunitarias;
+    mostrar_mensaje('Partida',resp.data.message);
+    
+}
 
 
 
@@ -242,27 +266,24 @@ const cargarDatos=()=>{
                             <button class="btn btn-danger" type="buttom" @click="submitCartasComunitarias(4,'river',true)" v-if="5 <= props.ronda_disponible">
                                 Finalizar ronda
                             </button>
+                           
                             
 
                         </div>
-                        <div class="border border-3 p-2 d-flex flex-wrap" v-else>
+                        <div class="border border-3 p-2 " v-else>
+                            <button class="btn btn-success" type="buttom" @click="getGanador(props.partida.id)" >
+                                Ver Ganador
+                            </button>
+                            <button class="btn btn-info mx-1" type="buttom" @click="getCartasComunitarias(props.partida.id)" >
+                                Ver cartas comunitarias
+                            </button>
+                          
+                        
                             <p>Las rondas ya fueron finalizadas</p>
                         </div>
 
 
                     </div>
-                    <pre>
-                        {{ronda_disponible}}
-                    </pre>
-
-                    <!-- <div class="col-md-6">
-                        <p class="fw-500 mb-1 text-uppercase"> <strong> Partida de la mesa </strong></p>
-                        <p class="m-0"><b>Codigo:</b> {{props.partida.codigo}}</p>
-                        <p class="m-0"><b>Estado partida:</b> {{props.partida.estado_partida}}</p>
-                        <p class="m-0"><b>Monto total bote:</b> {{props.partida.monto_total_bote}}</p>
-                        <p class="m-0"><b>Tiempo turno:</b> {{props.partida.tiempo_turno}} seg.</p>
-                    </div> -->
-
                 </div> 
                 <div class="row border border-2 mb-3">
                     <div class="col-12 mb-2">
@@ -276,6 +297,7 @@ const cargarDatos=()=>{
                                 
                                 <div class="card-header p-1 text-center">
                                     <i class="fas fa-user fs-3"></i>
+                                    <i class="fas fa-award mx-1" v-if="item.detalle.es_ganador"></i>
                                 </div>
                                 <div class="card-body p-2">
                                     <h5 class="card-title mb-1">{{item.username}}</h5>
@@ -285,6 +307,10 @@ const cargarDatos=()=>{
                                     <small v-if="item.detalle.is_small_blind"> Small blind</small>
                                     <small v-if="item.detalle.is_big_blind"> Big Blind</small>
                                     
+                                    <p class="m-0"><b>Es ganador: </b>
+                                        <span  v-if="item.detalle.es_ganador">Si</span>
+                                        <span  v-else>No</span>
+                                    </p>
                                     <p class="m-0"><b>Posición: </b>{{item.detalle.posicion_jugador_en_silla}}</p>
                                     <div class="flex">
                                         <span class="me-2 fs-6"><b> Apuesta:</b> </span>

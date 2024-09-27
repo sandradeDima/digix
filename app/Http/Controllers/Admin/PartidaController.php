@@ -23,13 +23,16 @@ use App\Repositories\JugadoresPartidaRepository;
 use App\Repositories\PartidaRepository;
 use App\Repositories\RondaRepository;
 use App\Repositories\SaldoRepository;
+use App\Repositories\JuegoRepository;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class PartidaController extends Controller
 {
 
-    private $mesaRepository, $dispositivoRepository,$sillaRepository,$jugadoresPartidaRepository,$partidaRepository,$cartasRepository,$accionesRepository,$rondaRepository,$saldoRepository;
+    private $mesaRepository, $dispositivoRepository,$sillaRepository,$jugadoresPartidaRepository,$partidaRepository,$cartasRepository,$juegoRepository,
+    $accionesRepository,$rondaRepository,$saldoRepository;
     public function __construct(MesaRepository $mesaRepository,
                                 DispositivoRepository $dispositivoRepository,
                                 SillaRepository $sillaRepository,
@@ -38,7 +41,8 @@ class PartidaController extends Controller
                                 CartasRepository $cartasRepository,
                                 AccionRepository $accionesRepository,
                                 RondaRepository $rondaRepository,
-                                SaldoRepository $saldoRepository
+                                SaldoRepository $saldoRepository,
+                                JuegoRepository $juegoRepository
                                 )
 
     {
@@ -54,6 +58,7 @@ class PartidaController extends Controller
         $this->accionesRepository = $accionesRepository;
         $this->rondaRepository= $rondaRepository;
         $this->saldoRepository = $saldoRepository;
+        $this->juegoRepository = $juegoRepository;
 
     }
 
@@ -712,6 +717,72 @@ class PartidaController extends Controller
         $itemR->update();
         return $itemR;
     }
+
+    public function get_ganador2(Request $request){
+
+        $jugadores=PartidaCartas::with('carta')->where('partida_id', $request->partida_id)->get();
+        $agrupadoPorUsuario = collect($jugadores)->groupBy('user_id')->map(function ($items, $key) {
+            return [
+                'user_id' => $key,
+                'cartas' => $items->map(function ($item) {
+                    return $item['carta'];
+                })->toArray()
+            ];
+        })->values()->toArray();
+
+        $rondas=Ronda::where('nro_ronda','>',1)->where('partida_id','=',$request->partida_id)->pluck('cartas_comunitarias');
+        $resp= $rondas->map(function ($cartas){
+            return  json_decode($cartas,true);
+        });
+        $cartas=array();
+
+        foreach ($resp as $items){
+            foreach ($items as $carta){
+                array_push($cartas, $carta );
+            }
+        }
+
+        $dato=array();
+        foreach ($agrupadoPorUsuario  as  $item){
+         $dato[$item["user_id"]]=$item["cartas"];
+        }
+        $dato["mesa"]=$cartas;
+
+        $jugadorGanador=$this->juegoRepository->get_ganador($dato);
+        foreach ($jugadorGanador as $key => $value) {
+            $itemjugador= (object)$value;
+            $this->jugadoresPartidaRepository->actualizarJugadorGanador($request->partida_id,$itemjugador->user_id);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'code'=>200,
+            'message' => 'Ganador del juego, revisado y seleccionado correctamente.!',
+            'ganador'=>$jugadorGanador
+        ], 200);
+    }
+    public function get_cartas_comunitarias_finalizadas(Request $request){
+        $rondas=Ronda::where('nro_ronda','>',1)->where('partida_id','=',12)->pluck('cartas_comunitarias');
+
+        $comunitarias= $rondas->map(function ($cartas){
+            return  json_decode($cartas,true);
+        });
+       // return $comunitarias;
+        $cartas_comunitarias=[];
+        foreach ($comunitarias as $key => $value) {
+            foreach ($value as $key => $itemcarta) {
+                array_push($cartas_comunitarias,(object)$itemcarta);  
+            }
+        }
+        return response()->json([
+            'status' => 'success',
+            'code'=>200,
+            'message' => 'Datos de cartas comunitarias recuperado exitosamente.!',
+            'cartas_comunitarias'=>$cartas_comunitarias
+        ],200);
+
+    }
+
 
 
     public function contenido_congelado_conservado(){

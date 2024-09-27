@@ -591,6 +591,9 @@ public function get_ganador_del_empate_nivel10($listado){
            return $listado_jugadas[0];
        }
 
+        if($listado_jugadas[0]["nivel"]==10){
+            return $this->obtenerCartaMasAlta($listado_jugadas);
+        }
 
         if($listado_jugadas[0]["nivel"]==8){
             return $this->obtenerGanadorDoblePareja($listado_jugadas);
@@ -627,6 +630,9 @@ public function get_ganador_del_empate_nivel10($listado){
 */
 
 
+    }
+    public function obtenerCartaMasAlta($jugadas){
+        return $jugadas;
     }
     public function  cargar_jugadores($request){
         $jugadores=array();
