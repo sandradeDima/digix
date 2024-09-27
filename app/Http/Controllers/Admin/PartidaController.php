@@ -749,11 +749,28 @@ class PartidaController extends Controller
         $dato["mesa"]=$cartas;
 
         $jugadorGanador=$this->juegoRepository->get_ganador($dato);
-        foreach ($jugadorGanador as $key => $value) {
-            $itemjugador= (object)$value;
-            $this->jugadoresPartidaRepository->actualizarJugadorGanador($request->partida_id,$itemjugador->user_id);
-        }
 
+       // $calor = collect($jugadorGanador)->values();
+    //    if(count($jugadorGanador)==1){
+       
+            $this->jugadoresPartidaRepository->actualizarJugadorGanador($request->partida_id,$jugadorGanador['user_id']);
+        // }else{
+        //     return "mal";
+        //     foreach ($jugadorGanador as $key => $value) {
+        //         $itemjugador= (object)$value;
+        //         $this->jugadoresPartidaRepository->actualizarJugadorGanador($request->partida_id,$itemjugador->user_id);
+        //     } 
+        // }
+
+
+        /*
+        if(!is_object($jugadorGanador)){
+            foreach ($jugadorGanador as $key => $value) {
+                $itemjugador= (object)$value;
+                $this->jugadoresPartidaRepository->actualizarJugadorGanador($request->partida_id,$itemjugador->user_id);
+            }    
+        }
+       */
         return response()->json([
             'status' => 'success',
             'code'=>200,

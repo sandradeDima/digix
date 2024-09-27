@@ -77,8 +77,9 @@ const submitCartasComunitarias = (nroRonda,nombRonda,estadoFinal) => {
         if(resp.code===200 && resp.ronda!==null){
             ronda.value= response.data.ronda;
             cartasComunitarias.value = response.data.ronda.cartas_comunitarias;
-            reloadPage();
+           
         }
+        reloadPage();
         mostrar_mensaje('Cartas',response.data.message);
     });
 
