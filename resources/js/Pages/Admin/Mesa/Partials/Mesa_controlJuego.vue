@@ -353,7 +353,7 @@ const designarGanador= async(userId)=>{
                                     <!-- <div class="d-flex justify-content-center">
                                         <small>Sin cartas</small>
                                     </div> -->
-                                    <div class="d-flex justify-content-center mt-1">
+                                    <div class="d-flex justify-content-center mt-1" v-if="props.ronda_disponible==1">
                                         <button class="btn btn-sm btn-success py-1" @click="designarGanador(item.id)">Winner</button>
                                     </div>
                                     
