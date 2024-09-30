@@ -799,6 +799,29 @@ class PartidaController extends Controller
         ],200);
 
     }
+    public function designarGanador(Request $request){
+        //dd($request);
+        $validate= $this->jugadoresPartidaRepository->verify_ganador($request->partidaId);
+        if($validate){
+            return response()->json([
+                'status' => 'success',
+                'code'=>403,
+                'message' => 'No se puede continuar, ya se ha determinado el jugador ganador de esta partida.',
+            ], 200);    
+        }  
+        
+        $this->jugadoresPartidaRepository->actualizarJugadorGanador($request->partidaId,$request->userId);
+
+        $partida= $this->partidaRepository->get_bote_partida($request->partidaId);
+        $saldo= $this->saldoRepository->agregarSaldoApuestaPartida($request->userId,$partida->monto_total_bote);
+
+        return response()->json([
+            'status' => 'success',
+            'code'=>200,
+            'message' => 'Ganador del juego, revisado y seleccionado correctamente.!',
+        ], 200);
+
+    }
 
 
 

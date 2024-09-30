@@ -71,6 +71,11 @@ class SaldoRepository extends BaseRepository
         }
         return false;
     }
+    public function agregarSaldoApuestaPartida($userId, $valorBote){
+        $msaldo = $this->get_saldo_user($userId);
+        $msaldo->saldo += $valorBote;
+        $msaldo->update(); 
+    }
 
 
 

@@ -85,8 +85,8 @@ const submitCartasComunitarias = (nroRonda,nombRonda,estadoFinal) => {
 
 }
 
-const showSweetMessage = (estado) => {
-    Sweetpage_message.show_message_alert(estado);
+const showSweetMessage = (estado,mensaje = null) => {
+    Sweetpage_message.show_message_alert(estado,mensaje);
 };
 const reloadPage = ()=>{
     router.get(route('mesa.controlar_juego',props.mesa.slug));
@@ -197,6 +197,27 @@ const getCartasComunitarias = async(partidaId)=>{
     mostrar_mensaje('Partida',resp.data.message);
     
 }
+const designarGanador= async(userId)=>{
+    let title_sw= 'Estas seguro de designarle como ganador?'
+    let resp =  await Sweetpage_message.accion_con_confirmation(title_sw);
+    if(resp){
+        // router.post(route('partida.designarGanador'), {
+        let resp= await axios.post("/admin/designarGanador",{
+            partidaId:props.partida.id,
+            userId: userId,
+        });
+        console.log("res",resp);
+        if(resp.data.code==200){
+            showSweetMessage(true);
+            reloadPage();
+
+        }else{
+            showSweetMessage(false,resp.data.message);
+        }
+       
+        
+    }
+}
 
 
 
@@ -272,9 +293,9 @@ const getCartasComunitarias = async(partidaId)=>{
 
                         </div>
                         <div class="border border-3 p-2 " v-else>
-                            <button class="btn btn-success" type="buttom" @click="getGanador(props.partida.id)" >
+                            <!-- <button class="btn btn-success" type="buttom" @click="getGanador(props.partida.id)" >
                                 Ver Ganador
-                            </button>
+                            </button> -->
                             <button class="btn btn-info mx-1" type="buttom" @click="getCartasComunitarias(props.partida.id)" >
                                 Ver cartas comunitarias
                             </button>
@@ -329,8 +350,11 @@ const getCartasComunitarias = async(partidaId)=>{
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="d-flex justify-content-center">
+                                    <!-- <div class="d-flex justify-content-center">
                                         <small>Sin cartas</small>
+                                    </div> -->
+                                    <div class="d-flex justify-content-center mt-1">
+                                        <button class="btn btn-sm btn-success py-1" @click="designarGanador(item.id)">Winner</button>
                                     </div>
                                     
                                 </div>
@@ -338,7 +362,7 @@ const getCartasComunitarias = async(partidaId)=>{
                         </div>
                         <!-- <pre>
                             {{ jugadores_partida }}
-                        </pre> -->
+                        </pre>  -->
 
                     </div>
                 </div>

@@ -171,6 +171,12 @@ class JugadoresPartidaRepository extends BaseRepository
         $modeljp->es_ganador=true;
         $modeljp->update();
     }
+    public function verify_ganador($partidaId){
+        return $this->model->active()
+            ->where('partida_id', $partidaId)
+            ->where('es_ganador',true)
+            ->first();
+    }
   
 
 

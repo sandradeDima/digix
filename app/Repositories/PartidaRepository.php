@@ -325,6 +325,11 @@ class PartidaRepository extends BaseRepository
         }
     }
 
+    public function get_bote_partida($partidaId){
+        return $this->model->active()->where('id',$partidaId)->first();
+
+    }
+
 
 
 

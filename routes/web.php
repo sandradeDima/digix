@@ -112,6 +112,7 @@ Route::group(
         Route::get('/saldo-show/{id}', [SaldoController::class, 'show'])->name('saldo.show');
 
         Route::post('/get_ganador', [PartidaController::class, 'get_ganador2']);
+        Route::post('/designarGanador',[PartidaController::class, 'designarGanador'])->name('partida.designarGanador');
         Route::post("/get_cartas_comunitarias_finalizadas",[PartidaController::class, 'get_cartas_comunitarias_finalizadas'])->name('partida.get_cartas_comunitarias_finalizadas');
     
         
