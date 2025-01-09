@@ -145,7 +145,11 @@ class AuthController extends Controller
             $silla_mesa = $this->sillaRepository->first_silla_dispositivo($device->id);
             $partida= $this->partidaRepository->first_partida($silla_mesa->mesa_id);
 
-            $user_partida = $this->jugadoresPartidaRepository->first_user_retirada_del_juego($partida->id,$userId);
+            $user_partida=null;
+            if($partida){
+                $user_partida = $this->jugadoresPartidaRepository->first_user_retirada_del_juego($partida->id,$userId);    
+            }
+
             //jugador que no se unió a ninguna partida
             if(is_null($user_partida)){
                 UserDispositivo::disconectedUserDispositivo($userDevice->id);

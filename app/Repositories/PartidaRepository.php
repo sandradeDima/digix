@@ -32,8 +32,33 @@ class PartidaRepository extends BaseRepository
     public function first_partida($mesa_id)
     {
         $partidasConMesas = DB::table('partidas as p')
+            ->join('mesas as m', 'p.mesa_id', '=', 'm.id')
+            ->where('p.mesa_id', '=', $mesa_id)
+            ->where(function ($query) {
+                $query->where('p.estado_partida', 'en_espera')
+                    ->orWhere('p.estado_partida', 'en_curso')
+                    ->orWhere('p.estado_partida', 'en_pausa');
+            })
+            ->select(
+                'p.id',
+                'p.codigo',
+                'p.monto_total_bote',
+                'p.estado_partida',
+                'p.mesa_id',
+                'p.tipo_poker',
+                'p.estado_juego',
+                'm.descripcion as nombre_mesa',
+                'm.tiempo_turno',
+                'm.time_bank',
+                'm.max_time_bank'
+            )
+            ->first();
+        
+        return $partidasConMesas;
+/*
+        $partidasConMesas = DB::table('partidas as p')
         ->join('mesas as m', 'p.mesa_id', '=', 'm.id')
-        ->where('p.mesa_id',$mesa_id)
+        ->where('p.mesa_id','=',$mesa_id)
         ->where('estado_partida','en_espera')
         ->orwhere('estado_partida','en_curso')
         ->orwhere('estado_partida','en_pausa')
@@ -41,6 +66,7 @@ class PartidaRepository extends BaseRepository
              'm.descripcion as nombre_mesa', 'm.tiempo_turno','m.time_bank','m.max_time_bank')
         ->first();
         return $partidasConMesas;
+        */
 /*
         return $this->model->active()
         ->where('mesa_id',$mesa_id)

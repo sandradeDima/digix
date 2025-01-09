@@ -41,7 +41,7 @@ class MesaController extends Controller
 
 
 
-       //return  $this->mesaRepository->allp();
+    //    return  $this->mesaRepository->allp();
 
         return Inertia::render('Admin/Mesa/index',['lista'=>$this->mesaRepository->allp()]);
     }

@@ -376,44 +376,7 @@ onMounted(() => {
                                     >
                                         Sillas
                                     </inertia-link>
-                                    <!-- <button
-                                              v-if="validar_crear_partida(item)"
-                                        class="btn btn-info btn-sm ms-1"
-                                        as="button"
-                                        type="button"
-                                        @click="show_pregunta(item)"
-                                    >
-                                        Crear Partida
-                                    </button> -->
-                                    <!-- <button
-                                        v-if="validar_iniciar_partida(item)"
-                                        class="btn btn-info btn-sm ms-1"
-                                        as="button"
-                                        type="button"
-                                        @click="show_pregunta_iniciar_partida(item)"
-                                    >
-                                        Iniciar Partida
-                                    </button>
-
-                                    <button
-                                        v-if="validar_pausar_partida(item)"
-                                        class="btn btn-info btn-sm ms-1"
-                                        as="button"
-                                        type="button"
-                                        @click="show_pregunta_pausar_partida(item)"
-                                    >
-                                        Pausar Partida
-                                    </button>
-
-                                    <button
-                                        v-if="validar_continuar_partida(item)"
-                                        class="btn btn-info btn-sm ms-1"
-                                        as="button"
-                                        type="button"
-                                        @click="show_pregunta_continuar_partida(item)"
-                                    >
-                                        Continuar Partida
-                                    </button> -->
+                                   
                                     <inertia-link v-if="validate_partida(item)"
                                         :href="route(url_page.controlar_juego,item.slug)"
                                         class="btn btn-info btn-sm ms-1"

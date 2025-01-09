@@ -779,7 +779,8 @@ class PartidaController extends Controller
         ], 200);
     }
     public function get_cartas_comunitarias_finalizadas(Request $request){
-        $rondas=Ronda::where('nro_ronda','>',1)->where('partida_id','=',12)->pluck('cartas_comunitarias');
+        // $rondas=Ronda::where('nro_ronda','>',1)->where('partida_id','=',10)->pluck('cartas_comunitarias');
+        $rondas=Ronda::where('nro_ronda','>',1)->where('partida_id','=',$request->partidaId)->pluck('cartas_comunitarias');
 
         $comunitarias= $rondas->map(function ($cartas){
             return  json_decode($cartas,true);

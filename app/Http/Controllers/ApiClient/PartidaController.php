@@ -198,7 +198,7 @@ class PartidaController extends Controller
             
             $mesa= $this->mesaRepository->first_codigo('codigo',$request->codigo_mesa);
             $partida= $this->partidaRepository->first_partida($mesa->id);
-            //return $partida;
+            
             $user = auth("api")->user();
             //user nuevo no existe partida , crea la partida
             if(is_null($partida)){   
@@ -1106,10 +1106,19 @@ class PartidaController extends Controller
                 if(!is_null($big)){
                     if($accion_j=='igualar'){
                         $apuesta_user= ApuestaEnRonda::find_apuestas_user($ids_ronda,$user_id);
+
+                        
                         // $monto_result= $monto_apuesta + $apuesta_user->monto;
                         //$apuesta_user= $this->rondaRepository->find_apuestas_ronda_user($partida_id,$user_id); 
                         //return $apuesta_user;
-                        $monto_result= $monto_apuesta + $apuesta_user->monto;
+
+                        if($apuesta_user){
+                            $monto_result= $monto_apuesta + $apuesta_user->monto;
+                        }else{
+                            $monto_result= $monto_apuesta;
+                        }
+
+                        
                         
                         if($monto_result == $apuesta_mayor_en_curso){
                             $model_r = new ApuestaEnRonda();
