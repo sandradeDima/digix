@@ -279,6 +279,7 @@ const showSweetMessage = (estado) => {
        }
    }
    function validate_partida(item){
+       console.error("mesa ",item);
         if(item.partidas_en_espera>0 || item.partidas_en_curso>0 || item.partidas_en_pausa>0){
             return true;
         }
@@ -376,7 +377,7 @@ onMounted(() => {
                                     >
                                         Sillas
                                     </inertia-link>
-                                   
+
                                     <inertia-link v-if="validate_partida(item)"
                                         :href="route(url_page.controlar_juego,item.slug)"
                                         class="btn btn-info btn-sm ms-1"
@@ -395,7 +396,7 @@ onMounted(() => {
                                         Finalizar juegos
                                     </button>
 
-                               
+
 
                                 </div>
                             </td>

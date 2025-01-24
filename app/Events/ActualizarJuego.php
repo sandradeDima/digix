@@ -22,13 +22,15 @@ class ActualizarJuego implements  ShouldBroadcast
     public $partida;
     public $jugadores;
     public $cartas_comunitarias;
+    public $nro_ronda;
 
-    public function __construct($mesa, $partida,$jugadores,$cartas_comunitarias)
+    public function __construct($mesa, $partida,$jugadores,$cartas_comunitarias, $nro_ronda)
     {
         $this->mesaId = $mesa->id;
         $this->partida = $partida;
         $this->jugadores = $jugadores;
         $this->cartas_comunitarias = $cartas_comunitarias;
+        $this->nro_ronda = $nro_ronda;
 
     }
 
@@ -52,6 +54,7 @@ class ActualizarJuego implements  ShouldBroadcast
             'partida' => $this->partida,
             'jugadores' => $this->jugadores,
             'cartas_comunitarias' => $this->cartas_comunitarias,
+            'nro_ronda' => $this->nro_ronda,
         ];
     }
 

@@ -1,56 +1,54 @@
 <script setup>
 import AppLayout from "@/Layouts/AppLayout.vue";
 // import Card from './Partials/Card';
-import { Head ,router,Link ,useForm} from '@inertiajs/vue3';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import CancelButton from '@/Components/CancelButton.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import TextInput from '@/Components/TextInput.vue';
+import { Head, router, Link, useForm } from "@inertiajs/vue3";
+import PrimaryButton from "@/Components/PrimaryButton.vue";
+import CancelButton from "@/Components/CancelButton.vue";
+import InputError from "@/Components/InputError.vue";
+import InputLabel from "@/Components/InputLabel.vue";
+import TextInput from "@/Components/TextInput.vue";
 import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
-import { ref,reactive,onMounted } from 'vue';
-import Multiselect from '@vueform/multiselect';
-import '@vueform/multiselect/themes/default.css';
-import DialogModal from '@/Components/DialogModal.vue';
-import DialogModalB from '@/Components/DialogModalB.vue';
+import { ref, reactive, onMounted } from "vue";
+import Multiselect from "@vueform/multiselect";
+import "@vueform/multiselect/themes/default.css";
+import DialogModal from "@/Components/DialogModal.vue";
+import DialogModalB from "@/Components/DialogModalB.vue";
 
-const props = defineProps({ 
+const props = defineProps({
     errors: Object,
     mesa: Object,
     partida: Object,
     jugadores_partida: Array,
-    cartas_comunitarias:Array,
+    cartas_comunitarias: Array,
     lista: Array,
-    ronda_disponible:Number
-    
- })
+    ronda_disponible: Number,
+});
 
 const ronda = ref(null);
 const cartasComunitarias = ref([]);
 const checkedNames = ref([]);
 const checkedListDevice = ref([]);
 const listDevices = ref([]);
-var mesa_selec=null;
+var mesa_selec = null;
 
 const copied = ref(false);
 const showCartasJugador = ref(false);
 
 const form = useForm({
-        codigo_dispositivo: 0,
-        codigo_mesa: null,
-    });
+    codigo_dispositivo: 0,
+    codigo_mesa: null,
+});
 const onloadList = () => {
-    console.log('mensamounted',props.device_relacionado);
-    console.log('ss',checkedListDevice);
-    
-    for(let item of props.device_relacionado){
+    console.log("mensamounted", props.device_relacionado);
+    console.log("ss", checkedListDevice);
+
+    for (let item of props.device_relacionado) {
         checkedListDevice.value.push(item.id);
     }
-    
 };
 const submitPreflop = () => {
-    console.log("lis",showCartasJugador);
-    showCartasJugador.value= true;
+    console.log("lis", showCartasJugador);
+    showCartasJugador.value = true;
 
     /*
     router.post(route('partida.repartircarta_preflop'), {
@@ -62,36 +60,39 @@ const submitPreflop = () => {
         onError: () => showSweetMessage(false),
     });
     */
-
-}
-const submitCartasComunitarias = (nroRonda,nombRonda,estadoFinal) => {
-    return axios.post(route('partida.get_cartas_comunitarias'),{
-        mesa_id:props.mesa.id,
-        partida_id:props.partida.id,
-        ronda_nombre:nombRonda,
-        nro_ronda:nroRonda,
-        estadoFinal:estadoFinal
-    }).then(response => {
-        console.log("res",response);
-        let resp=response.data;
-        if(resp.code===200 && resp.ronda!==null){
-            ronda.value= response.data.ronda;
-            cartasComunitarias.value = response.data.ronda.cartas_comunitarias;
-           
-        }
-        reloadPage();
-        mostrar_mensaje('Cartas',response.data.message);
-    });
-
-}
-
-const showSweetMessage = (estado,mensaje = null) => {
-    Sweetpage_message.show_message_alert(estado,mensaje);
 };
-const reloadPage = ()=>{
-    router.get(route('mesa.controlar_juego',props.mesa.slug));
-}
-function  show_pregunta_iniciar_partida (mesaId){
+const submitCartasComunitarias = (nroRonda, nombRonda, estadoFinal) => {
+    console.log("Flattened props:", { ...props });
+    console.log("Flattened props:", { ...props.partida });
+    console.log(nroRonda);
+    return axios
+        .post(route("partida.get_cartas_comunitarias"), {
+            mesa_id: props.mesa.id,
+            partida_id: props.partida.id,
+            ronda_nombre: nombRonda,
+            nro_ronda: nroRonda,
+            estadoFinal: estadoFinal,
+        })
+        .then((response) => {
+            console.log("res", response);
+            let resp = response.data;
+            if (resp.code === 200 && resp.ronda !== null) {
+                ronda.value = response.data.ronda;
+                cartasComunitarias.value =
+                    response.data.ronda.cartas_comunitarias;
+            }
+            reloadPage();
+            mostrar_mensaje("Cartas", response.data.message);
+        });
+};
+
+const showSweetMessage = (estado, mensaje = null) => {
+    Sweetpage_message.show_message_alert(estado, mensaje);
+};
+const reloadPage = () => {
+    router.get(route("mesa.controlar_juego", props.mesa.slug));
+};
+function show_pregunta_iniciar_partida(mesaId) {
     Swal.fire({
         title: "¿Está seguro de iniciar la partida?",
         text: "",
@@ -99,14 +100,14 @@ function  show_pregunta_iniciar_partida (mesaId){
         showCancelButton: true,
         confirmButtonColor: "#3085d6",
         cancelButtonColor: "#d33",
-        confirmButtonText: "Si"
+        confirmButtonText: "Si",
     }).then((result) => {
         if (result.isConfirmed) {
             action_post_inciar_partida(mesaId);
         }
     });
 }
-function  show_pregunta_pausar_partida(mesaId){
+function show_pregunta_pausar_partida(mesaId) {
     Swal.fire({
         title: "¿Está seguro de pausar la partida?",
         text: "",
@@ -114,7 +115,7 @@ function  show_pregunta_pausar_partida(mesaId){
         showCancelButton: true,
         confirmButtonColor: "#3085d6",
         cancelButtonColor: "#d33",
-        confirmButtonText: "Si"
+        confirmButtonText: "Si",
     }).then((result) => {
         if (result.isConfirmed) {
             action_post_pausar_partida(mesaId);
@@ -122,44 +123,46 @@ function  show_pregunta_pausar_partida(mesaId){
     });
 }
 
-async function action_post_inciar_partida(mesaId){
-    let data={
-        mesa_id:mesaId,
+async function action_post_inciar_partida(mesaId) {
+    let data = {
+        mesa_id: mesaId,
     };
 
-    let resp= await axios.post("/admin/iniciar_partida",data,null);
-    console.log("respuesta ",resp);
+    let resp = await axios.post("/admin/iniciar_partida", data, null);
+    console.log("respuesta ", resp);
 
-    if(validar_respuesta(resp.data)){
-        mostrar_mensaje('Partida',resp.data.message);
+    if (validar_respuesta(resp.data)) {
+        console.log("fue exitoso deberia recargar");
+        mostrar_mensaje("Partida", resp.data.message);
         reloadPage();
-    }else{
-        mostrar_mensaje('Partida',resp.data.message);
+    } else {
+        mostrar_mensaje("Partida", resp.data.message);
     }
     //location.reload();
 }
-async function action_post_pausar_partida(mesaId){
-    let data={
-        mesa_id:mesaId,
+async function action_post_pausar_partida(mesaId) {
+    let data = {
+        mesa_id: mesaId,
     };
-    let resp= await axios.post("/admin/pausar_partida",data,null);
-    console.log("respuesta ",resp);
-    mostrar_mensaje('Partida',resp.data.message); 
+    let resp = await axios.post("/admin/pausar_partida", data, null);
+    console.log("respuesta ", resp);
+    mostrar_mensaje("Partida", resp.data.message);
     reloadPage();
 }
 
-function validar_respuesta(data){
-         if(data.code===200 && data.status==='success'){
-             return true;
-         }
-         return false;
-
+function validar_respuesta(data) {
+    if (data.code === 200 && data.status === "success") {
+        console.log("fue exitoso");
+        return true;
+    }
+    console.log("no fue exitoso");
+    return false;
 }
-function  mostrar_mensaje(titulo,texto){
+function mostrar_mensaje(titulo, texto) {
     Swal.fire({
         title: titulo,
         text: texto,
-        icon: "info"
+        icon: "info",
     });
 }
 
@@ -167,256 +170,383 @@ onMounted(() => {
     cargarDatos();
 });
 
-const cargarDatos=()=>{
+const cargarDatos = () => {
     cartasComunitarias.value = props.cartas_comunitarias;
-
-}
-const getGanador = async(partidaId)=>{
-    let data={
-        partida_id:partidaId,
+};
+const getGanador = async (partidaId) => {
+    console.log(props.mesa.id);
+    let data = {
+        partida_id: partidaId,
     };
 
-    let resp= await axios.post("/admin/get_ganador",data);
-    console.log("respuesta ",resp);
-    
-    if(resp.data.code==200){
+    let resp = await axios.post("/admin/get_ganador", data);
+    console.log("respuesta ", resp);
+
+    if (resp.data.code == 200) {
         reloadPage();
     }
+    console.log("respuesta ", resp.data.ganador.user_id);
+    let mensaje = `el ganador es: el jugador con id: ${resp.data.ganador.user_id}`
+    mostrar_mensaje("Partida", mensaje);
+};
 
-    mostrar_mensaje('Partida',resp.data.message);
-    
-}
-
-const getCartasComunitarias = async(partidaId)=>{
-    let data={
-        partidaId:partidaId,
+const getCartasComunitarias = async (partidaId) => {
+    console.log(props.partida);
+    let data = {
+        partidaId: partidaId,
     };
-    let resp= await axios.post("/admin/get_cartas_comunitarias_finalizadas",data);
-    console.log("respuesta ",resp);
+    let resp = await axios.post(
+        "/admin/get_cartas_comunitarias_finalizadas",
+        data
+    );
+    console.log("respuesta ", resp);
     cartasComunitarias.value = resp.data.cartas_comunitarias;
-    mostrar_mensaje('Partida',resp.data.message);
-    
-}
-const designarGanador= async(userId)=>{
-    let title_sw= 'Estas seguro de designarle como ganador?'
-    let resp =  await Sweetpage_message.accion_con_confirmation(title_sw);
-    if(resp){
+    mostrar_mensaje("Partida", resp.data.message);
+};
+const designarGanador = async (userId) => {
+    let title_sw = "Estas seguro de designarle como ganador?";
+    let resp = await Sweetpage_message.accion_con_confirmation(title_sw);
+    if (resp) {
         // router.post(route('partida.designarGanador'), {
-        let resp= await axios.post("/admin/designarGanador",{
-            partidaId:props.partida.id,
+        let resp = await axios.post("/admin/designarGanador", {
+            partidaId: props.partida.id,
             userId: userId,
         });
-        console.log("res",resp);
-        if(resp.data.code==200){
+        console.log("res", resp);
+        if (resp.data.code == 200) {
             showSweetMessage(true);
             reloadPage();
-
-        }else{
-            showSweetMessage(false,resp.data.message);
+        } else {
+            showSweetMessage(false, resp.data.message);
         }
-       
-        
     }
-}
-
-
-
-
+};
 </script>
 <template>
     <AppLayout title="Mesa silla">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Mesa - Silla</h2>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+                Mesa - Silla
+            </h2>
         </template>
         <div class="card">
             <div class="card-header bg-default">
                 <div class="form-row">
                     <div class="col-md-6">
-                        <h3 class="card-title">{{'Sillas de la mesa '}}</h3>
+                        <h3 class="card-title">{{ "Sillas de la mesa " }}</h3>
                     </div>
                 </div>
             </div>
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-6">
-                        <p class="m-0"><b>Cod. Mesa:</b> {{props.mesa.codigo }}</p> 
-                        <p class="m-0"><b>Descripción Mesa:</b> {{props.mesa.descripcion }}</p> 
-                        <p class="m-0"><b>Max. jugadores:</b> {{props.mesa.max_jugadores }}</p> 
+                        <p class="m-0">
+                            <b>Cod. Mesa:</b> {{ props.mesa.codigo }}
+                        </p>
+                        <p class="m-0">
+                            <b>Descripción Mesa:</b>
+                            {{ props.mesa.descripcion }}
+                        </p>
+                        <p class="m-0">
+                            <b>Max. jugadores:</b>
+                            {{ props.mesa.max_jugadores }}
+                        </p>
                     </div>
                     <div class="col-md-6">
-                        <p class="fw-500 mb-1 text-uppercase"> <strong> Partida de la mesa </strong></p>
-                        <p class="m-0"><b>Codigo:</b> {{props.partida.codigo}}</p>
-                        <p class="m-0"><b>Estado partida:</b> {{props.partida.estado_partida}}</p>
-                        <p class="m-0"><b>Monto total bote:</b> {{props.partida.monto_total_bote}}</p>
-                        <p class="m-0"><b>Tiempo turno:</b> {{props.partida.tiempo_turno}} seg.</p>
+                        <p class="fw-500 mb-1 text-uppercase">
+                            <strong> Partida de la mesa </strong>
+                        </p>
+                        <p class="m-0">
+                            <b>Codigo:</b> {{ props.partida.codigo }}
+                        </p>
+                        <p class="m-0">
+                            <b>Estado partida:</b>
+                            {{ props.partida.estado_partida }}
+                        </p>
+                        <p class="m-0">
+                            <b>Monto total bote:</b>
+                            {{ props.partida.monto_total_bote }}
+                        </p>
+                        <p class="m-0">
+                            <b>Tiempo turno:</b>
+                            {{ props.partida.tiempo_turno }} seg.
+                        </p>
                     </div>
-                    
                 </div>
-                <hr>
+                <hr />
                 <div class="row border border-2 mb-4 p-2">
-                    
                     <div class="col-12 mb-2">
-                        <h3 class="text-center text-uppercase">Control del juego de la partida</h3>
+                        <h3 class="text-center text-uppercase">
+                            Control del juego de la partida
+                        </h3>
                     </div>
                     <div class="col-md-4 mb-3">
-                        <PrimaryButton type="buttom" @click="show_pregunta_iniciar_partida(props.mesa.id)" v-if="props.jugadores_partida.length >1" >
+                        <PrimaryButton
+                            type="buttom"
+                            @click="
+                                show_pregunta_iniciar_partida(props.mesa.id)
+                            "
+                            v-if="props.jugadores_partida.length > 1"
+                        >
                             Iniciar Partida
                         </PrimaryButton>
-                        <PrimaryButton type="buttom" @click="show_pregunta_pausar_partida(props.mesa.id)" v-if="props.partida.estado_partida != 'en_espera'">
-                            <span v-if="props.partida.estado_partida==='en_curso'">Pausar Partida</span>
-                            <span v-if="props.partida.estado_partida==='en_pausa'">Continuar Partida</span>
+                        <PrimaryButton
+                            type="buttom"
+                            @click="show_pregunta_pausar_partida(props.mesa.id)"
+                            v-if="props.partida.estado_partida != 'en_espera'"
+                        >
+                            <span
+                                v-if="
+                                    props.partida.estado_partida === 'en_curso'
+                                "
+                                >Pausar Partida</span
+                            >
+                            <span
+                                v-if="
+                                    props.partida.estado_partida === 'en_pausa'
+                                "
+                                >Continuar Partida</span
+                            >
                         </PrimaryButton>
-                        
                     </div>
 
-                    <div class="col-md-8" v-if="props.partida.estado_partida != 'en_espera'">
-                        <PrimaryButton type="buttom" @click="submitPreflop()" >
-                             Cartas Preflop
+                    <div
+                        class="col-md-8"
+                        v-if="props.partida.estado_partida != 'en_espera'"
+                    >
+                        <PrimaryButton type="buttom" @click="submitPreflop()">
+                            Cartas Preflop
                         </PrimaryButton>
-                        
-                        <div class="border border-3 p-2 d-flex flex-wrap" v-if="props.ronda_disponible>1">
 
-                            <PrimaryButton type="buttom" @click="submitCartasComunitarias(2,'flop',false)" v-if="2 <= props.ronda_disponible">
-                                Mostrar Carta comunitaria Flop 
+                        <div
+                            class="border border-3 p-2 d-flex flex-wrap"
+                            v-if="props.ronda_disponible > 1"
+                        >
+                            <PrimaryButton
+                                type="buttom"
+                                @click="
+                                    submitCartasComunitarias(2, 'flop', false)
+                                "
+                                v-if="2 <= props.ronda_disponible"
+                            >
+                                Mostrar Carta comunitaria Flop
                             </PrimaryButton>
-                            <PrimaryButton type="buttom" @click="submitCartasComunitarias(3,'turn',false)" v-if="3 <= props.ronda_disponible">
+                            <PrimaryButton
+                                type="buttom"
+                                @click="
+                                    submitCartasComunitarias(3, 'turn', false)
+                                "
+                                v-if="3 <= props.ronda_disponible"
+                            >
                                 Mostrar Carta comunitaria Turn
                             </PrimaryButton>
-                            <PrimaryButton type="buttom" @click="submitCartasComunitarias(4,'river',false)" v-if="4 <= props.ronda_disponible">
+                            <PrimaryButton
+                                type="buttom"
+                                @click="
+                                    submitCartasComunitarias(4, 'river', false)
+                                "
+                                v-if="4 <= props.ronda_disponible"
+                            >
                                 Mostrar Carta comunitaria River
                             </PrimaryButton>
-                            <button class="btn btn-danger" type="buttom" @click="submitCartasComunitarias(4,'river',true)" v-if="5 <= props.ronda_disponible">
+                            <button
+                                class="btn btn-danger"
+                                type="buttom"
+                                @click="
+                                    submitCartasComunitarias(4, 'river', true)
+                                "
+                                v-if="5 <= props.ronda_disponible"
+                            >
                                 Finalizar ronda
                             </button>
-                           
-                            
-
                         </div>
-                        <div class="border border-3 p-2 " v-else>
-                            <!-- <button class="btn btn-success" type="buttom" @click="getGanador(props.partida.id)" >
+                        <div class="border border-3 p-2" v-else>
+                            <button class="btn btn-success" type="buttom" @click="getGanador(props.partida.id)" >
                                 Ver Ganador
-                            </button> -->
-                            <button class="btn btn-info mx-1" type="buttom" @click="getCartasComunitarias(props.partida.id)" >
+                            </button>
+                            <button
+                                class="btn btn-info mx-1"
+                                type="buttom"
+                                @click="getCartasComunitarias(props.partida.id)"
+                            >
                                 Ver cartas comunitarias
                             </button>
-                          
-                        
+
                             <p>Las rondas ya fueron finalizadas</p>
                         </div>
-
-
                     </div>
-                </div> 
+                </div>
                 <div class="row border border-2 mb-3">
                     <div class="col-12 mb-2">
-                        <h3 class="text-center text-uppercase">JUGADORES EN JUEGO</h3>
+                        <h3 class="text-center text-uppercase">
+                            JUGADORES EN JUEGO
+                        </h3>
                     </div>
                     <div class="col-md-12">
                         <!-- <p class="fw-500"> <strong> Jugadores de la partida </strong> </p> -->
-                        <div class="d-flex justify-content-center gap-2 mb-4 flex-wrap">
-                            
-                            <div class="card" style="width: 14rem;"  v-for="(item, index) in jugadores_partida" :key="index" >
-                                
+                        <div
+                            class="d-flex justify-content-center gap-2 mb-4 flex-wrap"
+                        >
+                            <div
+                                class="card"
+                                style="width: 14rem"
+                                v-for="(item, index) in jugadores_partida"
+                                :key="index"
+                            >
                                 <div class="card-header p-1 text-center">
                                     <i class="fas fa-user fs-3"></i>
-                                    <i class="fas fa-award mx-1" v-if="item.detalle.es_ganador"></i>
+                                    <i
+                                        class="fas fa-award mx-1"
+                                        v-if="item.detalle.es_ganador"
+                                    ></i>
                                 </div>
                                 <div class="card-body p-2">
-                                    <h5 class="card-title mb-1">{{item.username}}</h5>
-                                    
+                                    <h5 class="card-title mb-1">
+                                        {{ item.username }}
+                                    </h5>
+
                                     <b>Rol: </b>
-                                    <small class="" v-if="item.detalle.is_dealer">Dealer </small>
-                                    <small v-if="item.detalle.is_small_blind"> Small blind</small>
-                                    <small v-if="item.detalle.is_big_blind"> Big Blind</small>
-                                    
-                                    <p class="m-0"><b>Es ganador: </b>
-                                        <span  v-if="item.detalle.es_ganador">Si</span>
-                                        <span  v-else>No</span>
+                                    <small
+                                        class=""
+                                        v-if="item.detalle.is_dealer"
+                                        >Dealer
+                                    </small>
+                                    <small v-if="item.detalle.is_small_blind">
+                                        Small blind</small
+                                    >
+                                    <small v-if="item.detalle.is_big_blind">
+                                        Big Blind</small
+                                    >
+
+                                    <p class="m-0">
+                                        <b>Es ganador: </b>
+                                        <span v-if="item.detalle.es_ganador"
+                                            >Si</span
+                                        >
+                                        <span v-else>No</span>
                                     </p>
-                                    <p class="m-0"><b>Posición: </b>{{item.detalle.posicion_jugador_en_silla}}</p>
+                                    <p class="m-0">
+                                        <b>Posición: </b
+                                        >{{
+                                            item.detalle
+                                                .posicion_jugador_en_silla
+                                        }}
+                                    </p>
                                     <div class="flex">
-                                        <span class="me-2 fs-6"><b> Apuesta:</b> </span>
-                                        <span class="badge bg-primary rounded-pill">{{ item.detalle.apuesta }}</span>
+                                        <span class="me-2 fs-6"
+                                            ><b> Apuesta:</b>
+                                        </span>
+                                        <span
+                                            class="badge bg-primary rounded-pill"
+                                            >{{ item.detalle.apuesta }}</span
+                                        >
                                     </div>
                                 </div>
                                 <div class="card-footer p-2">
-                                    <span class="me-2 fs-6"><b>Cartas:</b></span>
-                                    <div class="d-flex justify-content-center gap-2" v-if="showCartasJugador">
-                                        <div class="card border border-2" style="width: 5rem;"  v-for="(itemcarta, index) in item.detalle.cartas" :key="index" >
+                                    <span class="me-2 fs-6"
+                                        ><b>Cartas:</b></span
+                                    >
+                                    <div
+                                        class="d-flex justify-content-center gap-2"
+                                        v-if="showCartasJugador"
+                                    >
+                                        <div
+                                            class="card border border-2"
+                                            style="width: 5rem"
+                                            v-for="(itemcarta, index) in item
+                                                .detalle.cartas"
+                                            :key="index"
+                                        >
                                             <div class="card-body p-1">
-                                                <h6>{{itemcarta.valor}}</h6>
-                                                <small class="carta_palo_jugador">{{itemcarta.palo}}</small>
-                                                <h6 class="card-footer p-1 text-end">{{itemcarta.valor}}</h6>
+                                                <h6>{{ itemcarta.valor }}</h6>
+                                                <small
+                                                    class="carta_palo_jugador"
+                                                    >{{ itemcarta.palo }}</small
+                                                >
+                                                <h6
+                                                    class="card-footer p-1 text-end"
+                                                >
+                                                    {{ itemcarta.valor }}
+                                                </h6>
                                             </div>
                                         </div>
                                     </div>
                                     <!-- <div class="d-flex justify-content-center">
                                         <small>Sin cartas</small>
                                     </div> -->
-                                    <div class="d-flex justify-content-center mt-1" v-if="props.ronda_disponible==1">
-                                        <button class="btn btn-sm btn-success py-1" @click="designarGanador(item.id)">Winner</button>
+                                    <div
+                                        class="d-flex justify-content-center mt-1"
+                                        v-if="props.ronda_disponible == 1"
+                                    >
+                                        <button
+                                            class="btn btn-sm btn-success py-1"
+                                            @click="designarGanador(item.id)"
+                                        >
+                                            Winner
+                                        </button>
                                     </div>
-                                    
                                 </div>
                             </div>
                         </div>
                         <!-- <pre>
                             {{ jugadores_partida }}
                         </pre>  -->
-
                     </div>
                 </div>
                 <div class="row border border-2 mb-3">
                     <div class="col-12 mb-2">
-                        <h3 class="text-center text-uppercase">Cartas comunitarias</h3>
+                        <h3 class="text-center text-uppercase">
+                            Cartas comunitarias
+                        </h3>
                     </div>
                     <div class="col-md-12 mb-3">
-<!--                         
+                        <!--
                         <pre>
                             {{ cartasComunitarias }}
                         </pre> -->
-                        
+
                         <div class="d-flex justify-content-center gap-2">
-                            <div class="card" style="width: 10rem;"  v-for="(item, index) in cartasComunitarias" :key="index" >
+                            <div
+                                class="card"
+                                style="width: 10rem"
+                                v-for="(item, index) in cartasComunitarias"
+                                :key="index"
+                            >
                                 <div class="card-body">
-                                    <h5 class="card-title">{{item.valor}}</h5>
-                                    <p class="card-text">{{item.palo}}</p>
-                                    <h5 class="card-footer text-end">{{item.valor}}</h5>
+                                    <h5 class="card-title">{{ item.valor }}</h5>
+                                    <p class="card-text">{{ item.palo }}</p>
+                                    <h5 class="card-footer text-end">
+                                        {{ item.valor }}
+                                    </h5>
                                 </div>
                             </div>
                         </div>
-                        
-                        
                     </div>
-                </div>                
-                    
-                    
-                <CancelButton  :href="route('mesa.index')">
+                </div>
+
+                <CancelButton :href="route('mesa.index')">
                     Cancelar
                 </CancelButton>
-
-              
             </div>
         </div>
-
     </AppLayout>
 </template>
 
 <style scoped>
- /* require('@vueform/multiselect/themes/default.css'); */
-.contador{
-    width:2rem;
+/* require('@vueform/multiselect/themes/default.css'); */
+.contador {
+    width: 2rem;
 }
-.input-file{
+.input-file {
     width: 100%;
 }
-.btn-cancelar{
-    margin-left:3px;
+.btn-cancelar {
+    margin-left: 3px;
 }
-.carta_palo_jugador{
-    font-size:13px;
+.carta_palo_jugador {
+    font-size: 13px;
 }
-.item_jugador{
-    width:15rem;
+.item_jugador {
+    width: 15rem;
 }
 </style>

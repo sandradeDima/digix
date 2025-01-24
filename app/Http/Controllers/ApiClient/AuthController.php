@@ -20,7 +20,7 @@ use App\Repositories\SillaRepository;
 
 class AuthController extends Controller
 {
-    private $jugadoresPartidaRepository,$partidaRepository,$sillaRepository; 
+    private $jugadoresPartidaRepository,$partidaRepository,$sillaRepository;
     public function __construct(PartidaRepository $partidaRepository,JugadoresPartidaRepository $jugadoresPartidaRepository,SillaRepository $sillaRepository)
     {
         $this->middleware('auth:api', ['except' => ['login','register']]);
@@ -31,7 +31,9 @@ class AuthController extends Controller
     }
     public function login(Request $request)
     {
+        error_log("login");
         $user=User::where('username','=',$request->usuario)->first();
+        error_log($user);
         $codDevice=null;
         $codigo_dispositivo= $request->codigo_dispositivo;
         if(!$codigo_dispositivo){
@@ -42,10 +44,11 @@ class AuthController extends Controller
                 'data' => null
             ],200);
         }
-        
+
         $codDevice= $request->codigo_dispositivo;
         $device= Dispositivo::findDevice($codDevice);
         if(is_null($device)){
+            error_log("no existe");
             return response()->json([
                 'status' => 'error',
                 'code'=>200,
@@ -59,7 +62,7 @@ class AuthController extends Controller
         //     UserDispositivo::disconectedUserDispositivo($user->id,$device->id);
         //     Silla::desocuparSilla($device->id);
         // }
-        
+
         if(!is_null($user) && Hash::check($request->password, $user->password) && $user->estado=="activo"){
 
             Token::where('user_id', $user->id)
@@ -71,7 +74,7 @@ class AuthController extends Controller
                 Silla::ocuparSilla($device->id);
             }
             $user_informacion= User::where('id',$user->id)->select('id','name','username','email','profile_photo_path')->withSum('saldo as saldo','saldo')->first();
-           
+
             $saldo = $user_informacion->saldo ?? 0;
             $informacion = [
                 'id' => $user_informacion->id,
@@ -80,7 +83,7 @@ class AuthController extends Controller
                 'email'=>$user_informacion->email,
                 'saldo' => $saldo,
                 'profile_photo_path'=>$user_informacion->profile_photo_path,
-                
+
             ];
 
             return response()->json([
@@ -138,7 +141,7 @@ class AuthController extends Controller
                     'code'=>200,
                     'message' => 'Ups..! error inesperado de sesión',
                     'data' => null
-                ],200); 
+                ],200);
             }
 
             $device= Dispositivo::findDeviceId($userDevice->dispositivo_id);
@@ -147,7 +150,7 @@ class AuthController extends Controller
 
             $user_partida=null;
             if($partida){
-                $user_partida = $this->jugadoresPartidaRepository->first_user_retirada_del_juego($partida->id,$userId);    
+                $user_partida = $this->jugadoresPartidaRepository->first_user_retirada_del_juego($partida->id,$userId);
             }
 
             //jugador que no se unió a ninguna partida
@@ -183,9 +186,9 @@ class AuthController extends Controller
                 'message' => 'Cierre de sesión exitoso. ¡Hasta pronto, ' . $request->user()->name . '!',
                 'data' => null
             ]);
-            
-        
-           
+
+
+
         } catch (\Throwable $th) {
             //throw $th;
             return response()->json([
@@ -195,7 +198,7 @@ class AuthController extends Controller
                 'message' => $th->getMessage()
             ], 500);
         }
-       
+
     }
     public function verificarToken(){
         return response()->json([

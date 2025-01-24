@@ -2,6 +2,9 @@
 
 namespace App\Repositories;
 
+use App\Events\MostrarCartasComunitarias;
+use App\Events\MostrarCartasComunitariasRiver;
+use App\Events\MostrarCartasComunitariasTurn;
 use App\Models\ApuestaEnRonda;
 use App\Models\Partida;
 use App\Models\PartidaCartas;
@@ -10,7 +13,7 @@ use App\Repositories\MesaRepository;
 use App\Repositories\RondaRepository;
 use Illuminate\Support\Facades\DB;
 use App\Events\ActualizarJuego;
-
+use Illuminate\Support\Facades\Log;
 
 
 class PartidaRepository extends BaseRepository
@@ -53,7 +56,7 @@ class PartidaRepository extends BaseRepository
                 'm.max_time_bank'
             )
             ->first();
-        
+
         return $partidasConMesas;
 /*
         $partidasConMesas = DB::table('partidas as p')
@@ -87,6 +90,7 @@ class PartidaRepository extends BaseRepository
             ->orderBy('created_at', 'asc')
             ->first();
     }
+
     public function get_partida_ronda_cartas($partidaId,$nroRonda){
         return $this->model->active()->where('id',$partidaId)
         ->with(['rondas' => function($query) use($nroRonda){
@@ -191,11 +195,10 @@ class PartidaRepository extends BaseRepository
             ->first();
     }
     public function emitir_evento_get_partida_mesa($codigoMesa){
-        
+
         try {
             $mesa= $this->mesaRepository->first_codigo('codigo',$codigoMesa);
             $partida= $this->first_partida($mesa->id);
-          
             $users = DB::table('users')
             ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
             ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
@@ -223,7 +226,7 @@ class PartidaRepository extends BaseRepository
                     //$cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
                 }
             }
-            
+
             foreach ($users as $jugador) {
                 $jugadorId = $jugador->id;
                 if (!isset($resultado[$jugadorId])) {
@@ -237,7 +240,7 @@ class PartidaRepository extends BaseRepository
                         'detalle' => [] // Subobjeto para jugadores_partida
                     ];
                 }
-            
+
                 $apuesta=null;
                 if(!is_null($ronda_en_curso)){
                     $apuesta= ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id,$jugador->id);
@@ -245,9 +248,9 @@ class PartidaRepository extends BaseRepository
                 $cartas_user=[];
                 if($partida->estado_partida!='en_espera'){
                     $cartas_user = $this->get_cartas_preflop_user($partida->id,$jugador->id);
-                    
-                }            
-            
+
+                }
+
                 $resultado[$jugadorId]['detalle'][] =[
                     'id' => $jugador->jp_id,
                     'partida_id' => $jugador->partida_id,
@@ -266,9 +269,9 @@ class PartidaRepository extends BaseRepository
             }
             $jugadores = collect($resultado)->values();
 
-            ActualizarJuego::dispatch($mesa,$partida,$jugadores,$cartas_cumunitarias);
+            ActualizarJuego::dispatch($mesa,$partida,$jugadores,$cartas_cumunitarias, $ronda_en_curso);
             return true;
-            
+
         }  catch (\Exception $e) {
             return response()->json([
                 'status' => 'error',
@@ -286,7 +289,7 @@ class PartidaRepository extends BaseRepository
         return $cartas;
     }
 
-    
+
     public function get_cartas_comunitarias_ronda_en_curso($partidaId, $nroRonda){
         try {
 
@@ -294,12 +297,19 @@ class PartidaRepository extends BaseRepository
 
             $resultado = null;
             if(is_null($partida_ronda)){
+                //error_log("No existe la ronda");
                 return [];
             }
 
             $arrar_cartas_r= $partida_ronda->rondas;
+//            error_log(json_encode($arrar_cartas_r));
             foreach ($arrar_cartas_r as $key => $ronda) {
+//                error_log("Ronda: " . json_encode($ronda));
+
                 if($nroRonda == $ronda->nro_ronda){
+                    error_log("la ronda seleccionada es: " . $ronda);
+                    error_log("llega antes de los if statements");
+                    error_log($key);
                     $comunitarias=null;
                     if($key==1){
                         $cartas_flop= $arrar_cartas_r[$key]->cartas_comunitarias;
@@ -309,7 +319,7 @@ class PartidaRepository extends BaseRepository
                         $cartas_flop= json_decode($arrar_cartas_r[$key-1]->cartas_comunitarias);
                         $cartas_turn= json_decode($arrar_cartas_r[$key]->cartas_comunitarias);
                         foreach ($cartas_turn as $key => $value) {
-                           array_push($cartas_flop,(object)$value);    
+                           array_push($cartas_flop,(object)$value);
                         }
                         $comunitarias = $cartas_flop;
                     }
@@ -318,10 +328,10 @@ class PartidaRepository extends BaseRepository
                         $cartas_turn= json_decode($arrar_cartas_r[$key-1]->cartas_comunitarias);
                         $cartas_river=json_decode($arrar_cartas_r[$key]->cartas_comunitarias);
                         foreach ($cartas_turn as $key => $value_t) {
-                            array_push($cartas_flop, (object)$value_t);    
+                            array_push($cartas_flop, (object)$value_t);
                         }
                         foreach ($cartas_river as $key => $value) {
-                            array_push($cartas_flop,(object)$value);    
+                            array_push($cartas_flop,(object)$value);
                         }
                         $comunitarias = $cartas_flop;
                     }
@@ -336,6 +346,13 @@ class PartidaRepository extends BaseRepository
                         ];
                     }
                 }
+            }
+            error_log("llego aqui");
+            if($resultado == null){
+                error_log("Resultado es null");
+            }else{
+                error_log("Resultado es no null");
+            error_log(json_encode($resultado));
             }
             return $resultado->cartas_comunitarias;
             //$ronda_cartas_comunitarias = collect($resultado)->values();
@@ -356,9 +373,25 @@ class PartidaRepository extends BaseRepository
 
     }
 
+    public function emitir_evento_cartas_comunitarias($mesaId, $partida, $cartasComunitarias)
+    {
+        MostrarCartasComunitarias::dispatch($mesaId, $partida, $cartasComunitarias);
+    }
 
+    public function emitir_evento_cartas_comunitarias_turn($mesaId, $partida, $cartasComunitarias){
+        error_log("EMITIR EVENTO CARTAS COMUNITARIAS TURNO");
+        MostrarCartasComunitariasTurn::dispatch($mesaId, $partida, $cartasComunitarias);
+    }
 
+    public function emitir_evento_cartas_comunitarias_river($mesaId, $partida, $cartasComunitarias){
+        error_log("EMITIR EVENTO CARTAS COMUNITARIAS RIVER");
+        MostrarCartasComunitariasRiver::dispatch($mesaId, $partida, $cartasComunitarias);
+    }
 
+    public function emitir_evento_finalizar_ronda($mesaId){
+        error_log("EMITIR EVENTO FINALIZAR RONDA");
+
+    }
 
 
 

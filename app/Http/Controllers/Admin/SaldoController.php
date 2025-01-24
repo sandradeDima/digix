@@ -38,13 +38,13 @@ class SaldoController extends Controller
         ->with(['transacciones' => function($query){
             $query->orderBy('fecha_transaccion','desc');
         }])
-        
+
         ->first();
        // return $transaciones;
         return Inertia::render('Admin/Saldo/show',[
             'lista'=>$transaciones
         ]);
-        
+
     }
     public function store(Request $request)
     {
@@ -75,11 +75,10 @@ class SaldoController extends Controller
             $itemTransac->save();
 
 
-
             DB::commit();
             return to_route('saldo.index');
 
-            
+
         }catch (\Exception $e) {
             DB::rollback();
             return response()->json([
@@ -89,7 +88,7 @@ class SaldoController extends Controller
                 'errors' => 'Ups ocurrio una excepción',
             ], 405);
             // Manejar la excepción
-        } 
+        }
         catch (\Throwable $th) {
             DB::rollback();
             //throw $th;
@@ -100,7 +99,7 @@ class SaldoController extends Controller
                 'message' => $th->getMessage()
             ], 500);
         }
-       
+
     }
 
     public function delete(Request $request)
@@ -110,5 +109,6 @@ class SaldoController extends Controller
         $item->update();
         return to_route('ficha.index');
     }
+
 
 }

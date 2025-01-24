@@ -60,7 +60,7 @@ class RondaRepository extends BaseRepository
     }
 
     public function getSumaTotalRondas($partidaId)
-    {           
+    {
         return $this->model->where('partida_id', $partidaId)
             ->withSum('apuestas_en_rondas', 'monto')
             ->select('partida_id',DB::raw('SUM(monto_bote) as total_bote'))
@@ -79,7 +79,7 @@ class RondaRepository extends BaseRepository
                     $item_r= Ronda::find($valor->id);
                     $item_r->monto_bote = $valor->monto_apuesta_ronda;
                     $item_r->update();
-                }       
+                }
         }
     }
     public function get_ronda_ejecutado($partidaId,$nroRonda){
@@ -87,17 +87,33 @@ class RondaRepository extends BaseRepository
             ->where('nro_ronda',$nroRonda)
             ->first();
     }
-    public function finalizar_ultima_ronda($partidaId,$nroRonda){
-        $model_r=  $this->model->where('partida_id', $partidaId)
-        ->where('nro_ronda',$nroRonda)
-        ->first();
-        $model_r->estado_ronda= 'finalizado';
-        $model_r->update();
-        return $model_r;
+
+    public function finalizar_ultima_ronda($partidaId, $nroRonda) {
+        try {
+            error_log('finalizar_ultima_ronda');
+            error_log($partidaId);
+            error_log($nroRonda);
+            $model_r = $this->model->where('partida_id', '=', $partidaId)
+                ->where('nro_ronda', "=", $nroRonda)
+                ->first();
+
+            if (!$model_r) {
+                throw new \Exception("No model found for partida_id: {$partidaId}, nro_ronda: {$nroRonda}");
+            }
+
+            $model_r->estado_ronda = 'finalizado';
+            $model_r->save();
+
+            error_log("Finalizar ultima ronda $model_r");
+
+            return $model_r;
+        } catch (\Exception $e) {
+            error_log("Error in finalizar_ultima_ronda: {$e->getMessage()}");
+            throw $e; // Rethrow to handle error in the caller
+        }
     }
-    
-    
-  
+
+
 
 
 

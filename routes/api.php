@@ -37,8 +37,10 @@ Route::group([
     Route::post('/register', [AuthController::class, 'register']);
 
     Route::post('/vincular_dispositivo', [LinkCodeController::class, 'verify'])->name('link_code.verify');
-
+    Route::post('/test_pusher', [PartidaController::class, 'test_pusher']);
+    Route::post('/finalizar_ronda', [PartidaController::class, 'finalizar_partida']);
     Route::middleware('auth:api')->group(function () {
+
         Route::post('logout', [AuthController::class, 'logout']);
         Route::get('/verificarToken',[AuthController::class,'verificarToken']);
         Route::get('/get_cartas', [CartasController::class, 'getCartas']);
@@ -86,9 +88,9 @@ Route::group([
         Route::post("/get_rondas_partida",[PartidaController::class, 'get_rondas_partida']);
         Route::post("/get_repartir_cartas_preflop",[PartidaController::class, 'get_repartir_cartas_preflop']);
         Route::post("/iniciar_partida",[PartidaController::class, 'iniciar_partida']);
-        
-        
-        
+
+
+
         Route::post("/apostar_ficha_en_partida_obligatoria",[PartidaController::class, 'apostar_ficha_en_partida_obligatoria']);
         Route::post("/apostar_ficha_en_partida",[PartidaController::class, 'apostar_ficha_en_partida']);
         Route::post("/guardar_apuestas_jugador",[PartidaController::class, 'guardar_apuestas_jugador']);

@@ -56,6 +56,9 @@ class MesaController extends Controller
         $item->codigo = 'mesa-'.($maxId+1);
         $item->descripcion = $request->descripcion.' '.($maxId+1);
         $item->max_jugadores = $request->max_jugadores;
+        $item->small_blind = $request->small_blind;
+        $item->big_blind = $request->big_blind;
+        $item->straddle = $request->straddle;
         $item->save();
         MesaCreated::dispatch($item);
         for ($i=1; $i < 10 ; $i++) {
@@ -149,15 +152,15 @@ class MesaController extends Controller
 
     }
     public function controlar_juego($slug){
-        
+
         $mesa= $this->mesaRepository->first_slug($slug);
 
         // informacion de la partida
         //$mesa= $this->mesaRepository->first_codigo('codigo',$mesa->codigo_mesa);
-        
+
         $partida= $this->partidaRepository->first_partida($mesa->id);
-        
-        
+
+
         $users = DB::table('users')
         ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
         ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
@@ -173,7 +176,7 @@ class MesaController extends Controller
         $ronda_en_curso= $this->rondaRepository->first_ronda_en_curso($partida->id);
 
         $cartas_cumunitarias=[];
-    
+
         $cartas_cumunitarias=[];
         if($partida->estado_partida != 'en_espera'){
             if(!is_null($ronda_en_curso)){
@@ -198,7 +201,7 @@ class MesaController extends Controller
                     'detalle' => [] // Subobjeto para jugadores_partida
                 ];
             }
-        
+
             $apuesta=null;
             if(!is_null($ronda_en_curso)){
                 $apuesta= ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id,$jugador->id);
@@ -206,7 +209,7 @@ class MesaController extends Controller
             $cartas_user=[];
             if($partida->estado_partida!='en_espera'){
                 $cartas_user = $this->get_cartas_preflop_user($partida->id,$jugador->id);
-            }            
+            }
             $resultado[$jugadorId]['detalle'] = (object)[
                 'id' => $jugador->jp_id,
                 'partida_id' => $jugador->partida_id,
@@ -242,7 +245,7 @@ class MesaController extends Controller
         });
         return $cartas;
     }
-    
+
 
 
 }

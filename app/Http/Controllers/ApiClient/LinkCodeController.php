@@ -27,7 +27,6 @@ class LinkCodeController extends Controller
 
     public function  verify(Request $request)
     {
-
         try {
             $code = $request->input('code');
             $code_device = $request->input('code_device');
@@ -53,7 +52,7 @@ class LinkCodeController extends Controller
             if($isValid) {
                 if(!$code_used){
                         $link_code= LinkCode::getLinkCode($code);
-                        
+
                         $table= $this->mesaRepository->first_codigo('codigo',$link_code->code_table);
                         $count_device = Dispositivo::active()->where('mesa_id',$table->id)->count();
 
@@ -118,7 +117,7 @@ class LinkCodeController extends Controller
 
                 // $informacion= [
                 //     'codigo_dispositivo'=>$device->codigo_dispositivo,
-                //     'nombre_dispositivo'=>$device->nombre, 
+                //     'nombre_dispositivo'=>$device->nombre,
                 //     'codigo_mesa'=>$link_code->code_table
                 // ];
 

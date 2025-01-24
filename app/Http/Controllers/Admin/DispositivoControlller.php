@@ -19,11 +19,11 @@ class DispositivoControlller extends Controller
         $this->middleware('admin');
         $this->dispositivoRepository = $dispositivoRepository;
         $this->sillaRepository= $sillaRepository;
-    
+
     }
 
     public function index(){
-        
+
         return Inertia::render('Admin/Dispositivo/index',['lista'=>$this->dispositivoRepository->allp()]);
     }
     public function create()
@@ -60,7 +60,7 @@ class DispositivoControlller extends Controller
         $item->vinculado = 0;
         $item->mesa_id = NULL;
         $item_silla->update();
-        
+
         $item->update();
         // $item->estado = 'inactivo';
         // $item->update();
@@ -77,10 +77,10 @@ class DispositivoControlller extends Controller
 
     }
     public function get_inactivo(){
-        return Inertia::render('Admin/Dispositivo/Partials/dispositivoInactivo',['lista'=>$this->dispositivoRepository->all_inactive_p()]);        
+        return Inertia::render('Admin/Dispositivo/Partials/dispositivoInactivo',['lista'=>$this->dispositivoRepository->all_inactive_p()]);
     }
     public function activate(Request $request){
-     
+
         $item= Dispositivo::find($request->id);
         $item->estado= 'activo';
         $item->vinculado = 0;
@@ -89,6 +89,6 @@ class DispositivoControlller extends Controller
         return to_route('dispositivo.index');
 
     }
-   
+
 
 }

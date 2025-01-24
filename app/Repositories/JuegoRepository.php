@@ -610,7 +610,6 @@ public function get_ganador_del_empate_nivel10($listado){
                 }
 
         return $listado_jugadas;
-        return "buscar des empate";
 
 /*
          $hay_empate_ganador=$this->hay_empate2($jugadores);
