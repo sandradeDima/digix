@@ -74,7 +74,7 @@ Route::group(
         Route::post('/finalizar_grupo', [MesaController::class, 'finalizar_grupo'])->name('mesa.finalizar_grupo');
         Route::get('/mesa-controlar-juego/{slug}', [MesaController::class, 'controlar_juego'])->name('mesa.controlar_juego');
 
-        
+
 
 
 
@@ -114,12 +114,11 @@ Route::group(
         Route::post('/get_ganador', [PartidaController::class, 'get_ganador2']);
         Route::post('/designarGanador',[PartidaController::class, 'designarGanador'])->name('partida.designarGanador');
         Route::post("/get_cartas_comunitarias_finalizadas",[PartidaController::class, 'get_cartas_comunitarias_finalizadas'])->name('partida.get_cartas_comunitarias_finalizadas');
-    
-        
+
+
 
     });
 }
 );
 
 Route::get('/prueba', [PruebaController::class, 'index'])->name('prueba.index');
-

@@ -130,12 +130,13 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         try {
-
+            error_log("logout");
             $userId = $request->user()->id;
 
             //user nuevo no existe partida , crea la partida
             $userDevice= UserDispositivo::getConexionActivoUser($userId);
             if(is_null($userDevice)){
+                error_log("no existe");
                 return response()->json([
                     'status' => 'error',
                     'code'=>200,
@@ -158,6 +159,7 @@ class AuthController extends Controller
                 UserDispositivo::disconectedUserDispositivo($userDevice->id);
                 Silla::desocuparSilla($device->id);
                 $request->user()->token()->revoke();
+                error_log("exitoso");
                 return response()->json([
                     'status' => 'success',
                     'code'=>200,
@@ -180,6 +182,7 @@ class AuthController extends Controller
                 $partida->update();
             }
             $request->user()->token()->revoke();
+            error_log("exitoso jugador en partida");
             return response()->json([
                 'status' => 'success',
                 'code'=>200,
@@ -195,7 +198,8 @@ class AuthController extends Controller
                 'status'=>'error',
                 'code'=>500,
                 'error' => 'Ocurrió un error',
-                'message' => $th->getMessage()
+                'message' => $th->getMessage(),
+                'data' => null
             ], 500);
         }
 

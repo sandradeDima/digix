@@ -177,6 +177,7 @@ const getGanador = async (partidaId) => {
     console.log(props.mesa.id);
     let data = {
         partida_id: partidaId,
+        mesaId: props.mesa.id,
     };
 
     let resp = await axios.post("/admin/get_ganador", data);

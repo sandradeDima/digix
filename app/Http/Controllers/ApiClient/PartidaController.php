@@ -43,7 +43,7 @@ class PartidaController extends Controller
                                 )
 
     {
-        $this->middleware('auth:api')->except(['get_partida_mesa_local', 'test_pusher', 'finalizar_partida']);
+        $this->middleware('auth:api')->except(['get_partida_mesa_local', 'test_pusher', 'get_winner']);
         $this->mesaRepository = $mesaRepository;
         $this->dispositivoRepository= $dispositivoRepository;
         $this->sillaRepository= $sillaRepository;
@@ -57,7 +57,9 @@ class PartidaController extends Controller
         $this->saldoRepository = $saldoRepository;
 
     }
-
+    public function get_winner(Request $request){
+        return "prueba";
+    }
     public function test_pusher(Request $Request) {
         $mesaId = $Request->mesaId;
         $partida = $Request->partida;

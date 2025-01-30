@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Events\FinalizarRonda;
 use App\Models\Ronda;
 use Illuminate\Support\Facades\DB;
 
@@ -103,7 +104,6 @@ class RondaRepository extends BaseRepository
 
             $model_r->estado_ronda = 'finalizado';
             $model_r->save();
-
             error_log("Finalizar ultima ronda $model_r");
 
             return $model_r;

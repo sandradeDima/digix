@@ -617,6 +617,7 @@ class PartidaController extends Controller
             $ronda_eje= $this->rondaRepository->get_ronda_ejecutado($partidaId,$nroRonda);
 
             if($request->estadoFinal){
+
                 $this->finalizar_ronda($partidaId,$nroRonda);
                 FinalizarRonda::dispatch($mesaId);
                 DB::commit();
@@ -758,8 +759,10 @@ class PartidaController extends Controller
                 })->toArray()
             ];
         })->values()->toArray();
-
+        error_log("llega despues del collect");
+        error_log(json_encode($agrupadoPorUsuario));
         $rondas=Ronda::where('nro_ronda','>',1)->where('partida_id','=',$request->partida_id)->pluck('cartas_comunitarias');
+
         $resp= $rondas->map(function ($cartas){
             return  json_decode($cartas,true);
         });
@@ -777,17 +780,25 @@ class PartidaController extends Controller
         }
         $dato["mesa"]=$cartas;
         $jugadorGanador=$this->juegoRepository->get_ganador($dato);
-        if(is_array($jugadorGanador)){
-            error_log(json_encode($jugadorGanador[0]));
-            $jugadorGanador = $jugadorGanador[0];
-        }
+            if (array_is_list($jugadorGanador)) {
+                error_log("es una lista");
+                if (isset($jugadorGanador[0])) {
+                    error_log(json_encode($jugadorGanador[0]));
+                    $jugadorGanador = $jugadorGanador[0]; // Access the first element
+                } else {
+                    error_log("La lista está vacía o no tiene índice 0.");
+                }
+            } else {
+                error_log("no es una lista");
+            }
+
 
             // $calor = collect($jugadorGanador)->values();
     //    if(count($jugadorGanador)==1){
             GanadorDesignado::dispatch($mesaId, $jugadorGanador['user_id']);
             $this->jugadoresPartidaRepository->actualizarJugadorGanador($request->partida_id,$jugadorGanador['user_id']);
             $partida= $this->partidaRepository->get_bote_partida($request->partida_id);
-            $saldo= $this->saldoRepository->agregarSaldoApuestaPartida($jugadorGanador['user_id'],$partida->monto_total_bote);
+            $this->saldoRepository->agregarSaldoApuestaPartida($jugadorGanador['user_id'],$partida->monto_total_bote);
         // }else{
         //     return "mal";
         //     foreach ($jugadorGanador as $key => $value) {

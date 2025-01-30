@@ -39,6 +39,7 @@ Route::group([
     Route::post('/vincular_dispositivo', [LinkCodeController::class, 'verify'])->name('link_code.verify');
     Route::post('/test_pusher', [PartidaController::class, 'test_pusher']);
     Route::post('/finalizar_ronda', [PartidaController::class, 'finalizar_partida']);
+    Route::post('/get_winner', [PartidaController::class, 'get_winner']);
     Route::middleware('auth:api')->group(function () {
 
         Route::post('logout', [AuthController::class, 'logout']);
