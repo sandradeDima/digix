@@ -1,1 +1,0 @@
-import{j as n,o as a,c as o,w as r,r as s}from"./app-BJnRgqXc.js";const _={__name:"CancelButton",props:{type:{type:String,default:"submit"}},setup(c){return(t,l)=>{const e=n("inertia-link");return a(),o(e,{class:"btn btn-danger ml-4 btn-cancelar",type:"button"},{default:r(()=>[s(t.$slots,"default")]),_:3})}}};export{_};
