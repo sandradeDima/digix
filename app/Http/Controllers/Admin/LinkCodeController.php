@@ -18,6 +18,7 @@ class LinkCodeController extends Controller
 
     public function verify(Request $request)
     {
+        error_log("llega al api de verify");
         $code = $request->input('code');
         $code_device = $request->input('code_device');
         $code_table = $request->input('code_table');

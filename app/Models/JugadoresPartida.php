@@ -22,7 +22,8 @@ class JugadoresPartida extends Model
         'partida_id',
         'user_id',
         'estado_jugador',
-        'estado'
+        'estado',
+        'time_banks_restantes_jugador'
     ];
 
     protected $hidden = [
@@ -43,5 +44,5 @@ class JugadoresPartida extends Model
         return $this->belongsTo(Partida::class);
     }
 
-   
+
 }

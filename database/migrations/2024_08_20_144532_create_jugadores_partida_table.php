@@ -26,6 +26,7 @@ return new class extends Migration
             $table->string('user_retirado')->default('no'); // no y si solo se toma encuenta ajugadores no retirado
             $table->enum('estado_jugador',['sala_espera', 'activo', 'finalizado'])->default('sala_espera'); //sala_espera , activo , finalizado
             $table->string('estado')->default('activo');
+            $table->integer('time_banks_restantes_jugador')->default(0);
             $table->timestamps();
         });
     }

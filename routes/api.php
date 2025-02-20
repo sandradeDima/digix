@@ -97,7 +97,7 @@ Route::group([
         Route::post("/guardar_apuestas_jugador",[PartidaController::class, 'guardar_apuestas_jugador']);
 
         Route::post('/get_ganador2', [JugadasController::class, 'get_ganador2']);
-
+        Route::post('/usar_time_bank', [PartidaController::class ,'utilizar_time_bank_jugador']);
 
     });
 });

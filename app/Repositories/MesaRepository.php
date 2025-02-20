@@ -90,7 +90,11 @@ class MesaRepository extends BaseRepository
             ->paginate(10);
        */
     }
-
+    public function get_max_time_bank($mesa_id){
+        return DB::table('mesas')
+            ->select('mesas.max_time_bank')
+            ->where('mesas.id','=',$mesa_id);
+    }
     public function get_mesa_id($mesa_id)
     {
 

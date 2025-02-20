@@ -66,7 +66,7 @@ class JugadoresPartidaRepository extends BaseRepository
    public function find_jugador_dealer($partida_id){
         return $this->model->active()
         ->where('partida_id',$partida_id)
-        ->where('is_dealer',true)   
+        ->where('is_dealer',true)
         ->first();
     }
 
@@ -177,12 +177,54 @@ class JugadoresPartidaRepository extends BaseRepository
             ->where('es_ganador',true)
             ->first();
     }
-  
+
+    public function obtener_time_banks_restantes($user_id, $partidaId)
+    {
+        return (int) $this->model->active()
+            ->where('user_id', $user_id)
+            ->where('partida_id', $partidaId)
+            ->value('time_banks_restantes_jugador') ?? 0;
+    }
+
+    public function usar_time_bank_jugador($user_id, $partidaId){
+        //disminuir timebank del jugador
+        $modeljp=  $this->first_jugador_partida($partidaId,$user_id);
+        $time_banks_restantes = $this->obtener_time_banks_restantes($user_id, $partidaId);
+        $modeljp->time_banks_restantes = $time_banks_restantes-1;
+        $modeljp->update();
+        $modeljp->save();
+    }
+    public function inicializar_time_banks_partida($partidaId, $nro_time_banks)
+    {
+        // Verify input values
+        error_log("[DEBUG] Partida ID: " . print_r($partidaId, true));
+        error_log("[DEBUG] Nro Time Banks: " . print_r($nro_time_banks, true));
+
+        // Build query step-by-step
+        $query = $this->model->active();
+        error_log("[DEBUG] After active scope: " . $query->toSql());
+
+        $query = $query->where('partida_id', $partidaId);
+        error_log("[DEBUG] After partida_id where: " . $query->toSql());
+
+        // Check matching records
+        $count = $query->count();
+        error_log("[DEBUG] Matching records count: " . $count);
+
+        // Execute update and verify
+        $affected = $query->update([
+            'time_banks_restantes_jugador' => $nro_time_banks
+        ]);
+        error_log("[DEBUG] Affected rows: " . $affected);
+    }
 
 
 
 
-    
+
+
+
+
 
 
 

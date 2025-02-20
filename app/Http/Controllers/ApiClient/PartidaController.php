@@ -221,14 +221,18 @@ class PartidaController extends Controller
             error_log("Entra a el log de get_partida_mesa");
             error_log(json_encode($partida));
             $user = auth("api")->user();
+            error_log("llega despues de auth");
             //user nuevo no existe partida , crea la partida
             if(is_null($partida)){
                 $partida = $this->crear_partida($mesa->id);
             }
+            error_log("llega despues de partida");
             //user se conecta si ya existe la partida se une a la partida en espera
             if($partida->estado_partida==='en_espera'){
                 $this->create_jugadores_partida($partida->id,$mesa->id);
             }
+            error_log("llega despues de partida en espera");
+
             //si un usuario se conecta y la partida ya esta en curso , no podra unirse
             if($partida->estado_partida==='en_curso'){
               //  $userId = $request->user()->id;
@@ -289,6 +293,8 @@ class PartidaController extends Controller
 
             foreach ($users as $jugador) {
                 $jugadorId = $jugador->id;
+                $partidaId = $partida->id;
+                $timeBanksRestantes = $this->jugadoresPartidaRepository->obtener_time_banks_restantes($jugadorId, $partidaId);
                 if (!isset($resultado[$jugadorId])) {
                     $resultado[$jugadorId] = [
                         'id' => $jugador->id,
@@ -323,18 +329,22 @@ class PartidaController extends Controller
                     'monto_apuesta'=>$jugador->monto_apuesta,
                     'posicion_jugador_en_silla'=>$jugador->posicion_jugador_en_silla,
                     'apuesta'=>$apuesta? $apuesta->monto :0,
+                    'time_banks_restantes'=>$timeBanksRestantes ?: 0,
                     'cartas'=>$cartas_user,
 
                 ];
             }
             $jugadores = collect($resultado)->values();
-            // error_log("This is a console message.\n");
-            // error_log(json_encode($mesa));
-            // error_log(json_encode($partida));
-            // error_log(json_encode($jugadores));
-            // error_log(json_encode($cartas_cumunitarias));
+//             error_log(json_encode($mesa));
+//             error_log(json_encode($partida));
+//             error_log(json_encode($jugadores));
+//             error_log(json_encode($cartas_cumunitarias));
+//             if($ronda_en_curso != null){
+//             error_log(json_encode($ronda_en_curso->nro_ronda));
+//             }
+             error_log("This is a console message llego antes.\n");
             ActualizarJuego::dispatch($mesa,$partida,$jugadores,$cartas_cumunitarias, $ronda_en_curso? $ronda_en_curso->nro_ronda :0);
-            // error_log("This is a console message llego despues.\n");
+            error_log("This is a console message llego despues.\n");
 
             return response()->json([
             'status' => 'success',
@@ -607,7 +617,6 @@ class PartidaController extends Controller
                 $this->crear_rondas($partidaId,'flop',2,$cartas_flop);
                 $this->crear_rondas($partidaId,'turn',3,$cartas_turn);
                 $this->crear_rondas($partidaId,'river',4,$cartas_river);
-
                 $dato=array();
                 $dato["partida"]=Partida::where('id','=',$partida->id)->first();
                 $dato["jugadores"]=$jugadores;
@@ -1030,7 +1039,22 @@ class PartidaController extends Controller
 
 
     }
-
+    public function utilizar_time_bank_jugador($Request)
+    {
+        try{
+            $user = auth('api')->user();
+            $user_id = $user->id;
+            $partida_id = $Request->partida_id;
+            $time_banks_restantes_jugador = $this->jugadoresPartidaRepository->obtener_time_banks_restantes($user_id,$partida_id);
+            if($time_banks_restantes_jugador<=0){
+                return $this->messageErrorOrSuccess('error', '250', 'No tienes time banks disponibles', null );
+            }
+            $this->jugadoresPartidaRepository->usar_time_bank_jugador($user_id,$partida_id);
+            return $this->messageErrorOrSuccess('success', '200', 'Time Bank utilizado correctamente', null);
+        }catch  (\Throwable $th){
+            return $this->messageErrorOrSuccess('error','500', 'Error inesperado al utilizar el time bank jugador', null);
+        }
+    }
     public function guardar_apuestas_jugador(Request $request){
         try {
             $user= auth('api')->user();
@@ -1172,6 +1196,7 @@ class PartidaController extends Controller
                             $this->partidaRepository->actualizarBotePartida($partida_id,$monto_apuesta);
                             $this->saldoRepository->descontarSaldoApuesta($user_id,$monto_apuesta);
                             $this->avanzarTurno($partida_id);
+
                             return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
 
                         }else{

@@ -51,6 +51,7 @@ class MesaController extends Controller
     }
     public function store(MesaRequest $request)
     {
+        error_log("llega antes del create");
         $item= new Mesa();
         $maxId = Mesa::max('id');
         $item->codigo = 'mesa-'.($maxId+1);
@@ -60,7 +61,9 @@ class MesaController extends Controller
         $item->big_blind = $request->big_blind;
         $item->straddle = $request->straddle;
         $item->save();
+        error_log("llega despues del create");
         MesaCreated::dispatch($item);
+        error_log("llega despues del dispatch");
         for ($i=1; $i < 10 ; $i++) {
             $maxIdS = Silla::max('id');
             Silla::create([
@@ -72,7 +75,7 @@ class MesaController extends Controller
                 'mesa_id' => $item->id,
             ]);
         }
-
+        error_log('llega hasta aqui');
         return to_route('mesa.index');
 
     }

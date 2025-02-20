@@ -44,8 +44,8 @@ class AuthController extends Controller
                 'data' => null
             ],200);
         }
-
         $codDevice= $request->codigo_dispositivo;
+        error_log($codDevice);
         $device= Dispositivo::findDevice($codDevice);
         if(is_null($device)){
             error_log("no existe");
@@ -64,17 +64,18 @@ class AuthController extends Controller
         // }
 
         if(!is_null($user) && Hash::check($request->password, $user->password) && $user->estado=="activo"){
-
+            error_log("Entra al login despues de password");
             Token::where('user_id', $user->id)
                 ->update(['revoked' => true]);
+            error_log("llega antes de token");
             $token = $user->createToken('app_digix')->accessToken;
-
             if(!is_null($codDevice) && $device){
+                error_log($codDevice);
                 UserDispositivo::conectedUserDispositivo($user->id,$device->id);
                 Silla::ocuparSilla($device->id);
             }
+            error_log("llega despues de user_informacion");
             $user_informacion= User::where('id',$user->id)->select('id','name','username','email','profile_photo_path')->withSum('saldo as saldo','saldo')->first();
-
             $saldo = $user_informacion->saldo ?? 0;
             $informacion = [
                 'id' => $user_informacion->id,
@@ -85,7 +86,7 @@ class AuthController extends Controller
                 'profile_photo_path'=>$user_informacion->profile_photo_path,
 
             ];
-
+            error_log("llega antes del return");
             return response()->json([
                 'status'=>'success',
                 'jugador'=>$informacion,
@@ -93,7 +94,7 @@ class AuthController extends Controller
                 'message'=>'Inicio de sesión exitoso- Bienvenido de nuevo, ' . $user->name . '!',
             ], 200);
         }
-
+        error_log("no existe");
         return response()->json([
             'error'=>"Credenciales inválidas"
         ], 401);

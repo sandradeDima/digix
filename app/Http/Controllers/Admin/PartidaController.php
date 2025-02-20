@@ -275,6 +275,7 @@ class PartidaController extends Controller
 
                 //asignar turno
                 $this->asignarPrimerTurno($partidaId);
+                $this->jugadoresPartidaRepository->inicializar_time_banks_partida($partidaId, $mesa->time_bank);
 
 
                 $dato=array();
@@ -503,7 +504,7 @@ class PartidaController extends Controller
     public function create_jugadores_partida($partida_id,$mesa_id){
 
             $m_sillas= $this->sillaRepository->get_sillas_para_ubicar_user_mesa($mesa_id);
-
+            $max_time_banks = $this->mesaRepository->get_max_time_bank($mesa_id);
             foreach ($m_sillas as $key=> $item_s) {
                 $m_user = UserDispositivo::getConectedDeviceUser($item_s->dispositivo_id);
                 if($m_user){
@@ -515,6 +516,7 @@ class PartidaController extends Controller
                     $item->monto_apuesta = 0;
                     $item->partida_id = $partida_id;
                     $item->user_id = $m_user->id;
+                    $item->time_banks_restantes_jugador = $max_time_banks;
                     $item->save();
                 }
             }
