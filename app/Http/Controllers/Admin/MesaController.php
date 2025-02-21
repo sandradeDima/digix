@@ -231,7 +231,7 @@ class MesaController extends Controller
         }
         $jugadoresConDetalles = collect($resultado)->values();
 
-
+        error_log("ronda en curso: $ronda_en_curso");
         return Inertia::render('Admin/Mesa/Partials/Mesa_controlJuego',[
             'mesa'=>$mesa,
             'partida' => $partida, //object

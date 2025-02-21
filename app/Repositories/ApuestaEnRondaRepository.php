@@ -23,9 +23,20 @@ class ApuestaEnRondaRepository extends BaseRepository
             ->orderBy('created_at', 'asc')->with('user')
             ->paginate(10);
     }
-    
-    
-  
+
+    public function get_ultima_apuesta($rondaId, $userId) {
+        return $this->model
+            ->where('ronda_id', $rondaId)
+            ->where('user_id', $userId)
+            ->where('accion_jugador', '!=', 'big_blind')
+            ->where('accion_jugador', '!=', 'small_blind')
+            ->latest()
+            ->value('accion_jugador'); // Fetches only the value of accion_jugador
+    }
+
+
+
+
 
 
 

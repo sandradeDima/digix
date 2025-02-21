@@ -30,7 +30,7 @@ const checkedNames = ref([]);
 const checkedListDevice = ref([]);
 const listDevices = ref([]);
 var mesa_selec = null;
-
+var ronda_finalizada =ref( false);
 const copied = ref(false);
 const showCartasJugador = ref(false);
 
@@ -122,7 +122,23 @@ function show_pregunta_pausar_partida(mesaId) {
         }
     });
 }
+async function accion_post_iniciar_ronda_nueva(mesaId) {
+    console.log(mesaId);
+    let data = {
+        mesa_id: mesaId,
+    }
+    let resp = await axios.post("/admin/iniciar_partida_nueva", data,null);
+    console.log("respuesta ", resp);
 
+    if (validar_respuesta(resp.data)) {
+        console.log("fue exitoso deberia recargar");
+        mostrar_mensaje("Partida", resp.data.message);
+        reloadPage();
+    } else {
+        console.log("no fue exitoso no recarga");
+        mostrar_mensaje("Partida", resp.data.message);
+    }
+}
 async function action_post_inciar_partida(mesaId) {
     let data = {
         mesa_id: mesaId,
@@ -167,6 +183,8 @@ function mostrar_mensaje(titulo, texto) {
 }
 
 onMounted(() => {
+    console.log(props.ronda_disponible);
+    console.log(props.partida);
     cargarDatos();
 });
 
@@ -185,6 +203,7 @@ const getGanador = async (partidaId) => {
 
     if (resp.data.code == 200) {
         reloadPage();
+        ronda_finalizada.value = true;
     }
     console.log("respuesta ", resp.data.ganador.user_id);
     let mensaje = `el ganador es: el jugador con id: ${resp.data.ganador.user_id}`
@@ -204,6 +223,24 @@ const getCartasComunitarias = async (partidaId) => {
     cartasComunitarias.value = resp.data.cartas_comunitarias;
     mostrar_mensaje("Partida", resp.data.message);
 };
+
+const rondaNueva = async()=>{
+    Swal.fire({
+        title: "¿Está seguro que deseas iniciar una ronda nueva?",
+        text: "",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Si",
+        cancelButtonText:"No",
+    }).then((result) => {
+        if (result.isConfirmed) {
+            console.log(result);
+            accion_post_iniciar_ronda_nueva(props.mesa.id);
+        }
+    });
+}
 const designarGanador = async (userId) => {
     let title_sw = "Estas seguro de designarle como ganador?";
     let resp = await Sweetpage_message.accion_con_confirmation(title_sw);
@@ -217,6 +254,7 @@ const designarGanador = async (userId) => {
         if (resp.data.code == 200) {
             showSweetMessage(true);
             reloadPage();
+            ronda_finalizada.value = true;
         } else {
             showSweetMessage(false, resp.data.message);
         }
@@ -371,6 +409,13 @@ const designarGanador = async (userId) => {
                                 @click="getCartasComunitarias(props.partida.id)"
                             >
                                 Ver cartas comunitarias
+                            </button>
+                            <button
+                                class="btn btn-danger"
+                                type="buttom"
+                                @click="rondaNueva()"
+                                >
+                                Iniciar Ronda Nueva
                             </button>
 
                             <p>Las rondas ya fueron finalizadas</p>

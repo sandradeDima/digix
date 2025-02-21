@@ -80,6 +80,7 @@ Route::group(
 
         Route::post('/create_partida', [PartidaController::class, 'crear_partida'])->name('partida.create');
         Route::post('/iniciar_partida', [PartidaController::class, 'iniciar_partida'])->name('partida.iniciar');
+        Route::post('/iniciar_partida_nueva', [PartidaController::class, 'reiniciar_y_iniciar_partida'])->name('partida.iniciar_nueva');
         Route::post('/pausar_partida', [PartidaController::class, 'pausar_partida'])->name('partida.pausar');
         Route::post('/continuar_partida', [PartidaController::class, 'continuar_partida'])->name('partida.continuar');
         Route::post("/get_cartas_comunitarias",[PartidaController::class, 'get_cartas_comunitarias'])->name('partida.get_cartas_comunitarias');

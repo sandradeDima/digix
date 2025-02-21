@@ -11,6 +11,7 @@ use App\Models\Partida;
 use App\Models\PartidaCartas;
 use App\Http\Controllers\Controller;
 use App\Models\ApuestaEnRonda;
+use App\Repositories\ApuestaEnRondaRepository;
 use App\Repositories\SaldoRepository;
 use Illuminate\Http\Request;
 use App\Repositories\CartasRepository;
@@ -30,7 +31,7 @@ use function Laravel\Prompts\error;
 class PartidaController extends Controller
 {
     private $mesaRepository, $dispositivoRepository,$sillaRepository,$jugadoresPartidaRepository,
-    $partidaRepository,$cartasRepository,$accionesRepository,$rondaRepository, $saldoRepository;
+    $partidaRepository,$cartasRepository,$accionesRepository,$rondaRepository, $saldoRepository, $apuestaEnRondaRepository;
     public function __construct(MesaRepository $mesaRepository,
                                 DispositivoRepository $dispositivoRepository,
                                 SillaRepository $sillaRepository,
@@ -40,6 +41,7 @@ class PartidaController extends Controller
                                 AccionRepository $accionesRepository,
                                 RondaRepository $rondaRepository,
                                 SaldoRepository $saldoRepository,
+                                ApuestaEnRondaRepository $apuestaEnRondaRepository,
                                 )
 
     {
@@ -55,6 +57,8 @@ class PartidaController extends Controller
         $this->rondaRepository = $rondaRepository;
 
         $this->saldoRepository = $saldoRepository;
+
+        $this->apuestaEnRondaRepository= $apuestaEnRondaRepository;
 
     }
     public function get_winner(Request $request){
@@ -217,10 +221,20 @@ class PartidaController extends Controller
     public function get_partida_mesa(Request $request){
         try {
             $mesa= $this->mesaRepository->first_codigo('codigo',$request->codigo_mesa);
+            if(!$mesa){
+                error_log("no hay mesa");
+            }else{
+                error_log("hay mesa");
+            }
             $partida= $this->partidaRepository->first_partida($mesa->id);
             error_log("Entra a el log de get_partida_mesa");
             error_log(json_encode($partida));
             $user = auth("api")->user();
+            if(!$user){
+                error_log("no hay user");
+            }else{
+                error_log("hay user");
+            }
             error_log("llega despues de auth");
             //user nuevo no existe partida , crea la partida
             if(is_null($partida)){
@@ -295,6 +309,15 @@ class PartidaController extends Controller
                 $jugadorId = $jugador->id;
                 $partidaId = $partida->id;
                 $timeBanksRestantes = $this->jugadoresPartidaRepository->obtener_time_banks_restantes($jugadorId, $partidaId);
+                if($ronda_en_curso !=null && $ronda_en_curso->id != null){
+                    error_log("ronda en curso : $ronda_en_curso");
+                $ultimaApuestaJugador = $this->apuestaEnRondaRepository->get_ultima_apuesta($ronda_en_curso->id, $jugadorId);
+                error_log("esta es la ronda en curso: $ronda_en_curso->id");
+                error_log("este es el jugadorId : $jugadorId");
+                error_log("esta es la ultima apuesta : $ultimaApuestaJugador");
+                }else{
+                    $ultimaApuestaJugador = "";
+                }
                 if (!isset($resultado[$jugadorId])) {
                     $resultado[$jugadorId] = [
                         'id' => $jugador->id,
@@ -330,6 +353,7 @@ class PartidaController extends Controller
                     'posicion_jugador_en_silla'=>$jugador->posicion_jugador_en_silla,
                     'apuesta'=>$apuesta? $apuesta->monto :0,
                     'time_banks_restantes'=>$timeBanksRestantes ?: 0,
+                    'ultima_accion'=>$ultimaApuestaJugador ?: null,
                     'cartas'=>$cartas_user,
 
                 ];
@@ -1036,11 +1060,10 @@ class PartidaController extends Controller
             ], 500);
         }
 
-
-
     }
-    public function utilizar_time_bank_jugador($Request)
+    public function utilizar_time_bank_jugador(Request $Request)
     {
+        error_log("time_bank");
         try{
             $user = auth('api')->user();
             $user_id = $user->id;
@@ -1050,8 +1073,10 @@ class PartidaController extends Controller
                 return $this->messageErrorOrSuccess('error', '250', 'No tienes time banks disponibles', null );
             }
             $this->jugadoresPartidaRepository->usar_time_bank_jugador($user_id,$partida_id);
+            error_log("llega aqui time bank");
             return $this->messageErrorOrSuccess('success', '200', 'Time Bank utilizado correctamente', null);
         }catch  (\Throwable $th){
+            error_log($th);
             return $this->messageErrorOrSuccess('error','500', 'Error inesperado al utilizar el time bank jugador', null);
         }
     }

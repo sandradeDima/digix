@@ -188,9 +188,13 @@ class JugadoresPartidaRepository extends BaseRepository
 
     public function usar_time_bank_jugador($user_id, $partidaId){
         //disminuir timebank del jugador
+        error_log("llega antes de todo");
         $modeljp=  $this->first_jugador_partida($partidaId,$user_id);
         $time_banks_restantes = $this->obtener_time_banks_restantes($user_id, $partidaId);
-        $modeljp->time_banks_restantes = $time_banks_restantes-1;
+        error_log("llega despues de time banks restantes");
+        $modeljp->time_banks_restantes_jugador = $time_banks_restantes-1;
+        error_log("llega despues de time banks restantes update");
+
         $modeljp->update();
         $modeljp->save();
     }
