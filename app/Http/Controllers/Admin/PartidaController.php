@@ -31,6 +31,7 @@ use App\Repositories\JuegoRepository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use mysql_xdevapi\Exception;
+use App\Utils\PokerHandEvaluator;
 use function Laravel\Prompts\error;
 
 class PartidaController extends Controller
@@ -47,7 +48,7 @@ class PartidaController extends Controller
                                 AccionRepository $accionesRepository,
                                 RondaRepository $rondaRepository,
                                 SaldoRepository $saldoRepository,
-                                JuegoRepository $juegoRepository
+                                JuegoRepository $juegoRepository,
                                 )
 
     {
@@ -1028,6 +1029,139 @@ class PartidaController extends Controller
     public function finalizar_ronda($partida_id, $ronda_id){
         $this->rondaRepository->finalizar_ultima_ronda($partida_id, $ronda_id);
     }
+
+    public function get_botes_partida(Request $request)
+    {
+        $partida_id = $request->partida_id;
+
+        $pots = DB::table('pots as p')
+            ->selectRaw("
+            p.id            AS pot_id,
+            p.ronda_id,
+            p.amount,
+            p.status,
+
+            /* ───── winner object OR null ───── */
+            CASE
+                WHEN p.ganador_id IS NULL THEN NULL
+                ELSE JSON_OBJECT(
+                    'ganador_id',         p.ganador_id,
+                    'name',               w.name,
+                    'username',           w.username,
+                    'profile_photo_path', w.profile_photo_path
+                )
+            END AS ganador,
+
+            /* ───── eligible players ───── */
+            JSON_ARRAYAGG(
+                JSON_OBJECT(
+                    'user_id',            u.id,
+                    'name',               u.name,
+                    'username',           u.username,
+                    'profile_photo_path', u.profile_photo_path,
+                    'contributed',        pp.contributed
+                )
+            ) AS eligible_players
+        ")
+            ->join('pot_player as pp', function ($j) {
+                $j->on('pp.pot_id', '=', 'p.id')
+                    ->where('pp.eligible', 1);
+            })
+            ->join('users as u', 'u.id', '=', 'pp.user_id')
+            ->leftJoin('users as w', 'w.id', '=', 'p.ganador_id')   // winner (nullable)
+            ->where('p.partida_id', $partida_id)
+            ->groupBy(
+                'p.id', 'p.ronda_id', 'p.amount', 'p.status',
+                'p.ganador_id', 'w.name', 'w.username', 'w.profile_photo_path'
+            )
+            ->orderBy('p.id')
+            ->get()
+            ->map(function ($row) {
+                $row->eligible_players = json_decode($row->eligible_players, true);
+                $row->ganador          = $row->ganador ? json_decode($row->ganador, true) : null;
+                return $row;
+            });
+
+        return $pots;
+    }
+
+    public function determinar_ganador_bote(Request $request)
+    {
+        $partida_id = $request->partida_id;
+        $pot_id = $request->pot_id;
+        error_log($partida_id);
+        error_log($pot_id);
+
+        //get cartas Comunitarias
+        $rondas=Ronda::where('nro_ronda','>',1)->where('partida_id','=',$partida_id)->pluck('cartas_comunitarias');
+        $comunitarias= $rondas->map(function ($cartas){
+            return  json_decode($cartas,true);
+        });
+        // return $comunitarias;
+        $cartas_comunitarias=[];
+        foreach ($comunitarias as $key => $value) {
+            foreach ($value as $key => $itemcarta) {
+                array_push($cartas_comunitarias,(object)$itemcarta);
+            }
+        }
+        error_log("Cartas Comunitarias");
+        error_log(json_encode($cartas_comunitarias));
+        //obtener cartas de cada jugador en el bote
+        $cartas_jugadores = DB::table('pots as p')
+            ->join('pot_player      as pp', 'pp.pot_id',   '=', 'p.id')
+            ->join('partida_cartas  as cj', function ($j) {
+                // same player AND same hand/partida
+                $j->on('cj.user_id',    '=', 'pp.user_id')
+                    ->on('cj.partida_id', '=', 'p.partida_id');
+            })
+            ->join('cartas          as c',  'c.id',        '=', 'cj.carta_id')
+            ->where('p.id', $pot_id)
+            ->groupBy('cj.user_id')
+            ->selectRaw("
+        cj.user_id,
+        JSON_ARRAYAGG(
+            JSON_OBJECT(
+                'valor', c.valor,
+                'palo',  c.palo
+            )
+        ) AS cartas
+    ")
+            ->get()
+            ->map(function ($row) {
+                // turn the JSON string into a PHP array
+                $row->cartas = json_decode($row->cartas, true);
+                return $row;
+            });
+        error_log("cartas jugadores");
+        error_log($cartas_jugadores);
+        $normalize = fn($c) => is_array($c)
+            ? $c
+            : ['valor' => $c->valor, 'palo' => $c->palo];   // drop the id
+
+        $community = array_map($normalize, $cartas_comunitarias);
+
+        $players = $cartas_jugadores
+            ->map(fn ($row) => [
+                'user_id' => $row->user_id,
+                'cartas'  => $row->cartas,
+            ])
+            ->toArray();
+        error_log(json_encode($players));
+            $winner = PokerHandEvaluator::getWinner($community, $players);
+            error_log(json_encode($winner));
+            return response()->json([
+            'status' => 'success',
+            'code'=>200,
+            'message' => 'Ganador del juego, revisado y seleccionado correctamente.!',
+                'winner' => $winner
+    ],200);
+
+
+
+
+
+    }
+
 
     public function contenido_congelado_conservado(){
         /*

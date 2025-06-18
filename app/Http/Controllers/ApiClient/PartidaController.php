@@ -4,6 +4,7 @@ namespace App\Http\Controllers\ApiClient;
 
 use App\Events\ActualizarJuego;
 use App\Events\MostrarCartasComunitarias;
+use App\Models\Pot;
 use App\Models\User;
 use App\Models\Ronda;
 use App\Models\Cartas;
@@ -358,7 +359,40 @@ class PartidaController extends Controller
 
                 ];
             }
-            $jugadores = collect($resultado)->values();
+            error_log("llega a antes de pots");
+            $partidaId = $partida->id;
+            error_log("partida id: $partidaId");
+                $pots = DB::table('pots as p')
+                    ->selectRaw('
+                p.id                   AS pot_id,
+                p.ronda_id,
+                p.amount,
+                p.status,
+                JSON_ARRAYAGG(
+                    JSON_OBJECT(
+                        "user_id",            u.id,
+                    "name",               u.name,
+                    "username",           u.username,
+                    "profile_photo_path", u.profile_photo_path,
+                    "contributed",        pp.contributed
+                        )
+                     )                        AS eligible_players
+                ')
+                    ->join('pot_player as pp', function ($j) {
+                        $j->on('pp.pot_id', '=', 'p.id')
+                            ->where('pp.eligible', 1);
+                    })
+                    ->join('users as u', 'u.id', '=', 'pp.user_id')
+                    ->where('p.partida_id', $partidaId)
+                    ->groupBy('p.id', 'p.ronda_id', 'p.amount', 'p.status')
+                    ->orderBy('p.id')
+                    ->get()
+                    ->map(function ($row) {
+                        // 🔑  convert the JSON string to a PHP array
+                        $row->eligible_players = json_decode($row->eligible_players, true);
+                        return $row;
+                    });
+                $jugadores = collect($resultado)->values();
 //             error_log(json_encode($mesa));
 //             error_log(json_encode($partida));
 //             error_log(json_encode($jugadores));
@@ -367,7 +401,7 @@ class PartidaController extends Controller
 //             error_log(json_encode($ronda_en_curso->nro_ronda));
 //             }
              error_log("This is a console message llego antes.\n");
-            ActualizarJuego::dispatch($mesa,$partida,$jugadores,$cartas_cumunitarias, $ronda_en_curso? $ronda_en_curso->nro_ronda :0);
+            ActualizarJuego::dispatch($mesa,$partida,$jugadores,$cartas_cumunitarias, $ronda_en_curso? $ronda_en_curso->nro_ronda :0, $pots);
             error_log("This is a console message llego despues.\n");
 
             return response()->json([
@@ -917,6 +951,7 @@ class PartidaController extends Controller
             if(!is_null($role_sm_blind_user)){
                 $role_sm_blind_user->monto_apuesta= $monto_apuesta;
                 $role_sm_blind_user->update();
+                $this->rebuildPots($partida_id);
                 return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$role_sm_blind_user);
             }else if(!is_null($role_big_blind_user)){
                 $small= $this->jugadoresPartidaRepository->first_is_small_blind($partida_id);
@@ -926,6 +961,7 @@ class PartidaController extends Controller
                     if($monto_apuesta == $monto_sm){
                         $role_big_blind_user->monto_apuesta= $monto_apuesta;
                         $role_big_blind_user->update();
+                        $this->rebuildPots($partida_id);
                         return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$role_big_blind_user);
                     }else{
                         return $this->messageErrorOrSuccess('errors',403,'El monto apostado no corresponde al mínimo',null);
@@ -1080,8 +1116,69 @@ class PartidaController extends Controller
             return $this->messageErrorOrSuccess('error','500', 'Error inesperado al utilizar el time bank jugador', null);
         }
     }
+
+    public function rebuildPots(int $partidaId): void
+    {
+        try {
+
+        error_log("Entra en rebuildPots");
+        // 1. Gather committed chips per active player so far in this hand
+        $committed = ApuestaEnRonda::whereIn(
+            'ronda_id',
+            Ronda::where('partida_id',$partidaId)->pluck('id')
+        )
+            ->selectRaw('user_id, SUM(monto) as stack')
+            ->groupBy('user_id')
+            ->get()
+            ->pluck('stack','user_id')
+            ->toArray();//  [userId => totalChipsCommitted]
+        error_log("rebuildPots");
+        //log each commited
+        error_log(json_encode($committed));
+        // 2. Remove players who already folded from consideration
+        $folded = JugadoresPartida::where('partida_id',$partidaId)
+            ->where('user_retirado','si')
+            ->pluck('user_id')
+            ->toArray();
+        foreach ($folded as $uid) unset($committed[$uid]);
+
+        // 3. Sort ascending – the secret sauce for side-pot splitting
+        asort($committed);                    // smallest stack first
+        $uniqueLevels = array_unique($committed);
+
+        // 4. Wipe any previous pots for this hand – simpler & 100 % safe
+        Pot::where('partida_id',$partidaId)->delete();
+
+        // 5. Build pots iteratively
+        $prev = 0;
+        foreach ($uniqueLevels as $level) {
+            $playersInPot = array_keys(array_filter($committed, fn($amt) => $amt >= $level));
+            $chipsFromEach = $level - $prev;
+            $potAmount     = $chipsFromEach * count($playersInPot);
+
+            $pot = Pot::create([
+                'partida_id' => $partidaId,
+                'amount'     => $potAmount,
+            ]);
+
+            foreach ($playersInPot as $uid) {
+                $pot->players()->attach($uid, [
+                    'contributed' => $chipsFromEach,
+                    'eligible'    => !in_array($uid,$folded), // folded players are not eligible
+                ]);
+            }
+            $prev = $level;
+        }
+        } catch (\Throwable $th) {
+            error_log($th);
+        }
+
+    }
+
+
     public function guardar_apuestas_jugador(Request $request){
         try {
+            error_log("guardar_apuestas_jugador");
             $user= auth('api')->user();
             $user_id= $user->id;
             $user_saldo= User::get_saldo_user($user_id);
@@ -1123,6 +1220,7 @@ class PartidaController extends Controller
 
                     $this->rondaRepository->actualizarApuestasRonda($partida_id);
                     $this->partidaRepository->actualizarBotePartida($partida_id,$monto_apuesta);
+                    $this->rebuildPots($partida_id);
 
                     return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$role_sm_blind_user);
                 }else if(!is_null($role_big_blind_user)){
@@ -1142,6 +1240,8 @@ class PartidaController extends Controller
                             $model_r->save();
                             $this->rondaRepository->actualizarApuestasRonda($partida_id);
                             $this->partidaRepository->actualizarBotePartida($partida_id,$monto_apuesta);
+
+                            $this->rebuildPots($partida_id);
 
                             return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$role_big_blind_user);
                         }
@@ -1220,6 +1320,7 @@ class PartidaController extends Controller
                             $this->rondaRepository->actualizarApuestasRonda($partida_id);
                             $this->partidaRepository->actualizarBotePartida($partida_id,$monto_apuesta);
                             $this->saldoRepository->descontarSaldoApuesta($user_id,$monto_apuesta);
+                            $this->rebuildPots($partida_id);
                             $this->avanzarTurno($partida_id);
 
                             return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
@@ -1234,16 +1335,22 @@ class PartidaController extends Controller
                         $model_r->ronda_id= $ronda_en_curso->id;
                         $model_r->user_id= $user_id;
                         $model_r->save();
+                        $this->rebuildPots($partida_id);
                         $this->avanzarTurno($partida_id);
                         return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
 
                     }else if($accion_j == 'subir'){
+                        error_log("llega al accion subir");
                         //$apuesta_user= ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id,$user_id);
                         $apuesta_user= ApuestaEnRonda::find_apuestas_user($ids_ronda,$user_id);
+                        error_log("la apuesta en ronda es: ".$apuesta_user);
                         //$apuesta_user= $this->rondaRepository->find_apuestas_ronda_user($partida_id,$user_id);
                         $monto_result= $monto_apuesta + $apuesta_user->monto;
+
+                        error_log("el monto result es: ".$monto_result);
+                        error_log("la apuesta mayor en curso es ".$apuesta_mayor_en_curso);
                        // return $monto_result;
-                        if($monto_result > $apuesta_mayor_en_curso){
+                        if($monto_result > $apuesta_mayor_en_curso * 2){
                             $model_r = new ApuestaEnRonda();
                             $model_r->monto= $monto_apuesta;
                             $model_r->accion_jugador= $request->accion_jugador;
@@ -1253,11 +1360,14 @@ class PartidaController extends Controller
                             $this->rondaRepository->actualizarApuestasRonda($partida_id);
                             $this->partidaRepository->actualizarBotePartida($partida_id,$monto_apuesta);
                             $this->saldoRepository->descontarSaldoApuesta($user_id,$monto_apuesta);
+                            error_log("Finaliza accion subir");
+                            $this->rebuildPots($partida_id);
                             $this->avanzarTurno($partida_id);
                             return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
 
                         }else{
-                            return $this->messageErrorOrSuccess('errors',200,'El monto apostado no corresponde al mínimo de apuesta',null);
+                            error_log("llega al else");
+                            return $this->messageErrorOrSuccess('errors',200,'El monto apostado no corresponde al mínimo de apuesta, el monto minimo es '.$apuesta_mayor_en_curso*2,null);
                         }
                     }else if($accion_j== 'retirarse'){
                         $model_r = new ApuestaEnRonda();
@@ -1270,6 +1380,7 @@ class PartidaController extends Controller
                         $user_partida = $this->jugadoresPartidaRepository->first_user_retirada_del_juego($partida_id,$user_id);
                         $user_partida->user_retirado= 'si';
                         $user_partida->update();
+                        $this->rebuildPots($partida_id);
                         $this->avanzarTurno($partida_id);
                         return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
 

@@ -30,9 +30,10 @@ const checkedNames = ref([]);
 const checkedListDevice = ref([]);
 const listDevices = ref([]);
 var mesa_selec = null;
-var ronda_finalizada =ref( false);
+var ronda_finalizada = ref(false);
 const copied = ref(false);
-const showCartasJugador = ref(false);
+const showCartasJugador = ref(true);
+const botesPartida = ref([]);
 
 const form = useForm({
     codigo_dispositivo: 0,
@@ -46,6 +47,21 @@ const onloadList = () => {
         checkedListDevice.value.push(item.id);
     }
 };
+
+const lookupPlayerCards = (userId) => {
+    const jp = props.jugadores_partida.find(j => j.id === userId);
+    return jp?.detalle?.cartas ?? [];
+};
+const suitSymbol= (palo)=>{
+    const map = {
+        picas:      '♠',   // spades
+        corazones:  '♥',   // hearts
+        diamantes:  '♦',   // diamonds
+        treboles:   '♣'    // clubs
+    };
+    return map[palo] ?? palo;
+}
+
 const submitPreflop = () => {
     console.log("lis", showCartasJugador);
     showCartasJugador.value = true;
@@ -61,6 +77,7 @@ const submitPreflop = () => {
     });
     */
 };
+
 const submitCartasComunitarias = (nroRonda, nombRonda, estadoFinal) => {
     console.log("Flattened props:", { ...props });
     console.log("Flattened props:", { ...props.partida });
@@ -107,6 +124,59 @@ function show_pregunta_iniciar_partida(mesaId) {
         }
     });
 }
+async function verGanadorBote(potID, partidaID) {
+    const { data } = await axios.post('/admin/determinar_ganador_bote', {
+        pot_id: potID, partida_id: partidaID
+    });
+
+    const winnerRows = data.winner.rankings.filter(r => r.place === 1);
+    const winnerIds  = winnerRows.map(r => r.player_id);
+
+    const winnersInfo = winnerIds
+        .map(id => props.jugadores_partida.find(j => j.id === id))
+        .filter(Boolean);
+
+    const winnerLines = winnersInfo.map(w => {
+        const row = winnerRows.find(r => r.player_id === w.id);
+        const cardsPretty = row.main_cards
+            .map(c => `${c.valor} ${suitSymbol(c.palo)}`)
+            .join(' – ');
+        return `
+      <strong>${w.username}</strong> (id ${w.id})<br>
+      <em>${row.hand_name}</em><br>
+      ${cardsPretty}
+    `;
+    }).join('<hr>');
+
+    Swal.fire({
+        title: `Ganador(es) del bote #${potID}`,
+        html:  winnerLines,
+        icon:  'success',
+        showCancelButton: true,
+        confirmButtonText: 'Asignar ganador',
+        cancelButtonText:  'Volver',
+    }).then(res => {
+        if (res.isConfirmed) winnersInfo.forEach(w => determinarGanadorBote(w.id, potID));
+    });
+}
+
+
+function determinarGanadorBote(user_id, PotID) {
+    Swal.fire({
+        title: "El jugador con Id: ${user_id}, ha sido asignado ganador del bote: ${PotID}",
+    icon:"success",
+        showCancelButton
+:
+    false,
+        confirmButtonColor
+:
+    "#3085d6",
+        confirmButtonText
+:
+    "Volver",
+})
+}
+
 function show_pregunta_pausar_partida(mesaId) {
     Swal.fire({
         title: "¿Está seguro de pausar la partida?",
@@ -122,12 +192,13 @@ function show_pregunta_pausar_partida(mesaId) {
         }
     });
 }
+
 async function accion_post_iniciar_ronda_nueva(mesaId) {
     console.log(mesaId);
     let data = {
         mesa_id: mesaId,
     }
-    let resp = await axios.post("/admin/iniciar_partida_nueva", data,null);
+    let resp = await axios.post("/admin/iniciar_partida_nueva", data, null);
     console.log("respuesta ", resp);
 
     if (validar_respuesta(resp.data)) {
@@ -139,6 +210,7 @@ async function accion_post_iniciar_ronda_nueva(mesaId) {
         mostrar_mensaje("Partida", resp.data.message);
     }
 }
+
 async function action_post_inciar_partida(mesaId) {
     let data = {
         mesa_id: mesaId,
@@ -156,6 +228,7 @@ async function action_post_inciar_partida(mesaId) {
     }
     //location.reload();
 }
+
 async function action_post_pausar_partida(mesaId) {
     let data = {
         mesa_id: mesaId,
@@ -174,6 +247,7 @@ function validar_respuesta(data) {
     console.log("no fue exitoso");
     return false;
 }
+
 function mostrar_mensaje(titulo, texto) {
     Swal.fire({
         title: titulo,
@@ -182,15 +256,29 @@ function mostrar_mensaje(titulo, texto) {
     });
 }
 
-onMounted(() => {
+onMounted(async () => {
     console.log(props.ronda_disponible);
     console.log(props.partida);
     cargarDatos();
+    await getBotes(props.partida.id);
 });
 
 const cargarDatos = () => {
-    cartasComunitarias.value = props.cartas_comunitarias;
+    cartasComunitarias.value = props.cartas_comunitarias || [];
+    console.log("Community cards loaded:", cartasComunitarias.value);
 };
+
+const getBotes = async (partidaID) => {
+    console.log(partidaID);
+
+    let data = {
+        partida_id: partidaID,
+    }
+    let resp = await axios.post("/admin/get_botes", data);
+    console.log("respuesta ", resp.data);
+    botesPartida.value = resp.data;
+
+}
 const getGanador = async (partidaId) => {
     console.log(props.mesa.id);
     let data = {
@@ -206,7 +294,15 @@ const getGanador = async (partidaId) => {
         ronda_finalizada.value = true;
     }
     console.log("respuesta ", resp.data.ganador.user_id);
-    let mensaje = `el ganador es: el jugador con id: ${resp.data.ganador.user_id}`
+    let mensaje = el
+    ganador
+    es: el
+    jugador
+    con
+    id: $
+    {
+        resp.data.ganador.user_id
+    }
     mostrar_mensaje("Partida", mensaje);
 };
 
@@ -224,7 +320,7 @@ const getCartasComunitarias = async (partidaId) => {
     mostrar_mensaje("Partida", resp.data.message);
 };
 
-const rondaNueva = async()=>{
+const rondaNueva = async () => {
     Swal.fire({
         title: "¿Está seguro que deseas iniciar una ronda nueva?",
         text: "",
@@ -233,7 +329,7 @@ const rondaNueva = async()=>{
         confirmButtonColor: "#3085d6",
         cancelButtonColor: "#d33",
         confirmButtonText: "Si",
-        cancelButtonText:"No",
+        cancelButtonText: "No",
     }).then((result) => {
         if (result.isConfirmed) {
             console.log(result);
@@ -312,7 +408,7 @@ const designarGanador = async (userId) => {
                         </p>
                     </div>
                 </div>
-                <hr />
+                <hr/>
                 <div class="row border border-2 mb-4 p-2">
                     <div class="col-12 mb-2">
                         <h3 class="text-center text-uppercase">
@@ -338,13 +434,13 @@ const designarGanador = async (userId) => {
                                 v-if="
                                     props.partida.estado_partida === 'en_curso'
                                 "
-                                >Pausar Partida</span
+                            >Pausar Partida</span
                             >
                             <span
                                 v-if="
                                     props.partida.estado_partida === 'en_pausa'
                                 "
-                                >Continuar Partida</span
+                            >Continuar Partida</span
                             >
                         </PrimaryButton>
                     </div>
@@ -400,7 +496,7 @@ const designarGanador = async (userId) => {
                             </button>
                         </div>
                         <div class="border border-3 p-2" v-else>
-                            <button class="btn btn-success" type="buttom" @click="getGanador(props.partida.id)" >
+                            <button class="btn btn-success" type="buttom" @click="getGanador(props.partida.id)">
                                 Ver Ganador
                             </button>
                             <button
@@ -414,11 +510,53 @@ const designarGanador = async (userId) => {
                                 class="btn btn-danger"
                                 type="buttom"
                                 @click="rondaNueva()"
-                                >
+                            >
                                 Iniciar Ronda Nueva
                             </button>
 
                             <p>Las rondas ya fueron finalizadas</p>
+
+                            <div class="border border-3 p-2" v-if="botesPartida && botesPartida.length">
+                                <!-- GOOD  –  bote is in scope for *all* inner elements -->
+                                <div v-for="bote in botesPartida" :key="bote.pot_id" class="border p-3 mb-3">
+
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <h5 class="m-0">Bote: {{ bote.amount }}</h5>
+                                        <button class="btn btn-primary btn-sm"
+                                                @click="verGanadorBote(bote.pot_id, props.partida.id)">
+                                            Ver ganador
+                                        </button>
+                                    </div>
+
+                                    <div v-for="player in bote.eligible_players"
+                                         :key="player.user_id"
+                                         class="border rounded p-2 mb-1">
+
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <span>{{ player.name }}</span>
+                                            <button class="btn btn-success btn-sm"
+                                                    @click="determinarGanadorBote(player.user_id, bote.pot_id)">
+                                                Determinar ganador
+                                            </button>
+                                        </div>
+
+                                        <!-- player cards -->
+                                        <div class="d-flex gap-1"
+                                             v-if="lookupPlayerCards(player.user_id).length">
+                                            <div v-for="c in lookupPlayerCards(player.user_id)"
+                                                 :key="c.valor + c.palo"
+                                                 class="card border border-2 text-center"
+                                                 style="width:4rem">
+                                                <div class="card-body p-1">
+                                                    <small class="fw-bold">{{ c.valor }}</small><br>
+                                                    <small>{{ suitSymbol(c.palo) }}</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -455,7 +593,7 @@ const designarGanador = async (userId) => {
                                     <small
                                         class=""
                                         v-if="item.detalle.is_dealer"
-                                        >Dealer
+                                    >Dealer
                                     </small>
                                     <small v-if="item.detalle.is_small_blind">
                                         Small blind</small
@@ -467,7 +605,7 @@ const designarGanador = async (userId) => {
                                     <p class="m-0">
                                         <b>Es ganador: </b>
                                         <span v-if="item.detalle.es_ganador"
-                                            >Si</span
+                                        >Si</span
                                         >
                                         <span v-else>No</span>
                                     </p>
@@ -480,54 +618,28 @@ const designarGanador = async (userId) => {
                                     </p>
                                     <div class="flex">
                                         <span class="me-2 fs-6"
-                                            ><b> Apuesta:</b>
+                                        ><b> Apuesta:</b>
                                         </span>
                                         <span
                                             class="badge bg-primary rounded-pill"
-                                            >{{ item.detalle.apuesta }}</span
+                                        >{{ item.detalle.apuesta }}</span
                                         >
                                     </div>
                                 </div>
                                 <div class="card-footer p-2">
-                                    <span class="me-2 fs-6"
-                                        ><b>Cartas:</b></span
-                                    >
-                                    <div
-                                        class="d-flex justify-content-center gap-2"
-                                        v-if="showCartasJugador"
-                                    >
+                                    <span class="me-2 fs-6"><b>Cartas:</b></span>
+                                    <div class="d-flex justify-content-center gap-2">
                                         <div
-                                            class="card border border-2"
-                                            style="width: 5rem"
-                                            v-for="(itemcarta, index) in item
-                                                .detalle.cartas"
+                                            class="playing-card"
+                                            v-for="(itemcarta, index) in item.detalle.cartas"
                                             :key="index"
                                         >
-                                            <div class="card-body p-1">
-                                                <h6>{{ itemcarta.valor }}</h6>
-                                                <small
-                                                    class="carta_palo_jugador"
-                                                    >{{ itemcarta.palo }}</small
-                                                >
-                                                <h6
-                                                    class="card-footer p-1 text-end"
-                                                >
-                                                    {{ itemcarta.valor }}
-                                                </h6>
-                                            </div>
+                                            <div class="card-value">{{ itemcarta.valor }}</div>
+                                            <div class="card-suit" :data-suit="suitSymbol(itemcarta.palo)">{{ suitSymbol(itemcarta.palo) }}</div>
                                         </div>
                                     </div>
-                                    <!-- <div class="d-flex justify-content-center">
-                                        <small>Sin cartas</small>
-                                    </div> -->
-                                    <div
-                                        class="d-flex justify-content-center mt-1"
-                                        v-if="props.ronda_disponible == 1"
-                                    >
-                                        <button
-                                            class="btn btn-sm btn-success py-1"
-                                            @click="designarGanador(item.id)"
-                                        >
+                                    <div class="d-flex justify-content-center mt-1" v-if="props.ronda_disponible == 1">
+                                        <button class="btn btn-sm btn-success py-1" @click="designarGanador(item.id)">
                                             Winner
                                         </button>
                                     </div>
@@ -546,25 +658,14 @@ const designarGanador = async (userId) => {
                         </h3>
                     </div>
                     <div class="col-md-12 mb-3">
-                        <!--
-                        <pre>
-                            {{ cartasComunitarias }}
-                        </pre> -->
-
                         <div class="d-flex justify-content-center gap-2">
                             <div
-                                class="card"
-                                style="width: 10rem"
+                                class="playing-card community"
                                 v-for="(item, index) in cartasComunitarias"
                                 :key="index"
                             >
-                                <div class="card-body">
-                                    <h5 class="card-title">{{ item.valor }}</h5>
-                                    <p class="card-text">{{ item.palo }}</p>
-                                    <h5 class="card-footer text-end">
-                                        {{ item.valor }}
-                                    </h5>
-                                </div>
+                                <div class="card-value">{{ item.valor }}</div>
+                                <div class="card-suit" :data-suit="suitSymbol(item.palo)">{{ suitSymbol(item.palo) }}</div>
                             </div>
                         </div>
                     </div>
@@ -583,16 +684,69 @@ const designarGanador = async (userId) => {
 .contador {
     width: 2rem;
 }
+
 .input-file {
     width: 100%;
 }
+
 .btn-cancelar {
     margin-left: 3px;
 }
+
 .carta_palo_jugador {
     font-size: 13px;
 }
+
 .item_jugador {
     width: 15rem;
+}
+
+.playing-card {
+    width: 60px;
+    height: 90px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-weight: 600;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s;
+}
+
+.playing-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.playing-card.community {
+    width: 80px;
+    height: 120px;
+    font-size: 1.25rem;
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+}
+
+.card-value {
+    font-size: 1.25rem;
+    color: #2d3748;
+    margin-bottom: 0.25rem;
+}
+
+.card-suit {
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.card-suit[data-suit="♥"],
+.card-suit[data-suit="♦"] {
+    color: #e53e3e;
+}
+
+.card-suit[data-suit="♠"],
+.card-suit[data-suit="♣"] {
+    color: #2d3748;
 }
 </style>

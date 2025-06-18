@@ -7,10 +7,11 @@ use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PresenceChannel;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-class ActualizarJuego implements  ShouldBroadcast
+class ActualizarJuego implements  ShouldBroadcastNow
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
@@ -23,15 +24,16 @@ class ActualizarJuego implements  ShouldBroadcast
     public $jugadores;
     public $cartas_comunitarias;
     public $nro_ronda;
+    public $sidePots;
 
-    public function __construct($mesa, $partida,$jugadores,$cartas_comunitarias, $nro_ronda)
+    public function __construct($mesa, $partida,$jugadores,$cartas_comunitarias, $nro_ronda, $sidePots)
     {
         $this->mesaId = $mesa->id;
         $this->partida = $partida;
         $this->jugadores = $jugadores;
         $this->cartas_comunitarias = $cartas_comunitarias;
         $this->nro_ronda = $nro_ronda;
-
+        $this->sidePots = $sidePots ?? null;
     }
 
 
@@ -55,6 +57,7 @@ class ActualizarJuego implements  ShouldBroadcast
             'jugadores' => $this->jugadores,
             'cartas_comunitarias' => $this->cartas_comunitarias,
             'nro_ronda' => $this->nro_ronda,
+            'sidePots' => $this->sidePots ?? null,
         ];
     }
 
