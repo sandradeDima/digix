@@ -269,7 +269,7 @@ class PartidaRepository extends BaseRepository
             }
             $jugadores = collect($resultado)->values();
 
-            ActualizarJuego::dispatch($mesa,$partida,$jugadores,$cartas_cumunitarias, $ronda_en_curso);
+            ActualizarJuego::dispatch($mesa,$partida,$jugadores,$cartas_cumunitarias, $ronda_en_curso, null);
             return true;
 
         }  catch (\Exception $e) {

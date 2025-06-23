@@ -194,7 +194,7 @@ class PartidaController extends Controller
         }
             $jugadores = collect($resultado)->values();
 
-            ActualizarJuego::dispatch($mesa,$partida,$jugadores,$cartas_cumunitarias);
+            ActualizarJuego::dispatch($mesa,$partida,$jugadores,$cartas_cumunitarias, null);
 
 
             return response()->json([
@@ -609,7 +609,7 @@ class PartidaController extends Controller
     public function iniciar_partida(Request $request)
     {
         try{
-//            error_log("entra aqui");
+            error_log("entra aqui iniciar partida");
             $mesa= $this->mesaRepository->first_codigo('codigo',$request->codigo_mesa);
             $partida=Partida::where('mesa_id','=',$mesa->id)
                 ->where(function($query) {
@@ -617,6 +617,7 @@ class PartidaController extends Controller
                 })->latest()->first();
 
             if($partida){
+                error_log("partida ya existe");
                 DB::beginTransaction();
 
                 $partida->estado_partida='en_curso';
@@ -638,7 +639,7 @@ class PartidaController extends Controller
                 $jugadores = $this->jugadoresPartidaRepository->get_jugadores_partida($partidaId);
                //return $jugadores;
                 $cartas_repartidas= Cartas::repartirCartasAJugadores($count_jugadores);
-
+                print("llega antes de cartas");
                 $arr_cartas=  $cartas_repartidas['jugadorManos'];
                 $cartas_restantes= $cartas_repartidas['cartasRestantes'];
                 $cartas_comunitarias= Cartas::repartirCartasComunitarias($cartas_restantes);
@@ -653,7 +654,7 @@ class PartidaController extends Controller
                 $cartas_turn = [];
                 $cartas_river = [];
                 //se asigna 2  cartas a cada jugador
-
+                error_log("llega antes cartas preflop");
                 for($i=0; $i < count($arr_cartas) ; $i++) {
                     $cartas= $arr_cartas[$i];
                     $jugador= $jugadores[$i];
@@ -670,7 +671,7 @@ class PartidaController extends Controller
                 $cartas_flop = $this->cargarCartas($cartasFlop);
                 $cartas_turn = $this->cargarCartas($cartasTurn);
                 $cartas_river = $this->cargarCartas($cartasRiver);
-
+                error_log("llega antes de crear rondas");
                 $this->crear_rondas($partidaId,'preflop',1,$cartas_preflop);
                 $this->crear_rondas($partidaId,'flop',2,$cartas_flop);
                 $this->crear_rondas($partidaId,'turn',3,$cartas_turn);
@@ -684,9 +685,11 @@ class PartidaController extends Controller
                 $dato["rondas"]=Ronda::where('partida_id','=',$partida->id)->get();
 
                 $this->accionesRepository->guardar_accion($dato);
+                error_log("llega antes evento");
                 DB::commit();
-
                 $resp = $this->partidaRepository->emitir_evento_get_partida_mesa($mesa->codigo);
+
+
                 if(!$resp){
                     return response()->json([
                         'status' => 'success',

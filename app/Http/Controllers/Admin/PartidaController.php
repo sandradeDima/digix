@@ -763,7 +763,6 @@ class PartidaController extends Controller
             $partida_ronda= $this->partidaRepository->get_partida_ronda_cartas($partidaId,$nroRonda);
 
             $ronda_eje= $this->rondaRepository->get_ronda_ejecutado($partidaId,$nroRonda);
-
             if($request->estadoFinal){
 
                 $this->finalizar_ronda($partidaId,$nroRonda);
@@ -841,6 +840,7 @@ class PartidaController extends Controller
 //            error_log(json_encode($resultado));
 
 // Remove the 'id' variable from all cards and store it into a new variable
+            error_log("llega a cartasSinmId");
             $cartasSinId = [];
             foreach ($resultado->cartas_comunitarias as $carta) {
                 $filteredCarta = (array)$carta;
