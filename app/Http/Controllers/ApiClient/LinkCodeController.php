@@ -253,4 +253,23 @@ class LinkCodeController extends Controller
 
     }
 
+    public function verify_is_vinculado(Request $request){
+        $codigo_dispositivo = $request->input('codigo_dispositivo');
+        $exist_device= Dispositivo::isVinculado($codigo_dispositivo);
+        if($exist_device){
+            return response()->json([
+                'status' => 'success',
+                'code'=>'200',
+                'message' => 'Dispositivo recuperado exitosamente!',
+                'data' => $exist_device,
+            ]);
+        }
+        return response()->json([
+            'status' => 'error',
+            'code'=>'200',
+            'message' => 'Dispositivo no encontrado',
+            'data'=>null,
+        ]);
+    }
+
 }

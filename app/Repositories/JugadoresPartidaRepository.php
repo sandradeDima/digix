@@ -221,6 +221,21 @@ class JugadoresPartidaRepository extends BaseRepository
         ]);
         error_log("[DEBUG] Affected rows: " . $affected);
     }
+    public function obtenerJugadoresNoRetirado($partidaId)
+    {
+        return $this->model->active()
+            ->where('partida_id', $partidaId)
+            ->where('user_retirado', 'no')
+            ->pluck('user_id')
+            ->toArray();
+    }
+
+    public function obtenerCantidadJugadores($partidaId)
+    {
+        return $this->model->active()
+            ->where('partida_id', $partidaId)
+            ->count();
+    }
 
 
 

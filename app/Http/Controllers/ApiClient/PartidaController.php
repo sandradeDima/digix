@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\ApiClient;
 
 use App\Events\ActualizarJuego;
+use App\Events\EsperandoDealer;
+use App\Events\GanadorDesignado;
+use App\Events\JugadorRetirado;
 use App\Events\MostrarCartasComunitarias;
 use App\Models\Pot;
 use App\Models\User;
@@ -27,6 +30,7 @@ use App\Repositories\PartidaRepository;
 use App\Repositories\AccionRepository;
 
 use Illuminate\Support\Facades\DB;
+use mysql_xdevapi\Exception;
 use function Laravel\Prompts\error;
 
 class PartidaController extends Controller
@@ -1143,7 +1147,8 @@ class PartidaController extends Controller
             ->where('user_retirado','si')
             ->pluck('user_id')
             ->toArray();
-        foreach ($folded as $uid) unset($committed[$uid]);
+//        error_log(json_encode($folded));
+//        foreach ($folded as $uid) unset($committed[$uid]);
 
         // 3. Sort ascending – the secret sauce for side-pot splitting
         asort($committed);                    // smallest stack first
@@ -1308,10 +1313,9 @@ class PartidaController extends Controller
                         }else{
                             $monto_result= $monto_apuesta;
                         }
+                        error_log("apuestasssss");
                         error_log($monto_result);
-
-
-
+                        error_log($apuesta_mayor_en_curso);
                         if($monto_result == $apuesta_mayor_en_curso){
                             $model_r = new ApuestaEnRonda();
                             $model_r->monto= $monto_apuesta;
@@ -1332,6 +1336,7 @@ class PartidaController extends Controller
                             return $this->messageErrorOrSuccess('errors',200,'El monto apostado no corresponde para igualar la apuesta',null);
                         }
                     }else if($accion_j== 'pasar'){
+                        try{
                         $model_r = new ApuestaEnRonda();
                         $model_r->monto= 0;
                         $model_r->accion_jugador= 'pasar';
@@ -1340,8 +1345,23 @@ class PartidaController extends Controller
                         $model_r->save();
                         $this->rebuildPots($partida_id);
                         $this->avanzarTurno($partida_id);
-                        return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
+                        $todosHanPasado = $this->determinarSiPasar( $partida_id, $ronda_en_curso->id);
+                        if($todosHanPasado){
+                            error_log($todosHanPasado);
+                            error_log("llega al if");
+                            $codigoMesa = $this->partidaRepository->getCodigo($partida_id);
 
+                            // Parse the string to get the integer after 'M'
+                            list($mesaId) = sscanf($codigoMesa, "M%d");
+                            EsperandoDealer::dispatch($mesaId, $partida_id, true);
+                            // Now $mesaId contains the number (e.g., 7 from 'M7P6' or 12 from 'M12P6')
+                            //emitir evento para pausar partida en dispositivo
+
+                        }
+                        return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
+                        } catch (\Throwable $th){
+                            error_log($th);
+                        }
                     }else if($accion_j == 'subir'){
                         error_log("llega al accion subir");
                         //$apuesta_user= ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id,$user_id);
@@ -1385,6 +1405,20 @@ class PartidaController extends Controller
                         $user_partida->update();
                         $this->rebuildPots($partida_id);
                         $this->avanzarTurno($partida_id);
+                        //emitir evento de jugador retirado
+                        $codigoMesa = $this->partidaRepository->getCodigo($partida_id);
+                        // Parse the string to get the integer after 'M'
+                        list($mesaId) = sscanf($codigoMesa, "M%d");
+                        JugadorRetirado::dispatch($mesaId, $partida_id, $user_id);
+                        //check if all but one users have retirado
+//                        $usuarios_partida = $this->jugadoresPartidaRepository->count_jugadores_partida($partida_id);
+                        $usersNoRetirados = $this->jugadoresPartidaRepository->obtenerJugadoresNoRetirado($partida_id);
+                        error_log("users retirados");
+                        error_log(json_encode($usersNoRetirados));
+                        if (count($usersNoRetirados) == 1) {
+                            $ganadorId = $usersNoRetirados[0];
+                            GanadorDesignado::dispatch($mesaId, $ganadorId);
+                        }
                         return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
 
                     }
@@ -1426,13 +1460,42 @@ class PartidaController extends Controller
             $siguienteJugador->update();
         }
     }
-}
-public function finalizar_partida(Request $request){
+    }
+
+    public function determinarSiPasar($partidaID, $rondaId){
+        error_log($partidaID);
+        error_log($rondaId);
+        $primera_apuesta_ronda = $this->apuestaEnRondaRepository->get_primera_apuesta_ronda($rondaId);
+        $turno_actual = $this->jugadoresPartidaRepository->jugadorTurnoActual($partidaID);
+        error_log($primera_apuesta_ronda);
+        error_log($turno_actual);
+        if($turno_actual->user_id == $primera_apuesta_ronda->user_id){
+            //obtain number of users from jugadoresPartidaRepository
+            $numero_jugadores = $this->jugadoresPartidaRepository->count_jugadores_partida($partidaID);
+            $ultimas_acciones = $this->apuestaEnRondaRepository->get_ultimas_apuestas_en_ronda($numero_jugadores, $rondaId);
+            //check if all of them have accion_jugador = pasar
+            $all_pasar = true;
+            foreach ($ultimas_acciones as $key => $value) {
+                if ($value->accion_jugador != 'pasar') {
+                    error_log("no ha pasado");
+                    error_log($value);
+                    $all_pasar = false;
+                    break;
+                }
+            }
+            error_log("all pasar");
+            error_log($all_pasar);
+            return $all_pasar;
+        }else{
+            return false;
+        }
+    }
+    public function finalizar_partida(Request $request){
         error_log($request->partida);
         error_log($request->ronda);
         $this->rondaRepository->finalizar_ultima_ronda($request->partida, $request->ronda);
         return $request;
-}
+    }
 
 
 

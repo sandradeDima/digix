@@ -37,6 +37,7 @@ Route::group([
     Route::post('/register', [AuthController::class, 'register']);
 
     Route::post('/vincular_dispositivo', [LinkCodeController::class, 'verify'])->name('link_code.verify');
+    Route::post('/verificar_vinculacion', [LinkCodeController::class, 'verify_is_vinculado']);
     Route::post('/test_pusher', [PartidaController::class, 'test_pusher']);
     Route::post('/finalizar_ronda', [PartidaController::class, 'finalizar_partida']);
     Route::post('/get_winner', [PartidaController::class, 'get_winner']);

@@ -393,6 +393,11 @@ class PartidaRepository extends BaseRepository
 
     }
 
+    public function getCodigo($partidaId){
+        return $this->model->active()->where('id', $partidaId)->value('codigo');
+    }
+
+
 
 
 

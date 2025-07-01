@@ -34,6 +34,22 @@ class ApuestaEnRondaRepository extends BaseRepository
             ->value('accion_jugador'); // Fetches only the value of accion_jugador
     }
 
+    public function get_primera_apuesta_ronda($rondaId){
+        return $this->model
+            ->where('ronda_id', $rondaId)
+            ->first();
+    }
+
+    public function get_ultimas_apuestas_en_ronda($nro_apuestas, $rondaId){
+        //return the latest $nro_apuestas rows where ronda_id = $rondaId
+        return $this->model
+            ->where('ronda_id', $rondaId)
+            ->latest()
+            ->take($nro_apuestas)
+            ->get();
+    }
+
+
 
 
 

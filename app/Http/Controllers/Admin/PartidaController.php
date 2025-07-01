@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 use App\Events\ActualizarJuego;
+use App\Events\EsperandoDealer;
 use App\Events\FinalizarRonda;
 use App\Events\GanadorDesignado;
+use App\Events\JugadorRetirado;
 use App\Events\ReiniciarPartida;
 use App\Models\Cartas;
 use App\Models\Dispositivo;
@@ -336,8 +338,11 @@ class PartidaController extends Controller
     public function reiniciar_y_iniciar_partida(Request $request)
     {
         try {
-            error_log($request);
+            error_log("🔁 reiniciar_y_iniciar_partida()");
+            error_log("Request Mesa ID: " . $request->mesa_id);
+
             $mesa = $this->mesaRepository->first_key($request->mesa_id);
+            error_log("Mesa encontrada: ID={$mesa->id}, BB={$mesa->big_blind}, SB={$mesa->small_blind}");
 
             DB::beginTransaction();
 
@@ -348,9 +353,10 @@ class PartidaController extends Controller
                 ->first();
 
             if ($partida_activa) {
+                error_log("Finalizando partida activa: ID {$partida_activa->id}");
                 $partida_activa->estado_partida = 'finalizada';
-                $partida_activa->estado="finalizada";
-                $partida_activa->fecha_hora_finalizado= now();
+                $partida_activa->estado = "finalizada";
+                $partida_activa->fecha_hora_finalizado = now();
                 $partida_activa->update();
             }
 
@@ -364,12 +370,15 @@ class PartidaController extends Controller
 
             $nueva_partida->codigo = 'M' . $mesa->id . 'P' . $nueva_partida->id;
             $nueva_partida->save();
+            error_log("Nueva partida creada: ID={$nueva_partida->id}, Código={$nueva_partida->codigo}");
+
             // Copy players from previous partida
             if ($partida_activa) {
-                $jugadores_anteriores = $this->jugadoresPartidaRepository
-                    ->get_jugadores_partida($partida_activa->id);
+                $jugadores_anteriores = $this->jugadoresPartidaRepository->get_jugadores_partida($partida_activa->id);
+                error_log("Copiando jugadores de la partida anterior...");
 
                 foreach ($jugadores_anteriores as $jugador) {
+                    error_log(" - Replicando jugador: user_id={$jugador->user_id}");
                     $nuevo_jugador = $jugador->replicate();
                     $nuevo_jugador->partida_id = $nueva_partida->id;
                     $nuevo_jugador->monto_apuesta = 0;
@@ -378,53 +387,62 @@ class PartidaController extends Controller
             }
 
             // Check player balances
-            $jugadores = $this->jugadoresPartidaRepository
-                ->get_jugadores_partida($nueva_partida->id);
-
+            $jugadores = $this->jugadoresPartidaRepository->get_jugadores_partida($nueva_partida->id);
+            error_log("Verificando saldos de jugadores...");
             foreach ($jugadores as $jugador) {
-                if (!$this->saldoRepository->verifySaldoAceptado($jugador->user_id, $mesa->big_blind)) {
-                    throw new \Exception('Player '.$jugador->user_id.' has insufficient balance');
+                $hasSaldo = $this->saldoRepository->verifySaldoAceptado($jugador->user_id, $mesa->big_blind);
+                error_log(" - user_id={$jugador->user_id} -> " . ($hasSaldo ? "✅ OK" : "❌ Insuficiente"));
+                if (!$hasSaldo) {
+                    throw new \Exception('Jugador ' . $jugador->user_id . ' no tiene saldo suficiente');
                 }
             }
 
             // Start the new partida
             $nueva_partida->estado_partida = 'en_curso';
             $nueva_partida->update();
+            error_log("Partida actualizada a 'en_curso'");
 
             // Card distribution
             $cartas_repartidas = Cartas::repartirCartasAJugadores(count($jugadores));
-            $cartas_comunitarias = Cartas::repartirCartasComunitarias(
-                $cartas_repartidas['cartasRestantes']
-            );
+            $cartas_comunitarias = Cartas::repartirCartasComunitarias($cartas_repartidas['cartasRestantes']);
+            error_log("Cartas repartidas a jugadores y comunitarias generadas");
 
             // Save player cards
             foreach ($cartas_repartidas['jugadorManos'] as $index => $mano) {
+                $userId = $jugadores[$index]->user_id;
+                error_log("Cartas para user_id={$userId}: " . json_encode($mano));
                 foreach ($mano as $carta) {
                     $partida_carta = new PartidaCartas();
                     $partida_carta->carta_id = $carta['id'];
-                    $partida_carta->user_id = $jugadores[$index]->user_id;
+                    $partida_carta->user_id = $userId;
                     $partida_carta->partida_id = $nueva_partida->id;
                     $partida_carta->save();
                 }
             }
 
             // Create rounds
-            $this->crear_rondas($nueva_partida->id, 'preflop', 1,
-                $this->cargarCartas($cartas_comunitarias['flop']));
-            //set the estado to en curso
-            $this->rondaRepository->cambiar_estado_ronda($nueva_partida->id,'en_curso', 1);
-            $this->crear_rondas($nueva_partida->id, 'flop', 2,
-                $this->cargarCartas($cartas_comunitarias['turn']));
-            $this->crear_rondas($nueva_partida->id, 'turn', 3,
-                $this->cargarCartas($cartas_comunitarias['river']));
+            $this->crear_rondas($nueva_partida->id, 'preflop', 1, $this->cargarCartas($cartas_comunitarias['flop']));
+            $this->rondaRepository->cambiar_estado_ronda($nueva_partida->id, 'en_curso', 1);
+            $this->crear_rondas($nueva_partida->id, 'flop', 2, $this->cargarCartas($cartas_comunitarias['turn']));
+            $this->crear_rondas($nueva_partida->id, 'turn', 3, $this->cargarCartas($cartas_comunitarias['river']));
+            error_log("Rondas creadas y preflop activado");
+
+            // 🚨 Assign blinds here if not automatically handled
+//            $this->jugadoresPartidaRepository->asignarBlinds($nueva_partida->id); // ⚠️ Required!
+//            error_log("Blinds asignados a jugadores");
 
             // Apply blinds
             $ronda = $this->rondaRepository->first_ronda_partida($nueva_partida->id);
             foreach ($jugadores as $jugador) {
+                error_log("Jugador: {$jugador->user_id}");
+
                 if ($this->jugadoresPartidaRepository->get_is_small_blind($nueva_partida->id, $jugador->user_id)) {
+                    error_log(" -> Small Blind aplicado");
                     $this->aplicar_blind($jugador, $mesa->small_blind, 'small_blind', $ronda, $nueva_partida->id);
                 }
+
                 if ($this->jugadoresPartidaRepository->get_is_big_blind($nueva_partida->id, $jugador->user_id)) {
+                    error_log(" -> Big Blind aplicado");
                     $this->aplicar_blind($jugador, $mesa->big_blind, 'big_blind', $ronda, $nueva_partida->id);
                 }
             }
@@ -435,10 +453,13 @@ class PartidaController extends Controller
                 $nueva_partida->id,
                 $mesa->time_bank
             );
+            error_log("Primer turno asignado y time banks inicializados");
 
             DB::commit();
-            ReiniciarPartida::dispatch($mesa, $nueva_partida);
+
+            JugadorRetirado::dispatch($mesa->id, $nueva_partida->id, "-1");
             $this->partidaRepository->emitir_evento_get_partida_mesa($mesa->codigo);
+            error_log("🎉 Partida reiniciada exitosamente");
 
             return response()->json([
                 'status' => 'success',
@@ -449,9 +470,11 @@ class PartidaController extends Controller
             ], 200);
 
         } catch (\Throwable $th) {
-            error_log("entra al catch");
-            error_log($th);
+            error_log("❌ Error en reiniciar_y_iniciar_partida");
+            error_log($th->getMessage());
+            error_log($th->getTraceAsString());
             DB::rollBack();
+
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
@@ -848,6 +871,9 @@ class PartidaController extends Controller
                 $cartasSinId[] = (object)$filteredCarta;
             }
             error_log("El numero de cartas sin id es: ".count($cartasSinId). "");
+            error_log("llega antes de evento esperando dealer");
+            EsperandoDealer::dispatch($mesaId, $partidaId, false);
+            error_log("se emitio evento esperando dealer");
             if(count($cartasSinId)== 3){
                 $this->partidaRepository->emitir_evento_cartas_comunitarias($mesaId, $partidaId, $cartasSinId);
             }else if(count($cartasSinId)== 4){
@@ -855,6 +881,7 @@ class PartidaController extends Controller
             }else if(count($cartasSinId)== 5){
                 $this->partidaRepository->emitir_evento_cartas_comunitarias_river($mesaId, $partidaId, $cartasSinId);
             }
+
  //           $ronda_cartas_comunitarias = collect($resultado)->values();
 //            error_log("llega aqui");
             return response()->json([

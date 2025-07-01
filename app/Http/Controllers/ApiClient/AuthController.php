@@ -194,6 +194,7 @@ class AuthController extends Controller
 
 
         } catch (\Throwable $th) {
+            error_log($th);
             //throw $th;
             return response()->json([
                 'status'=>'error',
