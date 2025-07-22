@@ -14,7 +14,7 @@ import '@vueform/multiselect/themes/default.css';
 import DialogModal from '@/Components/DialogModal.vue';
 import DialogModalB from '@/Components/DialogModalB.vue';
 
-const props = defineProps({ 
+const props = defineProps({
     errors: Object,
     mesa: Object,
     lista: Array,
@@ -39,11 +39,11 @@ const form = useForm({
 const onloadList = () => {
     console.log('mensamounted',props.device_relacionado);
     console.log('ss',checkedListDevice);
-    
+
     for(let item of props.device_relacionado){
         checkedListDevice.value.push(item.id);
     }
-    
+
 };
 const cargarDispositivos = ()=>{
     console.log('disp',props.dispositivos);
@@ -107,7 +107,7 @@ const reloadPage = ()=>{
 
     //location.reload();
     // this.inertia.reload();
-    
+
 }
 
 
@@ -128,9 +128,9 @@ const reloadPage = ()=>{
             </div>
             <div class="card-body">
                 <div>
-                    <p class="m-0"><b>Cod. Mesa:</b> {{props.mesa.codigo }}</p> 
-                    <p class="m-0"><b>Descripción Mesa:</b> {{props.mesa.descripcion }}</p> 
-                    <p class="m-0"><b>Max. jugadores:</b> {{props.mesa.max_jugadores }}</p> 
+                    <p class="m-0"><b>Cod. Mesa:</b> {{props.mesa.codigo }}</p>
+                    <p class="m-0"><b>Descripción Mesa:</b> {{props.mesa.descripcion }}</p>
+                    <p class="m-0"><b>Max. jugadores:</b> {{props.mesa.max_jugadores }}</p>
                 </div>
                 <hr>
 
@@ -156,20 +156,20 @@ const reloadPage = ()=>{
                                     <td>{{item.codigo}}</td>
                                     <td>{{item.nro_silla}}</td>
                                     <td>{{item.orden}}</td>
-                                   
+
                                     <td>
                                         <span class="badge bg-white text-dark fs-6"  style="color:black" v-if="item.dispositivo!=null">Cod: {{item.dispositivo.codigo_dispositivo}} | Nomb: {{ item.dispositivo.nombre }}</span>
                                         <span class="badge  text-dark fs-6" style="background:gray" v-else>{{'Ninguno'}}</span>
-                                    </td> 
+                                    </td>
                                      <td>
                                         <span class="badge bg-danger text-dark fs-6" v-if="item.estado_silla=='ocupado'">{{item.estado_silla}}</span>
                                         <span class="badge  text-dark fs-6" style="background:#4CBB17" v-else>{{item.estado_silla}}</span>
 
                                         </td>
-                                  
+
                                     <td>
                                         <div class="btnopciones-crud">
-                                            
+
                                         <!-- <inertia-link
                                                 :href="route(url_page.edit,item.slug)"
                                                 class="btn btn-info btn-sm text-black"
@@ -183,7 +183,7 @@ const reloadPage = ()=>{
                                                 Vincular dispositivo
                                             </button> -->
                                             <!-- <button class="btn btn-danger btn-sm mx-1" @click="delete_Registro(item.id)"><i class="fas fa-trash-alt"></i></button> -->
-<!-- 
+<!--
                                             <inertia-link
                                                 :href="route(url_page.dispositivos,item.slug)"
                                                 class="btn btn-secondary btn-sm"
@@ -200,21 +200,21 @@ const reloadPage = ()=>{
                             </table>
                         </div>
                     </div>
-                   
+
                 </div>
 
-               
 
-                    
-                    
+
+
+
                     <!-- <PrimaryButton type="buttom" @click="submit()" >
                         Guardar
                     </PrimaryButton> -->
                     <CancelButton  :href="route('mesa.index')">
-                        Cancelar
+                        Salir
                     </CancelButton>
 
-              
+
             </div>
         </div>
 
@@ -247,7 +247,7 @@ const reloadPage = ()=>{
                                     </div>
                                 </div>
                             </div>
-                            
+
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -257,7 +257,7 @@ const reloadPage = ()=>{
                 </div>
             </div>
 
-        
+
     </AppLayout>
 </template>
 

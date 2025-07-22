@@ -12,7 +12,7 @@ import { ref,reactive,onMounted } from 'vue';
 import Multiselect from '@vueform/multiselect';
 import '@vueform/multiselect/themes/default.css';
 
-const props = defineProps({ 
+const props = defineProps({
     errors: Object,
     mesa: Object,
     dispositivos: Array,
@@ -37,11 +37,11 @@ const form = useForm({
 const onloadList = () => {
     console.log('mensamounted',props.device_relacionado);
     console.log('ss',checkedListDevice);
-    
+
     for(let item of props.device_relacionado){
         checkedListDevice.value.push(item.id);
     }
-    
+
 };
 const cargarDispositivos = ()=>{
     console.log('disp',props.dispositivos);
@@ -95,7 +95,7 @@ const reloadPage = ()=>{
 
     //location.reload();
     // this.inertia.reload();
-    
+
 }
 const copyToClipboard = async()=> {
     try {
@@ -126,9 +126,9 @@ const copyToClipboard = async()=> {
             </div>
             <div class="card-body">
                 <div>
-                    <p class="m-0"><b>Cod. Mesa:</b> {{props.mesa.codigo }}</p> 
-                    <p class="m-0"><b>Descripción Mesa:</b> {{props.mesa.descripcion }}</p> 
-                    <p class="m-0"><b>Max. jugadores:</b> {{props.mesa.max_jugadores }}</p> 
+                    <p class="m-0"><b>Cod. Mesa:</b> {{props.mesa.codigo }}</p>
+                    <p class="m-0"><b>Descripción Mesa:</b> {{props.mesa.descripcion }}</p>
+                    <p class="m-0"><b>Max. jugadores:</b> {{props.mesa.max_jugadores }}</p>
                 </div>
                 <hr>
 
@@ -141,8 +141,8 @@ const copyToClipboard = async()=> {
                                         v-model="form.codigo_dispositivo"
                                         :searchable="true"
                                         :options="listDevices"
-                                        
-                                    />  
+
+                                    />
                             </div>
                             <div class="mb-3">
                                 <PrimaryButton type="submit">
@@ -178,29 +178,29 @@ const copyToClipboard = async()=> {
                                     </label>
                                 </div>
                             </div>
-                            
+
                         </div>
                     </div>
-                   
+
                 </div>
 
-               
+
                  <PrimaryButton type="buttom" @click="reloadPage()" >
                         Refrescar página
                     </PrimaryButton>
-                    
-                    
+
+
                     <!-- <PrimaryButton type="buttom" @click="submit()" >
                         Guardar
                     </PrimaryButton> -->
                     <CancelButton  :href="route('mesa.index')">
-                        Cancelar
+                        Salir
                     </CancelButton>
 
-              
+
             </div>
         </div>
-        
+
     </AppLayout>
 </template>
 

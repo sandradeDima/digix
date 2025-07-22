@@ -92,7 +92,7 @@ const logout = () => {
                     </div>
                 </div>
                 <!-- sidebar -->
-                    <sidebar></sidebar> 
+                    <sidebar></sidebar>
                 <!-- end sidebar -->
 
             </div>
@@ -105,10 +105,10 @@ const logout = () => {
                     <div class="d-flex justify-content-between w-100" id="navbarSupportedContent">
 
                         <div style="font-size: 2rem">
-                            <slot name="header"></slot>
+                            <!-- <slot name="header"></slot> -->
                         </div>
                         <!-- Navbar links -->
-                       
+
                     </div>
                 </div>
             </nav>

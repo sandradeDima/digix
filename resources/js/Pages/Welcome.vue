@@ -35,7 +35,7 @@ defineProps({
 
                             <p class="mt-4 text-gray-500 dark:text-gray-400 text-sm leading-relaxed">
                                 Estamos emocionados de que te unas a nosotros en esta aventura. Prepárate para sumergirte en un mundo lleno de desafíos, diversión y emoción. ¡Es hora de demostrar tus habilidades y alcanzar la victoria!
-                                
+
                                 🏆 Que comience la diversión! 🏆
 
 
@@ -45,7 +45,7 @@ defineProps({
                 </div>
             </div>
 
-           
+
         </div>
     </div>
 </template>
