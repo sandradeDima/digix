@@ -107,10 +107,18 @@ class MesaController extends Controller
         $item= Mesa::find($request->id);
         $item->estado = 'inactivo';
         $item->update();
+
+      
+        Dispositivo::where('mesa_id', $item->id)
+    ->where('estado', 'activo')
+    ->update(['estado' => 'inactivo']);
+
         return to_route('mesa.index');
     }
     public function mesa_dipositivos($slug){
         $mesa= $this->mesaRepository->first_slug($slug);
+
+    
         $dispositivos= $this->dispositivoRepository->dispositivo_disponible();
         $device_relacionado = $this->dispositivoRepository->get_relation_id('mesa_id',$mesa->id);
 
