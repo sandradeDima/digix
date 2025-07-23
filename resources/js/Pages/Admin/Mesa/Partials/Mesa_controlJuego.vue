@@ -95,11 +95,16 @@ const submitCartasComunitarias = (nroRonda, nombRonda, estadoFinal) => {
             let resp = response.data;
             if (resp.code === 200 && resp.ronda !== null) {
                 ronda.value = response.data.ronda;
-                cartasComunitarias.value =
+                 if(nroRonda!=4 && nombRonda!='river'){
+                    cartasComunitarias.value =
                     response.data.ronda.cartas_comunitarias;
+                 }
+                
             }
             reloadPage();
             mostrar_mensaje("Cartas", response.data.message);
+
+            getCartasComunitarias(props.partida.id);
         });
 };
 
@@ -261,8 +266,23 @@ onMounted(async () => {
     console.log(props.partida);
     cargarDatos();
     await getBotes(props.partida.id);
+     await mostrar_cartas_comunitarias();
+     
 });
 
+function mostrar_cartas_comunitarias(){
+    console.log("cxargandoo cartas ",props.ronda_disponible);
+    console.log("cxargandoo cartas ");
+if(props.ronda_disponible==1 && props.partida.estado_partida != 'en_espera'   ){
+    
+         getCartasComunitarias(props.partida.id);
+ }
+
+
+  
+                               
+
+}
 const cargarDatos = () => {
     cartasComunitarias.value = props.cartas_comunitarias || [];
     console.log("Community cards loaded:", cartasComunitarias.value);
@@ -315,9 +335,12 @@ const getCartasComunitarias = async (partidaId) => {
         "/admin/get_cartas_comunitarias_finalizadas",
         data
     );
-    console.log("respuesta ", resp);
+    console.log("respuesta getCartasComunitarias ", resp);
     cartasComunitarias.value = resp.data.cartas_comunitarias;
-    mostrar_mensaje("Partida", resp.data.message);
+     if( !(props.ronda_disponible==1 && props.partida.estado_partida != 'en_espera' )  ){
+      mostrar_mensaje("Partida", resp.data.message);
+    }
+   
 };
 
 const rondaNueva = async () => {
