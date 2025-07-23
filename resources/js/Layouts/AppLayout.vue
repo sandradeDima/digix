@@ -1,12 +1,13 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, nextTick, onMounted } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3';
-import ApplicationMark from '@/Components/ApplicationMark.vue';
+/*import ApplicationMark from '@/Components/ApplicationMark.vue';
 import Banner from '@/Components/Banner.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import NavLink from '@/Components/NavLink.vue';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
+*/
 import Sidebar from './Partials/Sidebar.vue';
 
 defineProps({
@@ -31,18 +32,78 @@ const switchToTeam = (team) => {
 const logout = () => {
     router.post(route('logout'));
 };
-</script>
 
+ 
+ const collapsed = ref(false)
+
+const toggleSidebar = () => {
+  collapsed.value = !collapsed.value
+}
+
+// Ocultar automáticamente cuando se hace clic en un link del sidebar en móviles
+const closeSidebar = () => {
+  if (window.innerWidth < 768) {
+    collapsed.value = true
+  }
+}
+
+// Mostrar automáticamente en escritorio
+onMounted(() => {
+  const updateSidebar = () => {
+    collapsed.value = window.innerWidth < 768
+  }
+  updateSidebar()
+  window.addEventListener('resize', updateSidebar)
+})
+
+
+</script>
+<style>
+#content-sidebar {
+  transition: margin-left 0.3s ease;
+}
+
+@media (min-width: 768px) {
+  #content-sidebar {
+    margin-left: 320px; /* o el valor que necesites */
+  }
+}
+</style>
 <template>
     <div>
+      <!-- Header superior -->
+           
+      
+       <header class="bg-primary text-white d-flex align-items-start px-3 shadow"
+        style="height: 60px; width: 100%; position: fixed; top: 0; left: 0; z-index: 1050;">
+            <span class="me-auto mt-3">Digix Poker</span>
+
+            <!-- BOTÓN TOGGLE -->
+                   <button class="navbar-toggler text-white border-0 mt-3"
+                            type="button"
+                            @click="toggleSidebar"
+                            aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon">☰</span>
+                    </button>
+
+                <!----<button class="navbar-toggler text-white border-0 mt-3 d-md-none" type="button"
+                        @click="toggleSidebar" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon">☰</span>
+                </button> -->
+                <!----
+                <button class="navbar-toggler   collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false"
+                        aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button> -->
+            </header>
+
+
         <Head :title="title" />
 
         <!-- <Banner />  -->
-        <nav class="navbar navbar-dark navbar-theme-primary px-4 col-12 d-lg-none">
-            <a class="navbar-brand me-lg-5" href="admin-dashboard/index.html">
-                <!-- <img class="navbar-brand-dark" src="admin-dashboard/assets/img/brand/light.svg" alt="Volt logo"/> <img
-                class="navbar-brand-light" src="admin-dashboard/assets/img/brand/dark.svg" alt="Volt logo"/> -->
-            </a>
+       <!---- <nav class="navbar navbar-dark navbar-theme-primary px-4 col-12 d-lg-none">
+            
             <div class="d-flex align-items-center">
                 <button class="navbar-toggler d-lg-none collapsed" type="button" data-bs-toggle="collapse"
                         data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false"
@@ -50,13 +111,18 @@ const logout = () => {
                     <span class="navbar-toggler-icon"></span>
                 </button>
             </div>
-        </nav>
+        </nav> -->
 
-        <nav id="sidebarMenu" class="sidebar d-lg-block bg-gray-800 text-white collapse" data-simplebar>
-            <div class="sidebar-inner px-4 pt-3">
-                <div
+        <nav id="sidebarMenu"  ref="sidebar"  
+        
+          :class="['sidebar bg-gray-800 text-white', { collapse: collapsed }]"
+     
+        data-simplebar>
+            <div class="sidebar-inner px-4 pt-3" style="padding-top: 70px !important;">
+                
+               <!----  <div
                     class="user-card d-flex d-md-none align-items-center justify-content-between justify-content-md-center pb-4">
-                    <div class="d-flex align-items-center">
+                   <div class="d-flex align-items-center">
                         <div class="avatar-lg me-4">
                             <img v-if="$page.props.jetstream.managesProfilePhotos"
                                  class="avatar rounded-circle"
@@ -77,7 +143,7 @@ const logout = () => {
                                 </form>
 
                         </div>
-                    </div>
+                    </div>  
                     <div class="collapse-close d-md-none">
                         <a href="#sidebarMenu" data-bs-toggle="collapse"
                            data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="true"
@@ -90,15 +156,15 @@ const logout = () => {
                             </svg>
                         </a>
                     </div>
-                </div>
+                </div>  --->
                 <!-- sidebar -->
-                    <sidebar></sidebar> 
+                    <Sidebar :collapsed="collapsed" @close-sidebar="closeSidebar" />
                 <!-- end sidebar -->
 
             </div>
         </nav>
 
-        <main class="content">
+        <main class="content" ref="content" id="content-sidebar"  style="padding-top: 80px; ">  <!---- aqui esta todo el siderbar--->
 
             <nav class="navbar navbar-top navbar-expand navbar-dashboard navbar-dark ps-0 pe-2 pb-0">
                 <div class="container-fluid px-0">
