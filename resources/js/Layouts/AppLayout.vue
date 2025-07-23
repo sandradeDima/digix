@@ -158,7 +158,9 @@ onMounted(() => {
                     </div>
                 </div>  --->
                 <!-- sidebar -->
+ 
                     <Sidebar :collapsed="collapsed" @close-sidebar="closeSidebar" />
+ 
                 <!-- end sidebar -->
 
             </div>
@@ -171,10 +173,10 @@ onMounted(() => {
                     <div class="d-flex justify-content-between w-100" id="navbarSupportedContent">
 
                         <div style="font-size: 2rem">
-                            <slot name="header"></slot>
+                            <!-- <slot name="header"></slot> -->
                         </div>
                         <!-- Navbar links -->
-                       
+
                     </div>
                 </div>
             </nav>
