@@ -3,6 +3,8 @@ import AppLayout from "@/Layouts/AppLayout.vue";
 import { Head, Link, router } from "@inertiajs/vue3";
 import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
 import Pagination from "../../GlobalComponents/Pagination.vue";
+import TableFilter from "@/Components/TableComponent.vue";
+
 defineProps({
   lista: Array,
   title: String,
@@ -57,26 +59,23 @@ const showSweetMessage = (estado) => {
         </div>
       </div>
       <div class="card-body">
-        <div class="table-responsive">
-          <table class="table table-sm table-hover">
-            <thead>
-              <tr>
-                <th scope="col">#</th>
-                <th scope="col">Valor</th>
-                <th scope="col">Palo</th>
-                <!-- <th scope="col">Acción</th> -->
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(item, index) in lista.data" :key="index">
-                <td>{{ index + 1 }}</td>
-                <td>{{ item.valor }}</td>
-                <td>{{ item.palo }}</td>
-              </tr>
-            </tbody>
-          </table>
-          <Pagination class="d-flex justify-content-center my-5" :links="lista.links" />
-        </div>
+      <TableFilter
+          ref="compTablaFiltro"
+          :headers="[
+
+            {
+              key: 'valor',
+              label: 'Valor',
+            },
+            {
+              key: 'palo',
+              label: 'Palo',
+            },
+          ]"
+          fetch-url="/admin/carta-paginar"
+          model-key="data"
+        >
+        </TableFilter>
       </div>
     </div>
   </AppLayout>

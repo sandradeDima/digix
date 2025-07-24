@@ -1,7 +1,7 @@
 // import Swal from 'sweetalert2'
 
 export default{
-  
+
      async delete_register_confirmation(){
         let resp=false;
         await Swal.fire({
@@ -9,9 +9,9 @@ export default{
             text: "No podras revertir esto!",
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: '#000000',
+            confirmButtonColor: 'red',
             // confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
+            cancelButtonColor: 'darkgray',
             confirmButtonText: 'Sí, eliminar!',
             cancelButtonText: 'Cancelar'
           }).then((result) => {
@@ -21,7 +21,7 @@ export default{
             if (result.isDismissed) {
               resp=false;
             }
-      
+
         });
         return resp;
     },
@@ -44,7 +44,7 @@ export default{
           if (result.isDismissed) {
             resp=false;
           }
-    
+
       });
       return resp;
   },
@@ -67,7 +67,7 @@ export default{
           if (result.isDismissed) {
             resp=false;
           }
-    
+
       });
       return resp;
   },
@@ -89,7 +89,7 @@ export default{
                 text: mensaje?mensaje:'Ha ocurrido un error inesperado.',
                 confirmButtonColor: '#000000',
             })
-        
+
         }
     }
 

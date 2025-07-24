@@ -17,6 +17,11 @@ class DispositivoRepository extends BaseRepository
             ->orderBy('created_at', 'asc')
             ->paginate(10);
     }
+    public function obtenerTodos()
+    {
+        return $this->model->active()->with('mesa')
+            ->orderBy('created_at', 'asc');
+    }
     public function all_sp()
     {
         return $this->model->active()
@@ -40,7 +45,7 @@ class DispositivoRepository extends BaseRepository
             ->orderBy('created_at', 'asc')
             ->paginate(10);
     }
-  
+
 
     public function allFiltro($filtro)
     {
@@ -65,7 +70,7 @@ class DispositivoRepository extends BaseRepository
     //     ->whereNotNull('mesa_id')
     //     ->where('vinculado',1)
     //     ->first();
-    
+
     // }
 
     // api
@@ -76,7 +81,7 @@ class DispositivoRepository extends BaseRepository
             ->get();
     }
 
-    
+
 
 
 

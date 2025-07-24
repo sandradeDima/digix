@@ -3,6 +3,8 @@ import AppLayout from "@/Layouts/AppLayout.vue";
 import { Head, Link, router } from "@inertiajs/vue3";
 import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
 import Pagination from "../../GlobalComponents/Pagination.vue";
+import TableFilter from "@/Components/TableComponent.vue";
+
 defineProps({
   lista: Array,
   title: String,
@@ -66,27 +68,34 @@ const showSweetMessage = (estado) => {
             <i class="fas fa-plus"></i> &nbsp;Crear
           </inertia-link>
         </div>
-        <div class="table-responsive pt-1">
-          <table class="table table-sm table-hover">
-            <thead>
-              <tr>
-                <th scope="col">#</th>
-                <th scope="col">Name</th>
-                <th scope="col">Username</th>
-                <th scope="col">Email</th>
-                <th scope="col">Rol</th>
-                <th scope="col">Acción</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(item, index) in lista.data" :key="index">
-                <td>{{ index + 1 }}</td>
-                <td>{{ item.name }}</td>
-                <td>{{ item.username }}</td>
-                <td>{{ item.email }}</td>
-                <td>{{ item.rol }}</td>
-                <td v-if="item.rol !== 'administrador'">
-                  <div>
+        <TableFilter
+          ref="compTablaFiltro"
+          :headers="[
+
+            {
+              key: 'name',
+              label: 'Nombre',
+            },
+            {
+              key: 'username',
+              label: 'Nombre de Usuario',
+            },
+            {
+              key: 'email',
+              label: 'Email',
+            },
+            {
+              key: 'rol',
+              label: 'Rol',
+            },
+          ]"
+          fetch-url="/admin/user-paginar"
+          model-key="data"
+        >
+
+          <template #actions="{ item, index }">
+            <div class="d-flex gap-2">
+                  <div v-if="item.rol !== 'administrador'">
                     <inertia-link
                       :href="route(url_page.edit, item.id)"
                       class="btn btn-success btn-sm text-white ms-1"
@@ -104,12 +113,10 @@ const showSweetMessage = (estado) => {
                       <i class="fas fa-trash-alt"></i>
                     </button>
                   </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <Pagination class="d-flex justify-content-center my-5" :links="lista.links" />
-        </div>
+            </div>
+          </template>
+        </TableFilter>
+
       </div>
     </div>
   </AppLayout>

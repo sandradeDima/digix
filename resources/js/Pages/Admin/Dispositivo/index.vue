@@ -3,6 +3,8 @@ import AppLayout from "@/Layouts/AppLayout.vue";
 import { Head, Link, router } from "@inertiajs/vue3";
 import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
 import Pagination from "../../GlobalComponents/Pagination.vue";
+import TableFilter from "@/Components/TableComponent.vue";
+
 defineProps({
   lista: Array,
   title: String,
@@ -59,65 +61,57 @@ const showSweetMessage = (estado) => {
       </div>
 
       <div class="card-body">
-        <div class="table-responsive">
-          <table class="table table-sm table-hover">
-            <thead>
-              <tr>
-                <th scope="col">#</th>
-                <th scope="col">Codigo Disp.</th>
-                <th scope="col">Nombre</th>
-                <th scope="col">Estado Disp.</th>
-                <th scope="col">Viculado</th>
-                <th scope="col">Mesa</th>
-                <th scope="col">Acción</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(item, index) in lista.data" :key="index">
-                <td>{{ index + 1 }}</td>
-                <td>{{ item.codigo_dispositivo }}</td>
-                <td>{{ item.nombre }}</td>
-                <td>{{ item.estado_dispositivo }}</td>
-                <td>
-                  <span v-if="item.vinculado">SI</span>
-                  <span v-else>NO</span>
-                </td>
-                <td>
-                  <span v-if="item.vinculado">{{ item.mesa.descripcion }}</span>
-                  <span v-else><i>Ninguno</i> </span>
-                </td>
-                <td>
-                  <div class="btnopciones-crud">
-                    <!-- <inertia-link
-                                        :href="route(url_page.edit,item.slug)"
-                                        class="btn btn-info btn-sm text-black btn-opciones"
-                                        as="button"
-                                        type="button"
-                                    >
-                                        <i class="fas fa-edit"></i>
-                                    </inertia-link> -->
-                    <button
-                      class="btn btn-danger btn-sm"
-                      @click="delete_Registro(item.id)"
-                    >
-                      Desvincular
-                    </button>
-                    <!-- <inertia-link  v-if="item.vinculado"
-                                            method="post"
-                                            :href="route('dispositivo.desvincular',{'id':item.id})"
-                                            as="button"
-                                            type="button"
-                                            class="btn btn-secondary btn-sm text-black btn-opciones"
-                                        >
-                                           Desvincular
-                                    </inertia-link> -->
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <Pagination class="d-flex justify-content-center my-5" :links="lista.links" />
-        </div>
+
+        <TableFilter
+          ref="compTablaFiltro"
+          sort-by="id"
+          ascending="false"
+          :headers="[
+            {
+              key: 'codigo_dispositivo',
+              label: 'Codigo Disp.',
+            },
+            {
+              key: 'nombre',
+              label: 'Nombre',
+            },
+            {
+              key: 'estado_dispositivo',
+              label: 'Estado Disp.',
+            },
+            {
+              key: 'vinculado',
+              label: 'Vinculado',
+            },
+            {
+              key: 'mesa.descripcion',
+              label: 'Mesa',
+            },
+          ]"
+          fetch-url="/admin/dispositivo-paginar"
+          model-key="data"
+        >
+          <template #cells="{ key, item, value }">
+            <span v-if="key === 'vinculado'">
+              <span v-if="item.vinculado">SI</span>
+              <span v-else>NO</span>
+            </span>
+            <span v-else-if="key === 'mesa.descripcion'">
+              <span v-if="item.vinculado">{{ item.mesa.descripcion }}</span>
+              <span v-else><i>Ninguno</i> </span>
+            </span>
+            <span v-else>
+              {{ value }}
+            </span>
+          </template>
+          <template #actions="{ item, index }">
+            <div class="text-center">
+              <button class="btn btn-danger btn-sm" @click="delete_Registro(item.id)" title="Desvincular">
+                <i class="fas fa-unlock"></i>
+              </button>
+            </div>
+          </template>
+        </TableFilter>
       </div>
     </div>
   </AppLayout>

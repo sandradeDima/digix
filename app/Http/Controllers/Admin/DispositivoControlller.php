@@ -26,6 +26,26 @@ class DispositivoControlller extends Controller
 
         return Inertia::render('Admin/Dispositivo/index',['lista'=>$this->dispositivoRepository->allp()]);
     }
+
+    public function paginar(Request $request)
+    {
+            $query = $this->dispositivoRepository->obtenerTodos();
+            $resultados = $this->filtrarPaginadoQuery(
+                $request,
+                $query
+            );
+            $listaExcel =  $resultados->getCollection()->toArray();
+
+            /*$resultados = $this->mesaRepository->allp();
+            $listaExcel =  $resultados->items();*/
+            return response()->json(
+                [
+                    'data' =>  $resultados,
+                    'listaExcel' => $listaExcel
+                ]
+            );
+
+    }
     public function create()
     {
         return Inertia::render('Admin/Dispositivo/nuevo');

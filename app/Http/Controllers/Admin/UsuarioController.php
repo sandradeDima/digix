@@ -24,6 +24,25 @@ class UsuarioController extends Controller
     public function index(){
         return Inertia::render('Admin/Usuario/index',['lista'=>$this->usuarioRepository->allp()]);
     }
+    public function listar(){
+        return Inertia::render('Admin/Usuario/index',[]);
+    }
+    public function paginar(Request $request)
+    {
+        $query = $this->usuarioRepository->obtenerTodos();
+        $resultados = $this->filtrarPaginadoQuery(
+            $request,
+            $query
+        );
+        $listaExcel =  $resultados->getCollection()->toArray();
+
+        return response()->json(
+            [
+                'data' =>  $resultados,
+                'listaExcel' => $listaExcel
+            ]
+        );
+    }
     public function delete(Request $request)
     {
         $item= $this->usuarioRepository->first_key($request->id);
@@ -55,28 +74,28 @@ class UsuarioController extends Controller
             $item->email = $request->email;
             $item->password = bcrypt($request->password);
             $item->save();
-            
+
             $item_s= new Saldo();
             $item_s->saldo = 0;
             $item_s->fecha_actualizacion= $this->saldoRepository->get_current_date();
             $item_s->user_id = $item->id;
             $item_s->save();
             DB::commit();
-        
-            return to_route('user.index');    
-            
+
+            return to_route('user.index');
+
         } catch (\Throwable $th) {
             //throw $th;
             DB::rollBack();
         }
-        
+
     }
     public function edit($id)
     {
         $user=User::find($id);
         return Inertia::render('Admin/Usuario/editar',['usuario'=>$user]);
     }
-  
+
     public function update(UsuarioRequest $request)
     {
         $item= User::find($request->id);

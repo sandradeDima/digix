@@ -4,6 +4,7 @@ import AppLayout from "@/Layouts/AppLayout.vue";
 import { Head, Link, router } from "@inertiajs/vue3";
 import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
 import Pagination from "../../GlobalComponents/Pagination.vue";
+import TableFilter from "@/Components/TableComponent.vue";
 
 defineProps({
   lista: Array,
@@ -315,123 +316,135 @@ onMounted(() => {
             <i class="fas fa-plus"></i> &nbsp;Crear
           </inertia-link>
         </div>
-        <div class="table-responsive pt-1">
-          <table class="table table-sm table-hover">
-            <thead>
-              <tr>
-                <th scope="col">#</th>
-                <!-- <th scope="col">Código</th> -->
-                <th scope="col">Descripción</th>
-                <th scope="col">Max. Jug.</th>
-                <!-- <th scope="col">Min. Apuesta</th> -->
-                <th scope="col">Cant. Disp.</th>
-                <th scope="col">Disp. contectado</th>
-                <th scope="col">Estado Mesa</th>
-                <th scope="col">Estado Partida</th>
-                <th scope="col">Acción</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(item, index) in lista.data" :key="index">
-                <td>{{ index + 1 }}</td>
-                <!-- <td>{{item.codigo}}</td> -->
-                <td>{{ item.descripcion }}</td>
-                <td>{{ item.max_jugadores }}</td>
-                <!-- <td>{{item.min_apuesta}}</td> -->
-                <td>
-                  <span
-                    class="badge bg-info text-dark fs-5"
-                    v-if="item.total_user_dispositivos >= 1"
-                    >{{ item.total_user_dispositivos }}</span
-                  >
-                  <span class="badge text-dark fs-5" style="background: gray" v-else>{{
-                    item.total_user_dispositivos
-                  }}</span>
-                </td>
-                <td>
-                  <span
-                    class="badge text-dark fs-5"
-                    style="background: green"
-                    v-if="item.total_user_dispositivos_conectados >= 1"
-                    >{{ item.total_user_dispositivos_conectados }}</span
-                  >
-                  <span class="badge text-dark fs-5" style="background: gray" v-else>{{
-                    item.total_user_dispositivos_conectados
-                  }}</span>
-                </td>
-                <td>
-                  <strong class="fw-bold"> {{ item.estado_mesa }}</strong>
-                </td>
-                <td>
-                  <span class="badge text-dark fs-5" style="background: gray">{{
-                    get_estado(item)
-                  }}</span>
-                </td>
-                <td>
-                  <div>
-                    <inertia-link
-                      :href="route(url_page.edit, item.slug)"
-                      class="btn btn-success btn-sm text-white"
-                      as="button"
-                      type="button"
-                      title="Editar"
-                    >
-                      <i class="fas fa-edit"></i>
-                    </inertia-link>
 
-                    <inertia-link
-                      :href="route(url_page.dispositivos, item.slug)"
-                      class="btn btn-success btn-sm text-white ms-1"
-                      as="button"
-                      type="button"
-                      title="Dispositivos"
-                    >
-                      <i class="fas fa-tablet-alt"></i>
-                    </inertia-link>
-                    <inertia-link
-                      :href="route(url_page.sillas, item.slug)"
-                      class="btn btn-success btn-sm text-white ms-1"
-                      as="button"
-                      type="button"
-                      title="Sillas"
-                    >
-                      <i class="fas fa-chair"></i>
-                    </inertia-link>
+        <TableFilter
+          ref="compTablaFiltro"
+          sort-by="id"
+          ascending="false"
+          :headers="[
+            {
+              key: 'descripcion',
+              label: 'Descripción',
+            },
+            {
+              key: 'max_jugadores',
+              label: 'Max. Jugadores',
+            },
+            {
+              key: 'total_user_dispositivos',
+              label: 'Cantidad Disp.',
+            },
+            {
+              key: 'total_user_dispositivos_conectados',
+              label: 'Disp. Contectados',
+            },
+            {
+              key: 'estado_mesa',
+              label: 'Estado Mesa',
+            },
+            {
+              key: 'partidas_en_espera',
+              label: 'Estado Partida',
+            },
+          ]"
+          fetch-url="/admin/mesa-paginar"
+          model-key="data"
+        >
+          <template #cells="{ key, item, value }">
+            <span v-if="key === 'total_user_dispositivos'">
+              <span
+                class="badge bg-info text-dark fs-6"
+                v-if="item.total_user_dispositivos >= 1"
+                >{{ item.total_user_dispositivos }}</span
+              >
+              <span class="badge text-dark fs-5" style="background: gray" v-else>{{
+                item.total_user_dispositivos
+              }}</span>
+            </span>
+            <span v-else-if="key === 'total_user_dispositivos_conectados'">
+              <span
+                class="badge text-dark fs-6"
+                style="background: green"
+                v-if="item.total_user_dispositivos_conectados >= 1"
+                >{{ item.total_user_dispositivos_conectados }}</span
+              >
+              <span class="badge text-dark fs-6" style="background: gray" v-else>{{
+                item.total_user_dispositivos_conectados
+              }}</span>
+            </span>
+            <span v-else-if="key === 'estado_mesa'">
+              <strong class="fw-bold"> {{ item.estado_mesa }}</strong>
+            </span>
+            <span v-else-if="key === 'partidas_en_espera'">
+              <span class="badge text-dark fs-5" style="background: gray">{{
+                get_estado(item)
+              }}</span>
+            </span>
+            <span v-else>
+              {{ value }}
+            </span>
+          </template>
+          <template #actions="{ item, index }">
+            <div class="d-flex gap-2">
+              <inertia-link
+                :href="route(url_page.edit, item.slug)"
+                class="btn btn-success btn-sm text-white"
+                as="button"
+                type="button"
+                title="Editar"
+              >
+                <i class="fas fa-edit"></i>
+              </inertia-link>
 
-                    <inertia-link
-                      v-if="validate_partida(item)"
-                      :href="route(url_page.controlar_juego, item.slug)"
-                      class="btn btn-info btn-sm ms-1"
-                      as="button"
-                      type="button"
-                      title="Controlar Juego"
-                    >
-                      <i class="fas fa-gamepad"></i>
-                    </inertia-link>
-                    <button
-                      v-if="item.estado_juego_participados >= 1"
-                      class="btn btn-primary btn-sm ms-1"
-                      as="button"
-                      type="button"
-                      title="Finalizar juegos"
-                      @click="finalizar_grupo(item.id)"
-                    >
-                      <i class="fas fa-stop"></i>
-                    </button>
-                    <button
-                      class="btn btn-danger btn-sm ms-1"
-                      @click="delete_Registro(item.id)"
-                      title="Eliminar"
-                    >
-                      <i class="fas fa-trash-alt"></i>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <Pagination class="d-flex justify-content-center my-5" :links="lista.links" />
-        </div>
+              <inertia-link
+                :href="route(url_page.dispositivos, item.slug)"
+                class="btn btn-success btn-sm text-white ms-1"
+                as="button"
+                type="button"
+                title="Dispositivos"
+              >
+                <i class="fas fa-tablet-alt"></i>
+              </inertia-link>
+              <inertia-link
+                :href="route(url_page.sillas, item.slug)"
+                class="btn btn-success btn-sm text-white ms-1"
+                as="button"
+                type="button"
+                title="Sillas"
+              >
+                <i class="fas fa-chair"></i>
+              </inertia-link>
+
+              <inertia-link
+                v-if="validate_partida(item)"
+                :href="route(url_page.controlar_juego, item.slug)"
+                class="btn btn-info btn-sm ms-1"
+                as="button"
+                type="button"
+                title="Controlar Juego"
+              >
+                <i class="fas fa-gamepad"></i>
+              </inertia-link>
+              <button
+                v-if="item.estado_juego_participados >= 1"
+                class="btn btn-primary btn-sm ms-1"
+                as="button"
+                type="button"
+                title="Finalizar juegos"
+                @click="finalizar_grupo(item.id)"
+              >
+                <i class="fas fa-stop"></i>
+              </button>
+              <button
+                class="btn btn-danger btn-sm ms-1"
+                @click="delete_Registro(item.id)"
+                title="Eliminar"
+              >
+                <i class="fas fa-trash-alt"></i>
+              </button>
+            </div>
+          </template>
+        </TableFilter>
       </div>
     </div>
   </AppLayout>

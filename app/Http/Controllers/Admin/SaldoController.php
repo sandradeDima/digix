@@ -20,11 +20,32 @@ class SaldoController extends Controller
         $this->saldoRepository = $saldoRepository;
     }
 
+    public function listar(){
+        return Inertia::render('Admin/Saldo/index',[
+        ]);
+    }
+
     public function index(){
         //return $this->saldoRepository->allp();
         return Inertia::render('Admin/Saldo/index',[
             'lista'=>$this->saldoRepository->allp()
         ]);
+    }
+    public function paginar(Request $request)
+    {
+        $query = $this->saldoRepository->obtenerTodos();
+        $resultados = $this->filtrarPaginadoQuery(
+            $request,
+            $query
+        );
+        $listaExcel =  $resultados->getCollection()->toArray();
+
+        return response()->json(
+            [
+                'data' =>  $resultados,
+                'listaExcel' => $listaExcel
+            ]
+        );
     }
     public function create()
     {
@@ -45,6 +66,25 @@ class SaldoController extends Controller
             'lista'=>$transaciones
         ]);
 
+    }
+
+    public function saldo_show_paginar(Request $request,$id)
+    {
+        $transaciones= Transaccion::where('user_id',$id)->orderBy('fecha_transaccion','desc');
+        //verificar si es necesario devolver solo un registro como estaba antes
+        //code: ->first();
+        $resultados = $this->filtrarPaginadoQuery(
+            $request,
+            $transaciones
+        );
+        $listaExcel =  $resultados->getCollection()->toArray();
+
+        return response()->json(
+            [
+                'data' =>  $resultados,
+                'listaExcel' => $listaExcel
+            ]
+        );
     }
     public function store(Request $request)
     {

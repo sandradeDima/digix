@@ -53,6 +53,7 @@ Route::group(
         Route::get('/home', [AdminController::class, 'index'])->name('admin.home');
 
         Route::get('/dispositivos', [DispositivoControlller::class, 'index'])->name('dispositivo.index');
+        Route::get('/dispositivo-paginar', [DispositivoControlller::class, 'paginar'])->name('dispositivo.paginar');
         Route::get('/create-dispositivo', [DispositivoControlller::class, 'create'])->name('dispositivo.create');
         Route::post('/store-dispositivo', [DispositivoControlller::class, 'store'])->name('dispositivo.store');
         Route::get('/edit-dispositivo/{slug}', [DispositivoControlller::class, 'edit'])->name('dispositivo.edit');
@@ -63,6 +64,8 @@ Route::group(
         Route::post('/dispositivos-activate', [DispositivoControlller::class, 'activate'])->name('dispositivo.activate');
 
         Route::get('/mesas', [MesaController::class, 'index'])->name('mesa.index');
+        Route::get('/mesa-listar', [MesaController::class, 'listar'])->name('mesa.listar');
+        Route::get('/mesa-paginar', [MesaController::class, 'paginar'])->name('mesa.paginar');
         Route::get('/create-mesa', [MesaController::class, 'create'])->name('mesa.create');
         Route::post('/store-mesa', [MesaController::class, 'store'])->name('mesa.store');
         Route::get('/edit-mesa/{slug}', [MesaController::class, 'edit'])->name('mesa.edit');
@@ -71,6 +74,7 @@ Route::group(
         Route::get('/dispositivos-mesa/{slug}', [MesaController::class, 'mesa_dipositivos'])->name('mesa.dispositivos');
         Route::post('/store-dispositivos-mesa', [MesaController::class, 'estore_dispositivo'])->name('mesa.estore_dispositivo');
         Route::get('/sillas-mesa/{slug}', [MesaController::class, 'mesa_sillas'])->name('mesa.sillas');
+        Route::get('/mesa-sillas-paginar/{slug}', [MesaController::class, 'mesa_sillas_paginar'])->name('mesa.sillas.paginar');
         Route::post('/finalizar_grupo', [MesaController::class, 'finalizar_grupo'])->name('mesa.finalizar_grupo');
         Route::get('/mesa-controlar-juego/{slug}', [MesaController::class, 'controlar_juego'])->name('mesa.controlar_juego');
 
@@ -88,12 +92,15 @@ Route::group(
 
 
         Route::get('/users', [UsuarioController::class, 'index'])->name('user.index');
+        Route::get('/user-listar', [UsuarioController::class, 'listar'])->name('user.listar');
+        Route::get('/user-paginar', [UsuarioController::class, 'paginar'])->name('user.paginar');
         Route::get('/users-create', [UsuarioController::class, 'create'])->name('user.create');
         Route::post('/users-store', [UsuarioController::class, 'store'])->name('user.store');
         Route::get('/users-edit/{id}', [UsuarioController::class, 'edit'])->name('user.edit');
         Route::post('/users-update', [UsuarioController::class, 'update'])->name('user.update');
         Route::post('/user-delete', [UsuarioController::class, 'eliminar'])->name('user.delete');
         Route::get('/cartas', [CartaController::class, 'index'])->name('carta.index');
+        Route::get('/carta-paginar', [CartaController::class, 'paginar'])->name('carta.paginar');
 
 
 
@@ -107,10 +114,13 @@ Route::group(
         Route::post('/delete-ficha', [FichaController::class, 'delete'])->name('ficha.delete');
 
         Route::get('/saldos', [SaldoController::class, 'index'])->name('saldo.index');
+        Route::get('/saldo-listar', [SaldoController::class, 'listar'])->name('saldo.listar');
+        Route::get('/saldo-paginar', [SaldoController::class, 'paginar'])->name('saldo.paginar');
         Route::get('/create-saldo', [SaldoController::class, 'create'])->name('saldo.create');
         Route::post('/store-saldo', [SaldoController::class, 'store'])->name('saldo.store');
         Route::post('/delete-saldo', [SaldoController::class, 'delete'])->name('saldo.delete');
         Route::get('/saldo-show/{id}', [SaldoController::class, 'show'])->name('saldo.show');
+        Route::get('/saldo-show-paginar/{id}', [SaldoController::class, 'saldo_show_paginar'])->name('saldo.show.paginar');
 
         Route::post('/get_ganador', [PartidaController::class, 'get_ganador2']);
         Route::post('get_botes', [PartidaController::class, 'get_botes_partida']);

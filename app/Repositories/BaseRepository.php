@@ -19,6 +19,11 @@ class BaseRepository
     {
         return $this->model->active()->get();
     }
+
+    public function active()
+    {
+        return $this->model->active();
+    }
     public function first_key($id)
     {
         return $this->model->active()->where('id',$id)->first();
