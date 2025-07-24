@@ -131,7 +131,7 @@ const reloadPage = () => {
         </div>
       </div>
       <div class="card-body">
-        <div class="mt-4">
+        <div >
           <div class="h4 mb-0">Mesa</div>
           <hr class="mt-0 mb-2" />
         </div>

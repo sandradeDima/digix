@@ -14,6 +14,10 @@ class CartaController extends Controller
         return Inertia::render('Admin/Carta/index',['lista'=> Cartas::paginate(20)]);
     }
 
+    public function listar(){
+        return Inertia::render('Admin/Carta/index',[]);
+    }
+
     public function paginar(Request $request)
     {
         $query = Cartas::query();

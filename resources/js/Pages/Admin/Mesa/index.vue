@@ -271,7 +271,6 @@ function get_estado(item) {
   }
 }
 function validate_partida(item) {
-  console.error("mesa ", item);
   if (
     item.partidas_en_espera > 0 ||
     item.partidas_en_curso > 0 ||
@@ -373,7 +372,12 @@ onMounted(() => {
               }}</span>
             </span>
             <span v-else-if="key === 'estado_mesa'">
-              <strong class="fw-bold"> {{ item.estado_mesa }}</strong>
+              <strong
+                class="fw-bold badge text-dark fs-6 text-capitalize"
+                style="background: #4cbb17; font-family: math"
+              >
+                {{ item.estado_mesa }}</strong
+              >
             </span>
             <span v-else-if="key === 'partidas_en_espera'">
               <span class="badge text-dark fs-5" style="background: gray">{{

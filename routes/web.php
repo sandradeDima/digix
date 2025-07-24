@@ -53,6 +53,7 @@ Route::group(
         Route::get('/home', [AdminController::class, 'index'])->name('admin.home');
 
         Route::get('/dispositivos', [DispositivoControlller::class, 'index'])->name('dispositivo.index');
+        Route::get('/dispositivo-listar', [DispositivoControlller::class, 'listar'])->name('dispositivo.listar');
         Route::get('/dispositivo-paginar', [DispositivoControlller::class, 'paginar'])->name('dispositivo.paginar');
         Route::get('/create-dispositivo', [DispositivoControlller::class, 'create'])->name('dispositivo.create');
         Route::post('/store-dispositivo', [DispositivoControlller::class, 'store'])->name('dispositivo.store');
@@ -100,6 +101,7 @@ Route::group(
         Route::post('/users-update', [UsuarioController::class, 'update'])->name('user.update');
         Route::post('/user-delete', [UsuarioController::class, 'eliminar'])->name('user.delete');
         Route::get('/cartas', [CartaController::class, 'index'])->name('carta.index');
+        Route::get('/carta-listar', [CartaController::class, 'listar'])->name('carta.listar');
         Route::get('/carta-paginar', [CartaController::class, 'paginar'])->name('carta.paginar');
 
 

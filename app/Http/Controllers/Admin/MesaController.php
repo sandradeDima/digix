@@ -98,7 +98,7 @@ class MesaController extends Controller
             ]);
         }
         error_log('llega hasta aqui');
-        return to_route('mesa.index');
+        return to_route('mesa.listar');
     }
     public function edit($slug)
     {
@@ -121,7 +121,7 @@ class MesaController extends Controller
         $item->tiempo_turno = $request->tiempo_turno;
 
         $item->update();
-        return to_route('mesa.index');
+        return to_route('mesa.listar');
     }
     public function delete(Request $request)
     {
@@ -134,7 +134,7 @@ class MesaController extends Controller
             ->where('estado', 'activo')
             ->update(['estado' => 'inactivo']);
 
-        return to_route('mesa.index');
+        return to_route('mesa.listar');
     }
     public function mesa_dipositivos($slug)
     {
@@ -161,7 +161,7 @@ class MesaController extends Controller
             $model->update();
         }
 
-        return to_route('mesa.index');
+        return to_route('mesa.listar');
     }
     public function mesa_sillas($slug)
     {
@@ -207,7 +207,7 @@ class MesaController extends Controller
             $value->estado_juego = 'finalizado';
             $value->update();
         }
-        return to_route('mesa.index');
+        return to_route('mesa.listar');
     }
     public function controlar_juego($slug)
     {

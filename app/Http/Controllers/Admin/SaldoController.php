@@ -116,7 +116,7 @@ class SaldoController extends Controller
 
 
             DB::commit();
-            return to_route('saldo.index');
+            return to_route('saldo.listar');
 
 
         }catch (\Exception $e) {

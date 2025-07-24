@@ -48,7 +48,7 @@ class UsuarioController extends Controller
         $item= $this->usuarioRepository->first_key($request->id);
         $item->estado = 'inactivo';
         $item->update();
-        return to_route('user.index');
+        return to_route('user.listar');
     }
     public function create()
     {
@@ -82,7 +82,7 @@ class UsuarioController extends Controller
             $item_s->save();
             DB::commit();
 
-            return to_route('user.index');
+            return to_route('user.listar');
 
         } catch (\Throwable $th) {
             //throw $th;
@@ -107,13 +107,13 @@ class UsuarioController extends Controller
         }
 
         $item->update();
-        return to_route('user.index');
+        return to_route('user.listar');
     }
     public function eliminar(Request $request){
         $item= User::find($request->id);
         $item->estado= 'inactivo';
         $item->update();
-        return to_route('user.index');
+        return to_route('user.listar');
     }
 
 

@@ -36,6 +36,7 @@ const delete_Registro = async (id) => {
 };
 const showSweetMessage = (estado) => {
   Sweetpage_message.show_message_alert(estado);
+
 };
 </script>
 <template>

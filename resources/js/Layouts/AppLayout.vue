@@ -1,129 +1,219 @@
 <script setup>
-import { ref } from 'vue';
-import { Head, Link, router } from '@inertiajs/vue3';
-import ApplicationMark from '@/Components/ApplicationMark.vue';
-import Banner from '@/Components/Banner.vue';
-import Dropdown from '@/Components/Dropdown.vue';
-import DropdownLink from '@/Components/DropdownLink.vue';
-import NavLink from '@/Components/NavLink.vue';
-import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
-import Sidebar from './Partials/Sidebar.vue';
+import { ref, onMounted } from "vue";
+import { Head } from "@inertiajs/vue3";
+import Sidebar from "./Partials/Sidebar.vue";
 
 defineProps({
-    title: String,
+  title: String,
 });
-// defineComponents({
-//     JetDropdownLink,
-//     Link,
-//     Sidebar
-// });
 
-const showingNavigationDropdown = ref(false);
+const collapsed = ref(false);
+const isMobile = ref(false);
 
-const switchToTeam = (team) => {
-    router.put(route('current-team.update'), {
-        team_id: team.id,
-    }, {
-        preserveState: false,
-    });
+const toggleSidebar = () => {
+  collapsed.value = !collapsed.value;
 };
 
-const logout = () => {
-    router.post(route('logout'));
+const closeSidebar = () => {
+  if (isMobile.value) {
+    collapsed.value = true;
+  }
 };
+
+onMounted(() => {
+  const checkMobile = () => {
+    isMobile.value = window.innerWidth < 768;
+    if (isMobile.value) collapsed.value = true;
+  };
+
+  checkMobile();
+  window.addEventListener("resize", checkMobile);
+
+  return () => {
+    window.removeEventListener("resize", checkMobile);
+  };
+});
 </script>
 
 <template>
-    <div>
-        <Head :title="title" />
+  <div id="app">
+    <!-- Header fijo -->
+    <header class="app-header">
+      <button class="sidebar-toggle" @click="toggleSidebar" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon" style="padding-top: 3px;">☰</span>
+      </button>
+      <span class="app-title">Digix Poker</span>
+    </header>
 
-        <!-- <Banner />  -->
-        <nav class="navbar navbar-dark navbar-theme-primary px-4 col-12 d-lg-none">
-            <a class="navbar-brand me-lg-5" href="admin-dashboard/index.html">
-                <!-- <img class="navbar-brand-dark" src="admin-dashboard/assets/img/brand/light.svg" alt="Volt logo"/> <img
-                class="navbar-brand-light" src="admin-dashboard/assets/img/brand/dark.svg" alt="Volt logo"/> -->
-            </a>
-            <div class="d-flex align-items-center">
-                <button class="navbar-toggler d-lg-none collapsed" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false"
-                        aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-            </div>
-        </nav>
+    <Head :title="title" />
 
-        <nav id="sidebarMenu" class="sidebar d-lg-block bg-gray-800 text-white collapse" data-simplebar>
-            <div class="sidebar-inner px-4 pt-3">
-                <div
-                    class="user-card d-flex d-md-none align-items-center justify-content-between justify-content-md-center pb-4">
-                    <div class="d-flex align-items-center">
-                        <div class="avatar-lg me-4">
-                            <img v-if="$page.props.jetstream.managesProfilePhotos"
-                                 class="avatar rounded-circle"
-                                 width="32" height="32" :src="$page.props.user.profile_photo_url"
-                                 :alt="$page.props.auth.user.name"/>
-                        </div>
-                        <div class="d-block">
-                            <h2 class="h5 mb-3">{{ $page.props.auth.user.name }}</h2>
-                                <form @submit.prevent="logout">
-                                    <button
-                                        class="btn btn-secondary d-flex align-items-center justify-content-center btn-upgrade-pro"
-                                        @submit.prevent="logout">
-                                    <span class="sidebar-icon d-inline-flex align-items-center justify-content-center">
-                                        <i class="fas fa-sign-out-alt"></i>
-                                    </span>
-                                        Salir
-                                    </button>
-                                </form>
+    <!-- Sidebar -->
+    <nav id="sidebarMenu" :class="['sidebar', { collapse: collapsed }]">
+      <div class="sidebar-inner">
+        <Sidebar :collapsed="collapsed" @close-sidebar="closeSidebar" />
+      </div>
+    </nav>
 
-                        </div>
-                    </div>
-                    <div class="collapse-close d-md-none">
-                        <a href="#sidebarMenu" data-bs-toggle="collapse"
-                           data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="true"
-                           aria-label="Toggle navigation">
-                            <svg class="icon icon-xs" fill="currentColor" viewBox="0 0 20 20"
-                                 xmlns="http://www.w3.org/2000/svg">
-                                <path fill-rule="evenodd"
-                                      d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                                      clip-rule="evenodd"></path>
-                            </svg>
-                        </a>
-                    </div>
-                </div>
-                <!-- sidebar -->
-                    <sidebar></sidebar>
-                <!-- end sidebar -->
+    <!-- Contenido principal -->
+    <main id="content-sidebar" :class="{ collapsed: collapsed }">
+      <div class="content-container">
+        <slot></slot>
+      </div>
 
-            </div>
-        </nav>
-
-        <main class="content">
-
-            <nav class="navbar navbar-top navbar-expand navbar-dashboard navbar-dark ps-0 pe-2 pb-0">
-                <div class="container-fluid px-0">
-                    <div class="d-flex justify-content-between w-100" id="navbarSupportedContent">
-
-                        <div style="font-size: 2rem">
-                            <!-- <slot name="header"></slot> -->
-                        </div>
-                        <!-- Navbar links -->
-
-                    </div>
-                </div>
-            </nav>
-            <section style="min-height: 80vh">
-                <slot></slot>
-            </section>
-
-
-            <footer class="bg-white rounded shadow p-5 mb-4 mt-4">
-                <div class="row">
-                    <div class="col-12 col-md-4 col-xl-6 mb-4 mb-md-0">
-                        <p>DIGIXPOKER</p>
-                    </div>
-                </div>
-            </footer>
-        </main>
-    </div>
+      <footer class="app-footer">
+        <div class="footer-content">
+          <p>DIGIXPOKER</p>
+        </div>
+      </footer>
+    </main>
+  </div>
 </template>
+
+<style>
+/* Reset y estilos base */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Estilos del header */
+.app-header {
+  background-color: #2d3748;
+  color: white;
+  display: flex;
+  align-items: center;
+  padding: 0 15px;
+  height: 60px;
+  width: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1050;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Estilos mejorados para el botón del menú */
+.sidebar-toggle {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.5rem;
+  margin-right: 10px;
+  cursor: pointer;
+  padding: 5px;
+  transition: background-color 0.2s ease;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+}
+
+/* Elimina el efecto gris al hacer hover */
+.sidebar-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.1); /* Ligero efecto hover personalizado */
+}
+
+.sidebar-toggle:active {
+  background-color: rgba(255, 255, 255, 0.2); /* Efecto al hacer clic */
+}
+
+/* Mejora el icono del menú */
+.navbar-toggler-icon {
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  font-size: 1.5rem;
+  line-height: 1;
+  text-align: center;
+}
+
+.app-title {
+  font-weight: bold;
+  font-size: 1.2rem;
+}
+
+/* Estilos del sidebar */
+#sidebarMenu {
+  width: 320px;
+  background-color: #2d3748;
+  color: white;
+  transition: transform 0.3s ease;
+  position: fixed;
+  top: 60px;
+  left: 0;
+  bottom: 0;
+  z-index: 1040;
+  overflow-y: auto;
+}
+
+.sidebar-inner {
+  padding: 20px 15px;
+  padding-top: 70px;
+}
+
+/* Estilos del contenido principal */
+#content-sidebar {
+  width: 100%;
+  transition: all 0.3s ease;
+  min-height: calc(100vh - 60px);
+  margin-top: 60px;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.content-container {
+  min-height: 80vh;
+}
+
+/* Estilos del footer */
+.app-footer {
+  background-color: white;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  padding: 20px;
+  margin: 20px 0;
+}
+
+.footer-content {
+  text-align: left;
+}
+
+/* Estilos para móvil */
+@media (max-width: 767px) {
+  #sidebarMenu {
+    transform: translateX(-100%);
+  }
+
+  #sidebarMenu:not(.collapse) {
+    transform: translateX(0);
+  }
+}
+
+/* Estilos para desktop */
+@media (min-width: 768px) {
+  #sidebarMenu.collapse {
+    transform: translateX(-320px);
+  }
+
+  #content-sidebar:not(.collapsed) {
+    margin-left: 320px;
+    width: calc(100% - 320px);
+  }
+
+  #content-sidebar.collapsed {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+</style>
