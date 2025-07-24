@@ -108,6 +108,7 @@ Route::group(
 
         Route::get('/saldos', [SaldoController::class, 'index'])->name('saldo.index');
         Route::get('/create-saldo', [SaldoController::class, 'create'])->name('saldo.create');
+        Route::get('/edit-saldo/{id}', [SaldoController::class, 'edit'])->name('saldo.edit');
         Route::post('/store-saldo', [SaldoController::class, 'store'])->name('saldo.store');
         Route::post('/delete-saldo', [SaldoController::class, 'delete'])->name('saldo.delete');
         Route::get('/saldo-show/{id}', [SaldoController::class, 'show'])->name('saldo.show');
@@ -117,6 +118,9 @@ Route::group(
         Route::post('/designarGanador',[PartidaController::class, 'designarGanador'])->name('partida.designarGanador');
         Route::post("/get_cartas_comunitarias_finalizadas",[PartidaController::class, 'get_cartas_comunitarias_finalizadas'])->name('partida.get_cartas_comunitarias_finalizadas');
         Route::post('/determinar_ganador_bote', [PartidaController::class, 'determinar_ganador_bote']);
+
+
+       // Route::get('/determinar_ganador_bote', [PartidaController::class, 'determinar_ganador_bote']);
 
 
 

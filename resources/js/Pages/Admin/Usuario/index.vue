@@ -87,15 +87,18 @@ const showSweetMessage = (estado) => {
                 <td>{{ item.rol }}</td>
                 <td v-if="item.rol !== 'administrador'">
                   <div>
-                    <inertia-link
-                      :href="route(url_page.edit, item.id)"
-                      class="btn btn-success btn-sm text-white ms-1"
-                      as="button"
-                      type="button"
-                      title="Editar"
-                    >
-                      <i class="fas fa-edit"></i>
-                    </inertia-link>
+                  
+                        <inertia-link
+                          :href="route(url_page.edit, item.id)"
+                          class="btn btn-success btn-sm text-white   ms-1"
+                          as="button"
+                          type="button"
+                          title="Editar"
+                        >
+                          <i class="fas fa-edit"></i>
+                        </inertia-link>
+                
+                    
                     <button
                       class="btn btn-danger btn-sm text-white ms-1"
                       @click="delete_Registro(item.id)"

@@ -89,6 +89,15 @@ const showSweetMessage = (estado) => {
                 <td>
                   <div class="btnopciones-crud">
                     <inertia-link
+                      :href="route(url_page.edit, item.id)"
+                      class="btn btn-success btn-sm text-white ms-1 mx-1"
+                      as="button"
+                      type="button"
+                      title="Editar"
+                    >
+                      <i class="fas fa-edit"></i>
+                    </inertia-link>
+                    <inertia-link
                       :href="route(url_page.show, item.user.id)"
                       class="btn btn-info btn-sm text-black btn-opciones"
                       as="button"
