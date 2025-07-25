@@ -23,7 +23,6 @@ const props = defineProps({
   },
   nombreIdentidad: {
     type: String,
-    required: true,
     default: "lista",
   },
   sortBy: {
