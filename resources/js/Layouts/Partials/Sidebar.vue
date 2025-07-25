@@ -23,39 +23,39 @@
         </inertia-link>
       </li>
 
-       <li class="nav-item " :class="{ 'active': route().current('mesa.index')}">
-            <inertia-link :href="route('mesa.index')"
-                          :active="route().current('mesa.index')" class="nav-link" @click="handleClick">
+       <li class="nav-item " :class="{ 'active': route().current('mesa.listar')}">
+            <inertia-link :href="route('mesa.listar')"
+                          :active="route().current('mesa.listar')" class="nav-link" @click="handleClick">
                  <span class="sidebar-icon">
                     <i class="fas fa-table"></i>
                         </span>
                 <span class="sidebar-text">Mesas </span>
             </inertia-link>
         </li>
-        
-        <li class="nav-item " :class="{ 'active': route().current('dispositivo.index')}">
-                <inertia-link :href="route('dispositivo.index')"
-                            :active="route().current('dispositivo.index')" class="nav-link"    @click="handleClick">
+
+        <li class="nav-item " :class="{ 'active': route().current('dispositivo.listar')}">
+                <inertia-link :href="route('dispositivo.listar')"
+                            :active="route().current('dispositivo.listar')" class="nav-link"    @click="handleClick">
                     <span class="sidebar-icon">
                         <i class="fas fa-tablet-alt"></i>
                             </span>
                     <span class="sidebar-text">Dispositivos </span>
                 </inertia-link>
             </li>
-            
-       
-        <li class="nav-item " :class="{ 'active': route().current('user.index')}">
-            <inertia-link :href="route('user.index')"
-                          :active="route().current('user.index')" class="nav-link" @click="handleClick">
+
+
+        <li class="nav-item " :class="{ 'active': route().current('user.listar')}">
+            <inertia-link :href="route('user.listar')"
+                          :active="route().current('user.listar')" class="nav-link" @click="handleClick">
                  <span class="sidebar-icon">
                     <i class="fas fa-users"></i>
                         </span>
                 <span class="sidebar-text">Jugadores </span>
             </inertia-link>
         </li>
-        <li class="nav-item " :class="{ 'active': route().current('carta.index')}">
-            <inertia-link :href="route('carta.index')"
-                          :active="route().current('carta.index')" class="nav-link"  @click="handleClick">
+        <li class="nav-item " :class="{ 'active': route().current('carta.listar')}">
+            <inertia-link :href="route('carta.listar')"
+                          :active="route().current('carta.listar')" class="nav-link"  @click="handleClick">
                  <span class="sidebar-icon">
                     <i class="fas fa-layer-group"></i>
                         </span>
@@ -63,10 +63,10 @@
             </inertia-link>
         </li>
       <!-- ...otros enlaces que ya tienes -->
-      <li class="nav-item" :class="{ active: route().current('saldo.index') }">
+      <li class="nav-item" :class="{ active: route().current('saldo.listar') }">
         <inertia-link
-          :href="route('saldo.index')"
-          :active="route().current('saldo.index')"
+          :href="route('saldo.listar')"
+          :active="route().current('saldo.listar')"
           class="nav-link"
           @click="handleClick"
         >
@@ -76,7 +76,7 @@
           <span class="sidebar-text">Saldo</span>
         </inertia-link>
       </li>
-   <!---- <li class="nav-item" :class="{ active: route().current('config_cajero.index') }">
+<!---- <li class="nav-item" :class="{ active: route().current('config_cajero.index') }">
         <inertia-link
           :href="route('config_cajero.index')"
           :active="route().current('config_cajero.index')"
@@ -88,7 +88,7 @@
           </span>
           <span class="sidebar-text">Configuracion cajero</span>
         </inertia-link>
-      </li>  --->
+      </li>    -->
 
       <!-- Botón Salir -->
       <li role="separator" class="dropdown-divider mt-4 mb-3 border-gray-700"></li>

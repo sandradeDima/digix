@@ -17,6 +17,11 @@ class SaldoRepository extends BaseRepository
             ->orderBy('created_at', 'asc')->with('user')
             ->paginate(10);
     }
+    public function obtenerTodos()
+    {
+        return $this->model
+            ->orderBy('created_at', 'asc')->with('user');
+    }
     public function all_sp()
     {
         return $this->model->active()
@@ -51,7 +56,7 @@ class SaldoRepository extends BaseRepository
             ->get();
     }
 
-    
+
 
     // api
     public function get_saldo_user($user_id){
@@ -62,7 +67,7 @@ class SaldoRepository extends BaseRepository
     public function descontarSaldoApuesta($userId, $valorApuesta){
         $msaldo = $this->get_saldo_user($userId);
         $msaldo->saldo -= $valorApuesta;
-        $msaldo->update(); 
+        $msaldo->update();
     }
     public function verifySaldoAceptado($userId,$montoMinimo){
         $msaldo = $this->get_saldo_user($userId);
@@ -74,7 +79,7 @@ class SaldoRepository extends BaseRepository
     public function agregarSaldoApuestaPartida($userId, $valorBote){
         $msaldo = $this->get_saldo_user($userId);
         $msaldo->saldo += $valorBote;
-        $msaldo->update(); 
+        $msaldo->update();
     }
 
 

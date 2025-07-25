@@ -12,12 +12,12 @@ import Multiselect from '@vueform/multiselect';
 import '@vueform/multiselect/themes/default.css';
 
 // defineProps({ errors: Object })
-const props = defineProps({ 
+const props = defineProps({
     errors: Object,
     users: Array,
  });
  const title='Saldo';
-    
+
     const form = useForm({
         saldo: null,
         user_id: null,
@@ -25,9 +25,9 @@ const props = defineProps({
     const listUsers = ref([]);
     const error_saldo = ref(false);
 const submit = () => {
-    
+
     if(validateMonto()){
-        form.post(route('saldo.store'), form)    
+        form.post(route('saldo.store'), form)
     }
     //form.post(route('saldo.store'), form)
 }
@@ -45,7 +45,7 @@ const validateMonto = ()=>{
         return false;
     }
 }
-    
+
 onMounted(() => {
   cargarUsers();
 });
@@ -61,12 +61,12 @@ onMounted(() => {
             <div class="card-header bg-default">
                 <div class="form-row">
                     <div class="col-md-6">
-                        <h3 class="card-title">{{'Actualizar '+ title}}</h3>
+                        <h3 class="card-title">Agregar Saldo</h3>
                     </div>
                 </div>
             </div>
             <div class="card-body">
-               
+
                 <form @submit.prevent="submit">
                     <div class="mb-3 col-md-12">
                         <label class="form-label">Seleccionar usuario</label>
@@ -74,8 +74,8 @@ onMounted(() => {
                                 v-model="form.user_id"
                                 :searchable="true"
                                 :options="listUsers"
-                                
-                            />  
+
+                            />
                     </div>
                     <div class="mb-3">
                         <InputLabel for="saldo" value="Saldo para la ficha" />
@@ -89,20 +89,20 @@ onMounted(() => {
                         <InputError class="mt-1" :message="'El monto a agregar solo es permitido múltiplos de 5'" v-if="error_saldo" />
 
                     </div>
-                    
+
                     <PrimaryButton :class="{ 'opacity-25': form.processing }" :disabled="form.processing">
                         Guardar
                     </PrimaryButton>
-                    <CancelButton  :href="route('saldo.index')">
+                    <CancelButton  :href="route('saldo.listar')">
                         Cancelar
                     </CancelButton>
 
                 </form>
-                
-               
+
+
             </div>
         </div>
-        
+
     </AppLayout>
 </template>
 

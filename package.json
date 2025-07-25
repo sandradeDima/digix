@@ -21,6 +21,7 @@
         "vue": "^3.2.31"
     },
     "dependencies": {
-        "@vueform/multiselect": "^2.6.9"
+        "@vueform/multiselect": "^2.6.9",
+        "xlsx": "^0.18.5"
     }
 }

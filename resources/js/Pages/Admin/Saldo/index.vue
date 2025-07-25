@@ -3,6 +3,8 @@ import AppLayout from "@/Layouts/AppLayout.vue";
 import { Head, Link, router } from "@inertiajs/vue3";
 import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
 import Pagination from "../../GlobalComponents/Pagination.vue";
+import TableFilter from "@/Components/TableComponent.vue";
+
 defineProps({
   lista: Array,
   title: String,
@@ -67,6 +69,7 @@ const showSweetMessage = (estado) => {
             <i class="fas fa-plus"></i> &nbsp;Agregar
           </inertia-link>
         </div>
+<!----
         <div class="table-responsive pt-1">
           <table class="table table-sm table-hover">
             <thead>
@@ -120,6 +123,54 @@ const showSweetMessage = (estado) => {
           </table>
           <Pagination class="d-flex justify-content-center my-5" :links="lista.links" />
         </div>
+     --->
+        <TableFilter
+          ref="compTablaFiltro"
+          :headers="[
+            {
+              key: 'user:name',
+              label: 'Usuario',
+            },
+            {
+              key: 'fecha_actualizacion',
+              label: 'Fecha de Actualización',
+            },
+            {
+              key: 'saldo',
+              label: 'Saldo',
+            },
+          ]"
+          fetch-url="/admin/saldo-paginar"
+          model-key="data"
+        >
+          <template #cells="{ key, item, value }">
+            <span v-if="key === 'saldo'"> Bs. {{ item.saldo }} </span>
+            <span v-else>
+              {{ value }}
+            </span>
+          </template>
+          <template #actions="{ item, index }">
+            <div class="d-flex gap-2">
+              <inertia-link
+                :href="route(url_page.show, item.user.id)"
+                class="btn btn-info btn-sm text-black btn-opciones"
+                as="button"
+                type="button"
+                title="Ver"
+              >
+                <i class="fas fa-eye"></i>
+              </inertia-link>
+              <button
+                class="btn btn-danger btn-sm ms-1"
+                @click="delete_Registro(item.id)"
+                title="Eliminar"
+              >
+                <i class="fas fa-trash-alt"></i>
+              </button>
+            </div>
+          </template>
+        </TableFilter>
+ 
       </div>
     </div>
   </AppLayout>

@@ -1,88 +1,94 @@
 <script setup>
 import AppLayout from "@/Layouts/AppLayout.vue";
-import { Head, Link, router } from '@inertiajs/vue3';
-import CancelButton from '@/Components/CancelButton.vue';
+import { Head, Link, router } from "@inertiajs/vue3";
+import CancelButton from "@/Components/CancelButton.vue";
+import TableFilter from "@/Components/TableComponent.vue";
 
-   
-    const props = defineProps({
-        lista: Object,
-    });
-    const title='Transacciones';
-    const url_page = {
-        index:'saldo.index',
-        create:'saldo.create',
-        edit:'saldo.edit',
-        show:'saldo.show',
-        delete:'saldo.delete',
-     
-    }
-
+const props = defineProps({
+  lista: Object,
+});
+const title = "Transacciones";
+const url_page = {
+  index: "saldo.index",
+  create: "saldo.create",
+  edit: "saldo.edit",
+  show: "saldo.show",
+  delete: "saldo.delete",
+};
 </script>
 <template>
-    <AppLayout :title="title">
-        <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{title}}</h2>
-        </template>
-        <div class="card">
-            <div class="card-header bg-default">
-                <div class="d-flex justify-content-start">
-                    <div><h3 class="card-title">Movimientos de {{title}}</h3></div>
-                    
-                </div>
-                <div>
-                    <p ><strong>Usuario :</strong> {{ props.lista.name }} </p>
-                    <p ><strong>Saldo :</strong> Bs. {{ props.lista.saldo_sum_saldo }} </p>
-
-                </div>
-
-            </div>
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-sm  table-hover ">
-                        <thead>
-                        <tr>
-                            <th scope="col">#</th>
-                            <th scope="col">Monto</th>
-                            <th scope="col">Tipo transacción</th>
-                            <th scope="col">fecha transacción</th>
-                 
-                        </tr>
-                        </thead>
-                        <tbody>
-
-                        <tr v-for="(item, index) in lista.transacciones" :key="index">
-                            <td>{{index+1}}</td>
-                            <td>Bs. {{item.monto}}</td>
-                            <td>{{item.tipo_transaccion}}</td>
-                            <td>{{item.fecha_transaccion}}</td>
-                           
-                            
-                        </tr>
-                        </tbody>
-                    </table>
-
-                </div>
-            </div>
-            <div class="card-footer">
-                <CancelButton  :href="route('saldo.index')">
-                Volver atrás
-                </CancelButton>
-            </div>
-            
+  <AppLayout :title="title">
+    <template #header>
+      <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ title }}</h2>
+    </template>
+    <div class="card">
+      <div
+        class="card-header bg-default pl-1 pb-0 text-white"
+        style="
+          background: #1f2937;
+          background: linear-gradient(
+            90deg,
+            rgba(31, 41, 55, 1) 0%,
+            rgba(0, 0, 0, 0.57) 100%
+          );
+        "
+      >
+        <div class="d-flex justify-content-between">
+          <div><h3 class="card-title">Movimientos de Transacciones</h3></div>
         </div>
-    </AppLayout>
-
+      </div>
+      <div class="card-body">
+        <div>
+          <div class="h4 mb-0">Usuario</div>
+          <hr class="mt-0 mb-2" />
+        </div>
+        <div>
+        <p class="m-0"><b>Nombre:</b> {{ props.lista.name }}</p>
+        <p class="m-0"><b>Saldo:</b> {{ props.lista.saldo_sum_saldo }}</p>
+        </div>
+        <div class="mt-4">
+          <div class="h4 mb-0">Transacciones</div>
+          <hr class="mt-0 mb-2" />
+        </div>
+        <TableFilter
+          ref="compTablaFiltro"
+          :headers="[
+            {
+              key: 'monto',
+              label: 'Monto',
+            },
+            {
+              key: 'tipo_transaccion',
+              label: 'Tipo transacción',
+            },
+            {
+              key: 'fecha_transaccion',
+              label: 'Fecha Transacción',
+            },
+          ]"
+          :fetch-url="'/admin/saldo-show-paginar/' + props.lista.id"
+          model-key="data"
+        >
+        </TableFilter>
+      </div>
+      <div class="card-footer">
+        <CancelButton :href="route('saldo.listar')">
+          <i class="fas fa-reply"></i> &nbsp Salir
+        </CancelButton>
+      </div>
+    </div>
+  </AppLayout>
 </template>
 
 <style scoped>
-.btnopciones-crud{
-    display:flex;
-    justify-content: left;
+.btnopciones-crud {
+  display: flex;
+  justify-content: left;
 }
-.btn-opciones{
-    margin:1px;
+.btn-opciones {
+  margin: 1px;
 }
- .card .table {
-    margin-bottom: 2px !important;
+.card .table {
+  margin-bottom: 2px !important;
 }
 </style>

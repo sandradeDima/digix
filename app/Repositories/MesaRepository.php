@@ -12,6 +12,34 @@ class MesaRepository extends BaseRepository
         parent::__construct($mesa);
     }
 
+    public function obtenerTodos()
+    {
+        return  DB::table('mesas')
+            ->leftJoin('dispositivos', 'mesas.id', '=', 'dispositivos.mesa_id')
+            ->leftJoin('user_dispositivo', 'dispositivos.id', '=', 'user_dispositivo.dispositivo_id')
+            ->join('sillas as s', 'mesas.id', '=', 's.mesa_id')
+            ->where('mesas.estado', '=', 'activo')
+            ->select(
+                'mesas.id',
+                'mesas.descripcion',
+                'mesas.slug',
+                'mesas.min_jugadores',
+                'mesas.max_jugadores',
+                'mesas.min_apuesta',
+                'mesas.estado_mesa',
+                DB::raw('COUNT(DISTINCT dispositivos.id ) as total_user_dispositivos'),
+                // DB::raw("COUNT(DISTINCT user_dispositivo.dispositivo_id ) as total_user_dispositivos_conectados"),
+                DB::raw("COUNT(DISTINCT CASE WHEN user_dispositivo.estado_conectado != 0 THEN user_dispositivo.dispositivo_id END) as total_user_dispositivos_conectados"),
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_espera') as partidas_en_espera"),
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_curso') as partidas_en_curso"),
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_pausa') as partidas_en_pausa"),
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_juego = 'iniciado') as estado_juego_participados"),
+                DB::raw("(SELECT COUNT(*) FROM sillas WHERE sillas.mesa_id = mesas.id AND sillas.estado_silla = 'ocupado') as cant_silla_ocupado")
+
+            )
+            ->groupBy('mesas.id', 'mesas.descripcion', 'mesas.slug', 'mesas.min_jugadores', 'mesas.max_jugadores', 'mesas.min_apuesta', 'mesas.estado_mesa');
+    }
+
     public function allp()
     {
 
@@ -35,27 +63,34 @@ class MesaRepository extends BaseRepository
         //       ->paginate(10);
 
 
-      return  DB::table('mesas')
-        ->leftJoin('dispositivos', 'mesas.id', '=', 'dispositivos.mesa_id')
-        ->leftJoin('user_dispositivo', 'dispositivos.id', '=', 'user_dispositivo.dispositivo_id')
-        ->join('sillas as s', 'mesas.id', '=', 's.mesa_id')
-        ->where('mesas.estado','=','activo')
-        ->select('mesas.id', 'mesas.descripcion','mesas.slug','mesas.min_jugadores', 'mesas.max_jugadores','mesas.min_apuesta','mesas.estado_mesa' ,
-            DB::raw('COUNT(DISTINCT dispositivos.id ) as total_user_dispositivos'),
-            // DB::raw("COUNT(DISTINCT user_dispositivo.dispositivo_id ) as total_user_dispositivos_conectados"),
-            DB::raw("COUNT(DISTINCT CASE WHEN user_dispositivo.estado_conectado != 0 THEN user_dispositivo.dispositivo_id END) as total_user_dispositivos_conectados"),
-            DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_espera') as partidas_en_espera"),
-            DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_curso') as partidas_en_curso"),
-            DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_pausa') as partidas_en_pausa"),
-            DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_juego = 'iniciado') as estado_juego_participados"),
-            DB::raw("(SELECT COUNT(*) FROM sillas WHERE sillas.mesa_id = mesas.id AND sillas.estado_silla = 'ocupado') as cant_silla_ocupado")
+        return  DB::table('mesas')
+            ->leftJoin('dispositivos', 'mesas.id', '=', 'dispositivos.mesa_id')
+            ->leftJoin('user_dispositivo', 'dispositivos.id', '=', 'user_dispositivo.dispositivo_id')
+            ->join('sillas as s', 'mesas.id', '=', 's.mesa_id')
+            ->where('mesas.estado', '=', 'activo')
+            ->select(
+                'mesas.id',
+                'mesas.descripcion',
+                'mesas.slug',
+                'mesas.min_jugadores',
+                'mesas.max_jugadores',
+                'mesas.min_apuesta',
+                'mesas.estado_mesa',
+                DB::raw('COUNT(DISTINCT dispositivos.id ) as total_user_dispositivos'),
+                // DB::raw("COUNT(DISTINCT user_dispositivo.dispositivo_id ) as total_user_dispositivos_conectados"),
+                DB::raw("COUNT(DISTINCT CASE WHEN user_dispositivo.estado_conectado != 0 THEN user_dispositivo.dispositivo_id END) as total_user_dispositivos_conectados"),
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_espera') as partidas_en_espera"),
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_curso') as partidas_en_curso"),
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_pausa') as partidas_en_pausa"),
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_juego = 'iniciado') as estado_juego_participados"),
+                DB::raw("(SELECT COUNT(*) FROM sillas WHERE sillas.mesa_id = mesas.id AND sillas.estado_silla = 'ocupado') as cant_silla_ocupado")
 
-      )
-      ->groupBy('mesas.id', 'mesas.descripcion','mesas.slug','mesas.min_jugadores', 'mesas.max_jugadores','mesas.min_apuesta','mesas.estado_mesa')
-    // ->get();
-         ->paginate(10);
+            )
+            ->groupBy('mesas.id', 'mesas.descripcion', 'mesas.slug', 'mesas.min_jugadores', 'mesas.max_jugadores', 'mesas.min_apuesta', 'mesas.estado_mesa')
+            // ->get();
+            ->paginate(10);
 
-/*
+        /*
        return  DB::table('mesas')
             ->leftJoin('dispositivos', 'mesas.id', '=', 'dispositivos.mesa_id')
             ->leftJoin('user_dispositivo', 'dispositivos.id', '=', 'user_dispositivo.dispositivo_id')
@@ -90,24 +125,22 @@ class MesaRepository extends BaseRepository
             ->paginate(10);
        */
     }
-    public function get_max_time_bank($mesa_id){
+    public function get_max_time_bank($mesa_id)
+    {
         return DB::table('mesas')
             ->select('mesas.max_time_bank')
-            ->where('mesas.id','=',$mesa_id);
+            ->where('mesas.id', '=', $mesa_id);
     }
     public function get_mesa_id($mesa_id)
     {
 
-       return  DB::table('mesas')
+        return  DB::table('mesas')
             ->leftJoin('dispositivos', 'mesas.id', '=', 'dispositivos.mesa_id')
             ->leftJoin('user_dispositivo', 'dispositivos.id', '=', 'user_dispositivo.dispositivo_id')
-            ->select('mesas.id', 'mesas.descripcion','mesas.slug', 'mesas.min_jugadores','mesas.max_jugadores','mesas.min_apuesta','mesas.estado_mesa' , DB::raw('COUNT(user_dispositivo.id) as total_user_dispositivos'))
+            ->select('mesas.id', 'mesas.descripcion', 'mesas.slug', 'mesas.min_jugadores', 'mesas.max_jugadores', 'mesas.min_apuesta', 'mesas.estado_mesa', DB::raw('COUNT(user_dispositivo.id) as total_user_dispositivos'))
             ->where('mesas.id', $mesa_id)
-            ->groupBy('mesas.id', 'mesas.descripcion','mesas.slug','mesas.min_jugadores', 'mesas.max_jugadores','mesas.min_apuesta','mesas.estado_mesa')
+            ->groupBy('mesas.id', 'mesas.descripcion', 'mesas.slug', 'mesas.min_jugadores', 'mesas.max_jugadores', 'mesas.min_apuesta', 'mesas.estado_mesa')
             ->first();
-
-
-
     }
     public function all_sp()
     {
@@ -134,5 +167,4 @@ class MesaRepository extends BaseRepository
             ->orderBy('created_at', 'asc')
             ->get();
     }
-
 }

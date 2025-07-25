@@ -13,11 +13,26 @@ class CartaController extends Controller
     public function index(){
         return Inertia::render('Admin/Carta/index',['lista'=> Cartas::paginate(20)]);
     }
-    // public function delete(Request $request)
-    // {
-    //     $item= $this->usuarioRepository->first_key($request->id);
-    //     $item->estado = 'inactivo';
-    //     $item->update();
-    //     return to_route('user.index');
-    // }
+
+    public function listar(){
+        return Inertia::render('Admin/Carta/index',[]);
+    }
+
+    public function paginar(Request $request)
+    {
+        $query = Cartas::query();
+        $resultados = $this->filtrarPaginadoQuery(
+            $request,
+            $query
+        );
+        $listaExcel =  $resultados->getCollection()->toArray();
+
+        return response()->json(
+            [
+                'data' =>  $resultados,
+                'listaExcel' => $listaExcel
+            ]
+        );
+    }
+
 }

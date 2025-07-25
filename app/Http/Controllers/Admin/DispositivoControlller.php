@@ -26,6 +26,31 @@ class DispositivoControlller extends Controller
 
         return Inertia::render('Admin/Dispositivo/index',['lista'=>$this->dispositivoRepository->allp()]);
     }
+
+    public function listar(){
+
+        return Inertia::render('Admin/Dispositivo/index',[]);
+    }
+
+    public function paginar(Request $request)
+    {
+            $query = $this->dispositivoRepository->obtenerTodos();
+            $resultados = $this->filtrarPaginadoQuery(
+                $request,
+                $query
+            );
+            $listaExcel =  $resultados->getCollection()->toArray();
+
+            /*$resultados = $this->mesaRepository->allp();
+            $listaExcel =  $resultados->items();*/
+            return response()->json(
+                [
+                    'data' =>  $resultados,
+                    'listaExcel' => $listaExcel
+                ]
+            );
+
+    }
     public function create()
     {
         return Inertia::render('Admin/Dispositivo/nuevo');
@@ -36,7 +61,7 @@ class DispositivoControlller extends Controller
         $item->codigo_dispositivo = $request->codigo_dispositivo;
         $item->nombre = $request->nombre;
         $item->save();
-        return to_route('dispositivo.index');
+        return to_route('dispositivo.listar');
     }
     public function edit($slug)
     {
@@ -49,7 +74,7 @@ class DispositivoControlller extends Controller
         $item->codigo_dispositivo = $request->codigo_dispositivo;
         $item->nombre = $request->nombre;
         $item->update();
-        return to_route('dispositivo.index');
+        return to_route('dispositivo.listar');
     }
     public function delete(Request $request)
     {
@@ -65,7 +90,7 @@ class DispositivoControlller extends Controller
         // $item->estado = 'inactivo';
         // $item->update();
         $item->delete();
-        return to_route('dispositivo.index');
+        return to_route('dispositivo.listar');
     }
 
     public function desvincular_dispositivo(Request $request){
@@ -73,7 +98,7 @@ class DispositivoControlller extends Controller
         $item->vinculado = 0;
         $item->mesa_id = NULL;
         $item->update();
-        return to_route('dispositivo.index');
+        return to_route('dispositivo.listar');
 
     }
     public function get_inactivo(){
@@ -86,7 +111,7 @@ class DispositivoControlller extends Controller
         $item->vinculado = 0;
         $item->mesa_id = NULL;
         $item->update();
-        return to_route('dispositivo.index');
+        return to_route('dispositivo.listar');
 
     }
 

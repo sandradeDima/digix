@@ -17,6 +17,11 @@ class UsuarioRepository extends BaseRepository
             ->orderBy('created_at', 'desc')
             ->paginate(10);
     }
+    public function obtenerTodos()
+    {
+        return $this->model->active()->jugador()
+            ->orderBy('created_at', 'desc');
+    }
     public function all_sp()
     {
         return $this->model->active()
