@@ -33,20 +33,13 @@ const form = useForm({
   codigo_dispositivo: 0,
   codigo_mesa: null,
 });
-// interface ComponentOptions {
-//   mounted?(this: ComponentPublicInstance): void
-//   console.log("mounted");
-// }
 const onloadList = () => {
-  console.log("mensamounted", props.device_relacionado);
-  console.log("ss", checkedListDevice);
 
   for (let item of props.device_relacionado) {
     checkedListDevice.value.push(item.id);
   }
 };
 const cargarDispositivos = () => {
-  console.log("disp", props.dispositivos);
   listDevices.value = props.dispositivos.map((item) => {
     return {
       value: item.codigo_dispositivo,
@@ -54,13 +47,8 @@ const cargarDispositivos = () => {
     };
   });
 };
-// onMounted(() => {
-//   onloadList();
-//   cargarDispositivos();
-// });
 
 const showModal = (id) => {
-  console.log("selectid", id);
   form.codigo_mesa = id;
   setupKey.value = null;
   // confirmVincularSilla.value = true;
@@ -71,7 +59,6 @@ const closeModal = () => {
 };
 
 const submit = () => {
-  console.log("lis", checkedListDevice);
   router.post(
     route("mesa.estore_dispositivo"),
     {
@@ -85,20 +72,12 @@ const submit = () => {
     }
   );
 };
-// const submitGenerate = () => {
-//     form.post(route('link_code.generate'),form,{
-//         preserveState: false,
-//         onSuccess: () => showSweetMessage(true),
-//         onError: () => showSweetMessage(false),
-//     });
-// }
 const showSweetMessage = (estado) => {
   Sweetpage_message.show_message_alert(estado);
 };
 
 const submitGenerate = () => {
   return axios.post(route("link_code.generate"), form).then((response) => {
-    console.log("res", response);
     setupKey.value = response.data.code;
   });
 };

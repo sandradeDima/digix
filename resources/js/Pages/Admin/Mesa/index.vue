@@ -66,7 +66,6 @@ function mostrar_mensaje(titulo, texto) {
   });
 }
 function show_pregunta(mesa) {
-  console.log("mesa ", mesa);
   Swal.fire({
     title: "¿Está seguro de crear la partida?",
     text: "",
@@ -93,7 +92,6 @@ function show_pregunta_iniciar_partida(mesa) {
     confirmButtonText: "Si",
   }).then((result) => {
     if (result.isConfirmed) {
-      console.log("mesa ", mesa);
       this.mesa_selec = mesa;
       this.action_post_inciar_partida();
     }
@@ -148,7 +146,6 @@ async function action_post_create() {
   };
 
   let resp = await axios.post("/admin/create_partida", data, null);
-  console.log("respuesta ", resp);
 
   if (this.validar_respuesta(resp.data)) {
     await this.mostrar_mensaje("Partida", resp.data.message);
@@ -167,7 +164,6 @@ async function action_post_inciar_partida() {
   };
 
   let resp = await axios.post("/admin/iniciar_partida", data, null);
-  console.log("respuesta ", resp);
 
   if (this.validar_respuesta(resp.data)) {
     await this.mostrar_mensaje("Partida", resp.data.message);
@@ -186,7 +182,6 @@ async function action_post_pausar_partida() {
   };
 
   let resp = await axios.post("/admin/pausar_partida", data, null);
-  console.log("respuesta ", resp);
 
   if (this.validar_respuesta(resp.data)) {
     await this.mostrar_mensaje("Partida", resp.data.message);
@@ -205,7 +200,6 @@ async function action_post_continuar_partida() {
   };
 
   let resp = await axios.post("/admin/continuar_partida", data, null);
-  console.log("respuesta ", resp);
 
   if (this.validar_respuesta(resp.data)) {
     await this.mostrar_mensaje("Partida", resp.data.message);
@@ -229,7 +223,6 @@ const validar_crear_partida = (mesa) => {
   return false;
 };
 const validar_iniciar_partida = (mesa) => {
-  console.log("m", mesa);
   if (mesa.cant_silla_ocupado >= mesa.min_jugadores && mesa.partidas_en_espera === 1) {
     return true;
   }
@@ -281,7 +274,6 @@ function validate_partida(item) {
   return false;
 }
 onMounted(() => {
-  console.log("Componente montado y listo ");
 });
 </script>
 <template>
@@ -356,7 +348,7 @@ onMounted(() => {
                 v-if="item.total_user_dispositivos >= 1"
                 >{{ item.total_user_dispositivos }}</span
               >
-              <span class="badge text-dark fs-5" style="background: gray" v-else>{{
+              <span class="badge text-dark fs-6" style="background: gray" v-else>{{
                 item.total_user_dispositivos
               }}</span>
             </span>
@@ -380,7 +372,7 @@ onMounted(() => {
               >
             </span>
             <span v-else-if="key === 'partidas_en_espera'">
-              <span class="badge text-dark fs-5" style="background: gray">{{
+              <span class="badge text-dark fs-6" style="background: gray">{{
                 get_estado(item)
               }}</span>
             </span>
@@ -431,7 +423,7 @@ onMounted(() => {
               </inertia-link>
               <button
                 v-if="item.estado_juego_participados >= 1"
-                class="btn btn-primary btn-sm ms-1"
+                class="btn btn-danger btn-sm ms-1"
                 as="button"
                 type="button"
                 title="Finalizar juegos"

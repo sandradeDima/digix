@@ -30,29 +30,19 @@ const form = useForm({
   codigo_dispositivo: 0,
   codigo_mesa: props.mesa.codigo,
 });
-// interface ComponentOptions {
-//   mounted?(this: ComponentPublicInstance): void
-//   console.log("mounted");
-// }
 const onloadList = () => {
-  console.log("mensamounted", props.device_relacionado);
-  console.log("ss", checkedListDevice);
 
   for (let item of props.device_relacionado) {
     checkedListDevice.value.push(item.id);
   }
 };
 const cargarDispositivos = () => {
-  console.log("disp", props.dispositivos);
   listDevices.value = props.dispositivos.map((item) => {
     return {
       value: item.codigo_dispositivo,
       label: item.codigo_dispositivo + " " + item.nombre,
     };
   });
-  //     for(let item of props.dispositivos){
-  //         listDevices.push({value:item.id,label: (item.codigo_dispositivo+' '+item.nombre) });
-  //     }
 };
 onMounted(() => {
   onloadList();
@@ -60,7 +50,6 @@ onMounted(() => {
 });
 
 const submit = () => {
-  console.log("lis", checkedListDevice);
   router.post(
     route("mesa.estore_dispositivo"),
     {
@@ -74,28 +63,17 @@ const submit = () => {
     }
   );
 };
-// const submitGenerate = () => {
-//     form.post(route('link_code.generate'),form,{
-//         preserveState: false,
-//         onSuccess: () => showSweetMessage(true),
-//         onError: () => showSweetMessage(false),
-//     });
-// }
 const showSweetMessage = (estado) => {
   Sweetpage_message.show_message_alert(estado);
 };
 
 const submitGenerate = () => {
   return axios.post(route("link_code.generate"), form).then((response) => {
-    console.log("res", response);
     setupKey.value = response.data.code;
   });
 };
 const reloadPage = () => {
   router.get(route("mesa.dispositivos", props.mesa.slug));
-
-  //location.reload();
-  // this.inertia.reload();
 };
 const copyToClipboard = async () => {
   try {
@@ -134,82 +112,94 @@ const copyToClipboard = async () => {
       </div>
       <div class="card-body">
         <div>
-          <p class="m-0"><b>Cod. Mesa:</b> {{ props.mesa.codigo }}</p>
-          <p class="m-0"><b>Descripción Mesa:</b> {{ props.mesa.descripcion }}</p>
+          <div class="h4 mb-0">Mesa</div>
+          <hr class="mt-0 mb-2" />
+        </div>
+        <div>
+          <p class="m-0"><b>Código:</b> {{ props.mesa.codigo }}</p>
+          <p class="m-0"><b>Descripción:</b> {{ props.mesa.descripcion }}</p>
           <p class="m-0"><b>Max. jugadores:</b> {{ props.mesa.max_jugadores }}</p>
         </div>
-        <hr />
-
-        <div class="row">
-          <!-- <div class="col-md-6">
-                        <form @submit.prevent="submitGenerate">
-                            <div class="mb-3 col-md-6">
-                                <label class="form-label">Dispositivos</label>
-                                    <Multiselect
-                                        v-model="form.codigo_dispositivo"
-                                        :searchable="true"
-                                        :options="listDevices"
-
-                                    />
-                            </div>
-                            <div class="mb-3">
-                                <PrimaryButton type="submit">
-                                    Generar código de vinculación
-                                </PrimaryButton>
-                            </div>
-                        </form>
-                    </div> -->
-          <div class="col-md-6 mb-3">
+        <div class="row mt-4">
+          <div class="col-md-12 mb-3">
+            <div>
+              <div class="h4 mb-0">Generar código de vinculación</div>
+              <hr class="mt-0 mb-2" />
+            </div>
             <form @submit.prevent="submitGenerate">
-              <PrimaryButton type="submit"> Generar código de vinculación </PrimaryButton>
+              <PrimaryButton type="submit" title="Generar código de vinculación"><i class="fas fa-magic" ></i>&nbsp Generar</PrimaryButton>
             </form>
             <div class="col-12 mb-1">
-              <div class="py-2">
-                <label for="">Código generado</label>
-                <p>{{ setupKey }}</p>
+              <div class="py-2 d-flex align-items-center gap-2 flex-wrap">
+                <label for="" class="mb-0"><b>Código generado:</b></label>
+                <p class="mb-0">{{ setupKey }}</p>
                 <button
                   v-if="setupKey != null"
                   class="btn btn-primary btn-sm mb-1"
                   @click="copyToClipboard"
+                  title="Copiar Código"
                 >
-                  <i class="fas fa-copy"></i> Copiar Código
+                  <i class="fas fa-copy"></i>
                 </button>
-                <p class="text-success" v-if="copied">Código copiado!</p>
+                <p class="text-success mb-0" v-if="copied">Código copiado!</p>
               </div>
             </div>
           </div>
-          <div class="col-md-6 mb-3">
-            <h6>Dispositivos vinculados a la mesa</h6>
-            <div v-for="(item, index) in device_relacionado" :key="item.id">
-              <div class="d-flex" v-if="item.mesa_id == props.mesa.id">
-                <div class="me-2 contador">{{ index + 1 }}</div>
-                <div class="form-check">
-                  <input
-                    class="form-check-input"
-                    :disabled="item.mesa_id != null ? true : false"
-                    type="checkbox"
-                    :value="item.id"
-                    :id="item.codigo_dispositivo"
-                    v-model="checkedListDevice"
-                  />
-                  <label class="form-check-label" :for="item.codigo_dispositivo">
-                    {{ "COD: " + item.codigo_dispositivo }} |
-                    {{ "NOMBRE: " + item.nombre }}
-                  </label>
-                </div>
-              </div>
+          <div class="col-md-12 mb-3">
+            <div>
+              <div class="h4 mb-0">Dispositivos Vinculados</div>
+              <hr class="mt-0 mb-2" />
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm table-hover table-align-fix">
+                <colgroup>
+                  <col style="width: 50px" />
+                  <!-- Columna checkbox -->
+                  <col style="width: 120px" />
+                  <!-- Columna código -->
+                  <col />
+                  <!-- Columna nombre -->
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th class="text-center"></th>
+                    <th class="text-start">Código</th>
+                    <th class="text-start">Nombre</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template v-for="(item, index) in device_relacionado" :key="index">
+                    <tr v-if="item.mesa_id == props.mesa.id">
+                      <td class="text-center">
+                        <input
+                          class="form-check-input m-0 mx-auto d-block"
+                          :disabled="item.mesa_id != null"
+                          type="checkbox"
+                          :value="item.id"
+                          :id="item.codigo_dispositivo"
+                          v-model="checkedListDevice"
+                        />
+                      </td>
+                      <td class="text-start">{{ item.codigo_dispositivo }}</td>
+                      <td class="text-start">{{ item.nombre }}</td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
 
-        <PrimaryButton type="buttom" @click="reloadPage()">
-          Refrescar página
+        <PrimaryButton type="buttom" @click="reloadPage()" title="Actualizar dispositivos vinculados">
+          <i class="fas fa-sync-alt"></i>&nbsp Actualizar
         </PrimaryButton>
 
         <!-- <PrimaryButton type="buttom" @click="submit()" >
                         Guardar
                     </PrimaryButton> -->
-        <CancelButton :href="route('mesa.listar')">  <i class="fas fa-reply"></i> &nbsp Salir  </CancelButton>
+        <CancelButton :href="route('mesa.listar')">
+          <i class="fas fa-reply"></i> &nbsp Salir
+        </CancelButton>
       </div>
     </div>
   </AppLayout>
@@ -225,5 +215,29 @@ const copyToClipboard = async () => {
 }
 .btn-cancelar {
   margin-left: 3px;
+}
+
+.table-align-fix {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table-align-fix th,
+.table-align-fix td {
+  padding: 0.75rem 0.5rem; /* Ajusta según necesidad */
+  vertical-align: middle; /* Alineación vertical */
+  text-align: left; /* Alineación horizontal */
+}
+
+/* Asegurar mismo padding en th y td */
+.table-align-fix thead th {
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+}
+
+/* Centrar solo el checkbox */
+.table-align-fix .form-check-input {
+  display: block;
+  margin: 0 auto;
 }
 </style>

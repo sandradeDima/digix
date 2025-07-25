@@ -34,8 +34,8 @@
                             <span class="sidebar-text">Jugadores activos</span>
                         </inertia-link>
                     </li>
-                   
-                   
+
+
                 </ul>
             </div>
         </li> -->
@@ -65,7 +65,7 @@
             <div class="multi-level collapse "
                     role="list" id="submenu-app" aria-expanded="false">
                 <ul class="flex-column nav">
-                   
+
                     <li class="nav-item " :class="{ 'active': route().current('dispositivo.index')}">
                         <inertia-link :href="route('dispositivo.index')"
                                     :active="route().current('dispositivo.index')" class="nav-link">
@@ -84,8 +84,8 @@
                             <span class="sidebar-text">Dispositivos inactivos </span>
                         </inertia-link>
                     </li>
-                   
-                   
+
+
                 </ul>
             </div>
         </li> -->
@@ -98,8 +98,8 @@
                     <span class="sidebar-text">Dispositivos </span>
                 </inertia-link>
             </li>
-            
-       
+
+
         <li class="nav-item " :class="{ 'active': route().current('user.index')}">
             <inertia-link :href="route('user.index')"
                           :active="route().current('user.index')" class="nav-link" @click="handleClick">
@@ -133,12 +133,11 @@
                  <span class="sidebar-icon">
                <!-- <i class="fas fa-house-user"></i> -->
                <i class="fas fa-money-check-alt"></i>
-               
+
                         </span>
                 <span class="sidebar-text">Saldo </span>
             </inertia-link>
         </li>
-       
 
 
 
@@ -146,14 +145,15 @@
 
 
 
- 
+
+
 
 
 
         <!-- btn exit -->
         <li role="separator" class="dropdown-divider mt-4 mb-3 border-gray-700">
-                
-           
+
+
         </li>
         <li class="nav-item">
             <button
@@ -162,7 +162,7 @@
                         <span class="sidebar-icon d-inline-flex align-items-center justify-content-center">
                             <i class="fas fa-sign-out-alt"></i>
                         </span>
-                Salir  
+                Salir
             </button>
         </li>
     </ul>
@@ -194,8 +194,7 @@ export default {
         },
 
         ocultar_slider(){
-            console.log("lñoo");
-             
+
         }
     },
 

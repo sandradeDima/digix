@@ -32,7 +32,6 @@ const submit = () => {
 
 const twoFactorEnabled = computed(() => (form.small_blind ? form.small_blind : 0));
 watch(twoFactorEnabled, () => {
-  console.log("ingresa", form.small_blind);
   form.big_blind = Number(form.small_blind) * 2;
   form.straddle = form.big_blind;
 });

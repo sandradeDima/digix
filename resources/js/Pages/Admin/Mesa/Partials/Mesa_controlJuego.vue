@@ -40,8 +40,6 @@ const form = useForm({
     codigo_mesa: null,
 });
 const onloadList = () => {
-    console.log("mensamounted", props.device_relacionado);
-    console.log("ss", checkedListDevice);
 
     for (let item of props.device_relacionado) {
         checkedListDevice.value.push(item.id);
@@ -63,7 +61,6 @@ const suitSymbol= (palo)=>{
 }
 
 const submitPreflop = () => {
-    console.log("lis", showCartasJugador);
     showCartasJugador.value = true;
 
     /*
@@ -79,9 +76,6 @@ const submitPreflop = () => {
 };
 
 const submitCartasComunitarias = (nroRonda, nombRonda, estadoFinal) => {
-    console.log("Flattened props:", { ...props });
-    console.log("Flattened props:", { ...props.partida });
-    console.log(nroRonda);
     return axios
         .post(route("partida.get_cartas_comunitarias"), {
             mesa_id: props.mesa.id,
@@ -91,7 +85,6 @@ const submitCartasComunitarias = (nroRonda, nombRonda, estadoFinal) => {
             estadoFinal: estadoFinal,
         })
         .then((response) => {
-            console.log("res", response);
             let resp = response.data;
             if (resp.code === 200 && resp.ronda !== null) {
                 ronda.value = response.data.ronda;
@@ -99,7 +92,7 @@ const submitCartasComunitarias = (nroRonda, nombRonda, estadoFinal) => {
                     cartasComunitarias.value =
                     response.data.ronda.cartas_comunitarias;
                  }
-                
+
             }
             reloadPage();
             mostrar_mensaje("Cartas", response.data.message);
@@ -199,19 +192,15 @@ function show_pregunta_pausar_partida(mesaId) {
 }
 
 async function accion_post_iniciar_ronda_nueva(mesaId) {
-    console.log(mesaId);
     let data = {
         mesa_id: mesaId,
     }
     let resp = await axios.post("/admin/iniciar_partida_nueva", data, null);
-    console.log("respuesta ", resp);
 
     if (validar_respuesta(resp.data)) {
-        console.log("fue exitoso deberia recargar");
         mostrar_mensaje("Partida", resp.data.message);
         reloadPage();
     } else {
-        console.log("no fue exitoso no recarga");
         mostrar_mensaje("Partida", resp.data.message);
     }
 }
@@ -222,10 +211,8 @@ async function action_post_inciar_partida(mesaId) {
     };
 
     let resp = await axios.post("/admin/iniciar_partida", data, null);
-    console.log("respuesta ", resp);
 
     if (validar_respuesta(resp.data)) {
-        console.log("fue exitoso deberia recargar");
         mostrar_mensaje("Partida", resp.data.message);
         reloadPage();
     } else {
@@ -239,17 +226,14 @@ async function action_post_pausar_partida(mesaId) {
         mesa_id: mesaId,
     };
     let resp = await axios.post("/admin/pausar_partida", data, null);
-    console.log("respuesta ", resp);
     mostrar_mensaje("Partida", resp.data.message);
     reloadPage();
 }
 
 function validar_respuesta(data) {
     if (data.code === 200 && data.status === "success") {
-        console.log("fue exitoso");
         return true;
     }
-    console.log("no fue exitoso");
     return false;
 }
 
@@ -262,58 +246,48 @@ function mostrar_mensaje(titulo, texto) {
 }
 
 onMounted(async () => {
-    console.log(props.ronda_disponible);
-    console.log(props.partida);
     cargarDatos();
     await getBotes(props.partida.id);
      await mostrar_cartas_comunitarias();
-     
+
 });
 
 function mostrar_cartas_comunitarias(){
-    console.log("cxargandoo cartas ",props.ronda_disponible);
-    console.log("cxargandoo cartas ");
 if(props.ronda_disponible==1 && props.partida.estado_partida != 'en_espera'   ){
-    
+
          getCartasComunitarias(props.partida.id);
  }
 
 
-  
-                               
+
+
 
 }
 const cargarDatos = () => {
     cartasComunitarias.value = props.cartas_comunitarias || [];
-    console.log("Community cards loaded:", cartasComunitarias.value);
 };
 
 const getBotes = async (partidaID) => {
-    console.log(partidaID);
 
     let data = {
         partida_id: partidaID,
     }
     let resp = await axios.post("/admin/get_botes", data);
-    console.log("respuesta ", resp.data);
     botesPartida.value = resp.data;
 
 }
 const getGanador = async (partidaId) => {
-    console.log(props.mesa.id);
     let data = {
         partida_id: partidaId,
         mesaId: props.mesa.id,
     };
 
     let resp = await axios.post("/admin/get_ganador", data);
-    console.log("respuesta ", resp);
 
     if (resp.data.code == 200) {
         reloadPage();
         ronda_finalizada.value = true;
     }
-    console.log("respuesta ", resp.data.ganador.user_id);
     let mensaje = el
     ganador
     es: el
@@ -327,7 +301,6 @@ const getGanador = async (partidaId) => {
 };
 
 const getCartasComunitarias = async (partidaId) => {
-    console.log(props.partida);
     let data = {
         partidaId: partidaId,
     };
@@ -335,12 +308,11 @@ const getCartasComunitarias = async (partidaId) => {
         "/admin/get_cartas_comunitarias_finalizadas",
         data
     );
-    console.log("respuesta getCartasComunitarias ", resp);
     cartasComunitarias.value = resp.data.cartas_comunitarias;
      if( !(props.ronda_disponible==1 && props.partida.estado_partida != 'en_espera' )  ){
       mostrar_mensaje("Partida", resp.data.message);
     }
-   
+
 };
 
 const rondaNueva = async () => {
@@ -355,7 +327,6 @@ const rondaNueva = async () => {
         cancelButtonText: "No",
     }).then((result) => {
         if (result.isConfirmed) {
-            console.log(result);
             accion_post_iniciar_ronda_nueva(props.mesa.id);
         }
     });
@@ -369,7 +340,6 @@ const designarGanador = async (userId) => {
             partidaId: props.partida.id,
             userId: userId,
         });
-        console.log("res", resp);
         if (resp.data.code == 200) {
             showSweetMessage(true);
             reloadPage();

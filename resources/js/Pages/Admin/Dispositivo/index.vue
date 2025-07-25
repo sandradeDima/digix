@@ -107,7 +107,7 @@ const showSweetMessage = (estado) => {
           </template>
           <template #actions="{ item, index }">
             <div class="text-center">
-              <button class="btn btn-danger btn-sm" @click="delete_Registro(item.id)" title="Desvincular">
+              <button class="btn btn-danger btn-sm" @click="delete_Registro(item.id)" title="Desvincular dispositivo">
                 <i class="fas fa-unlock"></i>
               </button>
             </div>
