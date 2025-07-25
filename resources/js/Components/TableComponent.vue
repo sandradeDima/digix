@@ -147,9 +147,6 @@ const paginacionRender = () => {
 onMounted(() => {
   pag_min.value = 15;
   pag_max.value = 15;
-  console.log(sortColumn);
-  console.log(ascending);
-  //fetchMinPagination();
   fetchData();
 });
 defineExpose({
@@ -458,7 +455,7 @@ function cleanColumn() {
         <input
           type="number"
           class="altura_fija form-control text-center"
-          style="width: 100px !important"
+          style="width: 80px !important"
           placeholder="Nro. Pag."
           v-model="pag_min"
           @keyup.enter="cambiar_paginacion_input()"
@@ -556,6 +553,7 @@ function resolveNestedValue(obj, path, defaultValue = "") {
 .altura_fija,
 .estilo_fuente {
   font-weight: 600;
+  font-size: smaller;
 }
 .estilo_fuente_warning {
   font-weight: 600;
@@ -634,7 +632,7 @@ table tr:nth-child(even) td {
   margin-bottom: 5px !important;
 }
 .pagination-left {
-  width: 30%;
+  width: 40%;
   display: flex;
   flex-wrap: wrap !important;
   gap: 0.5rem;

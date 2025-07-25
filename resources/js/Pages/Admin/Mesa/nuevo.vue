@@ -30,7 +30,6 @@ const submit = () => {
     onSuccess: () => showSweetMessage(true),
     onError: () => showSweetMessage(false),
   });
-  console.log(response);
 };
 
 const showSweetMessage = (estado) => {
