@@ -5,10 +5,11 @@
       collapsed ? 'd-none' : 'd-block', // ocultar o mostrar dinámicamente
       'd-md-block' // forzar visibilidad en pantallas grandes
     ]"
-    class="sidebar"
+    class="sidebar bg-dark text-white p-3 pt-md-5"
   >
-    <ul class="nav flex-column pt-3 pt-md-0">
+    <ul class="nav flex-column pt-5 pt-md-4">
       <!-- Enlace de ejemplo -->
+
       <li class="nav-item" :class="{ active: route().current('admin.home') }">
         <inertia-link
           :href="route('admin.home')"
@@ -17,7 +18,7 @@
           @click="handleClick"
         >
           <span class="sidebar-icon">
-            <i class="fa fa-chart-bar"></i>
+            <i class="fa fa-home"></i>
           </span>
           <span class="sidebar-text">Home</span>
         </inertia-link>
@@ -129,4 +130,7 @@ export default {
     margin-left: 320px !important;
   }
 }
+
+
+
 </style>
