@@ -76,7 +76,7 @@
           <span class="sidebar-text">Saldo</span>
         </inertia-link>
       </li>
-     <!---- <li class="nav-item" :class="{ active: route().current('config_cajero.index') }">
+   <!---- <li class="nav-item" :class="{ active: route().current('config_cajero.index') }">
         <inertia-link
           :href="route('config_cajero.index')"
           :active="route().current('config_cajero.index')"
@@ -88,7 +88,7 @@
           </span>
           <span class="sidebar-text">Configuracion cajero</span>
         </inertia-link>
-      </li> --->
+      </li>  --->
 
       <!-- Botón Salir -->
       <li role="separator" class="dropdown-divider mt-4 mb-3 border-gray-700"></li>
