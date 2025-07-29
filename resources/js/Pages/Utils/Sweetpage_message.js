@@ -46,6 +46,28 @@ export default {
         });
         return resp;
     },
+    async accion_message_confirmation(title) {
+        let resp = false;
+        await Swal.fire({
+            title: title,
+            text: "No podras revertir esto!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: 'green',
+            cancelButtonColor: 'darkgray',
+            confirmButtonText: 'Sí, ejecutar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                resp = true;
+            }
+            if (result.isDismissed) {
+                resp = false;
+            }
+
+        });
+        return resp;
+    },
     async erp_register_confirmation() {
         let resp = false;
         await Swal.fire({
