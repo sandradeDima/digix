@@ -38,7 +38,7 @@ class LinkCodeController extends Controller
             $exist_device= Dispositivo::existDevice($code_device);
             $isVinculado= Dispositivo::isVinculado($code_device);
             $code_used= LinkCode::haSidoUsado($code);
-            $inactivo_device= Dispositivo::isInactive($code_device);
+            /*$inactivo_device= Dispositivo::isInactive($code_device);
             if($inactivo_device){
                 return response()->json([
                     'status' => 'error',
@@ -46,7 +46,7 @@ class LinkCodeController extends Controller
                     'message' => 'Se denegó el acceso ya que el dispositivo se encuentra inactivo, debe informar al Administrador',
                     'data' => null
                 ],200);
-            }
+            }*/
 
             $device=null;
             if($isValid) {
