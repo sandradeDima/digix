@@ -1,0 +1,251 @@
+<template>
+  <div class="modal fade" tabindex="-1" ref="modalRef"  >
+    <div class="modal-dialog modal-dialog-centered" style="width: 500px; height: 600px;">
+      <div class="modal-content">
+ 
+        <div class="modal-header">
+          <h5 class="modal-title"  v-if="jugador!=null">{{ title }} {{ jugador.name }}  </h5>
+         
+        </div>
+
+  
+
+         <form @submit="submit">
+                <div class="modal-body " style="margin-left: 20px;  margin-right: 20px;">
+
+                   
+                    <div class="d-flex flex-wrap mx-2 w-100"  >
+                      <Ficha  v-for="moneda in monedas" :value="moneda.monto"  :color="moneda.color" style="margin:3px;  cursor:pointer;" 
+                      @click="seleccionar_moneda(moneda)"
+                      >  </Ficha>
+                    </div> 
+        
+                     <div class="d-flex flex-column  align-items-start  justify-content-center mt-2">
+                      <InputLabel for="monto" value="Monto" class="negrita" />
+                        <input
+                        type="number"
+                        class="form-control"
+                        ref="input_monto"
+                        v-model="form.saldo"
+                        @input="validar_numeros"
+                      >
+                      <div v-if="form.errors.saldo" class="text-danger">{{ form.errors.saldo }}</div>
+                  </div>  
+                  
+                   <div class="d-flex flex-column  align-items-start  justify-content-center mt-2" v-if="tipo=='retiro'">
+                      <label class="form-label">Motivo </label>
+                      <Multiselect v-model="form.motivo_id" :searchable="true" :options="listMotivos" />
+
+                        <div v-if="form.errors.motivo_id" class="text-danger">{{ form.errors.motivo_id }}</div>
+                  </div>
+                
+                </div>
+
+                <!-- Footer -->
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-light border" @click="cerrar">Cancelar</button>
+                  <button type="submit" class="btn btn-primary"  >Aceptar</button>
+                </div>
+
+      </form>
+
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted, watch, nextTick } from 'vue'
+import InputLabel from '../../../../Components/InputLabel.vue';
+import Ficha from '../../../../Components/Ficha.vue';
+import { Head, router, useForm as useFormInertia } from "@inertiajs/vue3";
+ import { useField, useForm } from "vee-validate";
+import Constantes from "@/Pages/Utils/Constantes/Constantes";
+import { toTypedSchema } from "@vee-validate/zod";
+import { z } from "zod";
+import { useAPIForm } from "@/Pages/Utils/useAPIForm.js";
+import Multiselect from "@vueform/multiselect";
+import "@vueform/multiselect/themes/default.css";
+import SweetAlertMessage from "@/Components/js/SweetAlertMessage.js";
+
+
+const input_monto = ref(null)
+const props = defineProps({
+ 
+  monedas:Array,
+  tipo:String,
+  urlAccion:String,
+  modelValue: Boolean,
+  jugador:Object,
+  motivos:Array,
+  title: {
+    type: String,
+    default: 'Modal'
+  }
+});
+
+const url_pages={
+
+}
+
+const vsVista = toTypedSchema(
+  z.object({
+     user_id: z.number().nullable(), // si puede ser null
+   
+  })
+);
+
+const modalRef = ref(null)
+let modalInstance = null
+const listMotivos = ref([]);
+ 
+function  validar_numeros(event){
+
+    let value = event.target.value.replace(/\D/g, '');
+
+  if (value.length > 3) {
+    value = value.slice(0, 3);
+  }
+
+  form.monto = value;
+}
+const form = useFormInertia({
+  user_id: props.jugador.id,
+  saldo:  0,
+  motivo_id:null,
+  tipo:props.tipo
+  
+ 
+ 
+ 
+});
+const { handleSubmit, errors } = useForm({
+   validationSchema: vsVista,
+  initialValues: form.data(),
+});
+
+ 
+
+const emit = defineEmits(['update:modelValue', 'submit', 'close'])
+
+
+
+ 
+ 
+    console.log("motivos Agregar retirar",props.motivos);
+
+ onMounted(async () => {
+    console.log("motivos ",props.motivos);
+  await nextTick()
+
+  if (modalRef.value) {
+    modalInstance = new bootstrap.Modal(modalRef.value, {
+      backdrop: 'static',
+      keyboard: false
+    })
+
+    if (props.modelValue) {
+      modalInstance.show()
+    }
+  }
+
+  cargar_motivos();
+});
+
+function cargar_motivos(){
+
+  if(props.motivos.length>0){
+  listMotivos.value = props.motivos.map((item) => {
+    return { value: item.id, label: item.descripcion };
+  });
+  }
+  return [];
+ 
+}
+
+watch(
+  () => props.modelValue,
+  (visible) => {
+    if (!modalInstance) return
+    visible ? modalInstance.show() : modalInstance.hide()
+  }
+)
+
+function cerrar() {
+  
+   resetForm()
+  if (modalInstance) {
+    modalInstance.hide()
+  }
+  emit('update:modelValue', false)
+  emit('close')
+
+}
+
+
+ const submit = handleSubmit(
+  (values) => {
+   
+
+      const formApi = useAPIForm({});
+      console.log("url  ",  props.urlAccion);
+   console.log("✅ Datos validados:", form.data());
+   
+
+  
+
+     form.post(route(props.urlAccion), {
+      preserveState: true,
+        
+      onSuccess: (respuesta) => {
+        console.log("respuesta..... ",respuesta);
+       
+         if(typeof(respuesta.props.mensaje)!='undefined'){
+          SweetAlertMessage.mostrarMensajeAlerta(true, respuesta.props.mensaje);
+         }
+          aceptar(); 
+          
+      },
+      onError: (respuesta) => {
+        console.log("ff",form.errors);
+
+        if (respuesta.mensaje){
+              SweetAlertMessage.mostrarMensajeAlerta(false, respuesta.mensaje);
+          }
+      },
+    });
+
+   
+   
+  },
+  (validationErrors) => {
+    console.warn("❌ Errores de validación:", validationErrors);
+  }
+);
+
+
+function aceptar() {
+  emit('submit', { ...form }) 
+
+ 
+
+  cerrar()
+}
+
+function resetForm() {
+  form.user_id = null
+  form.saldo = 0
+ 
+}
+
+function seleccionar_moneda(moneda){
+  console.log(moneda);
+  form.saldo=moneda.monto;
+   input_monto.value?.focus();
+}
+</script>
+<style scoped>
+.negrita{
+  font-weight: bold !important;
+}
+</style>

@@ -4,10 +4,16 @@ import { Head, Link, router } from "@inertiajs/vue3";
 import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
 import Pagination from "../../GlobalComponents/Pagination.vue";
 import TableFilter from "@/Components/TableComponent.vue";
+import ModalAgregarRetirarFicha from './Partials/AgregarRetirar.vue';
+import { ref, onMounted, watch, nextTick } from 'vue'
 
-defineProps({
+
+const props = defineProps({
   lista: Array,
   title: String,
+  monedas_agregar:Array,
+  monedas_retiro:Array,
+  motivos:Array
 });
 const title = "Saldo";
 const url_page = {
@@ -16,7 +22,18 @@ const url_page = {
   edit: "saldo.edit",
   show: "saldo.show",
   delete: "saldo.delete",
+  ingresar:"saldo.ingresar",
+  retirar:"saldo.retirar"
 };
+
+var mostrarModal=ref(false);
+ var jugador_selec=ref(null);
+ var titulo_modal=ref(null);
+ var urlAccion=ref(null);
+ var lista_monedas= ref([]);
+ var lista_motivos= ref([]);
+ var tipo=ref(null);
+
 
 const delete_Registro = async (id) => {
   let resp = await Sweetpage_message.delete_register_confirmation();
@@ -37,6 +54,63 @@ const delete_Registro = async (id) => {
 const showSweetMessage = (estado) => {
   Sweetpage_message.show_message_alert(estado);
 };
+
+function cargar_saldo(jugador){
+    tipo.value="agregar";
+    titulo_modal.value="Agregar Saldo Para Usuario : ";
+    lista_monedas.value=props.monedas_agregar;
+    lista_motivos.value=props.motivos;
+    console.log(`Edit  saldo : ${jugador.username}`);
+    console.log("monedas cargado ",lista_monedas);;
+     urlAccion.value=url_page.ingresar;
+    cargar_modal(jugador);
+}
+
+function retirar_saldo(jugador){
+  tipo.value="retiro";
+  titulo_modal.value="Retirar Saldo Para Usuario : ";
+  lista_monedas.value=props.monedas_retiro;
+lista_motivos.value=props.motivos;
+   urlAccion.value=url_page.retirar;
+  console.log("monedas retiro ",lista_monedas);;
+    cargar_modal(jugador);
+}
+function cargar_modal(jugador){
+  mostrarModal.value=true;
+ 
+    jugador_selec.value=jugador;
+}
+
+function guardarFicha(dato){
+ 
+ console.log("📦 Datos recibidos desde modal:", dato);
+     mostrarModal.value = false;
+ 
+}
+function cancelarModal(){
+
+}
+
+function validar_modal(){
+     
+   if(Object.keys(jugador_selec).length == 0  || jugador_selec==null ){
+     return false;
+   }
+   if( lista_motivos.value.length==0){
+    return false;
+   }
+
+
+
+
+   return true;
+}
+
+
+onMounted(() => {
+ console.log("motivos ....  ",props.motivos);
+});
+
 </script>
 <template>
   <AppLayout :title="title">
@@ -69,61 +143,7 @@ const showSweetMessage = (estado) => {
             <i class="fas fa-plus"></i> &nbsp;Agregar
           </inertia-link>
         </div>
-<!----
-        <div class="table-responsive pt-1">
-          <table class="table table-sm table-hover">
-            <thead>
-              <tr>
-                <th scope="col">#</th>
-                <th scope="col">Usuario</th>
-                <th scope="col">Fecha actualización</th>
-                <th scope="col">Saldo</th>
-
-                <th scope="col">Acción</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(item, index) in lista.data" :key="index">
-                <td>{{ index + 1 }}</td>
-                <td>{{ item.user.name }}</td>
-                <td>{{ item.fecha_actualizacion }}</td>
-                <td>Bs. {{ item.saldo }}</td>
-
-                <td>
-                  <div class="btnopciones-crud">
-                    <inertia-link
-                      :href="route(url_page.edit, item.id)"
-                      class="btn btn-success btn-sm text-white ms-1 mx-1"
-                      as="button"
-                      type="button"
-                      title="Editar"
-                    >
-                      <i class="fas fa-edit"></i>
-                    </inertia-link>
-                    <inertia-link
-                      :href="route(url_page.show, item.user.id)"
-                      class="btn btn-info btn-sm text-black btn-opciones"
-                      as="button"
-                      type="button"
-                      title="Ver"
-                    >
-                      <i class="fas fa-eye"></i>
-                    </inertia-link>
-                    <button
-                      class="btn btn-danger btn-sm ms-1"
-                      @click="delete_Registro(item.id)"
-                      title="Eliminar"
-                    >
-                      <i class="fas fa-trash-alt"></i>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <Pagination class="d-flex justify-content-center my-5" :links="lista.links" />
-        </div>
-     --->
+ 
         <TableFilter
           ref="compTablaFiltro"
           :headers="[
@@ -151,7 +171,24 @@ const showSweetMessage = (estado) => {
           </template>
           <template #actions="{ item, index }">
             <div class="d-flex gap-2">
-              <inertia-link
+             
+           
+
+                <button
+                class="btn btn-success btn-sm ms-1"
+                @click="cargar_saldo(item.user)"
+                title="Agregar"
+              >
+              <i class="fas fa-plus text-white"></i>
+              </button>
+               <button
+                class="btn btn-danger btn-sm ms-1"
+                @click="retirar_saldo(item.user)"
+                title="Retirar"
+              >
+                 <i class="fas fa-minus"></i>
+              </button>
+               <inertia-link
                 :href="route(url_page.show, item.user.id)"
                 class="btn btn-info btn-sm text-black btn-opciones"
                 as="button"
@@ -169,10 +206,31 @@ const showSweetMessage = (estado) => {
               </button>
             </div>
           </template>
-        </TableFilter>
+        </TableFilter>   
  
       </div>
     </div>
+
+
+    
+ 
+    <template v-if="validar_modal()">
+         <ModalAgregarRetirarFicha
+      :tipo="tipo"
+      v-model="mostrarModal"
+      :title="titulo_modal"
+      :jugador="jugador_selec"
+      :urlAccion="urlAccion"
+      :monedas="lista_monedas"
+      :motivos="lista_motivos"
+      @submit="guardarFicha"
+      @close="cancelarModal"
+  />   
+    </template>
+
+  
+ 
+
   </AppLayout>
 </template>
 

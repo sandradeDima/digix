@@ -2,24 +2,27 @@
 import AppLayout from "@/Layouts/AppLayout.vue";
 import { Head, Link, router } from "@inertiajs/vue3";
 import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
-import Pagination from "../../GlobalComponents/Pagination.vue";
+import fichasMontos  from "@/Components/FichasMonto.vue";
 import TableFilter from "@/Components/TableComponent.vue";
-
-defineProps({
-  lista: Array,
+import { onMounted } from 'vue';
+const props = defineProps({
+  motivos: Array,
   title: String,
+  monedas_ingreso:Array,
+  monedas_retiro:Array
 });
-const title = "Jugadores";
+const title = "Configuracion Cajero";
 const url_page = {
-  index: "user.index",
-  create: "user.create",
-  edit: "user.edit",
-  delete: "user.delete",
+  index: "motivos_retiro.index",
+  create: "motivos_retiro.create",
+  edit: "motivos_retiro.edit",
+  delete: "motivos_retiro.delete",
 };
 
 const delete_Registro = async (id) => {
   let resp = await Sweetpage_message.delete_register_confirmation();
   if (resp) {
+ 
     router.post(
       route(url_page.delete),
       {
@@ -36,6 +39,15 @@ const delete_Registro = async (id) => {
 const showSweetMessage = (estado) => {
   Sweetpage_message.show_message_alert(estado);
 };
+
+
+
+onMounted(() => {
+  console.log('monedas ingreso ',props.monedas_ingreso);
+  console.log('mnonedas retiro  ',props.monedas_retiro);
+ 
+});
+
 </script>
 <template>
   <AppLayout :title="title">
@@ -55,78 +67,52 @@ const showSweetMessage = (estado) => {
         "
       >
         <div class="d-flex justify-content-between">
-          <div><h3 class="card-title">Jugadores</h3></div>
+          <div><h3 class="card-title">Configuracion cajero</h3></div>
         </div>
       </div>
       <div class="card-body">
-        <div>
-          <inertia-link
-            :href="route(url_page.create)"
-            class="btn btn-success btn-sm float-right text-white"
-            type="button"
-          >
-            <i class="fas fa-plus"></i> &nbsp;Crear
-          </inertia-link>
-        </div>
-<!----
-        <div class="table-responsive pt-1">
-          <table class="table table-sm table-hover">
-            <thead>
-              <tr>
-                <th scope="col">#</th>
-                <th scope="col">Name</th>
-                <th scope="col">Username</th>
-                <th scope="col">Email</th>
-                <th scope="col">Rol</th>
-                <th scope="col">Acción</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(item, index) in lista.data" :key="index">
-                <td>{{ index + 1 }}</td>
-                <td>{{ item.name }}</td>
-                <td>{{ item.username }}</td>
-                <td>{{ item.email }}</td>
-                <td>{{ item.rol }}</td>
-                <td v-if="item.rol !== 'administrador'">
-                  <div>
-                  
-                        <inertia-link
-                          :href="route(url_page.edit, item.id)"
-                          class="btn btn-success btn-sm text-white   ms-1"
-                          as="button"
-                          type="button"
-                          title="Editar"
-                        >
-                          <i class="fas fa-edit"></i>
-                        </inertia-link>
-                
-                    
- --->
+
+         <div class="fichas">
+            <fichasMontos  titulo="Configuracion de Montos para Agregar" :monedas="props.monedas_ingreso" tipo="ingreso" ></fichasMontos>  
+            <fichasMontos  titulo="Configuracion de Montos para Retirar" :monedas="props.monedas_retiro" tipo="retiro"></fichasMontos>  
+         </div> 
+
+
+
+        <hr class=" mt-5 ">
+
+       <div class="d-flex  flex-column justify-content-between align-items-start mt-4 mb-3">
+              <h5 class="mb-3fw-semibold  text-center  ">Listado de Motivos de Retiro</h5>
+              <inertia-link
+                :href="route(url_page.create)"
+                class="btn btn-success btn-sm text-white"
+                type="button"
+              >
+                <i class="fas fa-plus"></i> &nbsp;Crear
+              </inertia-link>
+      </div>
+
+      
         <TableFilter
           ref="compTablaFiltro"
           :headers="[
 
             {
-              key: 'name',
+              key: 'descripcion',
               label: 'Descripcion',
             },
             
-             
-            {
-              key: 'rol',
-              label: 'Rol',
-            },
+          
           ]"
-          fetch-url="/admin/user-paginar"
+          fetch-url="/admin/config-cajero-paginar"
           model-key="data"
         >
 
           <template #actions="{ item, index }">
             <div class="d-flex gap-2">
-                  <div v-if="item.rol !== 'administrador'">
-                    <inertia-link
-                      :href="route(url_page.edit, item.id)"
+                <div  >
+                 <inertia-link
+                      :href="route(url_page.edit, item.slug)"
                       class="btn btn-success btn-sm text-white ms-1"
                       as="button"
                       type="button"
@@ -134,7 +120,7 @@ const showSweetMessage = (estado) => {
                     >
                       <i class="fas fa-edit"></i>
                     </inertia-link>
- 
+            
                     <button
                       class="btn btn-danger btn-sm text-white ms-1"
                       @click="delete_Registro(item.id)"
@@ -142,7 +128,7 @@ const showSweetMessage = (estado) => {
                     >
                       <i class="fas fa-trash-alt"></i>
                     </button>
-                  </div>
+                  </div> 
             </div>
           </template>
         </TableFilter>

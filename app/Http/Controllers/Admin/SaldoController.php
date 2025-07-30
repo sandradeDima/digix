@@ -6,22 +6,39 @@ use App\Models\User;
 use App\Models\Saldo;
 use App\Models\Transaccion;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SaldoRequest;
+use App\Repositories\MonedasPredefinidasRepository;
+use App\Repositories\MotivoRetiroRepository;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Repositories\SaldoRepository;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use App\Utils\RespuestaMensaje;  
+
 
 class SaldoController extends Controller
 {
-    private $saldoRepository;
-    public function __construct(SaldoRepository $saldoRepository)
+    private $saldoRepository, $monedasPredefRepository,$motivosRetiroRepository;
+    public function __construct(SaldoRepository $saldoRepository, MonedasPredefinidasRepository $monedasPredefRepository,
+                MotivoRetiroRepository $motivosRetiroRepository
+    
+    )
     {
         $this->saldoRepository = $saldoRepository;
+        $this->monedasPredefRepository = $monedasPredefRepository;
+        $this->motivosRetiroRepository = $motivosRetiroRepository;
     }
 
     public function listar(){
+
+ 
         return Inertia::render('Admin/Saldo/index',[
+            'monedas_agregar'=>$this->monedasPredefRepository->obtenerTodasIngreso(),
+            'monedas_retiro'=>$this->monedasPredefRepository->obtenerTodasRetiro(),
+            'motivos'=>$this->motivosRetiroRepository->listar(),
+            'mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO
+
         ]);
     }
 
@@ -133,6 +150,110 @@ class SaldoController extends Controller
 
             DB::commit();
             return to_route('saldo.listar');
+
+
+        }catch (\Exception $e) {
+            DB::rollback();
+            return response()->json([
+                'status' => 'error',
+                'code'=>404,
+                'message' => $e->getMessage(),
+                'errors' => 'Ups ocurrio una excepción',
+            ], 405);
+            // Manejar la excepción
+        }
+        catch (\Throwable $th) {
+            DB::rollback();
+            //throw $th;
+            return response()->json([
+                'estatus'=>'error',
+                'code'=>500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
+
+    }
+    public function ingresar(SaldoRequest $request)
+    {
+        try {
+            DB::beginTransaction();
+
+            $fndsaldo= $this->saldoRepository->first_codigo('user_id',$request->user_id);
+            if($fndsaldo){
+                $item=  Saldo::find($fndsaldo->id);
+                $item->saldo = $item->saldo + $request->saldo;
+                $item->fecha_actualizacion= $this->saldoRepository->get_current_date();
+                $item->user_id = $request->user_id;
+                $item->update();
+
+            }else{
+                $item= new Saldo();
+                $item->saldo = $request->saldo;
+                $item->fecha_actualizacion= $this->saldoRepository->get_current_date();
+                $item->user_id = $request->user_id;
+                $item->save();
+            }
+
+            $itemTransac= new Transaccion();
+            $itemTransac->monto= $request->saldo;
+            $itemTransac->tipo_transaccion= 'ingreso';
+            $itemTransac->fecha_transaccion= $item->fecha_actualizacion;
+            $itemTransac->user_id= $request->user_id;
+            $itemTransac->save();
+
+
+            DB::commit();
+            return to_route('saldo.listar',['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO]);
+
+
+        }catch (\Exception $e) {
+            DB::rollback();
+            return response()->json([
+                'status' => 'error',
+                'code'=>404,
+                'message' => $e->getMessage(),
+                'errors' => 'Ups ocurrio una excepción',
+            ], 405);
+            // Manejar la excepción
+        }
+        catch (\Throwable $th) {
+            DB::rollback();
+            //throw $th;
+            return response()->json([
+                'estatus'=>'error',
+                'code'=>500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
+
+    }
+    public function retirar(SaldoRequest $request)
+    {
+        try {
+            DB::beginTransaction();
+
+            $fndsaldo= $this->saldoRepository->first_codigo('user_id',$request->user_id);
+         
+            if($fndsaldo){
+                $item=  Saldo::find($fndsaldo->id);
+                $item->saldo = $item->saldo - $request->saldo;
+                $item->fecha_actualizacion= $this->saldoRepository->get_current_date();
+                $item->user_id = $request->user_id;
+                $item->update();
+
+            } 
+            $itemTransac= new Transaccion();
+            $itemTransac->monto= $request->saldo;
+            $itemTransac->tipo_transaccion= 'retiro';
+            $itemTransac->fecha_transaccion= $item->fecha_actualizacion;
+            $itemTransac->user_id= $request->user_id;
+            $itemTransac->save();
+
+
+            DB::commit();
+            return to_route('saldo.listar',['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO]);
 
 
         }catch (\Exception $e) {

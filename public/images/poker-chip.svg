@@ -1,0 +1,30 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- Outer black circle -->
+  <circle cx="256" cy="256" r="256" fill="black" />
+  
+  <!-- Inner white ring -->
+  <circle cx="256" cy="256" r="200" fill="white" />
+  
+  <!-- Inner black ring -->
+  <circle cx="256" cy="256" r="170" fill="black" />
+  
+  <!-- Center white circle -->
+  <circle cx="256" cy="256" r="140" fill="white" />
+
+  <!-- 8 evenly spaced stripes -->
+  <g fill="white" transform="translate(256,256)">
+    <use href="#stripe" transform="rotate(0)" />
+    <use href="#stripe" transform="rotate(45)" />
+    <use href="#stripe" transform="rotate(90)" />
+    <use href="#stripe" transform="rotate(135)" />
+    <use href="#stripe" transform="rotate(180)" />
+    <use href="#stripe" transform="rotate(225)" />
+    <use href="#stripe" transform="rotate(270)" />
+    <use href="#stripe" transform="rotate(315)" />
+  </g>
+
+  <!-- Define the reusable wider, shorter stripe -->
+  <defs>
+    <rect id="stripe" x="-30" y="-240" width="60" height="30" rx="4" />
+  </defs>
+</svg>

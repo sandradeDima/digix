@@ -3,46 +3,151 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\MotivoRetiroRequest;
 use App\Repositories\MotivoRetiroRepository;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Enums\DefaultRowState;
+use App\Utils\RespuestaMensaje;  
+use Throwable;
+ 
+use App\Services\MotivoRetiro\MotivoRetiroService;
+use Exception;
+
 class MotivoRetiroController extends Controller
 {
-  private $motivoRetiroRepository;
-    public function __construct(MotivoRetiroRepository $motivoRetiroRepository)
+   
+     protected MotivoRetiroService $motivoRetiroSrv;
+     protected $rutaPaginaRaiz = 'Admin/ConfiguracionCajero/Motivos/';
+         protected $nombreRuta = 'motivos_retiro';
+    public function __construct(MotivoRetiroService $motivoRetiroSrv)
     {
-        $this->motivoRetiroRepository = $motivoRetiroRepository;
+        $this->motivoRetiroSrv = $motivoRetiroSrv;
     }
 
     public function index(){
         //return $this->fichaRepository->allp();
-        return Inertia::render('Admin/Ficha/index',[
-            'lista'=>$this->motivoRetiroRepository->allp()
+
+    
+      
+        return Inertia::render($this->rutaPaginaRaiz.'index',[
+          'monedas_ingreso'=>$this->motivoRetiroSrv->get_monedas_ingreso(),      
+          'monedas_retiro'=>$this->motivoRetiroSrv->get_monedas_retiro(),      
+                'mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO
+        ] );
+    }
+
+    public function paginar(Request $request)
+    {
+        $query = $this->motivoRetiroSrv->obtenerTodos();
+        $resultados = $this->filtrarPaginadoQuery(
+            $request,
+            $query
+        );
+        $listaExcel =  $resultados->getCollection()->toArray();
+
+        return response()->json(
+            [
+                'data' =>  $resultados,
+                'listaExcel' => $listaExcel
+            ]
+        );
+    }
+
+      public function create()
+    {
+      
+   
+          
+        return Inertia::render($this->rutaPaginaRaiz.'nuevo',[
+              'datos' => [
+                'motivoRetiro' => null
+            ]
         ]);
+    }
+
+
+        public function edit($slug) {
+        $motivo = $this->motivoRetiroSrv->get_model_slug($slug);
+       
+        if (empty($motivo)){
+            return back()->withErrors('Motivo no encontrado');
+        }
+        
+        return Inertia::render($this->rutaPaginaRaiz.'editar', [
+            'datos' => [
+                'motivoRetiro' => $motivo
+            ]
+        ]);
+    }
+       public function store(MotivoRetiroRequest $request) {
+
+        try{
+            $data  = request()->only('descripcion');
+     
+            $data['estado'] = DefaultRowState::Activo;
+        
+          $motivo = $this->motivoRetiroSrv->guardar($data);
+     
+            return to_route($this->nombreRuta.'.index',['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO]);
+
+        }
+        catch(Throwable $e) {
+            dd($e->getMessage());
+            return response()->json([
+                'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
+                'dato' => "",
+                'error'=> $e->getMessage(),
+                'estado' => 'error'
+            ],$e->getCode());
+        }
+    }
+
+
+
+        public function update(Request $request) {
+        try {
+            $motivo = $request->only('id','descripcion');
+            $motivo['slug'] = $motivo['descripcion'];
+            if($request->exists('estado')) {
+                $motivo['estado'] = $request->get('estado');
+            }
+
+            $marca = $this->motivoRetiroSrv->actualizar($motivo['id'], $motivo);
+            return to_route($this->nombreRuta.'.index',['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO]);
+
+        }   catch (Exception $e) {
+                return response()->json([
+                    'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
+                    'error' => $e->getMessage(),
+                    'dato' => "",
+                    'estado' => 'error'
+                ],$e->getCode());
+        }
+    }
+
+       public function delete(Request $request) {
+        try {
+           
+            $motivo = $this->motivoRetiroSrv->eliminar($request->get('id'));
+         
+            return back()->with([
+                'mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO,
+                'estado' => RespuestaMensaje::OK
+            ]);
+
+         
+
+        } catch (Throwable $e) {
+            dd( $e->getMessage());
+            return response()->json([
+                'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
+                'dato' => "",
+                "error"=> $e->getMessage(),
+                'estado' => 'error'
+            ],$e->getCode());
+        }
     }
   
-  /*  public function create()
-    {
-        $users= User::active()->where('rol','jugador')->get();
-        return Inertia::render('Admin/Ficha/nuevo',[
-            'users'=>$users
-        ]);
-    }
-    public function store(Request $request)
-    {
-        $item= new Ficha();
-        $item->valor = $request->valor;
-        $item->user_id = $request->user_id;
-        $item->save();
-        return to_route('ficha.index');
-    }
-
-    public function delete(Request $request)
-    {
-        $item= $this->fichaRepository->first_key($request->id);
-        $item->delete();
-        return to_route('ficha.index');
-    }
-
-    */
+ 
 }

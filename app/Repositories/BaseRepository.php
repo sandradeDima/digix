@@ -41,6 +41,19 @@ class BaseRepository
         return $this->model->active()->where($campo,$code)->first();
     }
 
+    public function obtenerPorId($id)
+    {
+        return $this->model->active()->where('id',$id)->first();
+    }
+
+    
+    public function eliminar(Model $model)
+    {
+        $model->estado = 'inactivo';
+        $model->update();
+       // $this->registrarBitacora($model, Constantes::BITACORA_ACCION_ELIMINAR);
+        return $model;
+    }
 
     public function save(Model $model)
     {
@@ -48,6 +61,7 @@ class BaseRepository
         return $model;
     }
 
+    
     public function delete(Model $model)
     {
         $model->estado='inactivo';

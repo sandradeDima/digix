@@ -18,7 +18,7 @@ return new class extends Migration
              $table->string('estado')->default('activo');
              $table->string('slug')->unique();
              $table->string('color');
-            $table->integer('orden');
+          //  $table->integer('orden');
             $table->timestamps();
         });
     }

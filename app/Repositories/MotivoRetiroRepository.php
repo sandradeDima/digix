@@ -2,7 +2,7 @@
 
 namespace App\Repositories;
 
- 
+ use App\Repositories\BaseRepository;
 use App\Models\MotivoRetiro;
 
 class MotivoRetiroRepository  extends BaseRepository
@@ -18,8 +18,18 @@ class MotivoRetiroRepository  extends BaseRepository
             ->orderBy('created_at', 'asc') 
             ->paginate(10);
     }
-   
+    public function obtenerTodos()
+    {
+        return $this->model->active() 
+            ->orderBy('created_at', 'desc');
+    }
 
+
+ public function listar()
+    {
+        return $this->model->active() 
+            ->orderBy('created_at', 'desc')->get();
+    }
 
 
 

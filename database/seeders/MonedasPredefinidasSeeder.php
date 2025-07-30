@@ -15,20 +15,20 @@ class MonedasPredefinidasSeeder extends Seeder
     {
         
         $ingresos = [
-            ['monto' => 10, 'color' => '#4CAF50', 'orden' => 1],
-            ['monto' => 50, 'color' => '#8BC34A', 'orden' => 2],
-            ['monto' => 100, 'color' => '#CDDC39', 'orden' => 3],
-            ['monto' => 500, 'color' => '#FFEB3B', 'orden' => 4],
-            ['monto' => 1000, 'color' => '#FFC107', 'orden' => 5],
+            ['monto' => 10, 'color' => '#4CAF50'  ],
+            ['monto' => 50, 'color' => '#8BC34A'  ],
+            ['monto' => 100, 'color' => '#CDDC39'  ],
+            ['monto' => 500, 'color' => '#FFEB3B'  ],
+            ['monto' => 1000, 'color' => '#FFC107' ],
         ];
 
         // Datos para tipo: retiro
         $retiros = [
-            ['monto' => 10, 'color' => '#F44336', 'orden' => 1],
-            ['monto' => 50, 'color' => '#E91E63', 'orden' => 2],
-            ['monto' => 100, 'color' => '#9C27B0', 'orden' => 3],
-            ['monto' => 500, 'color' => '#673AB7', 'orden' => 4],
-            ['monto' => 1000, 'color' => '#3F51B5', 'orden' => 5],
+            ['monto' => 10, 'color' => '#F44336'],
+            ['monto' => 50, 'color' => '#E91E63' ],
+            ['monto' => 100, 'color' => '#9C27B0' ],
+            ['monto' => 500, 'color' => '#673AB7' ],
+            ['monto' => 1000, 'color' => '#3F51B5' ],
         ];
 
         foreach ($ingresos as $data) {
@@ -36,7 +36,7 @@ class MonedasPredefinidasSeeder extends Seeder
                 'tipo' => 'ingreso',
                 'monto' => $data['monto'],
                 'color' => $data['color'],
-                'orden' => $data['orden'],
+            
             
             ]);
         }
@@ -46,7 +46,7 @@ class MonedasPredefinidasSeeder extends Seeder
                 'tipo' => 'retiro',
                 'monto' => $data['monto'],
                 'color' => $data['color'],
-                'orden' => $data['orden'],
+            
              
             ]);
         }

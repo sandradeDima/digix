@@ -17,7 +17,9 @@ class MotivoRetiro extends Model
         'slug'
     ];
 
-
+   public function scopeActive($query){
+        return $query->where('estado','activo');
+    }
     protected static function booted()
     {
         // Slug temporal antes de crear

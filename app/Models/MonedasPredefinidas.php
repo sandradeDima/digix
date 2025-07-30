@@ -16,10 +16,19 @@ class MonedasPredefinidas extends Model
         'estado',
         'slug',
         'color',
-        'orden',
+       
        
     ];
-
+    public function scopeActive($query){
+        return $query->where('estado','activo');
+    }
+    
+     public function scopeRetiro($query){
+        return $query->where('tipo','retiro');
+    }
+     public function scopeIngreso($query){
+        return $query->where('tipo','ingreso');
+    }
         protected static function booted()
     {
         // Slug temporal antes de crear
