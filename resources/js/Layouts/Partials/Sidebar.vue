@@ -101,7 +101,7 @@
           <span class="sidebar-icon d-inline-flex align-items-center justify-content-center">
             <i class="fas fa-sign-out-alt"></i>
           </span>
-          Salir
+          &nbsp Cerrar Sesión
         </button>
       </li>
     </ul>

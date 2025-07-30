@@ -36,7 +36,6 @@ const delete_Registro = async (id) => {
 };
 const showSweetMessage = (estado) => {
   Sweetpage_message.show_message_alert(estado);
-
 };
 </script>
 <template>
@@ -62,11 +61,10 @@ const showSweetMessage = (estado) => {
       </div>
 
       <div class="card-body">
-
         <TableFilter
           ref="compTablaFiltro"
           sort-by="id"
-          ascending="false"
+          :ascending="false"
           :headers="[
             {
               key: 'codigo_dispositivo',
@@ -107,7 +105,11 @@ const showSweetMessage = (estado) => {
           </template>
           <template #actions="{ item, index }">
             <div class="text-center">
-              <button class="btn btn-danger btn-sm" @click="delete_Registro(item.id)" title="Desvincular dispositivo">
+              <button
+                class="btn btn-danger btn-sm"
+                @click="delete_Registro(item.id)"
+                title="Desvincular dispositivo"
+              >
                 <i class="fas fa-unlock"></i>
               </button>
             </div>

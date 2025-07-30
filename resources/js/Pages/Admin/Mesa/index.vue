@@ -311,7 +311,7 @@ onMounted(() => {
         <TableFilter
           ref="compTablaFiltro"
           sort-by="id"
-          ascending="false"
+          :ascending="false"
           :headers="[
             {
               key: 'descripcion',
