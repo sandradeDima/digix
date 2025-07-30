@@ -68,6 +68,41 @@ const showSweetMessage = (estado) => {
             <i class="fas fa-plus"></i> &nbsp;Crear
           </inertia-link>
         </div>
+<!----
+        <div class="table-responsive pt-1">
+          <table class="table table-sm table-hover">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Name</th>
+                <th scope="col">Username</th>
+                <th scope="col">Email</th>
+                <th scope="col">Rol</th>
+                <th scope="col">Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(item, index) in lista.data" :key="index">
+                <td>{{ index + 1 }}</td>
+                <td>{{ item.name }}</td>
+                <td>{{ item.username }}</td>
+                <td>{{ item.email }}</td>
+                <td>{{ item.rol }}</td>
+                <td v-if="item.rol !== 'administrador'">
+                  <div>
+                  
+                        <inertia-link
+                          :href="route(url_page.edit, item.id)"
+                          class="btn btn-success btn-sm text-white   ms-1"
+                          as="button"
+                          type="button"
+                          title="Editar"
+                        >
+                          <i class="fas fa-edit"></i>
+                        </inertia-link>
+                
+                    
+ --->
         <TableFilter
           ref="compTablaFiltro"
           :headers="[
@@ -105,6 +140,7 @@ const showSweetMessage = (estado) => {
                     >
                       <i class="fas fa-edit"></i>
                     </inertia-link>
+ 
                     <button
                       class="btn btn-danger btn-sm text-white ms-1"
                       @click="delete_Registro(item.id)"

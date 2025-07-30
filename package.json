@@ -12,6 +12,7 @@
         "@vitejs/plugin-vue": "^4.5.0",
         "autoprefixer": "^10.4.7",
         "axios": "^1.6.4",
+        "caniuse-lite": "^1.0.30001731",
         "laravel-vite-plugin": "^1.0.0",
         "postcss": "^8.4.14",
         "sass": "^1.77.8",
@@ -21,7 +22,11 @@
         "vue": "^3.2.31"
     },
     "dependencies": {
+        "@vee-validate/zod": "^4.15.1",
         "@vueform/multiselect": "^2.6.9",
-        "xlsx": "^0.18.5"
+        "lodash": "^4.17.21",
+        "vee-validate": "^4.15.1",
+        "xlsx": "^0.18.5",
+        "zod": "^3.24.0"
     }
 }

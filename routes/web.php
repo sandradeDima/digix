@@ -11,7 +11,9 @@ use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Admin\CartaController;
 use App\Http\Controllers\Admin\LinkCodeController;
 use App\Http\Controllers\Admin\FichaController;
+use App\Http\Controllers\Admin\MonedasPredefinidasController;
 use App\Http\Controllers\Admin\SaldoController;
+use App\Http\Controllers\Admin\MotivoRetiroController;
 use App\Http\Controllers\PruebaController;
 use Illuminate\Support\Facades\Auth;
 /*
@@ -119,10 +121,15 @@ Route::group(
         Route::get('/saldo-listar', [SaldoController::class, 'listar'])->name('saldo.listar');
         Route::get('/saldo-paginar', [SaldoController::class, 'paginar'])->name('saldo.paginar');
         Route::get('/create-saldo', [SaldoController::class, 'create'])->name('saldo.create');
+        Route::get('/edit-saldo/{id}', [SaldoController::class, 'edit'])->name('saldo.edit');
         Route::post('/store-saldo', [SaldoController::class, 'store'])->name('saldo.store');
         Route::post('/delete-saldo', [SaldoController::class, 'delete'])->name('saldo.delete');
         Route::get('/saldo-show/{id}', [SaldoController::class, 'show'])->name('saldo.show');
         Route::get('/saldo-show-paginar/{id}', [SaldoController::class, 'saldo_show_paginar'])->name('saldo.show.paginar');
+
+         Route::post('/ingresar-saldo', [SaldoController::class, 'ingresar'])->name('saldo.ingresar');
+         Route::post('/retirar-saldo', [SaldoController::class, 'retirar'])->name('saldo.retirar');
+
 
         Route::post('/get_ganador', [PartidaController::class, 'get_ganador2']);
         Route::post('get_botes', [PartidaController::class, 'get_botes_partida']);
@@ -130,6 +137,23 @@ Route::group(
         Route::post("/get_cartas_comunitarias_finalizadas",[PartidaController::class, 'get_cartas_comunitarias_finalizadas'])->name('partida.get_cartas_comunitarias_finalizadas');
         Route::post('/determinar_ganador_bote', [PartidaController::class, 'determinar_ganador_bote']);
 
+ 
+
+
+        Route::get('/configuracion-cajero', [MotivoRetiroController::class, 'index'])->name('motivos_retiro.index');
+        Route::get('/config-cajero-paginar', [MotivoRetiroController::class, 'paginar'])->name('motivos_retiro.paginar');    
+        Route::get('/create-motivos-retiro', [MotivoRetiroController::class, 'create'])->name('motivos_retiro.create');    
+        Route::post('/store-motivos-retiro', [MotivoRetiroController::class, 'store'])->name('motivos_retiro.store');    
+        Route::get('/edit-motivos-retiro/{slug}', [MotivoRetiroController::class, 'edit'])->name('motivos_retiro.edit');    
+        Route::post('/delete-motivos-retiro', [MotivoRetiroController::class, 'delete'])->name('motivos_retiro.delete');    
+        Route::post('/update-motivos-retiro', [MotivoRetiroController::class, 'update'])->name('motivos_retiro.update'); 
+        
+        Route::post('/store-monedas-predef', [MonedasPredefinidasController::class, 'store'])->name('monedas_predefinidas.store'); 
+        Route::post('/update-monedas-predef', [MonedasPredefinidasController::class, 'update'])->name('monedas_predefinidas.update'); 
+        Route::post('/delete-monedas-predef', [MonedasPredefinidasController::class, 'delete'])->name('monedas_predefinidas.delete'); 
+      
+        
+        
 
 
     });

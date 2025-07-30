@@ -77,6 +77,19 @@
           <span class="sidebar-text">Saldo</span>
         </inertia-link>
       </li>
+ <li class="nav-item" :class="{ active: route().current('motivos_retiro.index') }">
+        <inertia-link
+          :href="route('motivos_retiro.index')"
+          :active="route().current('motivos_retiro.index')"
+          class="nav-link"
+          @click="handleClick"
+        >
+          <span class="sidebar-icon">
+            <i class="fas fa-money-check-alt"></i>
+          </span>
+          <span class="sidebar-text">Configuracion cajero</span>
+        </inertia-link>
+      </li>   
 
       <!-- Botón Salir -->
       <li role="separator" class="dropdown-divider mt-4 mb-3 border-gray-700"></li>
