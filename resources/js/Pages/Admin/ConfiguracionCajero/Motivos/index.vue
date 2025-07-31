@@ -67,14 +67,14 @@ onMounted(() => {
         "
       >
         <div class="d-flex justify-content-between">
-          <div><h3 class="card-title">Configuracion cajero</h3></div>
+          <div><h3 class="card-title">Configuración cajero</h3></div>
         </div>
       </div>
       <div class="card-body">
 
          <div class="fichas">
-            <fichasMontos  titulo="Configuracion de Montos para Agregar" :monedas="props.monedas_ingreso" tipo="ingreso" ></fichasMontos>  
-            <fichasMontos  titulo="Configuracion de Montos para Retirar" :monedas="props.monedas_retiro" tipo="retiro"></fichasMontos>  
+            <fichasMontos  titulo="Configuración de Montos para Agregar" :monedas="props.monedas_ingreso" tipo="ingreso" ></fichasMontos>  
+            <fichasMontos  titulo="Configuración de Montos para Retirar" :monedas="props.monedas_retiro" tipo="retiro"></fichasMontos>  
          </div> 
 
 

@@ -208,14 +208,55 @@ function cerrar() {
         
       onSuccess: (respuesta) => {
         console.log("respuesta  fichas store",respuesta);
-          aceptar();  
+        aceptar(); 
+       
+
+        const mensaje = respuesta?.props?.mensaje;
+        const estado = respuesta?.props?.estado;
+
+        if (estado === 'error' && mensaje?.includes("¿Desea continuar")) {
+          // Mostrar confirmación con SweetAlert
+          Swal.fire({
+            title: '¿Estás seguro?',
+            text: mensaje,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Sí, continuar',
+            cancelButtonText: 'Cancelar',
+          }).then((result) => {
+            if (result.isConfirmed) {
+              // Enviar el formulario nuevamente, pero solo con un tipo
+              // Cambiar ingreso_retiro a false para enviar solo uno
+              form.ingreso_retiro = false;
+
+              form.post(route(props.urlAccion), {
+                preserveState: true,
+                onSuccess: () => {
+                  aceptar();
+                },
+                onError: (e) => {
+                  console.log("Error tras confirmación", e);
+                }
+              });
+            }
+          });
+
+        } else {
+          if (mensaje) {
+            SweetAlertMessage.mostrarMensajeAlerta(true, mensaje);
+          }
+          aceptar();
+        }
+		
+
+       
          if(typeof(respuesta.props.mensaje)!='undefined'){
           SweetAlertMessage.mostrarMensajeAlerta(true, respuesta.props.mensaje);
          }
       
       },
       onError: (respuesta) => {
-        console.log("ff",form.errors);
+        console.log("errors",form.errors);
 
         if (respuesta.mensaje){
               SweetAlertMessage.mostrarMensajeAlerta(false, respuesta.mensaje);
@@ -223,23 +264,7 @@ function cerrar() {
       },
     });
 
-   /*
-    formApi.post(route(props.urlAccion, { ...form.data(), jsonData: true }), {
-      onSuccess: (data) => {
-        console.log("respuesta", data);
-        emit("closeModal");
-         aceptar();  
-         router.visit(window.location.href, {
-              preserveScroll: true,
-              preserveState: true,
-            });
-      },
-      onError: (error) => {
-        console.log("error getTotalByCorral:", error);
-      },
-    });
-
-    */
+   
  
    
   },

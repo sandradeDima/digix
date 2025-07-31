@@ -25,6 +25,10 @@ class Saldo extends Model
         return $this->belongsTo(User::class );
     }
 
+     public function jugador(){
+        return $this->belongsTo(User::class )->where('tipo', 'jugador');
+    }
+
     public function transacciones(){
         return $this->hasMany(Transaccion::class);
     }

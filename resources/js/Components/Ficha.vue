@@ -37,32 +37,17 @@
 import { computed } from 'vue';
 import { onMounted } from 'vue';
 
+/*
 onMounted(() => {
-  console.log('El componente ha sido montado ',props.color);
  
 });
+*/
 const props = defineProps({
   value: Number,
   color: String,  
 });
 
-/*
-const chipColor = computed(() => {
-  switch (props.color) {
-    case 'red': return '#dc3545';
-    case 'green': return '#28a745';
-    case 'yellow': return '#ffc107';
-    case 'purple': return '#6f42c1';
-    case 'orange': return '#fd7e14';
-    case 'blue': return '#007bff';
-    case 'pink': return '#e83e8c';
-    case 'brown': return '#795548';
-    case 'gray': return '#6c757d';
-    case 'black': return '#000000';
-    default: return '#ccc'; // Default color
-  }
-});
-*/
+ 
 </script>
 
 <style scoped>

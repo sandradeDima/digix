@@ -36,7 +36,8 @@ class MonedaPredefinidaRequest extends FormRequest
             'required',
             'string',
             Rule::unique('monedas_predefinidas', 'color')->where(function ($query) {
-                return $query->where('estado', 'activo'); 
+                   return $query->where('tipo', $this->tipo)
+                             ->where('estado', 'activo'); 
             }),
         ],
     ];

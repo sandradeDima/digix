@@ -33,7 +33,7 @@ var mostrarModal=ref(false);
  var lista_monedas= ref([]);
  var lista_motivos= ref([]);
  var tipo=ref(null);
-
+const compTablaFiltro = ref(null);
 
 const delete_Registro = async (id) => {
   let resp = await Sweetpage_message.delete_register_confirmation();
@@ -83,9 +83,10 @@ function cargar_modal(jugador){
 
 function guardarFicha(dato){
  
- console.log("📦 Datos recibidos desde modal:", dato);
+    jugador_selec.value=null;
      mostrarModal.value = false;
- 
+   compTablaFiltro.value?.fetchData();
+
 }
 function cancelarModal(){
 
@@ -107,9 +108,11 @@ function validar_modal(){
 }
 
 
+/*
 onMounted(() => {
- console.log("motivos ....  ",props.motivos);
+ 
 });
+*/
 
 </script>
 <template>
