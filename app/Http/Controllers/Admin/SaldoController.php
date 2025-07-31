@@ -187,14 +187,17 @@ class SaldoController extends Controller
                 $item->saldo = $item->saldo + $request->saldo;
                 $item->fecha_actualizacion= $this->saldoRepository->get_current_date();
                 $item->user_id = $request->user_id;
-                $item->update();
+              //  $item->update();
+                $this->saldoRepository->save($item);
 
             }else{
                 $item= new Saldo();
                 $item->saldo = $request->saldo;
                 $item->fecha_actualizacion= $this->saldoRepository->get_current_date();
                 $item->user_id = $request->user_id;
-                $item->save();
+
+              $this->saldoRepository->save($item);
+                //$item->save();
             }
 
             $itemTransac= new Transaccion();
@@ -246,7 +249,12 @@ class SaldoController extends Controller
                  $item->saldo = $saldo_op;
                 $item->fecha_actualizacion= $this->saldoRepository->get_current_date();
                 $item->user_id = $request->user_id;
+                $motivo=$this->motivosRetiroRepository->first_key($request->motivo_id);
+              //  return $motivo;
+                //$item->motivo_retiro="listado retiro";
                 $item->update();
+         
+                $this->saldoRepository->saveBitacora($item,$motivo);
                 }else{
 
                                DB::rollback();

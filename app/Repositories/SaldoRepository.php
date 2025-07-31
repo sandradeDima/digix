@@ -2,7 +2,11 @@
 
 namespace App\Repositories;
 
+use App\Models\Bitacora;
 use App\Models\Saldo;
+use Exception;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class SaldoRepository extends BaseRepository
 {
@@ -90,7 +94,21 @@ class SaldoRepository extends BaseRepository
         $msaldo->saldo += $valorBote;
         $msaldo->update();
     }
+    public function saveBitacora($model,$motivo){
+          try {
 
+            $model["motivo"]=$motivo;
+            $bitacora = new Bitacora();
+            //$bitacora->objeto = explode("\\", get_class($this->model))[2];
+            $bitacora->objeto = class_basename($this->model);
+            $bitacora->accion = self::ACCION_GUARDAR;
+            $bitacora->login = Auth::user()->name;
+            $bitacora->datos = json_encode($model);
+            $bitacora->save();
+        } catch (Exception $exception) {
+            Log::error($exception->getMessage());
+        }
+    }
 
 
 }
