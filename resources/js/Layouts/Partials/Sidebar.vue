@@ -85,7 +85,7 @@
           @click="handleClick"
         >
           <span class="sidebar-icon">
-            <i class="fas fa-money-check-alt"></i>
+         <i class="fas fa-cash-register"></i>
           </span>
           <span class="sidebar-text">Configuracion cajero</span>
         </inertia-link>
@@ -98,7 +98,7 @@
           @click="handleClick"
         >
           <span class="sidebar-icon">
-            <i class="fas fa-money-check-alt"></i>
+          <i class="fas fa-book"></i>
           </span>
           <span class="sidebar-text">Bitácora</span>
         </inertia-link>

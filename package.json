@@ -27,7 +27,6 @@
         "@vueform/multiselect": "^2.6.9",
         "lodash": "^4.17.21",
         "vee-validate": "^4.15.1",
-        "vue-json-pretty": "^2.5.0",
         "xlsx": "^0.18.5",
         "zod": "^3.24.0"
     }
