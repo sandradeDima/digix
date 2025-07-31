@@ -5,6 +5,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\BitacoraController;
 use App\Http\Controllers\Admin\DispositivoControlller;
 use App\Http\Controllers\Admin\MesaController;
 use App\Http\Controllers\Admin\UsuarioController;
@@ -151,7 +152,9 @@ Route::group(
         Route::post('/store-monedas-predef', [MonedasPredefinidasController::class, 'store'])->name('monedas_predefinidas.store'); 
         Route::post('/update-monedas-predef', [MonedasPredefinidasController::class, 'update'])->name('monedas_predefinidas.update'); 
         Route::post('/delete-monedas-predef', [MonedasPredefinidasController::class, 'delete'])->name('monedas_predefinidas.delete'); 
-      
+
+        Route::get('/bitacora', [BitacoraController::class, 'index'])->name('bitacora.index'); 
+        Route::get('/bitacora-paginar', [BitacoraController::class, 'paginar'])->name('bitacora.paginar');
         
         
 

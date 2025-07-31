@@ -24,6 +24,12 @@ class Bitacora extends Model
     public function scopeActive($query){
         return $query->where('estado','activo');
     }
+
+       public function user(){
+        return $this->belongsTo(User::class,'login', 'username' ) ;
+          
+    }
+
    
 
 }
