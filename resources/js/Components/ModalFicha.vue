@@ -199,15 +199,14 @@ function cerrar() {
 
 
       const formApi = useAPIForm({});
-      console.log("url  ",  props.urlAccion);
-   console.log("✅ Datos validados:", form.data());
+ 
    
 
      form.post(route(props.urlAccion), {
       preserveState: true,
         
       onSuccess: (respuesta) => {
-        console.log("respuesta  fichas store",respuesta);
+    
         aceptar(); 
        
 
