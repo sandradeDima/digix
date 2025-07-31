@@ -34,7 +34,7 @@
                   
                    <div class="d-flex flex-column  align-items-start  justify-content-center mt-2" v-if="tipo=='retiro'">
                       <label class="form-label">Motivo </label>
-                      <Multiselect v-model="form.motivo_id" :searchable="true" :options="listMotivos" />
+                      <Multiselect   v-if="listMotivos.length > 0"  v-model="form.motivo_id" :searchable="true" :options="listMotivos" />
 
                         <div v-if="form.errors.motivo_id" class="text-danger">{{ form.errors.motivo_id }}</div>
                   </div>
@@ -201,8 +201,14 @@ function cerrar() {
       onSuccess: (respuesta) => {
         console.log("respuesta..... ",respuesta);
        
-         if(typeof(respuesta.props.mensaje)!='undefined'){
+         if(typeof(respuesta.props.mensaje)!='undefined' && respuesta.props.status=='success'){
           SweetAlertMessage.mostrarMensajeAlerta(true, respuesta.props.mensaje);
+         }else{
+
+              if (typeof(respuesta.props.mensaje)!='undefined' &&  respuesta.props.status=='error'){
+                  SweetAlertMessage.mostrarMensajeErrorAlerta(respuesta.props.mensaje);
+              }
+
          }
           aceptar(); 
           

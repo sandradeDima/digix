@@ -30,14 +30,16 @@ class SaldoController extends Controller
         $this->motivosRetiroRepository = $motivosRetiroRepository;
     }
 
-    public function listar(){
+    public function listar(Request $request){
 
  
         return Inertia::render('Admin/Saldo/index',[
             'monedas_agregar'=>$this->monedasPredefRepository->obtenerTodasIngreso(),
             'monedas_retiro'=>$this->monedasPredefRepository->obtenerTodasRetiro(),
             'motivos'=>$this->motivosRetiroRepository->listar(),
-            'mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO
+          //   'mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO
+             'mensaje' => $request->get('mensaje', null),
+             'status'=>$request->get('status', null)
 
         ]);
     }
@@ -204,7 +206,7 @@ class SaldoController extends Controller
 
 
             DB::commit();
-            return to_route('saldo.listar',['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO]);
+            return to_route('saldo.listar',['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO,'status'=>'success']);
 
 
         }catch (\Exception $e) {
@@ -238,10 +240,19 @@ class SaldoController extends Controller
          
             if($fndsaldo){
                 $item=  Saldo::find($fndsaldo->id);
-                $item->saldo = $item->saldo - $request->saldo;
+                $saldo_op=$item->saldo - $request->saldo;
+          
+                if($saldo_op>=0){
+                 $item->saldo = $saldo_op;
                 $item->fecha_actualizacion= $this->saldoRepository->get_current_date();
                 $item->user_id = $request->user_id;
                 $item->update();
+                }else{
+
+                               DB::rollback();
+                            return to_route('saldo.listar', ['mensaje' => 'Saldo insuficiente para realizar el retiro.','status'=>'error'] );
+                }
+                      
 
             } 
             $itemTransac= new Transaccion();
@@ -253,7 +264,7 @@ class SaldoController extends Controller
 
 
             DB::commit();
-            return to_route('saldo.listar',['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO]);
+            return to_route('saldo.listar',['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO,'status'=>'success']);
 
 
         }catch (\Exception $e) {
