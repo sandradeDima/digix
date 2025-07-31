@@ -90,7 +90,7 @@ class MotivoRetiroService
             }
             $motivo->fill($data);
       
-            return $this->motivoRetiroRepository->save($motivo);
+            return $this->motivoRetiroRepository->update($motivo);
         } catch (Exception $e){
             throw new Exception($e->getMessage(),$e->getCode());
         }

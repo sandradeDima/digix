@@ -63,7 +63,7 @@ class MonedasPredefinidasService
             }
             $moneda->fill($data);
       
-            return $this->monedasPredefinidasRepository->save($moneda);
+            return $this->monedasPredefinidasRepository->update($moneda);
         } catch (Exception $e){
             throw new Exception($e->getMessage(),$e->getCode());
         }
