@@ -31,7 +31,7 @@ const titulo_modal=ref(null);
  datos.value=JSON.parse(data.datos);
    mostrarModal.value=true;
    titulo_modal.value=data.objeto+" : "+data.accion;
-   console.log("datros  ",data.datos);
+  
  }
  
  function cancelarModal(){
@@ -44,8 +44,7 @@ function validar_modal(){
      return false;
    }
    
- console.log("show modal");
-
+  
    return true;
 }
 </script>

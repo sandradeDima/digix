@@ -14,14 +14,14 @@
                 <div class="modal-body " style="margin-left: 20px;  margin-right: 20px;">
  
                         <JsonViewer :data="data" :expanded="expand" :darkMode="darkMode" />
-        <!-----<vue-json-pretty :data="data" :deep="2" class="json-pretty" />  -->
+        
                          
                 
                 </div>
 
-                <!-- Footer -->
+             
                 <div class="modal-footer">
-                  <button type="button" class="btn btn-light border" @click="cerrar">Cancelar</button>
+                  <button type="button" class="btn btn-light border" @click="cerrar">Cerrar</button>
                  
                 </div>
 
@@ -58,17 +58,9 @@ const props = defineProps({
   title:String,
 });
 
-const url_pages={
+ 
 
-}
-
-const vsVista = toTypedSchema(
-  z.object({
-     user_id: z.number().nullable(), // si puede ser null
-   
-  })
-);
-
+ 
 const modalRef = ref(null)
 let modalInstance = null
  

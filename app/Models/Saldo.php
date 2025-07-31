@@ -21,6 +21,10 @@ class Saldo extends Model
         'updated_at',
     ];
 
+  public function scopeActive($query){
+        return $query->where('estado','activo');
+    }
+
     public function user(){
         return $this->belongsTo(User::class ) ;
     }

@@ -28,7 +28,7 @@ class SaldoRepository extends BaseRepository
     }
     public function obtenerJugadores()
     {
-        return  $this->model
+        return  $this->model->active()
                 ->whereHas('user', function ($q) {
                     $q->where('rol', 'jugador');
                 })

@@ -92,7 +92,7 @@ class BaseRepository
     }
 
     
-    private function registrarBitacora($model, $accion)
+    public function registrarBitacora($model, $accion)
     {
         try {
             $bitacora = new Bitacora();

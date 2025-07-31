@@ -87,7 +87,7 @@
           <span class="sidebar-icon">
          <i class="fas fa-cash-register"></i>
           </span>
-          <span class="sidebar-text">Configuracion cajero</span>
+          <span class="sidebar-text">Configuración cajero</span>
         </inertia-link>
       </li>   
  <li class="nav-item" :class="{ active: route().current('bitacora.index') }">

@@ -12,6 +12,7 @@ use App\Repositories\MotivoRetiroRepository;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Repositories\SaldoRepository;
+use App\Repositories\TransaccionRepository;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use App\Utils\RespuestaMensaje;  
@@ -19,15 +20,16 @@ use App\Utils\RespuestaMensaje;
 
 class SaldoController extends Controller
 {
-    private $saldoRepository, $monedasPredefRepository,$motivosRetiroRepository;
+    private $saldoRepository, $monedasPredefRepository,$motivosRetiroRepository,$transacionesRepository;
     public function __construct(SaldoRepository $saldoRepository, MonedasPredefinidasRepository $monedasPredefRepository,
-                MotivoRetiroRepository $motivosRetiroRepository
+                MotivoRetiroRepository $motivosRetiroRepository, TransaccionRepository $transacionesRepository
     
     )
     {
         $this->saldoRepository = $saldoRepository;
         $this->monedasPredefRepository = $monedasPredefRepository;
         $this->motivosRetiroRepository = $motivosRetiroRepository;
+        $this->transacionesRepository = $transacionesRepository;
     }
 
     public function listar(Request $request){
@@ -132,14 +134,17 @@ class SaldoController extends Controller
                 $item->saldo = $item->saldo + $request->saldo;
                 $item->fecha_actualizacion= $this->saldoRepository->get_current_date();
                 $item->user_id = $request->user_id;
-                $item->update();
+                //$item->update();
+
+                $this->saldoRepository->save($item);
 
             }else{
                 $item= new Saldo();
                 $item->saldo = $request->saldo;
                 $item->fecha_actualizacion= $this->saldoRepository->get_current_date();
                 $item->user_id = $request->user_id;
-                $item->save();
+                //$item->save();
+                $this->saldoRepository->save($item);
             }
 
             $itemTransac= new Transaccion();
@@ -147,7 +152,8 @@ class SaldoController extends Controller
             $itemTransac->tipo_transaccion= 'ingreso';
             $itemTransac->fecha_transaccion= $item->fecha_actualizacion;
             $itemTransac->user_id= $request->user_id;
-            $itemTransac->save();
+            //$itemTransac->save();
+            $this->transacionesRepository->save($itemTransac);
 
 
             DB::commit();
@@ -301,9 +307,12 @@ class SaldoController extends Controller
     public function delete(Request $request)
     {
         $item= $this->saldoRepository->first_key($request->id);
-        $item->estado= 'inactivo';
+       /* $item->estado= 'inactivo';
         $item->update();
-        return to_route('ficha.index');
+        */
+        $this->saldoRepository->delete($item);
+       // return to_route('ficha.index');
+        return to_route('saldo.listar',['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO,'status'=>'success']);
     }
 
 
