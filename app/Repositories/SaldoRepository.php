@@ -26,7 +26,7 @@ class SaldoRepository extends BaseRepository
     {
         return  $this->model
                 ->whereHas('user', function ($q) {
-                    $q->where('tipo', 'jugador');
+                    $q->where('rol', 'jugador');
                 })
                 ->with('user')
                 ->orderBy('created_at', 'asc');

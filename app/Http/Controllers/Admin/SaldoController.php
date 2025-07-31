@@ -50,7 +50,7 @@ class SaldoController extends Controller
     }
     public function paginar(Request $request)
     {
-        $query = $this->saldoRepository->obtenerTodos();
+        $query = $this->saldoRepository->obtenerJugadores();
         $resultados = $this->filtrarPaginadoQuery(
             $request,
             $query
