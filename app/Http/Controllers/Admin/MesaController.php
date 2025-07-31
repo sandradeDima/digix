@@ -45,7 +45,7 @@ class MesaController extends Controller
     {
         return Inertia::render('Admin/Mesa/index', ['lista' => $this->mesaRepository->allp()]);
     }
-     public function listar()
+    public function listar()
     {
         return Inertia::render('Admin/Mesa/index', []);
     }
@@ -125,16 +125,39 @@ class MesaController extends Controller
     }
     public function delete(Request $request)
     {
-        $item = Mesa::find($request->id);
-        $item->estado = 'inactivo';
-        $item->update();
+        try {
+            DB::beginTransaction();
 
+            $item = Mesa::find($request->id);
+            $item->estado = 'inactivo';
+            $item->update();
 
-        Dispositivo::where('mesa_id', $item->id)
-            ->where('estado', 'activo')
-            ->update(['estado' => 'inactivo']);
+            //desvincular dispositivos
+            $dispositivos = Dispositivo::where('mesa_id', $item->id)
+                ->where('estado', 'activo')
+                ->get();
+            foreach ($dispositivos as $dispositivo) {
+                $item_silla = $this->sillaRepository->first_codigo('dispositivo_id', $dispositivo->id);
+                $item_silla->dispositivo_id = null;
+                $item_silla->update();
 
-        return to_route('mesa.listar');
+                $dispositivo->vinculado = 0;
+                $dispositivo->estado = 'inactivo';
+                $dispositivo->update();
+            }
+
+            DB::commit();
+
+            return to_route('mesa.listar');
+        } catch (Exception $e) {
+            DB::rollback();
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
     public function mesa_dipositivos($slug)
     {
@@ -174,14 +197,13 @@ class MesaController extends Controller
             'mesa' => $mesa,
             'lista' => $sillas,
         ]);
-
     }
 
-    public function mesa_sillas_paginar(Request $request,$slug)
+    public function mesa_sillas_paginar(Request $request, $slug)
     {
         $mesa = $this->mesaRepository->first_slug($slug);
-        $sillas= $this->sillaRepository->active()->with('mesa','dispositivo')
-        ->where('mesa_id',$mesa->id);
+        $sillas = $this->sillaRepository->active()->with('mesa', 'dispositivo')
+            ->where('mesa_id', $mesa->id);
 
         $resultados = $this->filtrarPaginadoQuery(
             $request,

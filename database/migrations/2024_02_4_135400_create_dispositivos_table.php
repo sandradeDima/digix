@@ -13,14 +13,14 @@ return new class extends Migration
     {
         Schema::create('dispositivos', function (Blueprint $table) {
             $table->id();
-            $table->string('codigo_dispositivo')->unique();
-            $table->string('nombre'); 
+            $table->string('codigo_dispositivo');
+            $table->string('nombre');
             $table->string('estado_dispositivo')->default('disponible'); //activo or inactivo
             $table->boolean('vinculado')->default(false); //activo or inactivo
             // $table->foreignId('user_id')->constrained('users');
             $table->string('slug')->unique();
             $table->string('estado')->default('activo');
-            
+
             $table->foreignId('mesa_id')->nullable()->constrained('mesas');
 
             $table->timestamps();

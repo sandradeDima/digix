@@ -8,9 +8,7 @@
      
         <Ficha :value="moneda.monto" :color="moneda.color" />
         <div class="chip-actions">
-        <!----  <button @click="edit_moneda(moneda)" class="action-button edit-button">
-              <i class="fas fa-edit"></i>
-          </button>  -->
+     
            <button
              @click="edit_moneda(moneda)" 
             class="btn btn-success btn-sm float-right text-white"
@@ -25,14 +23,12 @@
           >
             <i class="fas fa-trash-alt"></i>
           </button>
-         <!----- <button @click="delete_moneda(moneda.id)" class="action-button delete-button">
-           <i class="fas fa-trash-alt"></i>
-          </button> -->
+        
         </div>
       </div>
       <div class="add-new-chip-item flex flex-column">
   
-         <Ficha value="+" color="#000000" type="button" />
+         <Ficha value="+" color="#000000" type="button"    @click="showModal" />
          <div class="bold h-auto text-center" type="button" style=" cursor:pointer; width: 150px; text-align: justify;"   
            @click="showModal">
                     AGREGAR NUEVA 

@@ -42,11 +42,13 @@ const showSweetMessage = (estado) => {
 
 
 
+/*
 onMounted(() => {
   console.log('monedas ingreso ',props.monedas_ingreso);
   console.log('mnonedas retiro  ',props.monedas_retiro);
  
 });
+*/
 
 </script>
 <template>
