@@ -12,6 +12,7 @@ use App\Repositories\MotivoRetiroRepository;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Repositories\SaldoRepository;
+use App\Repositories\TransaccionRepository;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use App\Utils\RespuestaMensaje;  
@@ -19,25 +20,28 @@ use App\Utils\RespuestaMensaje;
 
 class SaldoController extends Controller
 {
-    private $saldoRepository, $monedasPredefRepository,$motivosRetiroRepository;
+    private $saldoRepository, $monedasPredefRepository,$motivosRetiroRepository,$transacionesRepository;
     public function __construct(SaldoRepository $saldoRepository, MonedasPredefinidasRepository $monedasPredefRepository,
-                MotivoRetiroRepository $motivosRetiroRepository
+                MotivoRetiroRepository $motivosRetiroRepository, TransaccionRepository $transacionesRepository
     
     )
     {
         $this->saldoRepository = $saldoRepository;
         $this->monedasPredefRepository = $monedasPredefRepository;
         $this->motivosRetiroRepository = $motivosRetiroRepository;
+        $this->transacionesRepository = $transacionesRepository;
     }
 
-    public function listar(){
+    public function listar(Request $request){
 
  
         return Inertia::render('Admin/Saldo/index',[
             'monedas_agregar'=>$this->monedasPredefRepository->obtenerTodasIngreso(),
             'monedas_retiro'=>$this->monedasPredefRepository->obtenerTodasRetiro(),
             'motivos'=>$this->motivosRetiroRepository->listar(),
-            'mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO
+          //   'mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO
+             'mensaje' => $request->get('mensaje', null),
+             'status'=>$request->get('status', null)
 
         ]);
     }
@@ -130,14 +134,17 @@ class SaldoController extends Controller
                 $item->saldo = $item->saldo + $request->saldo;
                 $item->fecha_actualizacion= $this->saldoRepository->get_current_date();
                 $item->user_id = $request->user_id;
-                $item->update();
+                //$item->update();
+
+                $this->saldoRepository->save($item);
 
             }else{
                 $item= new Saldo();
                 $item->saldo = $request->saldo;
                 $item->fecha_actualizacion= $this->saldoRepository->get_current_date();
                 $item->user_id = $request->user_id;
-                $item->save();
+                //$item->save();
+                $this->saldoRepository->save($item);
             }
 
             $itemTransac= new Transaccion();
@@ -145,7 +152,8 @@ class SaldoController extends Controller
             $itemTransac->tipo_transaccion= 'ingreso';
             $itemTransac->fecha_transaccion= $item->fecha_actualizacion;
             $itemTransac->user_id= $request->user_id;
-            $itemTransac->save();
+            //$itemTransac->save();
+            $this->transacionesRepository->save($itemTransac);
 
 
             DB::commit();
@@ -185,14 +193,17 @@ class SaldoController extends Controller
                 $item->saldo = $item->saldo + $request->saldo;
                 $item->fecha_actualizacion= $this->saldoRepository->get_current_date();
                 $item->user_id = $request->user_id;
-                $item->update();
+              //  $item->update();
+                $this->saldoRepository->save($item);
 
             }else{
                 $item= new Saldo();
                 $item->saldo = $request->saldo;
                 $item->fecha_actualizacion= $this->saldoRepository->get_current_date();
                 $item->user_id = $request->user_id;
-                $item->save();
+
+              $this->saldoRepository->save($item);
+                //$item->save();
             }
 
             $itemTransac= new Transaccion();
@@ -204,7 +215,7 @@ class SaldoController extends Controller
 
 
             DB::commit();
-            return to_route('saldo.listar',['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO]);
+            return to_route('saldo.listar',['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO,'status'=>'success']);
 
 
         }catch (\Exception $e) {
@@ -238,10 +249,24 @@ class SaldoController extends Controller
          
             if($fndsaldo){
                 $item=  Saldo::find($fndsaldo->id);
-                $item->saldo = $item->saldo - $request->saldo;
+                $saldo_op=$item->saldo - $request->saldo;
+          
+                if($saldo_op>=0){
+                 $item->saldo = $saldo_op;
                 $item->fecha_actualizacion= $this->saldoRepository->get_current_date();
                 $item->user_id = $request->user_id;
+                $motivo=$this->motivosRetiroRepository->first_key($request->motivo_id);
+              //  return $motivo;
+                //$item->motivo_retiro="listado retiro";
                 $item->update();
+         
+                $this->saldoRepository->saveBitacora($item,$motivo);
+                }else{
+
+                               DB::rollback();
+                            return to_route('saldo.listar', ['mensaje' => 'Saldo insuficiente para realizar el retiro.','status'=>'error'] );
+                }
+                      
 
             } 
             $itemTransac= new Transaccion();
@@ -253,7 +278,7 @@ class SaldoController extends Controller
 
 
             DB::commit();
-            return to_route('saldo.listar',['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO]);
+            return to_route('saldo.listar',['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO,'status'=>'success']);
 
 
         }catch (\Exception $e) {
@@ -282,9 +307,12 @@ class SaldoController extends Controller
     public function delete(Request $request)
     {
         $item= $this->saldoRepository->first_key($request->id);
-        $item->estado= 'inactivo';
+       /* $item->estado= 'inactivo';
         $item->update();
-        return to_route('ficha.index');
+        */
+        $this->saldoRepository->delete($item);
+       // return to_route('ficha.index');
+        return to_route('saldo.listar',['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO,'status'=>'success']);
     }
 
 

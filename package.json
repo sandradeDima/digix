@@ -22,6 +22,7 @@
         "vue": "^3.2.31"
     },
     "dependencies": {
+        "@anilkumarthakur/vue3-json-viewer": "^0.3.0",
         "@vee-validate/zod": "^4.15.1",
         "@vueform/multiselect": "^2.6.9",
         "install": "^0.13.0",

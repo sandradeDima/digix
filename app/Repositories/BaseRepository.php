@@ -1,10 +1,19 @@
 <?php
 namespace App\Repositories;
+
+use App\Models\Bitacora;
 use Illuminate\Database\Eloquent\Model;
 use Carbon\Carbon;
+use Exception;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+
 class BaseRepository
 {
     protected $model;
+    const ACCION_GUARDAR = 'Guardar';
+    const ACCION_ELIMINAR = 'Eliminar';
+    const ACCION_ACTUALIZAR = 'Actualizar';
     public function __construct(Model $model)
     {
         $this->model =  $model;
@@ -51,6 +60,7 @@ class BaseRepository
     {
         $model->estado = 'inactivo';
         $model->update();
+             $this->registrarBitacora($model,self::ACCION_ELIMINAR);
        // $this->registrarBitacora($model, Constantes::BITACORA_ACCION_ELIMINAR);
         return $model;
     }
@@ -58,6 +68,13 @@ class BaseRepository
     public function save(Model $model)
     {
         $model->save();
+        $this->registrarBitacora($model,self::ACCION_GUARDAR );
+        return $model;
+    }
+    public function update(Model $model)
+    {
+        $model->save();
+        $this->registrarBitacora($model,self::ACCION_ACTUALIZAR );
         return $model;
     }
 
@@ -66,11 +83,28 @@ class BaseRepository
     {
         $model->estado='inactivo';
         $model->update();
+        $this->registrarBitacora($model, self::ACCION_ELIMINAR);
         return $model;
     }
 
     public function get_current_date(){
         return  Carbon::now('America/La_Paz');
+    }
+
+    
+    public function registrarBitacora($model, $accion)
+    {
+        try {
+            $bitacora = new Bitacora();
+            //$bitacora->objeto = explode("\\", get_class($this->model))[2];
+            $bitacora->objeto = class_basename($this->model);
+            $bitacora->accion = $accion;
+            $bitacora->login = Auth::user()->name;
+            $bitacora->datos = json_encode($model);
+            $bitacora->save();
+        } catch (Exception $exception) {
+            Log::error($exception->getMessage());
+        }
     }
 }
 

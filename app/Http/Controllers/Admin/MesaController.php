@@ -82,7 +82,8 @@ class MesaController extends Controller
         $item->small_blind = $request->small_blind;
         $item->big_blind = $request->big_blind;
         $item->straddle = $request->straddle;
-        $item->save();
+        //$item->save();
+        $this->mesaRepository->save($item);
         error_log("llega despues del create");
         MesaCreated::dispatch($item);
         error_log("llega despues del dispatch");
@@ -120,7 +121,8 @@ class MesaController extends Controller
         $item->max_time_bank = $request->max_time_bank;
         $item->tiempo_turno = $request->tiempo_turno;
 
-        $item->update();
+        //$item->update();
+        $this->mesaRepository->update($item);
         return to_route('mesa.listar');
     }
     public function delete(Request $request)
@@ -129,8 +131,9 @@ class MesaController extends Controller
             DB::beginTransaction();
 
             $item = Mesa::find($request->id);
-            $item->estado = 'inactivo';
-            $item->update();
+            /* $item->estado = 'inactivo';
+            $item->update();*/
+            $this->mesaRepository->delete($item);
 
             //desvincular dispositivos
             $dispositivos = Dispositivo::where('mesa_id', $item->id)

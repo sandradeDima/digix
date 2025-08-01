@@ -73,13 +73,16 @@ class UsuarioController extends Controller
             $item->username = $request->username;
             $item->email = $request->email;
             $item->password = bcrypt($request->password);
-            $item->save();
+            //$item->save();
+            $this->usuarioRepository->save($item);
 
             $item_s= new Saldo();
             $item_s->saldo = 0;
             $item_s->fecha_actualizacion= $this->saldoRepository->get_current_date();
             $item_s->user_id = $item->id;
-            $item_s->save();
+           // $item_s->save();
+
+            $this->saldoRepository->save($item_s);
             DB::commit();
 
             return to_route('user.listar');
@@ -106,13 +109,15 @@ class UsuarioController extends Controller
             $item->password=  bcrypt($request->password);
         }
 
-        $item->update();
+        //$item->update();
+        $this->usuarioRepository->update($item);
         return to_route('user.listar');
     }
     public function eliminar(Request $request){
         $item= User::find($request->id);
-        $item->estado= 'inactivo';
-        $item->update();
+        /*$item->estado= 'inactivo';
+        $item->update();*/
+        $this->usuarioRepository->delete($item);
         return to_route('user.listar');
     }
 

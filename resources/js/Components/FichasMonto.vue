@@ -3,41 +3,55 @@
     <h2> {{ titulo }}  </h2>
     <div class="chips-wrapper">
      
-      
-      <div v-for="moneda in monedas" :key="moneda.id" class="chip-item">
-     
-        <Ficha :value="moneda.monto" :color="moneda.color" />
-        <div class="chip-actions">
-     
-           <button
-             @click="edit_moneda(moneda)" 
-            class="btn btn-success btn-sm float-right text-white"
-            type="button"
-          >
-           <i class="fas fa-edit"></i>
-          </button>
-            <button
-             @click="delete_moneda(moneda.id)" 
-            class="btn btn-danger btn-sm float-right text-white"
-            type="button"
-          >
-            <i class="fas fa-trash-alt"></i>
-          </button>
-        
-        </div>
-      </div>
-      
-
-      <div class="add-new-chip-item flex flex-column">
   
-         <Ficha value="+" color="#000000" type="button"    @click="showModal" />
-         <div class="bold h-auto text-center" type="button" style=" cursor:pointer; width: 150px; text-align: justify;"   
-           @click="showModal">
-                    CREAR NUEVA 
-                    FICHA
-         </div>
-       
-      </div>
+
+        <div class="row">
+     
+            <div class="col-12 col-md-9 mb-3">
+              <div class="d-flex flex-wrap justify-content-center">
+                <div
+                  v-for="moneda in monedas"
+                  :key="moneda.id"
+                  class="chip-item me-2 mb-2"
+                >
+                  <Ficha :value="moneda.monto" :color="moneda.color" />
+                  <div class="chip-actions mt-1">
+                    <button
+                      @click="edit_moneda(moneda)"
+                      class="btn btn-success btn-sm text-white me-1"
+                      type="button"
+                    >
+                      <i class="fas fa-edit"></i>
+                    </button>
+                    <button
+                      @click="delete_moneda(moneda.id)"
+                      class="btn btn-danger btn-sm text-white"
+                      type="button"
+                    >
+                      <i class="fas fa-trash-alt"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          
+            <div class="col-12 col-md-3 d-flex flex-column align-items-center">
+              <Ficha
+                value="+"
+                color="#000000"
+                type="button"
+                @click="showModal"
+              />
+              <div
+                class="fw-bold text-center mt-2"
+                style="cursor: pointer; width: 150px; text-align: justify;"
+                @click="showModal"
+              >
+                CREAR NUEVA <br />FICHA
+              </div>
+            </div>
+          </div>
     </div>
   </div>
 
@@ -258,9 +272,6 @@ function validarMontoDuplicado(moneda,check,color) {
 
 const edit_moneda = (moneda) => {
   moneda_selec.value=moneda;
-  // moneda_color_selec.value=moneda;
-  console.log("moneda selec ",moneda_selec.monto);
-  console.log(`Edit chip with ID: ${moneda.id}`);
   mostrarModal.value=true;
   urlAccion.value=url_page_monedas.update;
 };
@@ -297,7 +308,7 @@ const delete_moneda = async (id) => {
   border: 1px solid #ccc;
   padding: 20px;
   border-radius: 8px;
-  max-width: 1200px; /* Adjust as needed */
+  max-width: 1200px;  
   margin: 20px auto;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
   display: flex;
@@ -374,11 +385,11 @@ h2 {
  
   margin-left: auto;
   display: flex; 
-  align-items: center; /* Vertically center content */
-  justify-content: center; /* Horizontally center content */
-  align-self: flex-start; /* Align to the start of the cross axis (top) */
-  flex-shrink: 0; /* Prevent it from shrinking */
-  padding-left: 20px; /* Add some padding to separate it from wrapping chips */
+  align-items: center;  
+  justify-content: center;  
+  align-self: flex-start;  
+  flex-shrink: 0;  
+  padding-left: 20px;  
 }
 
 .add-chip-button {
@@ -386,15 +397,15 @@ h2 {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background-color: #f8f9fa; /* Light background */
-  border: 1px dashed #ccc; /* Dashed border */
+  background-color: #f8f9fa;  
+  border: 1px dashed #ccc;  
   border-radius: 8px;
   padding: 20px;
   cursor: pointer;
   font-size: 1em;
   color: #666;
   text-align: center;
-  width: 150px; /* Fixed width for the button */
+  width: 150px;  
   height: 150px;  
   transition: background-color 0.2s, border-color 0.2s;
 }
@@ -411,28 +422,34 @@ h2 {
   color: #666;
 }
 
-/* Responsive adjustments */
+ 
 @media (max-width: 768px) {
   .chips-wrapper {
-    justify-content: center; /* Center items on smaller screens */
+    justify-content: center;  
   }
 
   .add-new-chip-item {
-    margin-left: unset; /* Remove auto margin */
-    width: 100%; /* Take full width on smaller screens */
-    order: 1; /* Move it to the next line or reorder as desired */
+    margin-left: unset;  
+    width: 100%;  
+    order: 1;  
     padding-left: 0;
-    margin-top: 20px; /* Add space above it */
+    margin-top: 20px;  
   }
 
   .add-chip-button {
-    width: 100%; /* Make the button fill the width */
-    height: 120px; /* Adjust height for smaller screens */
+    width: 100%;  
+    height: 120px;  
   }
 }
 
  
 @media (max-width: 480px) {
+  .chip-item {
+    width: 40%; 
+    margin-bottom: 20px;
+  }
+}
+@media (max-width: 412px) {
   .chip-item {
     width: 100%; 
     margin-bottom: 20px;

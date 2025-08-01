@@ -2,8 +2,9 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Validation\Rule;
+use App\Models\Configuraciones;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\DB;
@@ -68,7 +69,6 @@ class MonedaPredefinidaRequest extends FormRequest
                 }),
             ],
         ];
-        
     }
 
     public function messages(): array
@@ -86,6 +86,8 @@ class MonedaPredefinidaRequest extends FormRequest
 
             'tipo.required' => 'El campo tipo es obligatorio.',
             'tipo.in' => 'El tipo debe ser ingreso o retiro.',
+            'monto.max' => 'El monto no debe superar el tope configurado.'
+
             
          
         ];
@@ -117,8 +119,6 @@ class MonedaPredefinidaRequest extends FormRequest
             }
         });
         }
-
-
     }
 
 }

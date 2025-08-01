@@ -85,9 +85,37 @@
           @click="handleClick"
         >
           <span class="sidebar-icon">
-            <i class="fas fa-money-check-alt"></i>
+         <i class="fas fa-cash-register"></i>
           </span>
-          <span class="sidebar-text">Configuracion cajero</span>
+          <span class="sidebar-text">Configuración cajero</span>
+        </inertia-link>
+      </li>   
+
+       <li class="nav-item" :class="{ active: route().current('configuracion.index') }">
+        <inertia-link
+          :href="route('configuracion.index')"
+          :active="route().current('configuracion.index')"
+          class="nav-link"
+          @click="handleClick"
+        >
+          <span class="sidebar-icon">
+          <i class="fas fa-book"></i>
+          </span>
+          <span class="sidebar-text">Configuracion</span>
+        </inertia-link>
+      </li>   
+
+ <li class="nav-item" :class="{ active: route().current('bitacora.index') }">
+        <inertia-link
+          :href="route('bitacora.index')"
+          :active="route().current('bitacora.index')"
+          class="nav-link"
+          @click="handleClick"
+        >
+          <span class="sidebar-icon">
+          <i class="fas fa-book"></i>
+          </span>
+          <span class="sidebar-text">Bitácora</span>
         </inertia-link>
       </li>   
 

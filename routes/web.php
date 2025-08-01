@@ -5,10 +5,12 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\BitacoraController;
 use App\Http\Controllers\Admin\DispositivoControlller;
 use App\Http\Controllers\Admin\MesaController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Admin\CartaController;
+use App\Http\Controllers\Admin\ConfiguracionController;
 use App\Http\Controllers\Admin\LinkCodeController;
 use App\Http\Controllers\Admin\FichaController;
 use App\Http\Controllers\Admin\MonedasPredefinidasController;
@@ -151,7 +153,13 @@ Route::group(
         Route::post('/store-monedas-predef', [MonedasPredefinidasController::class, 'store'])->name('monedas_predefinidas.store'); 
         Route::post('/update-monedas-predef', [MonedasPredefinidasController::class, 'update'])->name('monedas_predefinidas.update'); 
         Route::post('/delete-monedas-predef', [MonedasPredefinidasController::class, 'delete'])->name('monedas_predefinidas.delete'); 
-      
+
+        Route::get('/bitacora', [BitacoraController::class, 'index'])->name('bitacora.index'); 
+        Route::get('/bitacora-paginar', [BitacoraController::class, 'paginar'])->name('bitacora.paginar');
+
+        Route::get('/configuracion-show', [ConfiguracionController::class, 'index'])->name('configuracion.index');
+        Route::post('/configuracion-update', [ConfiguracionController::class, 'update'])->name('configuracion.update');
+        Route::get('/configuracion-get-dato', [ConfiguracionController::class, 'get_dato'])->name('configuracion.getdato');
         
         
 

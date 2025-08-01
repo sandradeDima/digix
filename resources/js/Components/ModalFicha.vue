@@ -115,7 +115,9 @@ const vsVista = toTypedSchema(
   })
 );
 
-
+const url_page={
+  configuracion:'configuracion-get-dato'
+}
 
 const form = useFormInertia({
   id:props.moneda?props.moneda.id:null,
@@ -154,16 +156,17 @@ const emit = defineEmits(['update:modelValue', 'submit', 'close'])
 const modalRef = ref(null)
 let modalInstance = null
 
+var monto_ficha_tope=ref(null);
  
  
 const validar_numeros=(event)=>{
 
     let value = event.target.value.replace(/\D/g, '');
 
-  if (value.length > 3) {
+ /* if (value.length > 3) {
     value = value.slice(0, 3);
   }
-
+  */
   form.monto = value;
 }
 
@@ -224,7 +227,7 @@ const confirmacionResgistro=  async(mensaje)=>{
       preserveState: true,
         
       onSuccess: (respuesta) => {
-        console.log("respuesta  fichas store",respuesta);
+    
         aceptar(); 
        
 
@@ -308,6 +311,24 @@ function resetForm() {
   form.color = "#000000"
   form.ingreso_retiro = false
 }
+
+ 
+
+
+const get_monto_tope_ficha = async () => {
+  try {
+    const respuesta = await axios.get(url_page.configuracion);
+    monto_ficha_tope.value = respuesta.data.configuracion;
+    
+      console.log("respuesta monto tope ",monto_ficha_tope.value);
+  } catch (error) {
+    console.error('Error al obtener el monto tope ficha:', error)
+  }
+}
+
+onMounted(() => {
+  get_monto_tope_ficha()
+})
 </script>
 <style scoped>
 .negrita{

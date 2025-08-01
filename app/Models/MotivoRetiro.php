@@ -22,18 +22,18 @@ class MotivoRetiro extends Model
     }
     protected static function booted()
     {
-        // Slug temporal antes de crear
+   
         static::creating(function ($motivo) {
             $motivo->slug = uniqid('motivo-');
         });
 
-        // Slug definitivo con ID
+ 
         static::created(function ($motivo) {
             $motivo->slug = Str::slug($motivo->descripcion) . '-' . $motivo->id;
             $motivo->saveQuietly();
         });
 
-        // Actualización del slug al editar descripción
+ 
         static::updating(function ($motivo) {
             if ($motivo->isDirty('descripcion')) {
                 $motivo->slug = Str::slug($motivo->descripcion) . '-' . $motivo->id;

@@ -100,5 +100,15 @@ export default {
 
         }
     },
+    mostrarMensajeErrorAlerta(  mensaje) {
+
+          Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                html:   mensaje,
+                confirmButtonColor: '#007bff',
+            })
+       
+    },
 
 }
