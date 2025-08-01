@@ -11,6 +11,7 @@ use App\Services\Monedas\MonedasPredefinidasService;
 use App\Utils\RespuestaMensaje;  
 use Throwable;
 use Exception;
+use Illuminate\Support\Facades\DB;
 class MonedasPredefinidasController extends Controller
 {
     
@@ -25,30 +26,30 @@ class MonedasPredefinidasController extends Controller
 
 
     public function store(MonedaPredefinidaRequest $request) {
-
+      DB::beginTransaction();
         try{
             $data  = request()->only('monto','tipo','color','ingreso_retiro');
      
             $data['estado'] = DefaultRowState::Activo;
-          
-            $is_ingreso_retiro=$data['ingreso_retiro'];
-             if(!$is_ingreso_retiro){
-            $this->monedasPredefSrv->guardar($data);
-             }else{
-             $data["tipo"]='ingreso';
-             $this->monedasPredefSrv->guardar($data);
-             $data["tipo"]='retiro';
-              $this->monedasPredefSrv->guardar($data);
-             }
-      
+            $actual     = $request->actual;
+            $opuesto    = $request->opuesto;
+
+            if($actual==='registrar_actual'){
+               $this->monedasPredefSrv->guardar($data); 
+            }
+
+            if($opuesto==='registrar_opuesto'){
+                $data["tipo"]= $request->tipo === 'ingreso' ? 'retiro':'ingreso';
+                $this->monedasPredefSrv->guardar($data); 
+            }
         
-        
+           DB::commit();
      
             return to_route($this->nombreRuta.'.index',['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO]);
 
         }
         catch(Throwable $e) {
-            dd($e->getMessage());
+             DB::rollback();
             return response()->json([
                 'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
                 'dato' => "",
@@ -60,8 +61,10 @@ class MonedasPredefinidasController extends Controller
 
 
 
-        public function update(Request $request) {
+        public function update(MonedaPredefinidaRequest $request) {
         try {
+
+            /*
             $moneda = request()->only('id','monto','tipo','color','ingreso_retiro');
       
             if($request->exists('estado')) {
@@ -69,6 +72,22 @@ class MonedasPredefinidasController extends Controller
             }
 
             $moneda = $this->monedasPredefSrv->actualizar($moneda['id'], $moneda);
+
+            */
+            $moneda = request()->only('id','monto','tipo','color','ingreso_retiro');
+            $data  = request()->only('monto','tipo','color','ingreso_retiro');
+            // $isIngresoOpuesto = $request->ingreso_retiro; 
+
+            $valorModel = $this->monedasPredefSrv->actualizar($moneda['id'], $moneda);
+
+            $tipoOpuesto= $request->tipo === 'ingreso' ? 'retiro':'ingreso';
+
+            $existe = $this->monedasPredefSrv->existe_moneda_igual_tipo($moneda,$tipoOpuesto);
+            if(!$existe){
+                $data["tipo"]= $tipoOpuesto;
+                $this->monedasPredefSrv->guardar($data); 
+            }
+
             return to_route($this->nombreRuta.'.index',['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO]);
 
         }   catch (Exception $e) {

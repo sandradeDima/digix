@@ -82,14 +82,13 @@ class DispositivoControlller extends Controller
         $item_silla= $this->sillaRepository->first_codigo('dispositivo_id',$item->id);
 
         $item_silla->dispositivo_id=null;
-        $item->vinculado = 0;
-        $item->mesa_id = NULL;
         $item_silla->update();
 
+        $item->vinculado = 0;
+        $item->estado = 'inactivo';
         $item->update();
-        // $item->estado = 'inactivo';
-        // $item->update();
-        $item->delete();
+        // $item->delete();
+
         return to_route('dispositivo.listar');
     }
 

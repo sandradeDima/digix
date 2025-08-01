@@ -22,6 +22,15 @@ class SaldoRepository extends BaseRepository
         return $this->model
             ->orderBy('created_at', 'asc')->with('user');
     }
+    public function obtenerJugadores()
+    {
+        return  $this->model
+                ->whereHas('user', function ($q) {
+                    $q->where('rol', 'jugador');
+                })
+                ->with('user')
+                ->orderBy('created_at', 'asc');
+    }
     public function all_sp()
     {
         return $this->model->active()

@@ -135,7 +135,7 @@ const emit = defineEmits(['update:modelValue', 'submit', 'close'])
     console.log("motivos Agregar retirar",props.motivos);
 
  onMounted(async () => {
-    console.log("motivos ",props.motivos);
+
   await nextTick()
 
   if (modalRef.value) {
@@ -190,9 +190,10 @@ function cerrar() {
       const formApi = useAPIForm({});
       console.log("url  ",  props.urlAccion);
    console.log("✅ Datos validados:", form.data());
+   console.log("✅ jugador enviado :",  props.jugador.id);
    
-
-  
+ form.user_id=props.jugador.id;
+     console.log("✅ Datos validados222:", form.data());
 
      form.post(route(props.urlAccion), {
       preserveState: true,

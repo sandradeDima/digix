@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+
 class Mesa extends Model
 {
     use HasFactory;
@@ -37,34 +38,37 @@ class Mesa extends Model
         'created_at',
         'updated_at',
     ];
-    public function scopeActive($query){
-        return $query->where('estado','activo');
+    public function scopeActive($query)
+    {
+        return $query->where('estado', 'activo');
     }
     public static function boot()
     {
         parent::boot();
-        static::saving(function ($model) {
-            $model->slug = Str::slug($model->descripcion.'-'.Mesa::max('id')+1, '-');
+        static::creating(function ($model) {
+            $model->slug = Str::slug($model->descripcion . '-' . Mesa::max('id') + 1, '-');
         });
     }
 
-    public function agregar_jugador(){}
-    public function eliminar_jugador(){}
-    public function actualiza_bote(){}
-    public function finalizar_ronda(){}
+    public function agregar_jugador() {}
+    public function eliminar_jugador() {}
+    public function actualiza_bote() {}
+    public function finalizar_ronda() {}
 
 
-    public function sillas(){
+    public function sillas()
+    {
         return $this->hasMany(Silla::class);
     }
 
 
-    public function partidas(){
+    public function partidas()
+    {
         return $this->hasMany(Partida::class);
     }
 
-    public function dispositivos(){
-        return $this->HasMany(Dispositivo::class,'mesa_id','id');
+    public function dispositivos()
+    {
+        return $this->HasMany(Dispositivo::class, 'mesa_id', 'id');
     }
-
 }

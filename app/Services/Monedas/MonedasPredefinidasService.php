@@ -25,6 +25,20 @@ class MonedasPredefinidasService
         $moneda = new MonedasPredefinidas($data);
         return $this->monedasPredefinidasRepository->save($moneda);
     }
+    public function existe_moneda_igual_tipo(array $data,$tipo): Bool {
+     
+
+       $existe=MonedasPredefinidas::active()
+                ->where('tipo', $tipo)
+                ->where(function($query) use ($data) {
+                    $query->where('monto', $data['monto'])
+                        ->orWhere('color', $data['color']);
+                })
+                ->exists();
+
+           
+        return $existe;
+    }
   
 
      public function eliminar(int|string $id){
