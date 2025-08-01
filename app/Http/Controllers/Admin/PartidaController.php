@@ -300,6 +300,7 @@ class PartidaController extends Controller
                         'message' => 'Ups.. ocurrio un error al emitir el evento',
                     ], 200);
                 }
+               // $this->partidaRepository->registrarBitacora( $partida, "Actualizar");
                 return response()->json([
                     'status' => 'success',
                     'code' => 200,

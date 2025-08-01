@@ -90,6 +90,21 @@
           <span class="sidebar-text">Configuración cajero</span>
         </inertia-link>
       </li>   
+
+       <li class="nav-item" :class="{ active: route().current('configuracion.index') }">
+        <inertia-link
+          :href="route('configuracion.index')"
+          :active="route().current('configuracion.index')"
+          class="nav-link"
+          @click="handleClick"
+        >
+          <span class="sidebar-icon">
+          <i class="fas fa-book"></i>
+          </span>
+          <span class="sidebar-text">Configuracion</span>
+        </inertia-link>
+      </li>   
+
  <li class="nav-item" :class="{ active: route().current('bitacora.index') }">
         <inertia-link
           :href="route('bitacora.index')"

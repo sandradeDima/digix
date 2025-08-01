@@ -106,7 +106,7 @@ const submit = handleSubmit((values) => {
       onSuccess: (respuesta) => {
         
          if(typeof(respuesta.props.mensaje)!='undefined'){
-          SweetAlertMessage.mostrarMensajeAlerta(true, respuesta.props.mensaje);
+             SweetAlertMessage.mostrarMensajeAlerta(true, respuesta.props.mensaje);
          }
       
       },

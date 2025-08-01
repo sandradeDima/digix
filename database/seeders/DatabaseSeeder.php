@@ -22,8 +22,11 @@ class DatabaseSeeder extends Seeder
         $this->call(CartasSeeder::class);
         $this->call(SillaSeeder::class);
    */
-         
+       
+        /*
          $this->call(MotivoRetiroSeeder::class);
              $this->call(MonedasPredefinidasSeeder::class);
+             */
+            $this->call(ConfiguracionSeeder::class);
     }
 }

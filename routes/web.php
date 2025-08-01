@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\DispositivoControlller;
 use App\Http\Controllers\Admin\MesaController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Admin\CartaController;
+use App\Http\Controllers\Admin\ConfiguracionController;
 use App\Http\Controllers\Admin\LinkCodeController;
 use App\Http\Controllers\Admin\FichaController;
 use App\Http\Controllers\Admin\MonedasPredefinidasController;
@@ -155,6 +156,9 @@ Route::group(
 
         Route::get('/bitacora', [BitacoraController::class, 'index'])->name('bitacora.index'); 
         Route::get('/bitacora-paginar', [BitacoraController::class, 'paginar'])->name('bitacora.paginar');
+
+        Route::get('/configuracion-show', [ConfiguracionController::class, 'index'])->name('configuracion.index');
+        Route::post('/configuracion-update', [ConfiguracionController::class, 'update'])->name('configuracion.update');
         
         
 
