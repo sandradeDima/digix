@@ -159,6 +159,7 @@ Route::group(
 
         Route::get('/configuracion-show', [ConfiguracionController::class, 'index'])->name('configuracion.index');
         Route::post('/configuracion-update', [ConfiguracionController::class, 'update'])->name('configuracion.update');
+        Route::get('/configuracion-get-dato', [ConfiguracionController::class, 'get_dato'])->name('configuracion.getdato');
         
         
 

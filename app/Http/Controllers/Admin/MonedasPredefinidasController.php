@@ -111,7 +111,7 @@ class MonedasPredefinidasController extends Controller
 
 
 
-        public function update(Request $request) {
+        public function update(MonedaPredefinidaRequest $request) {
         try {
             $moneda = request()->only('id','monto','tipo','color','ingreso_retiro');
       

@@ -161,8 +161,7 @@ function showModal(){
 
 const edit_moneda = (moneda) => {
   moneda_selec.value=moneda;
-  console.log("moneda selec ",moneda_selec.monto);
-  console.log(`Edit chip with ID: ${moneda.id}`);
+ 
   mostrarModal.value=true;
   urlAccion.value=url_page_monedas.update;
 };
@@ -199,7 +198,7 @@ const delete_moneda = async (id) => {
   border: 1px solid #ccc;
   padding: 20px;
   border-radius: 8px;
-  max-width: 1200px; /* Adjust as needed */
+  max-width: 1200px;  
   margin: 20px auto;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
   display: flex;

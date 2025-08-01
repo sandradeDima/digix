@@ -34,6 +34,15 @@ class ConfiguracionController extends Controller
                 'mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO
         ] );
     }
+    public function get_dato(){
+       
+
+        return response()->json([
+                    'configuracion'=>$this->configuracionSrv->get_configuracion()
+                   
+                ]);
+      
+    }
 
 
     public function update(ConfiguracionRequest $request)

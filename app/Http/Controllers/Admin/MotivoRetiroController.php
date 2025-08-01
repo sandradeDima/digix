@@ -8,6 +8,7 @@ use App\Repositories\MotivoRetiroRepository;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Enums\DefaultRowState;
+use App\Services\Configuracion\ConfiguracionService;
 use App\Utils\RespuestaMensaje;  
 use Throwable;
  
@@ -18,11 +19,13 @@ class MotivoRetiroController extends Controller
 {
    
      protected MotivoRetiroService $motivoRetiroSrv;
+     protected ConfiguracionService $configuracionSrv;
      protected $rutaPaginaRaiz = 'Admin/ConfiguracionCajero/Motivos/';
          protected $nombreRuta = 'motivos_retiro';
-    public function __construct(MotivoRetiroService $motivoRetiroSrv)
+    public function __construct(MotivoRetiroService $motivoRetiroSrv, ConfiguracionService $configuracionSrv)
     {
         $this->motivoRetiroSrv = $motivoRetiroSrv;
+        $this->configuracionSrv = $configuracionSrv;
     }
 
     public function index(){
@@ -33,7 +36,8 @@ class MotivoRetiroController extends Controller
         return Inertia::render($this->rutaPaginaRaiz.'index',[
           'monedas_ingreso'=>$this->motivoRetiroSrv->get_monedas_ingreso(),      
           'monedas_retiro'=>$this->motivoRetiroSrv->get_monedas_retiro(),      
-                'mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO
+                'mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO,
+               // 'monto_ficha_tope'=>$this->configuracionSrv->get_configuracion()
         ] );
     }
 

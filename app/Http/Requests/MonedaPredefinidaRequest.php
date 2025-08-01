@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Configuraciones;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 class MonedaPredefinidaRequest extends FormRequest
@@ -21,16 +22,86 @@ class MonedaPredefinidaRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-        'monto' => [
+
+
+            $config = Configuraciones::active()->first();
+            $montoTope = $config?->monto_ficha_tope;
+
+
+             $id = $this->input('id');
+
+
+        $montoRule = Rule::unique('monedas_predefinidas', 'monto')
+              ->where(function ($query) {
+               return $query->where('tipo', $this->tipo)
+                         ->where('estado', 'activo');
+           });
+
+                 if ($id) {
+                       $montoRule->ignore($id);
+                 }
+
+    $montoRules = [
+        'required',
+        'integer',
+        'min:1',
+        $montoRule,
+    ];
+
+    if ($montoTope !== null) {
+        $montoRules[] = 'max:' . $montoTope;
+    }
+
+  
+    $colorRule = Rule::unique('monedas_predefinidas', 'color')
+        ->where(function ($query) {
+            return $query->where('tipo', $this->tipo)
+                         ->where('estado', 'activo');
+        });
+
+    if ($id) {
+        $colorRule->ignore($id);
+    }
+
+    return [
+        'monto' => $montoRules,
+        'tipo' => ['required', 'in:ingreso,retiro'],
+        'color' => [
             'required',
-            'integer',
-            'min:1',
-            Rule::unique('monedas_predefinidas')->where(function ($query) {
-                return $query->where('tipo', $this->tipo)
-                             ->where('estado', 'activo'); 
-            }),
+            'string',
+            $colorRule,
         ],
+    ];
+
+
+
+        /*
+    $config = Configuraciones::active()->first();
+    $montoTope = $config?->monto_ficha_tope;
+
+  $id = $this->route('moneda_predefinida');
+
+    if ($id) {
+        $montoRule->ignore($id);
+    }
+
+    $montoRules = [
+        'required',
+        'integer',
+        'min:1',
+        Rule::unique('monedas_predefinidas')->where(function ($query) {
+            return $query->where('tipo', $this->tipo)
+                         ->where('estado', 'activo');
+        }),
+    ];
+
+ 
+    if ($montoTope !== null) {
+        $montoRules[] = 'max:' . $montoTope;
+    }
+    
+        return [
+        'monto' =>  $montoRules ,
         'tipo' => ['required', 'in:ingreso,retiro'],
         'color' => [
             'required',
@@ -38,9 +109,13 @@ class MonedaPredefinidaRequest extends FormRequest
             Rule::unique('monedas_predefinidas', 'color')->where(function ($query) {
                    return $query->where('tipo', $this->tipo)
                              ->where('estado', 'activo'); 
-            }),
+            })
+               ->ignore($id)
+            ,
         ],
     ];
+
+      */
     }
 
        public function messages(): array
@@ -58,6 +133,7 @@ class MonedaPredefinidaRequest extends FormRequest
 
                     'tipo.required' => 'El campo tipo es obligatorio.',
                     'tipo.in' => 'El tipo debe ser ingreso o retiro.',
+                    'monto.max' => 'El monto no debe superar el tope configurado.'
             
          
         ];
