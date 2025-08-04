@@ -173,9 +173,7 @@ function validarMontoDuplicado(moneda,check,color) {
   let monto = Number(moneda);
   let estadoCheck= check;
  
-  //moneda
   const normalizarColor = (c) => (c || '').trim().toLowerCase();
-  // Función reutilizable
   const existeEnLista = (lista, key, valor, normalizar = false) => {
     return lista.some(m => {
       const valLista = m[key];
@@ -187,11 +185,9 @@ function validarMontoDuplicado(moneda,check,color) {
   };
 
 
-  // vericar de monto
   const yaExisteEnActual = existeEnLista(props.monedas, 'monto', monto);
   const yaExisteEnOpuesto = existeEnLista(props.monedas_opuestas, 'monto', monto);
 
-  // vericar de color
   const yaExisteColorEnActual = existeEnLista(props.monedas, 'color', color, true);
   const yaExisteColorEnOpuesto = existeEnLista(props.monedas_opuestas, 'color', color, true);
 
