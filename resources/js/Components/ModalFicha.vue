@@ -1,11 +1,12 @@
 <template>
   <div class="modal fade" tabindex="-1" ref="modalRef"  >
-    <div class="modal-dialog modal-dialog-centered" style="width: 500px; height: 600px;">
+    <div class="modal-dialog modal-dialog-centered modal-responsivo">
       <div class="modal-content">
         <!-- Header -->
         <div class="modal-header">
           <h5 class="modal-title">{{ title }}</h5>
-         
+          <button type="button" class="btn-close"  @click="cerrar" aria-label="Close"></button>
+
         </div>
 
         <!-- Body -->
@@ -66,11 +67,15 @@
                 <!-- Footer -->
                 <div class="modal-footer">
                   <button type="button" class="btn btn-light border" @click="cerrar">Cancelar</button>
-                  <button type="submit" class="btn btn-primary" 
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                  >Aceptar</button>
+                  <ButtonGeneral
+                    :type="submit"
+                    :loading="form.processing"
+                    >
+                    Aceptar
+                  </ButtonGeneral>
                 </div>
+
+                
 
       </form>
 
@@ -90,6 +95,8 @@ import { toTypedSchema } from "@vee-validate/zod";
 import { z } from "zod";
 import { useAPIForm } from "@/Pages/Utils/useAPIForm.js";
 import SweetAlertMessage from "@/Components/js/SweetAlertMessage.js";
+
+import ButtonGeneral from "@/Components/ButtonGeneral.vue"
 
 const props = defineProps({
   moneda:Object,
@@ -331,7 +338,18 @@ onMounted(() => {
 })
 </script>
 <style scoped>
+.modal-responsivo{
+  width:500px;
+  height: 500px;
+}
 .negrita{
   font-weight: bold !important;
+}
+ 
+@media screen and (max-width: 667px){
+ .modal-responsivo{
+    width:auto;
+    height: 500px;
+  } 
 }
 </style>

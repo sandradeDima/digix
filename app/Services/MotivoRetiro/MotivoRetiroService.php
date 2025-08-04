@@ -62,18 +62,18 @@ class MotivoRetiroService
     }
 
    
-    public function get_monedas_ingreso(){
+    public function get_monedas_ingreso($campo = 'created_at', $orden = 'asc'){
         try {
         
-            $monedas = $this->monedasPredefinidasRepository->obtenerTodasIngreso();
+            $monedas = $this->monedasPredefinidasRepository->obtenerTodasIngreso($campo,$orden);
             return $monedas;
         } catch (Exception $e){
             throw new Exception($e->getMessage(), $e->getCode());
         }
     }
-    public function get_monedas_retiro(){
+    public function get_monedas_retiro($campo = 'created_at', $orden = 'asc'){
         try {
-            $monedas = $this->monedasPredefinidasRepository->obtenerTodasRetiro();
+            $monedas = $this->monedasPredefinidasRepository->obtenerTodasRetiro($campo,$orden);
             return $monedas;
         } catch (Exception $e){
             throw new Exception($e->getMessage(), $e->getCode());
