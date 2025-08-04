@@ -139,29 +139,30 @@ Route::group(
         Route::post("/get_cartas_comunitarias_finalizadas",[PartidaController::class, 'get_cartas_comunitarias_finalizadas'])->name('partida.get_cartas_comunitarias_finalizadas');
         Route::post('/determinar_ganador_bote', [PartidaController::class, 'determinar_ganador_bote']);
 
- 
 
 
-        Route::get('/configuracion-cajero', [MotivoRetiroController::class, 'index'])->name('motivos_retiro.index');
-        Route::get('/config-cajero-paginar', [MotivoRetiroController::class, 'paginar'])->name('motivos_retiro.paginar');    
-        Route::get('/create-motivos-retiro', [MotivoRetiroController::class, 'create'])->name('motivos_retiro.create');    
-        Route::post('/store-motivos-retiro', [MotivoRetiroController::class, 'store'])->name('motivos_retiro.store');    
-        Route::get('/edit-motivos-retiro/{slug}', [MotivoRetiroController::class, 'edit'])->name('motivos_retiro.edit');    
-        Route::post('/delete-motivos-retiro', [MotivoRetiroController::class, 'delete'])->name('motivos_retiro.delete');    
-        Route::post('/update-motivos-retiro', [MotivoRetiroController::class, 'update'])->name('motivos_retiro.update'); 
-        
-        Route::post('/store-monedas-predef', [MonedasPredefinidasController::class, 'store'])->name('monedas_predefinidas.store'); 
-        Route::post('/update-monedas-predef', [MonedasPredefinidasController::class, 'update'])->name('monedas_predefinidas.update'); 
-        Route::post('/delete-monedas-predef', [MonedasPredefinidasController::class, 'delete'])->name('monedas_predefinidas.delete'); 
 
-        Route::get('/bitacora', [BitacoraController::class, 'index'])->name('bitacora.index'); 
+        Route::get('/motivo-retiro', [MotivoRetiroController::class, 'index'])->name('motivos_retiro.index');
+        Route::get('/config-cajero-paginar', [MotivoRetiroController::class, 'paginar'])->name('motivos_retiro.paginar');
+        Route::get('/create-motivos-retiro', [MotivoRetiroController::class, 'create'])->name('motivos_retiro.create');
+        Route::post('/store-motivos-retiro', [MotivoRetiroController::class, 'store'])->name('motivos_retiro.store');
+        Route::get('/edit-motivos-retiro/{slug}', [MotivoRetiroController::class, 'edit'])->name('motivos_retiro.edit');
+        Route::post('/delete-motivos-retiro', [MotivoRetiroController::class, 'delete'])->name('motivos_retiro.delete');
+        Route::post('/update-motivos-retiro', [MotivoRetiroController::class, 'update'])->name('motivos_retiro.update');
+
+        Route::get('/monedas-predef', [MonedasPredefinidasController::class, 'index'])->name('monedas_predefinidas.index');
+        Route::post('/store-monedas-predef', [MonedasPredefinidasController::class, 'store'])->name('monedas_predefinidas.store');
+        Route::post('/update-monedas-predef', [MonedasPredefinidasController::class, 'update'])->name('monedas_predefinidas.update');
+        Route::post('/delete-monedas-predef', [MonedasPredefinidasController::class, 'delete'])->name('monedas_predefinidas.delete');
+
+        Route::get('/bitacora', [BitacoraController::class, 'index'])->name('bitacora.index');
         Route::get('/bitacora-paginar', [BitacoraController::class, 'paginar'])->name('bitacora.paginar');
 
         Route::get('/configuracion-show', [ConfiguracionController::class, 'index'])->name('configuracion.index');
         Route::post('/configuracion-update', [ConfiguracionController::class, 'update'])->name('configuracion.update');
         Route::get('/configuracion-get-dato', [ConfiguracionController::class, 'get_dato'])->name('configuracion.getdato');
-        
-        
+
+
 
 
     });

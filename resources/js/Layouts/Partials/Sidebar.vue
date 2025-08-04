@@ -3,7 +3,7 @@
     :class="[
       'bg-dark text-white p-3',
       collapsed ? 'd-none' : 'd-block', // ocultar o mostrar dinámicamente
-      'd-md-block' // forzar visibilidad en pantallas grandes
+      'd-md-block', // forzar visibilidad en pantallas grandes
     ]"
     class="sidebar bg-dark text-white p-3 pt-md-5"
   >
@@ -24,45 +24,60 @@
         </inertia-link>
       </li>
 
-       <li class="nav-item " :class="{ 'active': route().current('mesa.listar')}">
-            <inertia-link :href="route('mesa.listar')"
-                          :active="route().current('mesa.listar')" class="nav-link" @click="handleClick">
-                 <span class="sidebar-icon">
-                    <i class="fas fa-table"></i>
-                        </span>
-                <span class="sidebar-text">Mesas </span>
-            </inertia-link>
-        </li>
+      <li class="nav-item" :class="{ active: route().current('mesa.listar') }">
+        <inertia-link
+          :href="route('mesa.listar')"
+          :active="route().current('mesa.listar')"
+          class="nav-link"
+          @click="handleClick"
+        >
+          <span class="sidebar-icon">
+            <i class="fas fa-table"></i>
+          </span>
+          <span class="sidebar-text">Mesas </span>
+        </inertia-link>
+      </li>
 
-        <li class="nav-item " :class="{ 'active': route().current('dispositivo.listar')}">
-                <inertia-link :href="route('dispositivo.listar')"
-                            :active="route().current('dispositivo.listar')" class="nav-link"    @click="handleClick">
-                    <span class="sidebar-icon">
-                        <i class="fas fa-tablet-alt"></i>
-                            </span>
-                    <span class="sidebar-text">Dispositivos </span>
-                </inertia-link>
-            </li>
+      <li class="nav-item" :class="{ active: route().current('dispositivo.listar') }">
+        <inertia-link
+          :href="route('dispositivo.listar')"
+          :active="route().current('dispositivo.listar')"
+          class="nav-link"
+          @click="handleClick"
+        >
+          <span class="sidebar-icon">
+            <i class="fas fa-tablet-alt"></i>
+          </span>
+          <span class="sidebar-text">Dispositivos </span>
+        </inertia-link>
+      </li>
 
-
-        <li class="nav-item " :class="{ 'active': route().current('user.listar')}">
-            <inertia-link :href="route('user.listar')"
-                          :active="route().current('user.listar')" class="nav-link" @click="handleClick">
-                 <span class="sidebar-icon">
-                    <i class="fas fa-users"></i>
-                        </span>
-                <span class="sidebar-text">Jugadores </span>
-            </inertia-link>
-        </li>
-        <li class="nav-item " :class="{ 'active': route().current('carta.listar')}">
-            <inertia-link :href="route('carta.listar')"
-                          :active="route().current('carta.listar')" class="nav-link"  @click="handleClick">
-                 <span class="sidebar-icon">
-                    <i class="fas fa-layer-group"></i>
-                        </span>
-                <span class="sidebar-text">Cartas </span>
-            </inertia-link>
-        </li>
+      <li class="nav-item" :class="{ active: route().current('user.listar') }">
+        <inertia-link
+          :href="route('user.listar')"
+          :active="route().current('user.listar')"
+          class="nav-link"
+          @click="handleClick"
+        >
+          <span class="sidebar-icon">
+            <i class="fas fa-users"></i>
+          </span>
+          <span class="sidebar-text">Jugadores </span>
+        </inertia-link>
+      </li>
+      <li class="nav-item" :class="{ active: route().current('carta.listar') }">
+        <inertia-link
+          :href="route('carta.listar')"
+          :active="route().current('carta.listar')"
+          class="nav-link"
+          @click="handleClick"
+        >
+          <span class="sidebar-icon">
+            <i class="fas fa-layer-group"></i>
+          </span>
+          <span class="sidebar-text">Cartas </span>
+        </inertia-link>
+      </li>
       <!-- ...otros enlaces que ya tienes -->
       <li class="nav-item" :class="{ active: route().current('saldo.listar') }">
         <inertia-link
@@ -77,35 +92,79 @@
           <span class="sidebar-text">Saldo</span>
         </inertia-link>
       </li>
- <li class="nav-item" :class="{ active: route().current('motivos_retiro.index') }">
-        <inertia-link
-          :href="route('motivos_retiro.index')"
-          :active="route().current('motivos_retiro.index')"
-          class="nav-link"
-          @click="handleClick"
-        >
-          <span class="sidebar-icon">
-         <i class="fas fa-cash-register"></i>
-          </span>
-          <span class="sidebar-text">Configuración cajero</span>
-        </inertia-link>
-      </li>   
 
-       <li class="nav-item" :class="{ active: route().current('configuracion.index') }">
-        <inertia-link
-          :href="route('configuracion.index')"
-          :active="route().current('configuracion.index')"
-          class="nav-link"
-          @click="handleClick"
-        >
-          <span class="sidebar-icon">
-          <i class="fas fa-book"></i>
-          </span>
-          <span class="sidebar-text">Configuracion</span>
-        </inertia-link>
-      </li>   
 
- <li class="nav-item" :class="{ active: route().current('bitacora.index') }">
+      <li
+        class="nav-item"
+        :class="{
+          active:
+            route().current('motivos_retiro.index') ||
+            route().current('configuracion.index'),
+        }"
+      >
+        <div class="nav-link" @click="toggleSubmenu">
+          <span class="sidebar-icon">
+            <i class="fas fa-table"></i>
+          </span>
+          <span class="sidebar-text">Configuración</span>
+          <span class="sidebar-chevron">
+            &nbsp<i class="fas fa-chevron-right" v-if="!submenuOpen"></i>
+            <i class="fas fa-chevron-down" v-if="submenuOpen"></i>
+          </span>
+        </div>
+        <ul class="submenu" :class="{ show: submenuOpen }">
+          <li
+            class="nav-item"
+            :class="{ active: route().current('monedas_predefinidas.index') }"
+          >
+            <inertia-link
+              :href="route('monedas_predefinidas.index')"
+              :active="route().current('monedas_predefinidas.index')"
+              class="nav-link"
+            >
+              <span class="sidebar-icon">
+                <i class="fas fa-coins"></i>
+              </span>
+              <span class="sidebar-text">Fichas</span>
+            </inertia-link>
+          </li>
+           <li
+            class="nav-item"
+            :class="{ active: route().current('motivos_retiro.index') }"
+          >
+            <inertia-link
+              :href="route('motivos_retiro.index')"
+              :active="route().current('motivos_retiro.index')"
+              class="nav-link"
+            >
+              <span class="sidebar-icon">
+                <i class="fas fa-tag"></i>
+              </span>
+              <span class="sidebar-text">Motivos de Retiro</span>
+            </inertia-link>
+          </li>
+          <li
+            class="nav-item"
+            :class="{ active: route().current('configuracion.index') }"
+          >
+            <inertia-link
+              :href="route('configuracion.index')"
+              :active="route().current('configuracion.index')"
+              class="nav-link"
+            >
+              <span class="sidebar-icon">
+                <i class="fas fa-cog"></i>
+              </span>
+              <span class="sidebar-text">Parámetros Generales</span>
+            </inertia-link>
+          </li>
+          <!-- Puedes agregar más elementos de submenú aquí -->
+        </ul>
+      </li>
+
+
+
+      <li class="nav-item" :class="{ active: route().current('bitacora.index') }">
         <inertia-link
           :href="route('bitacora.index')"
           :active="route().current('bitacora.index')"
@@ -113,11 +172,11 @@
           @click="handleClick"
         >
           <span class="sidebar-icon">
-          <i class="fas fa-book"></i>
+            <i class="fas fa-book"></i>
           </span>
           <span class="sidebar-text">Bitácora</span>
         </inertia-link>
-      </li>   
+      </li>
 
       <!-- Botón Salir -->
       <li role="separator" class="dropdown-divider mt-4 mb-3 border-gray-700"></li>
@@ -126,7 +185,9 @@
           class="btn btn-secondary d-flex align-items-center justify-content-center btn-upgrade-pro"
           @click="logout"
         >
-          <span class="sidebar-icon d-inline-flex align-items-center justify-content-center">
+          <span
+            class="sidebar-icon d-inline-flex align-items-center justify-content-center"
+          >
             <i class="fas fa-sign-out-alt"></i>
           </span>
           &nbsp Cerrar Sesión
@@ -144,18 +205,26 @@ export default {
       default: false,
     },
   },
+  data() {
+    return {
+      submenuOpen: false,
+    };
+  },
   methods: {
+    toggleSubmenu() {
+      this.submenuOpen = !this.submenuOpen;
+    },
     handleClick() {
       // Ocultar sidebar en móviles
       if (window.innerWidth < 768) {
-        this.$emit('close-sidebar')
+        this.$emit("close-sidebar");
       }
     },
     logout() {
-      this.$inertia.post(route('logout'))
+      this.$inertia.post(route("logout"));
     },
   },
-}
+};
 </script>
 
 <style>
@@ -171,7 +240,23 @@ export default {
     margin-left: 320px !important;
   }
 }
+.submenu {
+  display: none;
+  list-style: none;
+  padding-left: 1.5rem;
+  margin-top: 0;
+}
 
+.submenu.show {
+  display: block;
+}
 
+.sidebar-chevron {
+  margin-left: auto;
+  transition: transform 0.3s ease;
+}
 
+.submenu.show ~ .nav-link .sidebar-chevron i {
+  transform: rotate(180deg);
+}
 </style>

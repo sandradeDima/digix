@@ -27,9 +27,9 @@ class Bitacora extends Model
 
        public function user(){
         return $this->belongsTo(User::class,'login', 'username' ) ;
-          
+
     }
 
-   
+
 
 }

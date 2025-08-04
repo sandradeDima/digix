@@ -3,7 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\MonedasPredefinidas;
- 
+
 
 class MonedasPredefinidasRepository extends BaseRepository
 {
@@ -20,7 +20,7 @@ class MonedasPredefinidasRepository extends BaseRepository
     }
     public function obtenerTodasIngreso()
     {
-      
+
         return $this->model->active()->ingreso()
             ->orderBy('created_at', 'desc')->get();
     }
@@ -29,6 +29,8 @@ class MonedasPredefinidasRepository extends BaseRepository
         return $this->model->active()->retiro()
             ->orderBy('created_at', 'desc')->get();
     }
-    
+
+
+
 
 }

@@ -77,12 +77,12 @@ lista_motivos.value=props.motivos;
 }
 function cargar_modal(jugador){
   mostrarModal.value=true;
- 
+
     jugador_selec.value=jugador;
 }
 
 function guardarFicha(dato){
- 
+
     jugador_selec.value=null;
      mostrarModal.value = false;
    compTablaFiltro.value?.fetchData();
@@ -93,7 +93,7 @@ function cancelarModal(){
 }
 
 function validar_modal(){
-     
+
    if(Object.keys(jugador_selec).length == 0  || jugador_selec==null ){
      return false;
    }
@@ -110,7 +110,7 @@ function validar_modal(){
 
 /*
 onMounted(() => {
- 
+
 });
 */
 
@@ -137,16 +137,7 @@ onMounted(() => {
         </div>
       </div>
       <div class="card-body">
-        <div>
-          <inertia-link
-            :href="route(url_page.create)"
-            class="btn btn-success btn-sm float-right text-white"
-            type="button"
-          >
-            <i class="fas fa-plus"></i> &nbsp;Agregar
-          </inertia-link>
-        </div>
- 
+
         <TableFilter
           ref="compTablaFiltro"
           :headers="[
@@ -174,8 +165,8 @@ onMounted(() => {
           </template>
           <template #actions="{ item, index }">
             <div class="d-flex gap-2">
-             
-           
+
+
 
                 <button
                 class="btn btn-success btn-sm ms-1"
@@ -209,14 +200,14 @@ onMounted(() => {
               </button>
             </div>
           </template>
-        </TableFilter>   
- 
+        </TableFilter>
+
       </div>
     </div>
 
 
-    
- 
+
+
     <template v-if="validar_modal()">
          <ModalAgregarRetirarFicha
       :tipo="tipo"
@@ -228,11 +219,11 @@ onMounted(() => {
       :motivos="lista_motivos"
       @submit="guardarFicha"
       @close="cancelarModal"
-  />   
+  />
     </template>
 
-  
- 
+
+
 
   </AppLayout>
 </template>
