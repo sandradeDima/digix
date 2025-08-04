@@ -15,9 +15,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-    
      
-    
         $this->call(UserSeeder::class);
         $this->call(CartasSeeder::class);
         $this->call(SillaSeeder::class);
@@ -26,5 +24,6 @@ class DatabaseSeeder extends Seeder
              $this->call(MonedasPredefinidasSeeder::class);
          
             $this->call(ConfiguracionSeeder::class);
+
     }
 }

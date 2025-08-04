@@ -75,8 +75,16 @@ onMounted(() => {
       <div class="card-body">
 
          <div class="fichas">
-            <fichasMontos  titulo="Configuración de Montos para Agregar" :monedas="props.monedas_ingreso" tipo="ingreso" ></fichasMontos>  
-            <fichasMontos  titulo="Configuración de Montos para Retirar" :monedas="props.monedas_retiro" tipo="retiro"></fichasMontos>  
+            <fichasMontos  titulo="Configuración de Montos para Agregar" 
+              :monedas="props.monedas_ingreso"
+              :monedas_opuestas="props.monedas_retiro" 
+              tipo="ingreso" >
+            </fichasMontos>  
+            <fichasMontos  titulo="Configuración de Montos para Retirar" 
+              :monedas="props.monedas_retiro" 
+              :monedas_opuestas="props.monedas_ingreso"
+              tipo="retiro">
+            </fichasMontos>  
          </div> 
 
 

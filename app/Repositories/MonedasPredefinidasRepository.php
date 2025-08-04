@@ -22,12 +22,12 @@ class MonedasPredefinidasRepository extends BaseRepository
     {
       
         return $this->model->active()->ingreso()
-            ->orderBy('created_at', 'desc')->get();
+            ->orderBy('created_at', 'asc')->get();
     }
     public function obtenerTodasRetiro()
     {
         return $this->model->active()->retiro()
-            ->orderBy('created_at', 'desc')->get();
+            ->orderBy('created_at', 'asc')->get();
     }
     
 

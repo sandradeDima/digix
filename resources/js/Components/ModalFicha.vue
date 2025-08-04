@@ -19,8 +19,8 @@
                           
                       
                         <div class="d-flex flex-column  align-items-center mt-2 justify-content-center">
-                            <div    class="negrita">AGREGAR NUEVA</div>
-                            <div    class="negrita">FICHA</div>
+                            <!-- <div class="negrita">NUEVA</div> -->
+                            <div class="negrita">FICHA</div>
                         </div>
                   </div>
                   <div class="d-flex flex-column  align-items-start  justify-content-center mt-2">
@@ -40,7 +40,8 @@
 
                   <div class="d-flex flex-column  align-items-start  justify-content-center mt-2">
                       <InputLabel for="colorPicker" value="Color" class="negrita" />
-                          <input type="color" id="colorPicker"  class="form-control form-control-color"  name="colorPicker"  v-model="form.color"></input>
+                        <input type="color" id="colorPicker"  class="form-control form-control-color"
+                        name="colorPicker"  v-model="form.color" ></input>
                   <div v-if="form.errors.color" class="text-danger">{{ form.errors.color }}</div>
                   </div>
                   
@@ -49,7 +50,8 @@
                   <div class="form-check form-switch d-flex align-items-center justify-content-between mt-2 w-100"  
                                 style="padding-left: 0px !important;"  >
                       <label class="form-check-label me-3 negrita" for="flexSwitchCheckChecked" style="white-space: nowrap;">
-                        Crear en Agregar y Retirar
+                        También crear para:
+                        {{ tipo==='ingreso'? 'Retirar':'Ingreso' }}
                       </label>
                       <input
                         class="form-check-input"
@@ -57,15 +59,17 @@
                         id="flexSwitchCheckChecked"
                         v-model="form.ingreso_retiro"
                       >
-                    </div>
-
-        
+                     
+                  </div>
                 </div>
 
                 <!-- Footer -->
                 <div class="modal-footer">
                   <button type="button" class="btn btn-light border" @click="cerrar">Cancelar</button>
-                  <button type="submit" class="btn btn-primary"  >Aceptar</button>
+                  <button type="submit" class="btn btn-primary" 
+                    :class="{ 'opacity-25': form.processing }"
+                    :disabled="form.processing"
+                  >Aceptar</button>
                 </div>
 
       </form>
@@ -92,6 +96,10 @@ const props = defineProps({
   tipo:String,
   urlAccion:String,
   modelValue: Boolean,
+  validarMontoDuplicado:{
+    type:Function,  
+    required:true
+  },
   title: {
     type: String,
     default: 'Modal'
@@ -116,7 +124,9 @@ const form = useFormInertia({
   monto: props.moneda?props.moneda.monto: 10,
   color:  props.moneda?props.moneda.color:"#000000a",
   ingreso_retiro:false,
-  tipo:props.tipo
+  tipo:props.tipo,
+  actual:'',
+  opuesto:''
  
  
 });
@@ -190,22 +200,30 @@ function cerrar() {
   emit('close');
 
 }
-
+const confirmacionResgistro=  async(mensaje)=>{
+  let title="Confirmar"
+  let text=mensaje;
+  return await SweetAlertMessage.accion_con_confirmation(title,text);
+}
 
  const submit = handleSubmit(
-  (values) => {
-    //form.id = values.id;
-   // form.monto = values.monto;
-  //  form.color = values.color;
-  //  form.tipo = props.tipo;
-   // form.ingreso_retiro = values.ingreso_retiro;
-
-
-      const formApi = useAPIForm({});
- 
+  async(values) => {
    
+    const formApi = useAPIForm({});
+    console.log("url  ",  props.urlAccion);
+    console.log("✅ Datos validados:", form.data());
 
-     form.post(route(props.urlAccion), {
+    let respValidacion = props.validarMontoDuplicado(form.monto,form.ingreso_retiro,form.color);
+    form.actual= respValidacion.actual;
+    form.opuesto= respValidacion.opuesto;
+
+    if(!respValidacion.estado){
+      let respAlert = await confirmacionResgistro(respValidacion.mensaje);
+      if(!respAlert) return;
+    }
+
+
+    form.post(route(props.urlAccion), {
       preserveState: true,
         
       onSuccess: (respuesta) => {
@@ -258,11 +276,12 @@ function cerrar() {
       
       },
       onError: (respuesta) => {
+        console.log("eee",respuesta);
         console.log("errors",form.errors);
 
-        if (respuesta.mensaje){
+        if(respuesta.mensaje){
               SweetAlertMessage.mostrarMensajeAlerta(false, respuesta.mensaje);
-          }
+        }
       },
     });
 
@@ -273,6 +292,9 @@ function cerrar() {
   (validationErrors) => {
     console.warn("❌ Errores de validación:", validationErrors);
   }
+
+
+
 );
 
 

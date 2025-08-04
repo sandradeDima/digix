@@ -25,6 +25,7 @@
         "@anilkumarthakur/vue3-json-viewer": "^0.3.0",
         "@vee-validate/zod": "^4.15.1",
         "@vueform/multiselect": "^2.6.9",
+        "install": "^0.13.0",
         "lodash": "^4.17.21",
         "vee-validate": "^4.15.1",
         "xlsx": "^0.18.5",

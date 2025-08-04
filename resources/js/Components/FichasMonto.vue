@@ -48,21 +48,11 @@
                 style="cursor: pointer; width: 150px; text-align: justify;"
                 @click="showModal"
               >
-                AGREGAR NUEVA <br />FICHA
+                CREAR NUEVA <br />FICHA
               </div>
             </div>
           </div>
-
-
-
-
-
-
-
     </div>
-
-   
-
   </div>
 
     <ModalAgregarFicha
@@ -73,6 +63,7 @@
       :urlAccion="urlAccion"
       @submit="guardarFicha"
       @close="cancelarModal"
+      :validarMontoDuplicado="validarMontoDuplicado"
   />
 </template>
 
@@ -100,6 +91,7 @@ const vsVista = toTypedSchema(
 const props = defineProps({
   tipo:String,
   monedas:Array,
+  monedas_opuestas:Array,
   value: {
     type: [String, Number],
     required: true
@@ -139,6 +131,9 @@ const ModalHeadertitle="Monto Nuevo Para";
 const mostrarModal = ref(false);
 var moneda_selec = ref(null);
 var urlAccion = ref(null);
+
+const check1= ref(null);
+const moneda1= ref(null);
 const titulo_modal= props.tipo=='ingreso'? ModalHeadertitle+' Agregar':ModalHeadertitle+' Retirar'; 
  
 function guardarFicha(data) {
@@ -154,6 +149,122 @@ function showModal(){
   mostrarModal.value=true;
   urlAccion.value=url_page_monedas.store;
 }
+function validarMontoDuplicado(moneda,check,color) {
+  
+  let monto = Number(moneda);
+  let estadoCheck= check;
+ 
+  //moneda
+  const normalizarColor = (c) => (c || '').trim().toLowerCase();
+  // Función reutilizable
+  const existeEnLista = (lista, key, valor, normalizar = false) => {
+    return lista.some(m => {
+      const valLista = m[key];
+      if (normalizar) {
+        return normalizarColor(valLista) === normalizarColor(valor);
+      }
+      return valLista === valor;
+    });
+  };
+
+  // vericar de monto
+  const yaExisteEnActual = existeEnLista(props.monedas, 'monto', monto);
+  const yaExisteEnOpuesto = existeEnLista(props.monedas_opuestas, 'monto', monto);
+
+  // vericar de color
+  const yaExisteColorEnActual = existeEnLista(props.monedas, 'color', color, true);
+  const yaExisteColorEnOpuesto = existeEnLista(props.monedas_opuestas, 'color', color, true);
+
+  let actual;
+
+  if(!estadoCheck) {
+    actual = yaExisteEnActual ? 'no_registrar_actual' : 'registrar_actual';
+  } else {
+    actual = (yaExisteEnActual || yaExisteColorEnActual) ? 'no_registrar_actual' : 'registrar_actual';
+  }
+
+  let opuesto = '';
+  if (estadoCheck) {
+    opuesto = yaExisteEnOpuesto || yaExisteColorEnOpuesto ? 'no_registrar_opuesto' : 'registrar_opuesto';
+  }
+
+
+  const tipoOpuesto = props.tipo === 'ingreso' ? 'RETIRO' : 'INGRESO';
+
+  const tipoActual = props.tipo.toUpperCase();
+  const tipoOpuestoM = tipoOpuesto.toUpperCase();
+
+  if(yaExisteEnActual && !estadoCheck) {
+    return {
+      estado: true,
+      mensaje: `El monto ${monto} ya está registrado en tipo ${tipoActual}. No se puede duplicar.`,
+      actual:actual,
+      opuesto:opuesto
+    };
+  }
+  if(!yaExisteEnOpuesto && !yaExisteEnActual && estadoCheck && 
+      !yaExisteColorEnOpuesto && !yaExisteColorEnActual) {
+      return {
+        estado: true,
+        mensaje: `Registro normal`,
+        actual:actual,
+        opuesto:opuesto
+
+      };
+  }
+  if(!yaExisteEnActual && yaExisteEnOpuesto && estadoCheck) {
+    return {
+      estado: false,
+      mensaje: `El monto ${monto} ya existe en el tipo ${tipoOpuestoM}, solo se registrará en el tipo ${tipoActual}. ¿Deseas continuar?`,
+      actual:actual,
+      opuesto:opuesto
+
+    };
+  }
+  if(yaExisteEnActual && !yaExisteEnOpuesto && estadoCheck) {
+      return {
+        estado: false,
+        mensaje: `El monto ${monto} ya existe en el tipo ${tipoActual}, 
+                  solo se registrará en el tipo ${tipoOpuestoM}. ¿Deseas continuar?`,
+        actual:actual,
+        opuesto:opuesto
+
+      };
+  }
+
+  //color
+  if(yaExisteColorEnActual && !yaExisteColorEnOpuesto && estadoCheck){
+      return {
+          estado: false,
+          mensaje: `El color ${color} ya existe en el tipo ${tipoActual}, 
+                    solo se registrará en el tipo ${tipoOpuestoM}. ¿Deseas continuar?`,
+          actual:actual,
+          opuesto:opuesto
+
+        };
+  }
+  if(yaExisteColorEnOpuesto && estadoCheck){
+      return {
+        estado: false,
+        mensaje: `El color ${color} ya existe en el tipo ${tipoOpuestoM}, 
+                  solo se registrará en el tipo ${tipoActual}. ¿Deseas continuar?`,
+        actual:actual,
+        opuesto:opuesto
+
+      };
+  }
+
+    return {
+        estado: true,
+        mensaje: `Registro normal`,
+        actual:actual,
+        opuesto:opuesto
+      };
+
+}
+
+
+
 
 
 
@@ -161,7 +272,6 @@ function showModal(){
 
 const edit_moneda = (moneda) => {
   moneda_selec.value=moneda;
- 
   mostrarModal.value=true;
   urlAccion.value=url_page_monedas.update;
 };
