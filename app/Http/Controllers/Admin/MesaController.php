@@ -148,7 +148,7 @@ class MesaController extends Controller
                 $dispositivo->estado = 'inactivo';
                 $dispositivo->update();
             }
-
+ 
             DB::commit();
 
             return to_route('mesa.listar');
