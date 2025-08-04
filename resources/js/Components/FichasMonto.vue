@@ -1,14 +1,34 @@
 <template>
-  <div class="chip-config-container">
-    <h2> {{ titulo }}  </h2>
-    <div class="chips-wrapper">
-     
-  
+  <div class="chip-config-container pb-4">
+    <!-- <h2> {{ titulo }}  </h2> -->
+    <div class="d-flex justity-content-end mt-4">
+          <div class=" d-flex gap-2 mb-2 align-items-center">    
+              
+              <button class="btn btn-success btn-sm text-white" @click="showModal">
+                <i class="fas fa-plus"></i> &nbsp;Crear
+              </button>
+              <div class="dropdown">
+                  <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    Ordenar por <i class="fas fa-chevron-down"></i>
+                  </button>
+                  <ul class="dropdown-menu">
+                    <li><a class="dropdown-item"  @click="ordenarPor('monto','asc')">Monto ascendente </a></li>
+                    <li><a class="dropdown-item"  @click="ordenarPor('monto','desc')"> Monto descendente </a></li>
+                    <li><a class="dropdown-item"  @click="ordenarPor('created_at','asc')">Fecha de registro</a></li>
+                  </ul>
+                </div>
+          </div>
+     </div>
+
+    <div class="chips-wrapper p-2 mt-2">
 
         <div class="row">
+          <div class=" col-md-12 mb-2 ">
+            <h3 class="p-2 mx-4 subtitulo">Montos para {{ textSubtitulo }}</h3>
+          </div>
      
-            <div class="col-12 col-md-9 mb-3">
-              <div class="d-flex flex-wrap justify-content-center">
+            <div class="col-12 col-md-12 mb-3">
+              <div class="d-flex mx-4 flex-wrap gap-3 justify-content-start content-ficha">
                 <div
                   v-for="moneda in monedas"
                   :key="moneda.id"
@@ -35,24 +55,9 @@
               </div>
             </div>
 
-          
-            <div class="col-12 col-md-3 d-flex flex-column align-items-center">
-              <Ficha
-                value="+"
-                color="#000000"
-                type="button"
-                @click="showModal"
-              />
-              <div
-                class="fw-bold text-center mt-2"
-                style="cursor: pointer; width: 150px; text-align: justify;"
-                @click="showModal"
-              >
-                CREAR NUEVA <br />FICHA
-              </div>
-            </div>
-          </div>
+        </div>
     </div>
+
   </div>
 
     <ModalAgregarFicha
@@ -70,8 +75,8 @@
 <script setup>
 
 
-import { ref } from 'vue';
-import { Head, router, useForm as useFormInertia } from "@inertiajs/vue3";
+import { ref,computed  } from 'vue';
+import { Head, router, useForm as useFormInertia  } from "@inertiajs/vue3";
 import Ficha from './Ficha.vue'; 
 import ModalAgregarFicha from '../Components/ModalFicha.vue';
 import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
@@ -103,12 +108,14 @@ const props = defineProps({
 })
 
 const url_page = {
+  index: "motivos_retiro.index",
   create: "monedas_predefinidas.create",
   edit: "monedas_predefinidas.edit",
   delete: "monedas_predefinidas.delete",
 };
 
 const url_page_monedas={
+
   store:"monedas_predefinidas.store",
   update:"monedas_predefinidas.update"
 }
@@ -149,6 +156,18 @@ function showModal(){
   mostrarModal.value=true;
   urlAccion.value=url_page_monedas.store;
 }
+
+const ordenarPor = (campo, direccion = 'asc') => {
+  router.get(route(url_page.index), {
+    orden: direccion,
+    campo: campo,
+  });
+};
+
+const textSubtitulo = computed(() => {
+  return props.tipo === 'ingreso' ? 'Agregar' : 'Retirar';
+});
+
 function validarMontoDuplicado(moneda,check,color) {
   
   let monto = Number(moneda);
@@ -166,6 +185,7 @@ function validarMontoDuplicado(moneda,check,color) {
       return valLista === valor;
     });
   };
+
 
   // vericar de monto
   const yaExisteEnActual = existeEnLista(props.monedas, 'monto', monto);
@@ -264,12 +284,6 @@ function validarMontoDuplicado(moneda,check,color) {
 }
 
 
-
-
-
-
- 
-
 const edit_moneda = (moneda) => {
   moneda_selec.value=moneda;
   mostrarModal.value=true;
@@ -304,17 +318,15 @@ const delete_moneda = async (id) => {
 </script>
 
 <style scoped>
-.chip-config-container {
-  border: 1px solid #ccc;
-  padding: 20px;
-  border-radius: 8px;
-  max-width: 1200px;  
-  margin: 20px auto;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  display: flex;
-  flex-direction: column;
-}
 
+.subtitulo{
+  font-weight: 600;
+  font-size:1.3rem;
+}
+.content-ficha{
+  max-height: 480px;
+  overflow: auto;
+}
 h2 {
   margin-top: 0;
   margin-bottom: 20px;
@@ -323,12 +335,8 @@ h2 {
 }
 
 .chips-wrapper {
-  display: flex;
-  flex-wrap: wrap;  
-  gap: 20px;  
-  justify-content: flex-start;  
- 
-  min-height: 150px;  
+  border:1px solid #ccc;
+  border-radius: 8px;
 }
 
 .chip-item {
