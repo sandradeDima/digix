@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Events\FinalizarRonda;
 use App\Models\Ronda;
+use Illuminate\Notifications\Action;
 use Illuminate\Support\Facades\DB;
 
 class RondaRepository extends BaseRepository
@@ -115,7 +116,8 @@ class RondaRepository extends BaseRepository
             $model_r->estado_ronda = 'finalizado';
             $model_r->save();
             error_log("Finalizar ultima ronda $model_r");
-
+         
+           $this->registrarBitacora($model_r, self::ACCION_ACTUALIZAR);
             return $model_r;
         } catch (\Exception $e) {
             error_log("Error in finalizar_ultima_ronda: {$e->getMessage()}");

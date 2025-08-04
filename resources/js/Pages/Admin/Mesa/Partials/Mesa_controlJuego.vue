@@ -434,7 +434,7 @@ const getInitials = (name) => {
                     @click="show_pregunta_iniciar_partida(props.mesa.id)"
                     v-if="props.jugadores_partida.length > 1"
                   >
-                    Iniciar Partida
+                    Iniciar Partida 
                   </PrimaryButton>
                   <PrimaryButton
                     style="background: orange"
