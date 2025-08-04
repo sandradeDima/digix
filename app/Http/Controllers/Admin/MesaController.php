@@ -17,6 +17,7 @@ use App\Models\ApuestaEnRonda;
 use App\Models\PartidaCartas;
 use App\Http\Requests\MesaRequest;
 use App\Models\UserDispositivo;
+use App\Repositories\BaseRepository;
 use App\Repositories\PartidaRepository;
 use App\Repositories\RondaRepository;
 use Exception;
@@ -231,6 +232,8 @@ class MesaController extends Controller
             }
             $value->estado_juego = 'finalizado';
             $value->update();
+
+          $this->partidaRepository->registrarBitacora($value,BaseRepository::ACCION_ACTUALIZAR);  
         }
         return to_route('mesa.listar');
     }
