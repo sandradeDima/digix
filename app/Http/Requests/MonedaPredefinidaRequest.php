@@ -28,11 +28,12 @@ class MonedaPredefinidaRequest extends FormRequest
      */
     public function rules(): array
     {
-        $actual= $this->input('actual');
-        $opuesto= $this->input('opuesto');
+         $actual = $this->input('actual');
+        $opuesto = $this->input('opuesto');
         $ingresoRetiro = $this->boolean('ingreso_retiro'); 
         $id = $this->input('id');
-        
+        $tipo = $this->input('tipo');
+
         $debeValidar = (
             !$ingresoRetiro ||
             $actual === 'registrar_actual' ||
@@ -43,20 +44,28 @@ class MonedaPredefinidaRequest extends FormRequest
             return [];
         }
 
-        $tipo = $this->input('tipo');
+        //   configuración del tope
+        $config = Configuraciones::active()->first();
+        $montoTope = $config?->monto_ficha_tope;
+
+        $montoRules = [
+            'required',
+            'integer',
+            'min:1',
+            Rule::unique('monedas_predefinidas', 'monto')
+                ->ignore($id)
+                ->where(function ($query) use ($tipo) {
+                    return $query->where('tipo', $tipo)
+                                 ->where('estado', 'activo');
+                }),
+        ];
+
+        if ($montoTope !== null) {
+            $montoRules[] = 'max:' . $montoTope;
+        }
 
         return [
-            'monto' => [
-                'required',
-                'integer',
-                'min:1',
-                Rule::unique('monedas_predefinidas')
-                    ->ignore($id)
-                    ->where(function ($query) use ($tipo) {
-                    return $query->where('tipo', $tipo)
-                                ->where('estado', 'activo');
-                }),
-            ],
+            'monto' => $montoRules,
             'tipo' => ['required', 'in:ingreso,retiro'],
             'color' => [
                 'required',
@@ -64,9 +73,9 @@ class MonedaPredefinidaRequest extends FormRequest
                 Rule::unique('monedas_predefinidas', 'color')
                     ->ignore($id)
                     ->where(function ($query) use ($tipo) {
-                    return $query->where('tipo', $tipo)
-                                ->where('estado', 'activo');
-                }),
+                        return $query->where('tipo', $tipo)
+                                     ->where('estado', 'activo');
+                    }),
             ],
         ];
     }
