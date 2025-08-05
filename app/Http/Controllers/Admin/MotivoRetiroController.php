@@ -29,14 +29,8 @@ class MotivoRetiroController extends Controller
     }
 
     public function index(Request $request){
-        $orden = $request->get('orden', 'asc');
-        $campo = $request->get('campo', 'created_at');
-
         return Inertia::render($this->rutaPaginaRaiz.'index',[
-            'monedas_ingreso' => $this->motivoRetiroSrv->get_monedas_ingreso($campo, $orden),
-            'monedas_retiro'=>$this->motivoRetiroSrv->get_monedas_retiro($campo, $orden),
                 'mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO,
-               // 'monto_ficha_tope'=>$this->configuracionSrv->get_configuracion()
         ] );
     }
 

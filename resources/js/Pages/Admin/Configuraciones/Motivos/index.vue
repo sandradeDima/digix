@@ -87,7 +87,7 @@ onMounted(() => {
               label: 'Descripcion',
             },
           ]"
-          fetch-url="/admin/config-cajero-paginar"
+          fetch-url="/admin/motivos-retiro-paginar"
           model-key="data"
         >
           <template #actions="{ item, index }">

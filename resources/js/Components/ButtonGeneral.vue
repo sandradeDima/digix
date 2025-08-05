@@ -5,7 +5,7 @@ defineProps({
     default: "submit",
   },
   loading: {
-    type: String,
+    type: Boolean,
     default: "submit",
   },
 });

@@ -142,8 +142,8 @@ Route::group(
 
 
 
-        Route::get('/motivo-retiro', [MotivoRetiroController::class, 'index'])->name('motivos_retiro.index');
-        Route::get('/config-cajero-paginar', [MotivoRetiroController::class, 'paginar'])->name('motivos_retiro.paginar');
+        Route::get('/motivos-retiro', [MotivoRetiroController::class, 'index'])->name('motivos_retiro.index');
+        Route::get('/motivos-retiro-paginar', [MotivoRetiroController::class, 'paginar'])->name('motivos_retiro.paginar');
         Route::get('/create-motivos-retiro', [MotivoRetiroController::class, 'create'])->name('motivos_retiro.create');
         Route::post('/store-motivos-retiro', [MotivoRetiroController::class, 'store'])->name('motivos_retiro.store');
         Route::get('/edit-motivos-retiro/{slug}', [MotivoRetiroController::class, 'edit'])->name('motivos_retiro.edit');

@@ -65,13 +65,17 @@ const showSweetMessage = (estado) => {
           <fichasMontos
             titulo="Configuración de Montos para Agregar"
             :monedas="props.monedas_ingreso"
+            :monedas_opuestas="props.monedas_retiro"
             tipo="ingreso"
-          ></fichasMontos>
+          >
+          </fichasMontos>
           <fichasMontos
             titulo="Configuración de Montos para Retirar"
             :monedas="props.monedas_retiro"
+            :monedas_opuestas="props.monedas_ingreso"
             tipo="retiro"
-          ></fichasMontos>
+          >
+          </fichasMontos>
         </div>
       </div>
     </div>

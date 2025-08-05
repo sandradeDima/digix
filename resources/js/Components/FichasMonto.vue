@@ -91,7 +91,6 @@ import { useField, useForm } from "vee-validate";
 import Constantes from "@/Pages/Utils/Constantes/Constantes";
 import { toTypedSchema } from "@vee-validate/zod";
 import { z } from "zod";
-import { toRaw } from 'vue';
 
 const vsVista = toTypedSchema(
   z.object({
@@ -102,13 +101,12 @@ const vsVista = toTypedSchema(
 );
 
 const props = defineProps({
-  tipo: String,
+  tipo: {
+    type: String,
+    default: ''
+  },
   monedas: Array,
   monedas_opuestas: Array,
-  value: {
-    type: [String, Number],
-    required: true,
-  },
   titulo: {
     type: String,
     required: true,
@@ -116,7 +114,7 @@ const props = defineProps({
 });
 
 const url_page = {
-  index: "motivos_retiro.index",
+  index: "monedas_predefinidas.index",
   create: "monedas_predefinidas.create",
   edit: "monedas_predefinidas.edit",
   delete: "monedas_predefinidas.delete",
