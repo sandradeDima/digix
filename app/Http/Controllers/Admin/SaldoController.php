@@ -3,27 +3,30 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Models\User;
+use Inertia\Inertia;
 use App\Models\Saldo;
 use App\Models\Transaccion;
-use App\Http\Controllers\Controller;
-use App\Http\Requests\SaldoRequest;
-use App\Repositories\MonedasPredefinidasRepository;
-use App\Repositories\MotivoRetiroRepository;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
+use App\Utils\RespuestaMensaje;  
+use Illuminate\Support\Facades\DB;
+use App\Http\Requests\SaldoRequest;
+use App\Http\Controllers\Controller;
 use App\Repositories\SaldoRepository;
 use App\Repositories\TransaccionRepository;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
-use App\Utils\RespuestaMensaje;  
+use App\Repositories\MotivoRetiroRepository;
+use App\Repositories\MonedasPredefinidasRepository;
+use App\Services\Monedas\MonedasPredefinidasService;
+
 
 
 class SaldoController extends Controller
 {
     private $saldoRepository, $monedasPredefRepository,$motivosRetiroRepository,$transacionesRepository;
     public function __construct(SaldoRepository $saldoRepository, MonedasPredefinidasRepository $monedasPredefRepository,
-                MotivoRetiroRepository $motivosRetiroRepository, TransaccionRepository $transacionesRepository
-    
+                MotivoRetiroRepository $motivosRetiroRepository, TransaccionRepository $transacionesRepository,
+                private MonedasPredefinidasService $monedasPredefSrv
+
     )
     {
         $this->saldoRepository = $saldoRepository;
@@ -36,8 +39,8 @@ class SaldoController extends Controller
 
  
         return Inertia::render('Admin/Saldo/index',[
-            'monedas_agregar'=>$this->monedasPredefRepository->obtenerTodasIngreso(),
-            'monedas_retiro'=>$this->monedasPredefRepository->obtenerTodasRetiro(),
+            'monedas_agregar'=>$this->monedasPredefSrv->get_monedas_ingreso(),
+            'monedas_retiro'=>$this->monedasPredefSrv->get_monedas_retiro(),
             'motivos'=>$this->motivosRetiroRepository->listar(),
           //   'mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO
              'mensaje' => $request->get('mensaje', null),

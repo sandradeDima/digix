@@ -19,9 +19,13 @@
                   <use href="#stripe" transform="rotate(315)" />
                 </g>
 
-                  <text x="256" y="262" text-anchor="middle" font-size="80"
-                   fill="black"
-                   font-family="Arial" dominant-baseline="middle"   font-weight="bold">
+                  <text x="256" y="262" text-anchor="middle" class="content-monto"
+                    fill="black"
+                    font-family="Arial"
+                    dominant-baseline="middle"   
+                    font-weight="bold"
+                    :font-size="calcularFontSize(value)"
+                    >
                       {{ value }}  
                     </text>
 
@@ -36,21 +40,30 @@
 <script setup>
 import { computed } from 'vue';
 import { onMounted } from 'vue';
+// import { abreviarNumero } from '@/Pages/Utils/formatNumber';
 
-/*
-onMounted(() => {
- 
-});
-*/
 const props = defineProps({
   value: Number,
   color: String,  
 });
 
+
+
+
+const calcularFontSize = (texto) => {
+   const textoStr = texto.toString();
+  
+  if (textoStr.length <= 4) return 80;
+  if (textoStr.length <= 6) return 70;
+  if (textoStr.length <= 9) return 55;
+  return 80;
+};
+
  
 </script>
 
 <style scoped>
+
 .chip {
   width: 100px;  
   height: 100px;  
