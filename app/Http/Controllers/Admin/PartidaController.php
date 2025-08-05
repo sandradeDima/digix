@@ -25,6 +25,8 @@ use App\Models\ApuestaEnRonda;
 use App\Models\JugadoresPartida;
 use App\Http\Controllers\Controller;
 use App\Models\UserDispositivo;
+use App\Repositories\BaseRepository;
+use App\Repositories\BitacoraRepository;
 use App\Repositories\JugadoresPartidaRepository;
 use App\Repositories\PartidaRepository;
 use App\Repositories\RondaRepository;
@@ -41,7 +43,7 @@ class PartidaController extends Controller
 {
 
     private $mesaRepository, $dispositivoRepository, $sillaRepository, $jugadoresPartidaRepository, $partidaRepository, $cartasRepository, $juegoRepository,
-        $accionesRepository, $rondaRepository, $saldoRepository;
+        $accionesRepository, $rondaRepository, $saldoRepository,$bitacoraRepository;
     public function __construct(
         MesaRepository $mesaRepository,
         DispositivoRepository $dispositivoRepository,
@@ -53,6 +55,7 @@ class PartidaController extends Controller
         RondaRepository $rondaRepository,
         SaldoRepository $saldoRepository,
         JuegoRepository $juegoRepository,
+        BitacoraRepository $bitacoraRepository
     ) {
         $this->middleware('auth:sanctum');
         $this->middleware('admin');
@@ -67,6 +70,7 @@ class PartidaController extends Controller
         $this->rondaRepository = $rondaRepository;
         $this->saldoRepository = $saldoRepository;
         $this->juegoRepository = $juegoRepository;
+        $this->bitacoraRepository = $bitacoraRepository;
     }
 
     //
@@ -188,6 +192,8 @@ class PartidaController extends Controller
                 $partida->estado_partida = 'en_curso';
                 $partida->update();
 
+               // $this->partidaRepository->registrarBitacora($partida, BaseRepository::ACCION_ACTUALIZAR);
+
                 //cartas para jugadores
                 $partidaId = $partida->id;
                 //    $count_jugadores = $this->jugadoresPartidaRepository->count_jugadores_partida($partidaId);
@@ -289,6 +295,9 @@ class PartidaController extends Controller
                 $dato["rondas"] = Ronda::where('partida_id', '=', $partida->id)->get();
 
                 $this->accionesRepository->guardar_accion($dato);
+
+                 $this->partidaRepository->registrarBitacora( $partida, "Actualizar");
+
                 DB::commit();
 
                 //$resp = $this->emitir_evento_get_partida_mesa($partida->mesa_id);
@@ -300,7 +309,7 @@ class PartidaController extends Controller
                         'message' => 'Ups.. ocurrio un error al emitir el evento',
                     ], 200);
                 }
-               // $this->partidaRepository->registrarBitacora( $partida, "Actualizar");
+           
                 return response()->json([
                     'status' => 'success',
                     'code' => 200,
@@ -351,6 +360,7 @@ class PartidaController extends Controller
                 $partida_activa->estado = "finalizada";
                 $partida_activa->fecha_hora_finalizado = now();
                 $partida_activa->update();
+                 $this->partidaRepository->registrarBitacora( $partida_activa,BaseRepository::ACCION_ACTUALIZAR); //bitacora
             }
 
             // Create new partida
@@ -361,8 +371,14 @@ class PartidaController extends Controller
             $nueva_partida->fecha_hora_iniciado = now();
             $nueva_partida->save();
 
+        
+
             $nueva_partida->codigo = 'M' . $mesa->id . 'P' . $nueva_partida->id;
             $nueva_partida->save();
+
+         
+
+
             error_log("Nueva partida creada: ID={$nueva_partida->id}, Código={$nueva_partida->codigo}");
 
             // Copy players from previous partida
@@ -393,6 +409,7 @@ class PartidaController extends Controller
             // Start the new partida
             $nueva_partida->estado_partida = 'en_curso';
             $nueva_partida->update();
+
             error_log("Partida actualizada a 'en_curso'");
 
             // Card distribution
@@ -447,6 +464,9 @@ class PartidaController extends Controller
                 $mesa->time_bank
             );
             error_log("Primer turno asignado y time banks inicializados");
+
+
+               $this->partidaRepository->registrarBitacora( $nueva_partida,BaseRepository::ACCION_GUARDAR); //bitacora
 
             DB::commit();
 
@@ -525,14 +545,22 @@ class PartidaController extends Controller
 
     public function pausar_partida(Request $request)
     {
-        $partida = Partida::where('mesa_id', '=', $request->mesa_id)
+      
+     DB::beginTransaction();
+     try{
+
+              $partida = Partida::where('mesa_id', '=', $request->mesa_id)
             ->where(function ($query) {
                 $query->where('estado_partida', '=', 'en_curso')->orWhere('estado_partida', 'en_pausa');
             })
             ->latest()->first();
         if ($partida) {
+
             $partida->estado_partida =  $partida->estado_partida === 'en_curso' ? 'en_pausa' : 'en_curso';
             $partida->save();
+
+           $this->partidaRepository->registrarBitacora($partida, BaseRepository::ACCION_ACTUALIZAR);
+             DB::commit();
             return response()->json([
                 'status' => 'success',
                 'code' => 200,
@@ -540,41 +568,76 @@ class PartidaController extends Controller
 
             ], 200);
         }
-
-
+   
+       DB::rollBack();
         return response()->json([
             'status' => 'success',
             'code' => 200,
             'message' => '¡No se encontró la partida!',
 
         ], 200);
+
+
+     }catch (\Throwable $th) {
+            DB::rollBack();
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
+
+
+
+      
     }
     public function continuar_partida(Request $request)
     {
-        $partida = Partida::where('mesa_id', '=', $request->mesa_id)
-            ->where(function ($query) {
-                $query->where('estado_partida', '=', 'en_pausa');
-            })
-            ->latest()->first();
-        if ($partida) {
 
-            $partida->estado_partida = 'en_curso';
-            $partida->save();
-            return response()->json([
-                'status' => 'success',
-                'code' => 200,
-                'message' => '¡Partida actualizada exitosamente!',
+            DB::beginTransaction();
+                try{
 
-            ], 200);
-        }
+                          $partida = Partida::where('mesa_id', '=', $request->mesa_id)
+                            ->where(function ($query) {
+                                $query->where('estado_partida', '=', 'en_pausa');
+                            })
+                            ->latest()->first();
+                                    if ($partida) {
+
+                                        $partida->estado_partida = 'en_curso';
+                                        $partida->save();
+
+                                        $this->partidaRepository->registrarBitacora($partida, BaseRepository::ACCION_ACTUALIZAR);
+                                        DB::commit();
+                                        return response()->json([
+                                            'status' => 'success',
+                                            'code' => 200,
+                                            'message' => '¡Partida actualizada exitosamente!',
+
+                                        ], 200);
+                                    }
+
+                                DB::rollBack();
+                                return response()->json([
+                                    'status' => 'success',
+                                    'code' => 200,
+                                    'message' => '¡No se encontró la partida!',
+
+                                ], 200);
 
 
-        return response()->json([
-            'status' => 'success',
-            'code' => 200,
-            'message' => '¡No se encontró la partida!',
+                }catch (\Throwable $th) {
+                        DB::rollBack();
+                        return response()->json([
+                            'estatus' => 'error',
+                            'code' => 500,
+                            'error' => 'Ocurrió un error',
+                            'message' => $th->getMessage()
+                        ], 500);
+                    }
 
-        ], 200);
+      
     }
     public function crear_partida(Request $request)
     {
@@ -626,7 +689,8 @@ class PartidaController extends Controller
                 $dato["partida"] = Partida::where('id', '=', $partida->id)->first();
                 $dato["mesa"] = $m_mesa;
                 $this->accionesRepository->guardar_accion($dato);
-
+           
+                $this->partidaRepository->registrarBitacora($partida, BaseRepository::ACCION_ACTUALIZAR);
                 DB::commit();
 
 
@@ -776,6 +840,10 @@ class PartidaController extends Controller
 
                 $this->finalizar_ronda($partidaId, $nroRonda);
                 FinalizarRonda::dispatch($mesaId);
+
+           // $this->rondaRepository->registrarBitacora($ronda_eje,BaseRepository::ACCION_ACTUALIZAR);  //bitacora
+            $this->partidaRepository->registrarBitacora($partida_ronda,BaseRepository::ACCION_ACTUALIZAR);  //bitacora
+
                 DB::commit();
                 return response()->json([
                     'status' => 'success',
@@ -786,6 +854,8 @@ class PartidaController extends Controller
             }
 
             if ($ronda_eje->estado_ronda === 'finalizado' || $ronda_eje->estado_ronda === 'en_curso') {
+
+              //    $this->rondaRepository->registrarBitacora($ronda_eje,BaseRepository::ACCION_ACTUALIZAR);  //bitacora
                 return response()->json([
                     'status' => 'success',
                     'code' => 403,
@@ -844,6 +914,7 @@ class PartidaController extends Controller
                     }
                 }
             }
+                   $this->rondaRepository->registrarBitacora($ronda_eje,BaseRepository::ACCION_ACTUALIZAR);  //bitacora
             DB::commit();
             //            error_log("Este es el mesaID antes de emitir evento: ".$mesaId);
             //            error_log(json_encode($resultado));
@@ -870,6 +941,8 @@ class PartidaController extends Controller
 
             //           $ronda_cartas_comunitarias = collect($resultado)->values();
             //            error_log("llega aqui");
+
+         
             return response()->json([
                 'status' => 'success',
                 'code' => 200,

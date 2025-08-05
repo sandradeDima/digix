@@ -18,19 +18,16 @@ class MonedasPredefinidasRepository extends BaseRepository
             ->orderBy('created_at', 'desc')
             ->paginate(10);
     }
-    public function obtenerTodasIngreso()
+    public function obtenerTodasIngreso($ordenCampo, $ordenDireccion)
     {
-
         return $this->model->active()->ingreso()
-            ->orderBy('created_at', 'desc')->get();
+            ->orderBy($ordenCampo, $ordenDireccion)
+            ->get();
     }
-    public function obtenerTodasRetiro()
+    public function obtenerTodasRetiro($ordenCampo, $ordenDireccion)
     {
         return $this->model->active()->retiro()
-            ->orderBy('created_at', 'desc')->get();
+            ->orderBy($ordenCampo, $ordenDireccion)
+            ->get();
     }
-
-
-
-
 }

@@ -28,7 +28,7 @@ use App\Models\UserDispositivo;
 use App\Repositories\JugadoresPartidaRepository;
 use App\Repositories\PartidaRepository;
 use App\Repositories\AccionRepository;
-
+use App\Repositories\BaseRepository;
 use Illuminate\Support\Facades\DB;
 use mysql_xdevapi\Exception;
 use function Laravel\Prompts\error;
@@ -1192,6 +1192,8 @@ class PartidaController extends Controller
             $user_saldo= User::get_saldo_user($user_id);
             $saldo=$user_saldo->saldo_sum_saldo;
             $monto_apuesta= $request->valor_ficha;
+
+            
             if($monto_apuesta % 5 !== 0) {
                 return $this->messageErrorOrSuccess('errors',200,'La apuesta debe ser un múltiplo de 5.',null);
             }
@@ -1226,6 +1228,8 @@ class PartidaController extends Controller
                     $ronda->estado_ronda= 'en_curso';
                     $ronda->update();
 
+                    $this->apuestaEnRondaRepository->registrarBitacora($ronda,BaseRepository::ACCION_GUARDAR);  //bitacora
+
                     $this->rondaRepository->actualizarApuestasRonda($partida_id);
                     $this->partidaRepository->actualizarBotePartida($partida_id,$monto_apuesta);
                     $this->rebuildPots($partida_id);
@@ -1248,6 +1252,8 @@ class PartidaController extends Controller
                             $model_r->save();
                             $this->rondaRepository->actualizarApuestasRonda($partida_id);
                             $this->partidaRepository->actualizarBotePartida($partida_id,$monto_apuesta);
+
+                           $this->apuestaEnRondaRepository->registrarBitacora($model_r,BaseRepository::ACCION_GUARDAR);  //bitacora
 
                             $this->rebuildPots($partida_id);
 

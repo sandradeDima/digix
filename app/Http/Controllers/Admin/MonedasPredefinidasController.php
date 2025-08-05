@@ -42,63 +42,17 @@ class MonedasPredefinidasController extends Controller
             $data  = request()->only('monto', 'tipo', 'color', 'ingreso_retiro');
 
             $data['estado'] = DefaultRowState::Activo;
-            $tipo_retiro = 'retiro';
-            $tipo_ingreso = 'ingreso';
+            $actual     = $request->actual;
+            $opuesto    = $request->opuesto;
 
-            $is_ingreso_retiro = $data['ingreso_retiro'];
-
-            $mensaje = "El monto o color ya se encuentra registrado en";
-
-
-
-            if (!$is_ingreso_retiro) {
+            if ($actual === 'registrar_actual') {
                 $this->monedasPredefSrv->guardar($data);
-            } else {
-
-                $existe_moneda_ingreso = $this->monedasPredefSrv->existe_moneda_igual_tipo($data, $tipo_ingreso);
-                $existe_moneda_retiro = $this->monedasPredefSrv->existe_moneda_igual_tipo($data, $tipo_retiro);
-                if (!$existe_moneda_ingreso && !$existe_moneda_retiro) {
-                    $data["tipo"] = $tipo_ingreso;
-                    $this->monedasPredefSrv->guardar($data);
-                    $data["tipo"] =  $tipo_retiro;
-                    $this->monedasPredefSrv->guardar($data);
-                } else {
-
-                    /* if($data["tipo"]==$tipo_ingreso){
-
-                                            return redirect()->back()->with([
-                                                'mensaje' => $mensaje . " Retiro ¿Desea continuar solo con Ingreso?",
-                                                'estado' => 'error',
-                                                'data' => $data, // opcional
-                                            ]);
-                          }else{
-                            if($data["tipo"]==$tipo_retiro){
-
-                                    return redirect()->back()->with([
-                                                'mensaje' => $mensaje . " Ingreso ¿Desea continuar solo con Retiro?",
-                                                'estado' => 'error',
-                                                'data' => $data, // opcional
-                                            ]);
-
-                            }
-                          }
-                          */
-
-
-                    if ($existe_moneda_ingreso || $existe_moneda_retiro) {
-                        $tipo_existente = $existe_moneda_ingreso ? 'Ingreso' : 'Retiro';
-                        $mensaje = "El monto o color ya se encuentra registrado en {$tipo_existente}. ¿Desea continuar solo con el otro tipo?";
-                        DB::commit();
-                        return response()->json([
-                            'confirmacion_requerida' => true,
-                            'mensaje' => $mensaje,
-                            'estado' => 'advertencia',
-                            'data' => $data,
-                        ]);
-                    }
-                }
             }
 
+            if ($opuesto === 'registrar_opuesto') {
+                $data["tipo"] = $request->tipo === 'ingreso' ? 'retiro' : 'ingreso';
+                $this->monedasPredefSrv->guardar($data);
+            }
 
             DB::commit();
 
@@ -119,13 +73,31 @@ class MonedasPredefinidasController extends Controller
     public function update(MonedaPredefinidaRequest $request)
     {
         try {
-            $moneda = request()->only('id', 'monto', 'tipo', 'color', 'ingreso_retiro');
 
-            if ($request->exists('estado')) {
+            /*
+            $moneda = request()->only('id','monto','tipo','color','ingreso_retiro');
+
+            if($request->exists('estado')) {
                 $moneda['estado'] = $request->get('estado');
             }
 
             $moneda = $this->monedasPredefSrv->actualizar($moneda['id'], $moneda);
+
+            */
+            $moneda = request()->only('id', 'monto', 'tipo', 'color', 'ingreso_retiro');
+            $data  = request()->only('monto', 'tipo', 'color', 'ingreso_retiro');
+            // $isIngresoOpuesto = $request->ingreso_retiro;
+
+            $valorModel = $this->monedasPredefSrv->actualizar($moneda['id'], $moneda);
+
+            $tipoOpuesto = $request->tipo === 'ingreso' ? 'retiro' : 'ingreso';
+
+            $existe = $this->monedasPredefSrv->existe_moneda_igual_tipo($moneda, $tipoOpuesto);
+            if (!$existe) {
+                $data["tipo"] = $tipoOpuesto;
+                $this->monedasPredefSrv->guardar($data);
+            }
+
             return to_route($this->nombreRuta . '.index', ['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO]);
         } catch (Exception $e) {
             return response()->json([
