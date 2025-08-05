@@ -249,6 +249,16 @@ function validarMontoDuplicado(moneda,check,color) {
 
       };
   }
+  if(yaExisteEnActual && yaExisteEnOpuesto && estadoCheck) {
+      return {
+        estado: false,
+        mensaje: `El monto ${monto} ya está registrado tanto en el tipo ${tipoOpuestoM}
+             como en el tipo ${tipoActual}. Debe cambiar el monto obligatoriamente para continuar.`,
+        actual:actual,
+        opuesto:opuesto,
+        btnConfirm:false
+      };
+  }
 
   //color
   if(yaExisteColorEnActual && !yaExisteColorEnOpuesto && estadoCheck){
@@ -261,13 +271,24 @@ function validarMontoDuplicado(moneda,check,color) {
 
         };
   }
-  if(yaExisteColorEnOpuesto && estadoCheck){
+  if(!yaExisteColorEnActual && yaExisteColorEnOpuesto && estadoCheck){
       return {
         estado: false,
         mensaje: `El color ${color} ya existe en el tipo ${tipoOpuestoM}, 
                   solo se registrará en el tipo ${tipoActual}. ¿Deseas continuar?`,
         actual:actual,
         opuesto:opuesto
+
+      };
+  }
+  if( yaExisteColorEnOpuesto && yaExisteColorEnOpuesto && estadoCheck){
+      return {
+        estado: false,
+        mensaje: `El color ${color} ya está registrado tanto en el tipo ${tipoOpuestoM}
+             como en el tipo ${tipoActual}. Debe cambiar el color obligatoriamente para continuar.`,
+        actual:actual,
+        opuesto:opuesto,
+        btnConfirm:false
 
       };
   }

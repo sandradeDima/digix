@@ -207,10 +207,11 @@ function cerrar() {
   emit('close');
 
 }
-const confirmacionResgistro=  async(mensaje)=>{
-  let title="Confirmar"
-  let text=mensaje;
-  return await SweetAlertMessage.accion_con_confirmation(title,text);
+const confirmacionResgistro=  async(validacion)=>{
+  const btnConfirm = validacion?.btnConfirm ?? true;
+  const title = btnConfirm === false ? "Advertencia" : "Confirmar";
+  const text = validacion?.mensaje ?? "¿Estás seguro de continuar?";
+  return await SweetAlertMessage.accion_con_confirmation(title,text,btnConfirm);
 }
 
  const submit = handleSubmit(
@@ -225,7 +226,7 @@ const confirmacionResgistro=  async(mensaje)=>{
     form.opuesto= respValidacion.opuesto;
 
     if(!respValidacion.estado){
-      let respAlert = await confirmacionResgistro(respValidacion.mensaje);
+      let respAlert = await confirmacionResgistro(respValidacion);
       if(!respAlert) return;
     }
 

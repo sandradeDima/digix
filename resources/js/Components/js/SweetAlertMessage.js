@@ -25,13 +25,14 @@ export default {
         });
         return resp;
     },
-    async accion_con_confirmation(title, text = "No podras revertir esto!", icon = 'warning') {
+    async accion_con_confirmation(title, text = "No podras revertir esto!",btnConfirm = true, icon = 'warning') {
         let resp = false;
         await Swal.fire({
             title: title,
             html: text,
             icon: icon,
             showCancelButton: true,
+            showConfirmButton: btnConfirm,
             confirmButtonColor: '#28a745',
             // confirmButtonColor: '#3085d6',
             cancelButtonColor: '#d33',
