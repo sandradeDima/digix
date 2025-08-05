@@ -73,41 +73,24 @@ class MonedasPredefinidasService
         }
     }
 
-    public function get_monedas_ingreso()
-    {
+
+    public function get_monedas_ingreso($campo = 'created_at', $orden = 'asc'){
         try {
 
-            $monedas = $this->monedasPredefinidasRepository->obtenerTodasIngreso("created_at", "asc");
+            $monedas = $this->monedasPredefinidasRepository->obtenerTodasIngreso($campo,$orden);
             return $monedas;
         } catch (Exception $e) {
             throw new Exception($e->getMessage(), $e->getCode());
         }
     }
-    public function get_monedas_retiro()
-    {
+    public function get_monedas_retiro($campo = 'created_at', $orden = 'asc'){
         try {
-            $monedas = $this->monedasPredefinidasRepository->obtenerTodasRetiro("created_at", "asc");
+            $monedas = $this->monedasPredefinidasRepository->obtenerTodasRetiro($campo,$orden);
             return $monedas;
-        } catch (Exception $e) {
-            throw new Exception($e->getMessage(), $e->getCode());
-        }
-    }
-
-
-    /*
-    public function get_model_slug($slug){
-        try {
-            $motivo = $this->monedasPredefinidasRepository->first_slug($slug);
-
-            if(!$motivo) {
-                throw new Exception('Motivo no encontrado SLUG: ' . $slug, Response::HTTP_NOT_FOUND);
-            }
-            return $motivo;
         } catch (Exception $e){
             throw new Exception($e->getMessage(), $e->getCode());
         }
     }
 
 
-    */
 }

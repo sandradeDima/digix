@@ -10,6 +10,8 @@ use App\Models\Dispositivo;
 use App\Http\Requests\DispositivoRequest;
 use App\Repositories\SillaRepository;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+
 class DispositivoControlller extends Controller
 {
     private $dispositivoRepository,$sillaRepository;
@@ -70,14 +72,43 @@ class DispositivoControlller extends Controller
     }
     public function update(DispositivoRequest $request)
     {
-        $item= Dispositivo::find($request->id);
-        $item->codigo_dispositivo = $request->codigo_dispositivo;
-        $item->nombre = $request->nombre;
-        $item->update();
+
+         DB::beginTransaction();
+     try{
+
+          
+
+                $item= Dispositivo::find($request->id);
+                $item->codigo_dispositivo = $request->codigo_dispositivo;
+                $item->nombre = $request->nombre;
+                //$item->update();
+                 $this->dispositivoRepository->update($item);
+            DB::commit();
+
         return to_route('dispositivo.listar');
+        
+
+
+     }catch (\Throwable $th) {
+            DB::rollBack();
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
+
+    
     }
     public function delete(Request $request)
     {
+
+
+          DB::beginTransaction();
+     try{
+
+
         $item= $this->dispositivoRepository->first_key($request->id);
         $item_silla= $this->sillaRepository->first_codigo('dispositivo_id',$item->id);
 
@@ -86,10 +117,24 @@ class DispositivoControlller extends Controller
 
         $item->vinculado = 0;
         $item->estado = 'inactivo';
-        $item->update();
-        // $item->delete();
+       // $item->update();
+          $this->dispositivoRepository->update($item);
+       DB::commit();
 
         return to_route('dispositivo.listar');
+
+
+         }catch (\Throwable $th) {
+            DB::rollBack();
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
+
+
     }
 
     public function desvincular_dispositivo(Request $request){
