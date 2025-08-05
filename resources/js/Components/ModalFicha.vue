@@ -15,10 +15,10 @@
                 <div class="modal-body " style="margin-left: 20px;  margin-right: 20px;">
 
                   <div class="d-flex flex-column  align-items-center  justify-content-center">
-                          
+
                                 <Ficha  :value="form.monto"  :color="form.color" ></Ficha>
-                          
-                      
+
+
                         <div class="d-flex flex-column  align-items-center mt-2 justify-content-center">
                             <!-- <div class="negrita">NUEVA</div> -->
                             <div class="negrita">FICHA</div>
@@ -26,17 +26,17 @@
                   </div>
                   <div class="d-flex flex-column  align-items-start  justify-content-center mt-2">
                       <InputLabel for="monto" value="Monto" class="negrita" />
-                  
+
 
                         <input
                         type="number"
                         class="form-control"
-                      
+
                         v-model="form.monto"
                         @input="validar_numeros"
                       >
                       <div v-if="form.errors.monto" class="text-danger">{{ form.errors.monto }}</div>
-                 
+
                   </div>
 
                   <div class="d-flex flex-column  align-items-start  justify-content-center mt-2">
@@ -45,10 +45,10 @@
                         name="colorPicker"  v-model="form.color" ></input>
                   <div v-if="form.errors.color" class="text-danger">{{ form.errors.color }}</div>
                   </div>
-                  
-        
 
-                  <div class="form-check form-switch d-flex align-items-center justify-content-between mt-2 w-100"  
+
+
+                  <div class="form-check form-switch d-flex align-items-center justify-content-between mt-2 w-100"
                                 style="padding-left: 0px !important;"  >
                       <label class="form-check-label me-3 negrita" for="flexSwitchCheckChecked" style="white-space: nowrap;">
                         También crear para:
@@ -60,7 +60,7 @@
                         id="flexSwitchCheckChecked"
                         v-model="form.ingreso_retiro"
                       >
-                     
+
                   </div>
                 </div>
 
@@ -68,14 +68,13 @@
                 <div class="modal-footer">
                   <button type="button" class="btn btn-light border" @click="cerrar">Cancelar</button>
                   <ButtonGeneral
-                    :type="submit"
                     :loading="form.processing"
                     >
                     Aceptar
                   </ButtonGeneral>
                 </div>
 
-                
+
 
       </form>
 
@@ -100,11 +99,14 @@ import ButtonGeneral from "@/Components/ButtonGeneral.vue"
 
 const props = defineProps({
   moneda:Object,
-  tipo:String,
+   tipo: {
+    type: String,
+    default: ''
+  },
   urlAccion:String,
   modelValue: Boolean,
   validarMontoDuplicado:{
-    type:Function,  
+    type:Function,
     required:true
   },
   title: {
@@ -134,8 +136,8 @@ const form = useFormInertia({
   tipo:props.tipo,
   actual:'',
   opuesto:''
- 
- 
+
+
 });
 const { handleSubmit, errors } = useForm({
    validationSchema: vsVista,
@@ -164,8 +166,8 @@ const modalRef = ref(null)
 let modalInstance = null
 
 var monto_ficha_tope=ref(null);
- 
- 
+
+
 const validar_numeros=(event)=>{
 
     let value = event.target.value.replace(/\D/g, '');
@@ -216,7 +218,7 @@ const confirmacionResgistro=  async(validacion)=>{
 
  const submit = handleSubmit(
   async(values) => {
-   
+
     const formApi = useAPIForm({});
     console.log("url  ",  props.urlAccion);
     console.log("✅ Datos validados:", form.data());
@@ -233,55 +235,14 @@ const confirmacionResgistro=  async(validacion)=>{
 
     form.post(route(props.urlAccion), {
       preserveState: true,
-        
       onSuccess: (respuesta) => {
-    
-        aceptar(); 
-       
-
         const mensaje = respuesta?.props?.mensaje;
         const estado = respuesta?.props?.estado;
 
-        if (estado === 'error' && mensaje?.includes("¿Desea continuar")) {
-          // Mostrar confirmación con SweetAlert
-          Swal.fire({
-            title: '¿Estás seguro?',
-            text: mensaje,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonText: 'Sí, continuar',
-            cancelButtonText: 'Cancelar',
-          }).then((result) => {
-            if (result.isConfirmed) {
-              // Enviar el formulario nuevamente, pero solo con un tipo
-              // Cambiar ingreso_retiro a false para enviar solo uno
-              form.ingreso_retiro = false;
-
-              form.post(route(props.urlAccion), {
-                preserveState: true,
-                onSuccess: () => {
-                  aceptar();
-                },
-                onError: (e) => {
-                  console.log("Error tras confirmación", e);
-                }
-              });
-            }
-          });
-
-        } else {
           if (mensaje) {
             SweetAlertMessage.mostrarMensajeAlerta(true, mensaje);
           }
           aceptar();
-        }
-		
-
-       
-         if(typeof(respuesta.props.mensaje)!='undefined'){
-          SweetAlertMessage.mostrarMensajeAlerta(true, respuesta.props.mensaje);
-         }
-      
       },
       onError: (respuesta) => {
         console.log("eee",respuesta);
@@ -293,9 +254,9 @@ const confirmacionResgistro=  async(validacion)=>{
       },
     });
 
-   
- 
-   
+
+
+
   },
   (validationErrors) => {
     console.warn("❌ Errores de validación:", validationErrors);
@@ -307,9 +268,7 @@ const confirmacionResgistro=  async(validacion)=>{
 
 
 function aceptar() {
-  emit('submit', { ...form }) 
-
-
+  emit('submit', { ...form })
   cerrar()
 }
 
@@ -320,14 +279,14 @@ function resetForm() {
   form.ingreso_retiro = false
 }
 
- 
+
 
 
 const get_monto_tope_ficha = async () => {
   try {
     const respuesta = await axios.get(url_page.configuracion);
     monto_ficha_tope.value = respuesta.data.configuracion;
-    
+
       console.log("respuesta monto tope ",monto_ficha_tope.value);
   } catch (error) {
     console.error('Error al obtener el monto tope ficha:', error)
@@ -346,11 +305,11 @@ onMounted(() => {
 .negrita{
   font-weight: bold !important;
 }
- 
+
 @media screen and (max-width: 667px){
  .modal-responsivo{
     width:auto;
     height: 500px;
-  } 
+  }
 }
 </style>

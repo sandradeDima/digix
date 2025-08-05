@@ -27,6 +27,7 @@
         "@vueform/multiselect": "^2.6.9",
         "install": "^0.13.0",
         "lodash": "^4.17.21",
+        "moment": "^2.30.1",
         "vee-validate": "^4.15.1",
         "xlsx": "^0.18.5",
         "zod": "^3.24.0"

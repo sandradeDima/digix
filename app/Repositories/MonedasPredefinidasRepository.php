@@ -3,7 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\MonedasPredefinidas;
- 
+
 
 class MonedasPredefinidasRepository extends BaseRepository
 {
@@ -18,18 +18,16 @@ class MonedasPredefinidasRepository extends BaseRepository
             ->orderBy('created_at', 'desc')
             ->paginate(10);
     }
-    public function obtenerTodasIngreso($ordenCampo,$ordenDireccion)
+    public function obtenerTodasIngreso($ordenCampo, $ordenDireccion)
     {
         return $this->model->active()->ingreso()
             ->orderBy($ordenCampo, $ordenDireccion)
             ->get();
     }
-    public function obtenerTodasRetiro($ordenCampo,$ordenDireccion)
+    public function obtenerTodasRetiro($ordenCampo, $ordenDireccion)
     {
         return $this->model->active()->retiro()
             ->orderBy($ordenCampo, $ordenDireccion)
             ->get();
     }
-    
-
 }

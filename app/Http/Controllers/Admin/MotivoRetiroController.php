@@ -9,18 +9,18 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Enums\DefaultRowState;
 use App\Services\Configuracion\ConfiguracionService;
-use App\Utils\RespuestaMensaje;  
+use App\Utils\RespuestaMensaje;
 use Throwable;
- 
+
 use App\Services\MotivoRetiro\MotivoRetiroService;
 use Exception;
 
 class MotivoRetiroController extends Controller
 {
-   
+
      protected MotivoRetiroService $motivoRetiroSrv;
      protected ConfiguracionService $configuracionSrv;
-     protected $rutaPaginaRaiz = 'Admin/ConfiguracionCajero/Motivos/';
+     protected $rutaPaginaRaiz = 'Admin/Configuraciones/Motivos/';
          protected $nombreRuta = 'motivos_retiro';
     public function __construct(MotivoRetiroService $motivoRetiroSrv, ConfiguracionService $configuracionSrv)
     {
@@ -29,14 +29,8 @@ class MotivoRetiroController extends Controller
     }
 
     public function index(Request $request){
-        $orden = $request->get('orden', 'asc');
-        $campo = $request->get('campo', 'created_at');
-      
-        return Inertia::render($this->rutaPaginaRaiz.'index',[  
-            'monedas_ingreso' => $this->motivoRetiroSrv->get_monedas_ingreso($campo, $orden),   
-            'monedas_retiro'=>$this->motivoRetiroSrv->get_monedas_retiro($campo, $orden),      
+        return Inertia::render($this->rutaPaginaRaiz.'index',[
                 'mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO,
-               // 'monto_ficha_tope'=>$this->configuracionSrv->get_configuracion()
         ] );
     }
 
@@ -59,9 +53,9 @@ class MotivoRetiroController extends Controller
 
       public function create()
     {
-      
-   
-          
+
+
+
         return Inertia::render($this->rutaPaginaRaiz.'nuevo',[
               'datos' => [
                 'motivoRetiro' => null
@@ -72,11 +66,11 @@ class MotivoRetiroController extends Controller
 
         public function edit($slug) {
         $motivo = $this->motivoRetiroSrv->get_model_slug($slug);
-       
+
         if (empty($motivo)){
             return back()->withErrors('Motivo no encontrado');
         }
-        
+
         return Inertia::render($this->rutaPaginaRaiz.'editar', [
             'datos' => [
                 'motivoRetiro' => $motivo
@@ -87,11 +81,11 @@ class MotivoRetiroController extends Controller
 
         try{
             $data  = request()->only('descripcion');
-     
+
             $data['estado'] = DefaultRowState::Activo;
-        
+
           $motivo = $this->motivoRetiroSrv->guardar($data);
-     
+
             return to_route($this->nombreRuta.'.index',['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO]);
 
         }
@@ -131,15 +125,15 @@ class MotivoRetiroController extends Controller
 
        public function delete(Request $request) {
         try {
-           
+
             $motivo = $this->motivoRetiroSrv->eliminar($request->get('id'));
-         
+
             return back()->with([
                 'mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO,
                 'estado' => RespuestaMensaje::OK
             ]);
 
-         
+
 
         } catch (Throwable $e) {
             dd( $e->getMessage());
@@ -151,6 +145,6 @@ class MotivoRetiroController extends Controller
             ],$e->getCode());
         }
     }
-  
- 
+
+
 }

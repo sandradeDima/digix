@@ -71,7 +71,7 @@ watch(
 <template>
   <AppLayout title="Mesa">
     <template #header>
-      <h2 class="font-semibold text-xl text-gray-800 leading-tight">Nueva Mesa</h2>
+      <h2 class="font-semibold text-xl text-gray-800 leading-tight">Crear Mesa</h2>
     </template>
     <div class="card">
       <div

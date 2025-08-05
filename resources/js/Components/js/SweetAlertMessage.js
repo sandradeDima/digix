@@ -85,7 +85,7 @@ export default {
     mostrarMensajeAlerta(resp, mensaje) {
         if (resp === true) {
             Swal.fire({
-                confirmButtonColor: '#007bff',
+                confirmButtonColor: '#2D3748',
                 title: "Éxito!",
                 text: mensaje ? mensaje : 'Se ha ejecutado correctamente.',
                 icon: "success",
@@ -96,7 +96,7 @@ export default {
                 icon: 'error',
                 title: 'Error',
                 html: mensaje ? mensaje : 'Ha ocurrido un error inesperado.',
-                confirmButtonColor: '#007bff',
+                confirmButtonColor: '#2D3748',
             })
 
         }
