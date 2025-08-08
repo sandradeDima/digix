@@ -113,6 +113,7 @@ class SaldoController extends Controller
     public function saldo_show_paginar(Request $request, $id)
     {
         $transaciones = Transaccion::where('user_id', $id)->orderBy('fecha_transaccion', 'desc');
+        
         //verificar si es necesario devolver solo un registro como estaba antes
         //code: ->first();
         $resultados = $this->filtrarPaginadoQuery(

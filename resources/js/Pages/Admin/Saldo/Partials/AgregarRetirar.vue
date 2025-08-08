@@ -1,21 +1,21 @@
 <template>
   <div class="modal fade" tabindex="-1" ref="modalRef"  >
-    <div class="modal-dialog modal-dialog-centered" style="width: 500px; height: 600px;">
+    <div class="modal-dialog modal-dialog-centered" >
       <div class="modal-content">
  
         <div class="modal-header">
           <h5 class="modal-title"  v-if="jugador!=null">{{ title }} {{ jugador.name }}  </h5>
-         
+          <button type="button" class="btn-close"  @click="cerrar" aria-label="Close"></button>
         </div>
 
-  
-
          <form @submit="submit">
-                <div class="modal-body " style="margin-left: 20px;  margin-right: 20px;">
-
-                   
-                    <div class="d-flex flex-wrap mx-2 w-100"  >
-                      <Ficha  v-for="moneda in monedas" :value="moneda.monto"  :color="moneda.color" style="margin:3px;  cursor:pointer;" 
+                <div class="modal-body p-2 mx-2 content-responsivo">
+                    <div class="d-flex gap-2 justify-content-center flex-wrap mx-2"  >
+                      <Ficha  v-for="moneda in monedas"
+                        :key="moneda.id" 
+                        :value="moneda.monto"  
+                        :color="moneda.color" 
+                        style="margin:3px; cursor:pointer;" 
                       @click="seleccionar_moneda(moneda)"
                       >  </Ficha>
                     </div> 
@@ -32,11 +32,16 @@
                       <div v-if="form.errors.saldo" class="text-danger">{{ form.errors.saldo }}</div>
                   </div>  
                   
-                   <div class="d-flex flex-column  align-items-start  justify-content-center mt-2" v-if="tipo=='retiro'">
+                   <div class="  align-items-start mb-3 justify-content-center mt-2" v-if="tipo=='retiro'">
                       <label class="form-label">Motivo </label>
-                      <Multiselect   v-if="listMotivos.length > 0"  v-model="form.motivo_id" :searchable="true" :options="listMotivos" />
+                      <Multiselect   v-if="listMotivos.length > 0"  
+                          v-model="form.motivo_id" 
+                          :searchable="true" 
+                          :options="listMotivos"                          
+                          :openDirection="'top'"
+                      />
+                      <div v-if="form.errors.motivo_id" class="text-danger">{{ form.errors.motivo_id }}</div>
 
-                        <div v-if="form.errors.motivo_id" class="text-danger">{{ form.errors.motivo_id }}</div>
                   </div>
                 
                 </div>
@@ -44,7 +49,12 @@
                 <!-- Footer -->
                 <div class="modal-footer">
                   <button type="button" class="btn btn-light border" @click="cerrar">Cancelar</button>
-                  <button type="submit" class="btn btn-primary"  >Aceptar</button>
+                  <!-- <button type="submit" class="btn btn-primary"  >Aceptar</button> -->
+                  <ButtonGeneral
+                    :loading="form.processing"
+                    >
+                    Aceptar
+                  </ButtonGeneral>
                 </div>
 
       </form>
@@ -67,7 +77,7 @@ import { useAPIForm } from "@/Pages/Utils/useAPIForm.js";
 import Multiselect from "@vueform/multiselect";
 import "@vueform/multiselect/themes/default.css";
 import SweetAlertMessage from "@/Components/js/SweetAlertMessage.js";
-
+import ButtonGeneral from "@/Components/ButtonGeneral.vue"
 
 const input_monto = ref(null)
 const props = defineProps({
@@ -91,7 +101,6 @@ const url_pages={
 const vsVista = toTypedSchema(
   z.object({
      user_id: z.number().nullable(), // si puede ser null
-   
   })
 );
 
@@ -124,15 +133,7 @@ const { handleSubmit, errors } = useForm({
   initialValues: form.data(),
 });
 
- 
-
 const emit = defineEmits(['update:modelValue', 'submit', 'close'])
-
-
-
- 
- 
-    console.log("motivos Agregar retirar",props.motivos);
 
  onMounted(async () => {
 
@@ -151,6 +152,7 @@ const emit = defineEmits(['update:modelValue', 'submit', 'close'])
 
   cargar_motivos();
 });
+
 
 function cargar_motivos(){
 
@@ -182,36 +184,24 @@ function cerrar() {
 
 }
 
-
  const submit = handleSubmit(
   (values) => {
-   
-
       const formApi = useAPIForm({});
-      console.log("url  ",  props.urlAccion);
-   console.log("✅ Datos validados:", form.data());
-   console.log("✅ jugador enviado :",  props.jugador.id);
-   
- form.user_id=props.jugador.id;
-     console.log("✅ Datos validados222:", form.data());
-
-     form.post(route(props.urlAccion), {
+      form.user_id=props.jugador.id;
+      form.tipo= props.tipo;
+      form.post(route(props.urlAccion), {
       preserveState: true,
         
       onSuccess: (respuesta) => {
         console.log("respuesta..... ",respuesta);
-       
          if(typeof(respuesta.props.mensaje)!='undefined' && respuesta.props.status=='success'){
           SweetAlertMessage.mostrarMensajeAlerta(true, respuesta.props.mensaje);
          }else{
-
-              if (typeof(respuesta.props.mensaje)!='undefined' &&  respuesta.props.status=='error'){
-                  SweetAlertMessage.mostrarMensajeErrorAlerta(respuesta.props.mensaje);
-              }
-
-         }
-          aceptar(); 
-          
+            if (typeof(respuesta.props.mensaje)!='undefined' &&  respuesta.props.status=='error'){
+                SweetAlertMessage.mostrarMensajeErrorAlerta(respuesta.props.mensaje);
+            }
+        }
+        aceptar(); 
       },
       onError: (respuesta) => {
         console.log("ff",form.errors);
@@ -252,6 +242,15 @@ function seleccionar_moneda(moneda){
 }
 </script>
 <style scoped>
+.multiselect__content-wrapper {
+  z-index: 9999 !important;
+} 
+
+.content-responsivo{
+  min-height: 300px;
+  max-height: 500px;
+  overflow: auto;
+}
 .negrita{
   font-weight: bold !important;
 }

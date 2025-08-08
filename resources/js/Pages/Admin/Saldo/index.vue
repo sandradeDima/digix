@@ -5,6 +5,7 @@ import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
 import Pagination from "../../GlobalComponents/Pagination.vue";
 import TableFilter from "@/Components/TableComponent.vue";
 import ModalAgregarRetirarFicha from './Partials/AgregarRetirar.vue';
+import {formatearMoneda} from "@/Pages/Utils/formatNumber"
 import { ref, onMounted, watch, nextTick } from 'vue'
 
 
@@ -158,7 +159,7 @@ onMounted(() => {
           model-key="data"
         >
           <template #cells="{ key, item, value }">
-            <span v-if="key === 'saldo'"> Bs. {{ item.saldo }} </span>
+            <span v-if="key === 'saldo'"> Bs. {{ formatearMoneda(item.saldo) }} </span>
             <span v-else>
               {{ value }}
             </span>
@@ -209,17 +210,17 @@ onMounted(() => {
 
 
     <template v-if="validar_modal()">
-         <ModalAgregarRetirarFicha
-      :tipo="tipo"
-      v-model="mostrarModal"
-      :title="titulo_modal"
-      :jugador="jugador_selec"
-      :urlAccion="urlAccion"
-      :monedas="lista_monedas"
-      :motivos="lista_motivos"
-      @submit="guardarFicha"
-      @close="cancelarModal"
-  />
+      <ModalAgregarRetirarFicha
+          :tipo="tipo"
+          v-model="mostrarModal"
+          :title="titulo_modal"
+          :jugador="jugador_selec"
+          :urlAccion="urlAccion"
+          :monedas="lista_monedas"
+          :motivos="lista_motivos"
+          @submit="guardarFicha"
+          @close="cancelarModal"
+      />
     </template>
 
 

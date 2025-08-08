@@ -3,7 +3,7 @@ import AppLayout from "@/Layouts/AppLayout.vue";
 import { Head, Link, router } from "@inertiajs/vue3";
 import CancelButton from "@/Components/CancelButton.vue";
 import TableFilter from "@/Components/TableComponent.vue";
-
+import {formatearMoneda} from "@/Pages/Utils/formatNumber"
 const props = defineProps({
   lista: Object,
 });
@@ -44,7 +44,7 @@ const url_page = {
         </div>
         <div>
         <p class="m-0"><b>Nombre:</b> {{ props.lista.name }}</p>
-        <p class="m-0"><b>Saldo:</b> {{ props.lista.saldo_sum_saldo }}</p>
+        <p class="m-0"><b>Saldo:</b> {{  formatearMoneda(props.lista.saldo_sum_saldo) }}</p>
         </div>
         <div class="mt-4">
           <div class="h4 mb-0">Transacciones</div>
@@ -69,11 +69,17 @@ const url_page = {
           :fetch-url="'/admin/saldo-show-paginar/' + props.lista.id"
           model-key="data"
         >
+        <template #cells="{ key, item, value }">
+            <span v-if="key === 'monto'"> Bs. {{ formatearMoneda(item.monto) }} </span>
+            <span v-else>
+              {{ value }}
+            </span>
+          </template>
         </TableFilter>
       </div>
       <div class="card-footer">
         <CancelButton :href="route('saldo.listar')">
-          <i class="fas fa-reply"></i> &nbsp Salir
+          <i class="fas fa-reply"></i> &nbsp; Salir
         </CancelButton>
       </div>
     </div>
