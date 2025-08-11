@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use Carbon\Carbon;
 use App\Models\Dispositivo;
 
 class DispositivoRepository extends BaseRepository
@@ -79,6 +80,14 @@ class DispositivoRepository extends BaseRepository
         return $this->model->active()
             ->where('mesa_id',$mesa_id)
             ->get();
+    }
+
+
+    public function cambiarEstadoDispositivo($dispositivoId, $estado = 'disponible'){
+        $dispositivo = $this->model->findOrFail($dispositivoId); 
+        return $this->actualizar( $dispositivo,[
+            'estado_dispositivo' => $estado
+        ]);
     }
 
 

@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Enums\Estado;
 use App\Models\Silla;
 
 class SillaRepository extends BaseRepository
@@ -71,6 +72,12 @@ class SillaRepository extends BaseRepository
             ->get();
     }
 
+    public function cambiarEstadoSilla($dispositivoId, $estado = Estado::DISPONIBLE->value){
+        $silla = $this->model->active()->where('dispositivo_id', $dispositivoId)->firstOrFail(); 
+        return $this->actualizar( $silla,[
+            'estado_silla' => $estado
+        ]);
+    }
 
 
 }
