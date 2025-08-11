@@ -63,7 +63,7 @@ function cargar_saldo(jugador){
     lista_motivos.value=props.motivos;
     console.log(`Edit  saldo : ${jugador.username}`);
     console.log("monedas cargado ",lista_monedas);;
-     urlAccion.value=url_page.ingresar;
+    urlAccion.value=url_page.ingresar;
     cargar_modal(jugador);
 }
 
@@ -211,6 +211,7 @@ onMounted(() => {
 
     <template v-if="validar_modal()">
       <ModalAgregarRetirarFicha
+          :key="jugador_selec?.id"
           :tipo="tipo"
           v-model="mostrarModal"
           :title="titulo_modal"
