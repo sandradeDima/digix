@@ -1193,7 +1193,7 @@ class PartidaController extends Controller
             $saldo=$user_saldo->saldo_sum_saldo;
             $monto_apuesta= $request->valor_ficha;
 
-            
+
             if($monto_apuesta % 5 !== 0) {
                 return $this->messageErrorOrSuccess('errors',200,'La apuesta debe ser un múltiplo de 5.',null);
             }
@@ -1357,7 +1357,6 @@ class PartidaController extends Controller
                             error_log("llega al if");
                             $codigoMesa = $this->partidaRepository->getCodigo($partida_id);
 
-                            // Parse the string to get the integer after 'M'
                             list($mesaId) = sscanf($codigoMesa, "M%d");
                             EsperandoDealer::dispatch($mesaId, $partida_id, true);
                             // Now $mesaId contains the number (e.g., 7 from 'M7P6' or 12 from 'M12P6')
@@ -1379,7 +1378,7 @@ class PartidaController extends Controller
                         error_log("el monto result es: ".$monto_result);
                         error_log("la apuesta mayor en curso es ".$apuesta_mayor_en_curso);
                        // return $monto_result;
-                        if($monto_result > $apuesta_mayor_en_curso * 2){
+                        if($monto_result >= $apuesta_mayor_en_curso * 2){
                             $model_r = new ApuestaEnRonda();
                             $model_r->monto= $monto_apuesta;
                             $model_r->accion_jugador= $request->accion_jugador;
