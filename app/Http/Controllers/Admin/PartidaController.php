@@ -309,7 +309,7 @@ class PartidaController extends Controller
                         'message' => 'Ups.. ocurrio un error al emitir el evento',
                     ], 200);
                 }
-           
+
                 return response()->json([
                     'status' => 'success',
                     'code' => 200,
@@ -371,12 +371,12 @@ class PartidaController extends Controller
             $nueva_partida->fecha_hora_iniciado = now();
             $nueva_partida->save();
 
-        
+
 
             $nueva_partida->codigo = 'M' . $mesa->id . 'P' . $nueva_partida->id;
             $nueva_partida->save();
 
-         
+
 
 
             error_log("Nueva partida creada: ID={$nueva_partida->id}, Código={$nueva_partida->codigo}");
@@ -471,6 +471,7 @@ class PartidaController extends Controller
             DB::commit();
 
             JugadorRetirado::dispatch($mesa->id, $nueva_partida->id, "-1");
+
             $this->partidaRepository->emitir_evento_get_partida_mesa($mesa->codigo);
             error_log("🎉 Partida reiniciada exitosamente");
 
@@ -545,7 +546,7 @@ class PartidaController extends Controller
 
     public function pausar_partida(Request $request)
     {
-      
+
      DB::beginTransaction();
      try{
 
@@ -568,7 +569,7 @@ class PartidaController extends Controller
 
             ], 200);
         }
-   
+
        DB::rollBack();
         return response()->json([
             'status' => 'success',
@@ -590,7 +591,7 @@ class PartidaController extends Controller
 
 
 
-      
+
     }
     public function continuar_partida(Request $request)
     {
@@ -637,7 +638,7 @@ class PartidaController extends Controller
                         ], 500);
                     }
 
-      
+
     }
     public function crear_partida(Request $request)
     {
@@ -689,7 +690,7 @@ class PartidaController extends Controller
                 $dato["partida"] = Partida::where('id', '=', $partida->id)->first();
                 $dato["mesa"] = $m_mesa;
                 $this->accionesRepository->guardar_accion($dato);
-           
+
                 $this->partidaRepository->registrarBitacora($partida, BaseRepository::ACCION_ACTUALIZAR);
                 DB::commit();
 
@@ -942,7 +943,7 @@ class PartidaController extends Controller
             //           $ronda_cartas_comunitarias = collect($resultado)->values();
             //            error_log("llega aqui");
 
-         
+
             return response()->json([
                 'status' => 'success',
                 'code' => 200,
