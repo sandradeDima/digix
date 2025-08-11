@@ -191,14 +191,14 @@ const copyToClipboard = async () => {
         </div>
 
         <PrimaryButton type="buttom" @click="reloadPage()" title="Actualizar dispositivos vinculados">
-          <i class="fas fa-sync-alt"></i>&nbsp Actualizar
+          <i class="fas fa-sync-alt"></i>&nbsp; Actualizar
         </PrimaryButton>
 
         <!-- <PrimaryButton type="buttom" @click="submit()" >
                         Guardar
                     </PrimaryButton> -->
         <CancelButton :href="route('mesa.listar')">
-          <i class="fas fa-reply"></i> &nbsp Salir
+          <i class="fas fa-reply"></i> &nbsp; Salir
         </CancelButton>
       </div>
     </div>

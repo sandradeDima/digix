@@ -27,32 +27,23 @@ class UsuarioDispositivoRepository extends BaseRepository
             return $existe;
         }
         $modelo= $this->crear([
-            [
-                'fecha_hr_conectado' => $date,
-                'user_id'=>$userId,
-                'dispositivo_id' => $dispositivoId,
-            ]
+            'fecha_hr_conectado' => $date,
+            'user_id'=>$userId,
+            'dispositivo_id' => $dispositivoId,
         ]);
         $this->dispositivoRepo->cambiarEstadoDispositivo($dispositivoId ,Estado::OCUPADO->value);
 
         return $modelo;
         
     }
-    public function desconectarUsurioDispositivo($userId, $dispositivoId){
+    public function desconectarUsurioDispositivo($userDispositivo){
         $date = Carbon::now('America/La_Paz');
                 
-        $existe = $this->usuarioConectadoEnDispositivo($userId,$dispositivoId);
-        if (!$existe) {
-            return $existe;
-        }
-        $modelo= $this->actualizar($existe,[
-            [
-                'fecha_hr_conectado' => $date,
-                'user_id'=>$userId,
-                'estado_conectado' => false,
-            ]
+        $modelo= $this->actualizar($userDispositivo,[
+            'fecha_hr_desconectado' => $date,
+            'estado_conectado' => false,
         ]);
-        $this->dispositivoRepo->cambiarEstadoDispositivo($dispositivoId ,Estado::DISPONIBLE->value);
+        $this->dispositivoRepo->cambiarEstadoDispositivo($userDispositivo->dispositivo_id ,Estado::DISPONIBLE->value);
         return $modelo;
         
     }
@@ -64,7 +55,8 @@ class UsuarioDispositivoRepository extends BaseRepository
             ->first();
     }
     public function getUsuarioConectado($userId){
-        $datoUD = $this->model->where('user_id',$userId)
+        $datoUD = $this->model
+            ->where('user_id',$userId)
             ->whereNull('fecha_hr_desconectado')
             ->where('estado_conectado',true)
             ->first();

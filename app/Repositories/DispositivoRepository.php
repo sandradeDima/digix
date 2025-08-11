@@ -89,6 +89,22 @@ class DispositivoRepository extends BaseRepository
             'estado_dispositivo' => $estado
         ]);
     }
+    public function obtenerDispositivoPorCodigo($codigo){
+         return $this->model->active()
+            ->where('codigo_dispositivo', $codigo)
+            ->whereNotNull('mesa_id')
+            ->where('vinculado', 1)
+            ->first();
+    }
+    public function dispositivoEnEstado($dispositivoId,string $estado){
+        return $this->model->active()
+            ->where('id',$dispositivoId)
+            ->where('estado_dispositivo',$estado)
+            ->whereNotNull('mesa_id')
+            ->where('vinculado', 1)
+            ->exists();
+    }
+
 
 
 

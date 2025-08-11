@@ -436,6 +436,16 @@ const getInitials = (name) => {
                   >
                     Iniciar Partida 
                   </PrimaryButton>
+
+                  <PrimaryButton
+                    type="buttom"
+                    @click="reloadPage"
+                    title="Actualizar jugadores"
+                    class="d-flex gap-2 justify-content-center align-items-center"
+                  >
+                  <i class="fas fa-sync-alt"></i>  Actualizar 
+                  </PrimaryButton>
+
                   <PrimaryButton
                     style="background: orange"
                     type="buttom"
@@ -691,7 +701,7 @@ const getInitials = (name) => {
           </div>
 
           <CancelButton :href="route('mesa.listar')">
-            <i class="fas fa-reply"></i> &nbsp Salir
+            <i class="fas fa-reply"></i> &nbsp; Salir
           </CancelButton>
         </div>
       </div>
@@ -839,7 +849,7 @@ const getInitials = (name) => {
 }
 
 /* Botones de acción */
-.action-buttons button {
+.action-buttons {
   display: flex;
   flex-direction: column;
   gap: 10px;

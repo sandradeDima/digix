@@ -6,6 +6,12 @@ enum Estado: string
     case DISPONIBLE = 'disponible';
     case OCUPADO = 'ocupado';
 
+    case CANCELADO = "cancelado";
+    case SI = "si";
+    case NO = "no";
+
+    case CERRADO = "cerrado";
+
     
     public static function toArray(): array {
         $a = [];
