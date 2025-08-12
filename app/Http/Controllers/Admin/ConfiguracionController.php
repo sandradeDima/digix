@@ -49,8 +49,13 @@ class ConfiguracionController extends Controller
      {
 
     try{
-          $config = $request->only('id','monto_ficha_tope');
-         $config = $this->configuracionSrv->actualizar($config['id'],$config);
+        $data = $request->only('id','monto_ficha_tope');
+        if(empty($data['id'])){
+            $config = $this->configuracionSrv->crearMontoTope($data['monto_ficha_tope']);
+        }else{
+            $config = $this->configuracionSrv->actualizar($data['id'],$data);
+        }
+    
         return to_route('configuracion.index');
     } catch (Exception $e) {
                 return response()->json([

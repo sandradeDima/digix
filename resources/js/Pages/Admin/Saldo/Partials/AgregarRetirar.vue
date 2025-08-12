@@ -1,7 +1,7 @@
 <template>
   <div class="modal fade" tabindex="-1" ref="modalRefJugador">
     <div class="modal-dialog modal-dialog-centered" >
-      <div class="modal-content">
+      <div class="modal-content" v-if="validarModalContent">
  
         <div class="modal-header">
           <h5 class="modal-title"  v-if="jugador != null">{{ title }} {{ jugador.name }}  </h5>
@@ -64,7 +64,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch, nextTick } from 'vue'
+import { ref, onMounted, watch, nextTick,computed } from 'vue'
 import InputLabel from '../../../../Components/InputLabel.vue';
 import Ficha from '../../../../Components/Ficha.vue';
 import { Head, router, useForm as useFormInertia } from "@inertiajs/vue3";
@@ -118,7 +118,7 @@ function  validar_numeros(event){
   form.monto = value;
 }
 const form = useFormInertia({
-  user_id: props.jugador.id,
+  user_id: props.jugador?.id,
   saldo:  0,
   motivo_id:null,
   tipo:props.tipo
@@ -239,6 +239,17 @@ function seleccionar_moneda(moneda){
   form.saldo=moneda.monto;
    input_monto.value?.focus();
 }
+
+const validarModalContent = computed(() => {
+  if (!props.jugador || Object.keys(props.jugador).length === 0) {
+    return false;
+  }
+  if (props.motivos.length === 0) {
+    return false;
+  }
+  return true;
+});
+
 </script>
 <style scoped>
 .content-responsivo{

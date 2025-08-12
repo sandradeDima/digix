@@ -194,7 +194,7 @@ const validar_modal = computed(() => {
 
 
 
-    <template v-if="validar_modal">
+    <!-- <template v-if="validar_modal"> -->
       <ModalAgregarRetirarFicha
           :key="`${jugador_selec?.id}-${tipo}`"
           :tipo="tipo"
@@ -207,7 +207,7 @@ const validar_modal = computed(() => {
           @submit="guardarFicha"
           @close="cancelarModal"
       />
-    </template>
+    <!-- </template> -->
 
 
 
