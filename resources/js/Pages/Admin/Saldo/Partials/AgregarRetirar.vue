@@ -1,5 +1,5 @@
 <template>
-  <div class="modal fade" tabindex="-1" ref="modalRef" :key="jugador?.id" >
+  <div class="modal fade" tabindex="-1" ref="modalRefJugador" :key="jugador?.id" >
     <div class="modal-dialog modal-dialog-centered" >
       <div class="modal-content">
  
@@ -7,7 +7,6 @@
           <h5 class="modal-title"  v-if="jugador != null">{{ title }} {{ jugador.name }}  </h5>
           <button type="button" class="btn-close"  @click="cerrar" aria-label="Close"></button>
         </div>
-
          <form @submit="submit">
                 <div class="modal-body p-2 mx-2 content-responsivo">
                     <div class="d-flex gap-2 justify-content-center flex-wrap mx-2"  >
@@ -16,7 +15,7 @@
                         :value="moneda.monto"  
                         :color="moneda.color" 
                         style="margin:3px; cursor:pointer;" 
-                      @click="seleccionar_moneda(moneda)"
+                        @click="seleccionar_moneda(moneda)"
                       >  </Ficha>
                     </div> 
         
@@ -104,7 +103,7 @@ const vsVista = toTypedSchema(
   })
 );
 
-const modalRef = ref(null)
+const modalRefJugador = ref(null)
 let modalInstance = null
 const listMotivos = ref([]);
  
@@ -139,8 +138,8 @@ const emit = defineEmits(['update:modelValue', 'submit', 'close'])
 
   await nextTick()
 
-  if (modalRef.value) {
-    modalInstance = new bootstrap.Modal(modalRef.value, {
+  if (modalRefJugador.value) {
+    modalInstance = new bootstrap.Modal(modalRefJugador.value, {
       backdrop: 'static',
       keyboard: false
     })

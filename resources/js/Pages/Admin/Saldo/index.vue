@@ -6,7 +6,7 @@ import Pagination from "../../GlobalComponents/Pagination.vue";
 import TableFilter from "@/Components/TableComponent.vue";
 import ModalAgregarRetirarFicha from './Partials/AgregarRetirar.vue';
 import {formatearMoneda} from "@/Pages/Utils/formatNumber"
-import { ref, onMounted, watch, nextTick } from 'vue'
+import { ref, onMounted, watch, nextTick,computed  } from 'vue'
 
 
 const props = defineProps({
@@ -75,8 +75,8 @@ function retirar_saldo(jugador){
   cargar_modal(jugador);
 }
 function cargar_modal(jugador){
-  mostrarModal.value=true;
-  jugador_selec.value=jugador;
+  mostrarModal.value  =true;
+  jugador_selec.value =jugador;
 }
 
 function guardarFicha(dato){
@@ -86,26 +86,17 @@ function guardarFicha(dato){
     compTablaFiltro.value?.fetchData();
 
 }
-function cancelarModal(){
 
-}
-
-function validar_modal(){
-   if(!jugador_selec.value || Object.keys(jugador_selec.value).length == 0 ){
-     return false;
-   }
-   if( lista_motivos.value.length==0){
+const validar_modal = computed(() => {
+  if (!jugador_selec.value || Object.keys(jugador_selec.value).length === 0) {
     return false;
-   }
-   return true;
-}
-
-
-/*
-onMounted(() => {
-
+  }
+  if (lista_motivos.value.length === 0) {
+    return false;
+  }
+  return true;
 });
-*/
+
 
 </script>
 <template>
@@ -201,8 +192,9 @@ onMounted(() => {
 
 
 
-    <template v-if="validar_modal()">
+    <template v-if="validar_modal">
       <ModalAgregarRetirarFicha
+          :key="`${jugador_selec?.id}-${tipo}`"
           :tipo="tipo"
           v-model="mostrarModal"
           :title="titulo_modal"
