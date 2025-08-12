@@ -62,7 +62,6 @@ function cargar_saldo(jugador){
     lista_monedas.value=props.monedas_agregar;
     lista_motivos.value=props.motivos;
     console.log(`Edit  saldo : ${jugador.username}`);
-    console.log("monedas cargado ",lista_monedas);;
     urlAccion.value=url_page.ingresar;
     cargar_modal(jugador);
 }
@@ -71,10 +70,9 @@ function retirar_saldo(jugador){
   tipo.value="retiro";
   titulo_modal.value="Retirar Saldo Para Usuario : ";
   lista_monedas.value=props.monedas_retiro;
-lista_motivos.value=props.motivos;
-   urlAccion.value=url_page.retirar;
-  console.log("monedas retiro ",lista_monedas);;
-    cargar_modal(jugador);
+  lista_motivos.value=props.motivos;
+  urlAccion.value=url_page.retirar;
+  cargar_modal(jugador);
 }
 function cargar_modal(jugador){
   mostrarModal.value=true;
@@ -94,11 +92,9 @@ function cancelarModal(){
 
 function validar_modal(){
    if(!jugador_selec.value || Object.keys(jugador_selec.value).length == 0 ){
-    console.log("no ingresamodal");
      return false;
    }
    if( lista_motivos.value.length==0){
-    console.log("no ingresamodal");
     return false;
    }
    return true;
