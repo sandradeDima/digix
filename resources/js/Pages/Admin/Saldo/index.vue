@@ -78,15 +78,14 @@ lista_motivos.value=props.motivos;
 }
 function cargar_modal(jugador){
   mostrarModal.value=true;
-
-    jugador_selec.value=jugador;
+  jugador_selec.value=jugador;
 }
 
 function guardarFicha(dato){
 
     jugador_selec.value=null;
-     mostrarModal.value = false;
-   compTablaFiltro.value?.fetchData();
+    mostrarModal.value = false;
+    compTablaFiltro.value?.fetchData();
 
 }
 function cancelarModal(){
@@ -94,17 +93,14 @@ function cancelarModal(){
 }
 
 function validar_modal(){
-
-   if(Object.keys(jugador_selec).length == 0  || jugador_selec==null ){
+   if(!jugador_selec.value || Object.keys(jugador_selec.value).length == 0 ){
+    console.log("no ingresamodal");
      return false;
    }
    if( lista_motivos.value.length==0){
+    console.log("no ingresamodal");
     return false;
    }
-
-
-
-
    return true;
 }
 
@@ -211,7 +207,6 @@ onMounted(() => {
 
     <template v-if="validar_modal()">
       <ModalAgregarRetirarFicha
-          :key="jugador_selec?.id"
           :tipo="tipo"
           v-model="mostrarModal"
           :title="titulo_modal"

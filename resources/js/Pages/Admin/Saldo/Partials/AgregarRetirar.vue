@@ -242,10 +242,6 @@ function seleccionar_moneda(moneda){
 }
 </script>
 <style scoped>
-.multiselect__content-wrapper {
-  z-index: 9999 !important;
-} 
-
 .content-responsivo{
   min-height: 300px;
   max-height: 500px;
