@@ -17,8 +17,8 @@ const url_page = {
 const title = "Configuraciones Generales";
 
 const formMonto = useFormInertia({
-  id: props.configuracion.id,
-  monto_ficha_tope: props.configuracion.monto_ficha_tope,
+  id: props.configuracion?.id,
+  monto_ficha_tope: props.configuracion?.monto_ficha_tope,
 });
 
 const actualizarMonto = () => {
@@ -37,7 +37,7 @@ const actualizarMonto = () => {
 };
 
 onMounted(() => {
-  console.log("monto tope ", props.configuracion.value);
+  console.log("monto tope ", props.configuracion);
 });
 </script>
 

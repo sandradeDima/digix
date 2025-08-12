@@ -1,5 +1,5 @@
 <template>
-  <div class="modal fade" tabindex="-1" ref="modalRefJugador" :key="jugador?.id" >
+  <div class="modal fade" tabindex="-1" ref="modalRefJugador">
     <div class="modal-dialog modal-dialog-centered" >
       <div class="modal-content">
  

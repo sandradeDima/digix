@@ -75,8 +75,10 @@ function retirar_saldo(jugador){
   cargar_modal(jugador);
 }
 function cargar_modal(jugador){
+  
   mostrarModal.value  =true;
   jugador_selec.value =jugador;
+  console.log("carga modal",mostrarModal.value);
 }
 
 function guardarFicha(dato){

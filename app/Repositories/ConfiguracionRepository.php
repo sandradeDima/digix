@@ -27,7 +27,6 @@ class ConfiguracionRepository  extends BaseRepository
     public function get_configuracion()
     {
         return $this->model->active() 
-    
             ->orderBy('created_at', 'desc')->first();
     }
     
