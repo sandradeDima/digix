@@ -459,7 +459,7 @@ const getInitials = (name) => {
                       >Continuar Partida</span
                     >
                   </PrimaryButton>
-                  <div v-if="props.partida.estado_partida != 'en_espera'">
+                  <div class="d-flex flex-column gap-2" v-if="props.partida.estado_partida != 'en_espera'">
                     <PrimaryButton
                       type="buttom"
                       class="btn btn-info"
@@ -552,7 +552,7 @@ const getInitials = (name) => {
                       </div>
                     </div>
                   </div>
-                  <div class="row" style="marging: 0px !important">
+                  <div class="row m-0">
                     <div class="col-auto">
                       <div>
                         <span class="label">Rol:</span>
@@ -656,7 +656,7 @@ const getInitials = (name) => {
                   <div class="section-title text-white">
                     <div class="info-item">
                       <span class="label" style="align-content: center;">Bote:</span>
-                      <span class="value highlight" style="width: 50%;align-content: center;">&nbsp {{ bote.amount }}</span>
+                      <span class="value highlight" style="width: 50%;align-content: center;">&nbsp; {{ bote.amount }}</span>
                       <button
                         class="btn btn-info btn-sm"
                         @click="verGanadorBote(bote.pot_id, props.partida.id)"
@@ -710,19 +710,9 @@ const getInitials = (name) => {
 </template>
 
 <style scoped>
-/* require('@vueform/multiselect/themes/default.css'); */
 .contador {
   width: 2rem;
 }
-
-.input-file {
-  width: 100%;
-}
-
-.btn-cancelar {
-  margin-left: 3px;
-}
-
 .carta_palo_jugador {
   font-size: 13px;
 }
@@ -786,7 +776,6 @@ const getInitials = (name) => {
   display: grid;
   grid-template-columns: 20% 1fr;
   height: 100%;
-  /* background: radial-gradient(ellipse at center, #0a3a2a 0%, #062318 100%); */
   gap: 15px;
   padding: 20px;
   box-sizing: border-box;

@@ -156,7 +156,7 @@ onMounted(() => {
               {{ value }}
             </span>
           </template>
-          <template #actions="{ item, index }">
+          <template #actions="{ item }">
             <div class="d-flex gap-2">
 
 
