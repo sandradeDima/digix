@@ -48,9 +48,9 @@ class LinkCodeController extends Controller
                     'data' => null
                 ],200);
             }*/
-
             $device=null;
             if($isValid) {
+                error_log("is valid".$isValid);
                 if(!$code_used){
                         $link_code= LinkCode::getLinkCode($code);
 
@@ -143,6 +143,7 @@ class LinkCodeController extends Controller
 
         } catch (\Throwable $th) {
             //throw $th;
+            error_log($th);
             return response()->json([
                 'status'=>'error',
                 'code'=>500,

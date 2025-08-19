@@ -398,13 +398,16 @@ class PartidaController extends Controller
                     });
                 $jugadores = collect($resultado)->values();
 //             error_log(json_encode($mesa));
-//             error_log(json_encode($partida));
+             error_log("partida----------------------".json_encode($partida));
 //             error_log(json_encode($jugadores));
 //             error_log(json_encode($cartas_cumunitarias));
 //             if($ronda_en_curso != null){
 //             error_log(json_encode($ronda_en_curso->nro_ronda));
 //             }
              error_log("This is a console message llego antes.\n");
+            $ids_ronda= Ronda::where('partida_id',$partidaId)->pluck('id');
+            $apuesta_maxima = ApuestaEnRonda::find_apuesta_mayor_rondas($ids_ronda)->monto;
+            error_log("apuesta_maxima--------------".$apuesta_maxima);
             ActualizarJuego::dispatch($mesa,$partida,$jugadores,$cartas_cumunitarias, $ronda_en_curso? $ronda_en_curso->nro_ronda :0, $pots);
             error_log("This is a console message llego despues.\n");
 
@@ -1279,13 +1282,16 @@ class PartidaController extends Controller
 
                 //if($ronda_en_curso->nro_ronda===1){}
                     $big= $this->jugadoresPartidaRepository->first_is_big_blind($partida_id);
-                    //$item_max_apuesta = Ronda::find_apuesta_mayor_ronda($partida_id);
+                    $item_max_apuesta = Ronda::find_apuesta_mayor_ronda($partida_id);
 
-                    $item_max_apuesta= ApuestaEnRonda::find_apuesta_mayor_rondas($ids_ronda);
+                    //$item_max_apuesta= ApuestaEnRonda::find_apuesta_mayor_rondas($ids_ronda);
                     //return $item_max_apuesta;
                     $apuesta_mayor_en_curso= $item_max_apuesta->monto;
 
-
+                    $big_blind_bet = $this->jugadoresPartidaRepository->first_is_big_blind($partida_id)->monto_apuesta ??0;
+                    if($apuesta_mayor_en_curso < $big_blind_bet){
+                        $apuesta_mayor_en_curso = $big_blind_bet;
+                    }
                     /*
                     if(!$apuesta_mayor){
                         if($big->monto_apuesta > $apuesta_mayor){
@@ -1343,30 +1349,38 @@ class PartidaController extends Controller
                         }
                     }else if($accion_j== 'pasar'){
                         try{
-                        $model_r = new ApuestaEnRonda();
-                        $model_r->monto= 0;
-                        $model_r->accion_jugador= 'pasar';
-                        $model_r->ronda_id= $ronda_en_curso->id;
-                        $model_r->user_id= $user_id;
-                        $model_r->save();
-                        $this->rebuildPots($partida_id);
-                        $this->avanzarTurno($partida_id);
-                        $todosHanPasado = $this->determinarSiPasar( $partida_id, $ronda_en_curso->id);
-                        if($todosHanPasado){
-                            error_log($todosHanPasado);
-                            error_log("llega al if");
-                            $codigoMesa = $this->partidaRepository->getCodigo($partida_id);
+                            $apuesta_user = ApuestaEnRonda::find_apuestas_user($ids_ronda,$user_id);
+                            $monto_ya_apostado = $apuesta_user ? $apuesta_user->monto : 0;
 
-                            list($mesaId) = sscanf($codigoMesa, "M%d");
-                            EsperandoDealer::dispatch($mesaId, $partida_id, true);
-                            // Now $mesaId contains the number (e.g., 7 from 'M7P6' or 12 from 'M12P6')
-                            //emitir evento para pausar partida en dispositivo
+                            if($monto_ya_apostado >= $apuesta_mayor_en_curso){
 
-                        }
-                        return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
+                                $model_r = new ApuestaEnRonda();
+                                $model_r->monto= 0;
+                                $model_r->accion_jugador= 'pasar';
+                                $model_r->ronda_id= $ronda_en_curso->id;
+                                $model_r->user_id= $user_id;
+                                $model_r->save();
+                                $this->rebuildPots($partida_id);
+                                $this->avanzarTurno($partida_id);
+                                $todosHanPasado = $this->determinarSiPasar( $partida_id, $ronda_en_curso->id);
+                                if($todosHanPasado){
+                                    error_log($todosHanPasado);
+                                    error_log("llega al if");
+                                    $codigoMesa = $this->partidaRepository->getCodigo($partida_id);
+
+                                    list($mesaId) = sscanf($codigoMesa, "M%d");
+                                    EsperandoDealer::dispatch($mesaId, $partida_id, true);
+                                    // Now $mesaId contains the number (e.g., 7 from 'M7P6' or 12 from 'M12P6')
+                                    //emitir evento para pausar partida en dispositivo
+                                }
+                                return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
+                            } else{
+                                return $this->messageErrorOrSuccess('error', 200, 'No puede pasar, debe igualar la apuesta de '. $apuesta_mayor_en_curso, null);
+                            }
                         } catch (\Throwable $th){
                             error_log($th);
                         }
+
                     }else if($accion_j == 'subir'){
                         error_log("llega al accion subir");
                         //$apuesta_user= ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id,$user_id);
@@ -1393,11 +1407,27 @@ class PartidaController extends Controller
                             $this->avanzarTurno($partida_id);
                             return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
 
-                        }else{
+                        }
+                        else{
                             error_log("llega al else");
                             return $this->messageErrorOrSuccess('errors',200,'El monto apostado no corresponde al mínimo de apuesta, el monto minimo es '.$apuesta_mayor_en_curso*2,null);
                         }
-                    }else if($accion_j== 'retirarse'){
+                    }else if($accion_j=='all_in'){
+                        $monto_all_in = $saldo;
+                        $model_r = new ApuestaEnRonda();
+                        $model_r->monto=$monto_all_in;
+                        $model_r->accion_jugador= 'all_in';
+                        $model_r->ronda_id = $ronda_en_curso->id;
+                        $model_r->user_id = $user_id;
+                        $model_r->save();
+
+                        $this->rondaRepository->actualizarApuestasRonda($partida_id);
+                        $this->partidaRepository->actualizarBotePartida($partida_id,$monto_all_in);
+                        $this->saldoRepository->descontarSaldoApuesta($user_id, $monto_all_in);
+                        $this->rebuildPots($partida_id);
+                        $this->avanzarTurno($partida_id);
+                        return $this->messageErrorOrSuccess('success',200,'El registro se realizó correctamente',$model_r);
+                    } else if($accion_j== 'retirarse'){
                         $model_r = new ApuestaEnRonda();
                         $model_r->monto= 0;
                         $model_r->accion_jugador= 'retirado';
@@ -1446,54 +1476,162 @@ class PartidaController extends Controller
 
 
     }
-    public function avanzarTurno($partidaId){
-    $jugadorActual = $this->jugadoresPartidaRepository->jugadorTurnoActual($partidaId);
+//    public function avanzarTurno($partidaId){
+//        $jugadorActual = $this->jugadoresPartidaRepository->jugadorTurnoActual($partidaId);
+//
+//        if ($jugadorActual) {
+//            $jugadorActual->es_turno = false;
+//            $jugadorActual->update();
+//
+//            // Encontrar al siguiente jugador en el orden
+//            $siguienteJugador = $this->jugadoresPartidaRepository->siguienteJugador($partidaId,$jugadorActual->posicion_jugador_en_silla);
+//            if (!$siguienteJugador) {
+//                $siguienteJugador = $this->jugadoresPartidaRepository->getPrimerJugador($partidaId);
+//            }
+//
+//            // Asignar el turno al siguiente jugador
+//            if ($siguienteJugador) {
+//                $siguienteJugador->es_turno = true;
+//                $siguienteJugador->update();
+//            }
+//        }
+//    }
 
-    if ($jugadorActual) {
+    public function avanzarTurno($partidaId)
+    {
+        $jugadorActual = $this->jugadoresPartidaRepository->jugadorTurnoActual($partidaId);
+
+        if (!$jugadorActual) {
+            // Cannot advance turn if no one currently has it.
+            return;
+        }
+
+        // Deactivate the current player's turn
         $jugadorActual->es_turno = false;
         $jugadorActual->update();
 
-        // Encontrar al siguiente jugador en el orden
-        $siguienteJugador = $this->jugadoresPartidaRepository->siguienteJugador($partidaId,$jugadorActual->posicion_jugador_en_silla);
-        if (!$siguienteJugador) {
-            $siguienteJugador = $this->jugadoresPartidaRepository->getPrimerJugador($partidaId);
+        // 1. Get all players who are still in the hand (haven't folded), in seat order.
+        $jugadoresEnJuego = $this->jugadoresPartidaRepository->get_jugadores_partida($partidaId);
+
+        if ($jugadoresEnJuego->count() < 2) {
+            // Not enough players left to advance the turn to.
+            return;
         }
 
-        // Asignar el turno al siguiente jugador
-        if ($siguienteJugador) {
-            $siguienteJugador->es_turno = true;
-            $siguienteJugador->update();
-        }
-    }
-    }
+        // 2. Find the starting index for our search (the player after the current one).
+        $indiceActual = $jugadoresEnJuego->search(fn($jugador) => $jugador->user_id === $jugadorActual->user_id);
 
-    public function determinarSiPasar($partidaID, $rondaId){
-        error_log($partidaID);
-        error_log($rondaId);
-        $primera_apuesta_ronda = $this->apuestaEnRondaRepository->get_primera_apuesta_ronda($rondaId);
-        $turno_actual = $this->jugadoresPartidaRepository->jugadorTurnoActual($partidaID);
-        error_log($primera_apuesta_ronda);
-        error_log($turno_actual);
-        if($turno_actual->user_id == $primera_apuesta_ronda->user_id){
-            //obtain number of users from jugadoresPartidaRepository
-            $numero_jugadores = $this->jugadoresPartidaRepository->count_jugadores_partida($partidaID);
-            $ultimas_acciones = $this->apuestaEnRondaRepository->get_ultimas_apuestas_en_ronda($numero_jugadores, $rondaId);
-            //check if all of them have accion_jugador = pasar
-            $all_pasar = true;
-            foreach ($ultimas_acciones as $key => $value) {
-                if ($value->accion_jugador != 'pasar') {
-                    error_log("no ha pasado");
-                    error_log($value);
-                    $all_pasar = false;
-                    break;
-                }
+        // If the current player wasn't found in the active list (should not happen), start from the beginning.
+        if ($indiceActual === false) {
+            $indiceActual = -1;
+        }
+
+        // 3. Loop through players to find the next one who can act.
+        // We check each player at most once to prevent an infinite loop if all remaining players are all-in.
+        $numJugadores = $jugadoresEnJuego->count();
+        for ($i = 1; $i <= $numJugadores; $i++) {
+            $siguienteIndice = ($indiceActual + $i) % $numJugadores;
+            $siguienteJugador = $jugadoresEnJuego[$siguienteIndice];
+
+            // 4. Check if this player is all-in. A player is all-in if their balance is zero or less.
+            $saldo = $this->saldoRepository->getSaldoActual($siguienteJugador->user_id);
+            $esAllIn = ($saldo <= 0);
+
+            // 5. If the player is NOT all-in, they are the next to act.
+            if (!$esAllIn) {
+                $siguienteJugador->es_turno = true;
+                $siguienteJugador->update();
+                return; // We found the next valid player, so we're done.
             }
-            error_log("all pasar");
-            error_log($all_pasar);
-            return $all_pasar;
-        }else{
+            // Otherwise, the loop continues to the next player.
+        }
+
+        // If the loop completes, it means all remaining active players are all-in.
+        // In this case, no one gets the turn, and the game should proceed to the next stage (e.g., reveal next community card or showdown).
+    }
+//
+//    public function determinarSiPasar($partidaID, $rondaId){
+//        error_log($partidaID);
+//        error_log($rondaId);
+//        $primera_apuesta_ronda = $this->apuestaEnRondaRepository->get_primera_apuesta_ronda($rondaId);
+//        $turno_actual = $this->jugadoresPartidaRepository->jugadorTurnoActual($partidaID);
+//        error_log($primera_apuesta_ronda);
+//        error_log($turno_actual);
+//        if($turno_actual->user_id == $primera_apuesta_ronda->user_id){
+//            //obtain number of users from jugadoresPartidaRepository
+//            $numero_jugadores = $this->jugadoresPartidaRepository->count_jugadores_partida($partidaID);
+//            $ultimas_acciones = $this->apuestaEnRondaRepository->get_ultimas_apuestas_en_ronda($numero_jugadores, $rondaId);
+//            //check if all of them have accion_jugador = pasar
+//            $all_pasar = true;
+//            foreach ($ultimas_acciones as $key => $value) {
+//                if ($value->accion_jugador != 'pasar') {
+//                    error_log("no ha pasado");
+//                    error_log($value);
+//                    $all_pasar = false;
+//                    break;
+//                }
+//            }
+//            error_log("all pasar");
+//            error_log($all_pasar);
+//            return $all_pasar;
+//        }else{
+//            return false;
+//        }
+//    }
+
+    public function determinarSiPasar($partidaID, $rondaId): bool
+    {
+        // 1. Get all players who are still in the hand (have not folded).
+        $jugadoresActivos = $this->jugadoresPartidaRepository->obtenerJugadoresNoRetirado($partidaID);
+
+        // If only one (or zero) players are left, the betting is over.
+        if (count($jugadoresActivos) <= 1) {
+            return true;
+        }
+
+        // 2. Get all actions (bets, calls, etc.) for the current round.
+        $accionesEnRonda = $this->apuestaEnRondaRepository->getAccionesDeLaRonda($rondaId);
+
+        // If no one has acted yet, the round can't be over.
+        if ($accionesEnRonda->isEmpty()) {
             return false;
         }
+
+        // 3. Check if every active player has had a turn to act in this round.
+        $jugadoresQueActuaronIds = $accionesEnRonda->pluck('user_id')->unique()->all();
+        $todosHanActuado = empty(array_diff($jugadoresActivos, $jugadoresQueActuaronIds));
+        if (!$todosHanActuado) {
+            return false; // The round continues until everyone has acted.
+        }
+
+        // 4. Calculate the total amount bet by each player IN THIS ROUND.
+        $totalApostadoPorJugador = $accionesEnRonda
+            ->groupBy('user_id')
+            ->map(fn($apuestas) => $apuestas->sum('monto'));
+
+        // 5. Find the highest total bet made by any single player in this round.
+        $apuestaMasAlta = $totalApostadoPorJugador->max();
+
+        // 6. Finally, check if all active players have matched this highest bet OR are all-in.
+        foreach ($jugadoresActivos as $jugadorId) {
+            $apuestaDelJugador = $totalApostadoPorJugador->get($jugadorId, 0);
+
+            // A player is considered all-in if their current balance is zero.
+            $saldoActual = $this->saldoRepository->getSaldoActual($jugadorId);
+            $esAllIn = ($saldoActual <= 0);
+
+            // The player's action is complete if they have matched the bet,
+            // OR if they are all-in (since they cannot bet more).
+            if ($apuestaDelJugador < $apuestaMasAlta && !$esAllIn) {
+                // This player has NOT matched the high bet AND they are NOT all-in.
+                // Therefore, the action is not complete. The round continues.
+                return false;
+            }
+        }
+
+        // If we get here, every active player has acted and either matched the bet or is all-in. The round is over.
+        error_log("Round $rondaId for Partida $partidaID should end.");
+        return true;
     }
     public function finalizar_partida(Request $request){
         error_log($request->partida);
@@ -1501,6 +1639,7 @@ class PartidaController extends Controller
         $this->rondaRepository->finalizar_ultima_ronda($request->partida, $request->ronda);
         return $request;
     }
+
 
 
 

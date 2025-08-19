@@ -110,5 +110,11 @@ class SaldoRepository extends BaseRepository
         }
     }
 
+    public function getSaldoActual(int $userId): float
+    {
+        return (float) $this->model->where('user_id', $userId)->sum('saldo');
+
+    }
+
 
 }

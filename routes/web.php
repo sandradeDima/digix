@@ -93,6 +93,7 @@ Route::group(
         Route::post('/pausar_partida', [PartidaController::class, 'pausar_partida'])->name('partida.pausar');
         Route::post('/continuar_partida', [PartidaController::class, 'continuar_partida'])->name('partida.continuar');
         Route::post("/get_cartas_comunitarias",[PartidaController::class, 'get_cartas_comunitarias'])->name('partida.get_cartas_comunitarias');
+        Route::post("/asignar_ganador_bote",[PartidaController::class, 'asignar_ganador_bote'])->name('partida.asignar_ganador_bote');
       //   Route::get('/test', [PartidaController::class, 'test'])->name('partida.test');
 
 
