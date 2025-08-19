@@ -21,13 +21,9 @@ class ConfiguracionRequest extends FormRequest
      */
     public function rules(): array
     {
-          if($this->has('id'))
-        {
-            return [
-              'monto_ficha_tope'=> 'required|integer|min:1'
-         
-            ];
-        }
+        return [
+            'monto_ficha_tope' => 'required|integer|min:1',
+        ];
     }
 
      public function messages(): array

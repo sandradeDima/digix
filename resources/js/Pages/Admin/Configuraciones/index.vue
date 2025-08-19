@@ -1,5 +1,5 @@
 <script setup>
-import { useForm as useFormInertia } from "@inertiajs/vue3";
+import { useForm as useFormInertia,router } from "@inertiajs/vue3";
 import SweetAlertMessage from "@/Components/js/SweetAlertMessage.js";
 import { ref, onMounted, watch, nextTick } from "vue";
 import AppLayout from "@/Layouts/AppLayout.vue";
@@ -17,8 +17,8 @@ const url_page = {
 const title = "Configuraciones Generales";
 
 const formMonto = useFormInertia({
-  id: props.configuracion.id,
-  monto_ficha_tope: props.configuracion.monto_ficha_tope,
+  id: props.configuracion?.id ?? null,
+  monto_ficha_tope: props.configuracion?.monto_ficha_tope ?? 1000,
 });
 
 const actualizarMonto = () => {
@@ -29,15 +29,18 @@ const actualizarMonto = () => {
       if (typeof respuesta.props.mensaje != "undefined") {
         SweetAlertMessage.mostrarMensajeAlerta(true, respuesta.props.mensaje);
       }
+      reloadPage();
     },
     onError: (error) => {
       /// SweetAlertMessage.mostrarMensajeAlerta(false, 'Error al actualizar monto');
     },
   });
 };
-
+const reloadPage = () => {
+  router.get(route("configuracion.index"));
+};
 onMounted(() => {
-  console.log("monto tope ", props.configuracion.value);
+  console.log("monto tope ", props.configuracion);
 });
 </script>
 

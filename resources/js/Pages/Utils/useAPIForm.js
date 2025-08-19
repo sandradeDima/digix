@@ -25,7 +25,6 @@ export function useAPIForm(rememberKeyOrData, maybeData = null) {
         submit:
             (receiver) =>
                 (method, url, options = {}) => {
-                    // TODO: cancelToken system
 
                     // BEFORE
                     form.wasSuccessful = false;

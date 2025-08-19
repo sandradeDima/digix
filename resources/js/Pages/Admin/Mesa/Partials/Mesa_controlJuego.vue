@@ -309,7 +309,7 @@ const asignarGanadorBote = async (potId, userId) => {
     showCancelButton: false,
     confirmButtonColor: "#3085d6",
     confirmButtonText: "Volver",
-  });    
+  });
   reloadPage();
     // ronda_finalizada.value = true;
   } else {
@@ -456,6 +456,16 @@ const getInitials = (name) => {
                   >
                     Iniciar Partida
                   </PrimaryButton>
+
+                  <PrimaryButton
+                    type="buttom"
+                    @click="reloadPage"
+                    title="Actualizar jugadores"
+                    class="d-flex gap-2 justify-content-center align-items-center"
+                  >
+                  <i class="fas fa-sync-alt"></i>  Actualizar
+                  </PrimaryButton>
+
                   <PrimaryButton
                     style="background: orange"
                     type="buttom"
@@ -469,7 +479,7 @@ const getInitials = (name) => {
                       >Continuar Partida</span
                     >
                   </PrimaryButton>
-                  <div v-if="props.partida.estado_partida != 'en_espera'">
+                  <div class="d-flex flex-column gap-2" v-if="props.partida.estado_partida != 'en_espera'">
                     <PrimaryButton
                       type="buttom"
                       class="btn btn-info"
@@ -562,7 +572,7 @@ const getInitials = (name) => {
                       </div>
                     </div>
                   </div>
-                  <div class="row" style="margin: 0px !important">
+                  <div class="row m-0">
                     <div class="col-auto">
                       <div>
                         <span class="label">Rol:</span>
@@ -688,7 +698,7 @@ const getInitials = (name) => {
                       </span>
                     </div>
                   </div>
-                  
+
                   <!-- Always show players and cards -->
                   <div class="players-grid">
                     <div v-for="player in bote.eligible_players" :key="player.user_id" class="player-card mb-4">
@@ -720,7 +730,7 @@ const getInitials = (name) => {
                           </div>
                         </div>
                       </div>
-                      
+
                       <!-- Button area - always reserve space for consistent height -->
                       <div class="player-actions">
                         <button
@@ -741,7 +751,7 @@ const getInitials = (name) => {
           </div>
 
           <CancelButton :href="route('mesa.listar')">
-            <i class="fas fa-reply"></i> &nbsp Salir
+            <i class="fas fa-reply"></i> &nbsp; Salir
           </CancelButton>
         </div>
       </div>
@@ -750,19 +760,9 @@ const getInitials = (name) => {
 </template>
 
 <style scoped>
-/* require('@vueform/multiselect/themes/default.css'); */
 .contador {
   width: 2rem;
 }
-
-.input-file {
-  width: 100%;
-}
-
-.btn-cancelar {
-  margin-left: 3px;
-}
-
 .carta_palo_jugador {
   font-size: 13px;
 }
@@ -826,7 +826,6 @@ const getInitials = (name) => {
   display: grid;
   grid-template-columns: 20% 1fr;
   height: 100%;
-  /* background: radial-gradient(ellipse at center, #0a3a2a 0%, #062318 100%); */
   gap: 15px;
   padding: 20px;
   box-sizing: border-box;
@@ -889,7 +888,7 @@ const getInitials = (name) => {
 }
 
 /* Botones de acción */
-.action-buttons button {
+.action-buttons {
   display: flex;
   flex-direction: column;
   gap: 10px;

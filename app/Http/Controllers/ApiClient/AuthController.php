@@ -15,89 +15,129 @@ use Illuminate\Support\Facades\Validator;
 use App\Repositories\PartidaRepository;
 use App\Repositories\JugadoresPartidaRepository;
 use App\Repositories\SillaRepository;
-
-
+use App\Repositories\UsuarioDispositivoRepository;
+use App\Repositories\MesaRepository;
+use App\Enums\Estado;
+use App\Repositories\DispositivoRepository;
 
 class AuthController extends Controller
 {
-    private $jugadoresPartidaRepository,$partidaRepository,$sillaRepository;
-    public function __construct(PartidaRepository $partidaRepository,JugadoresPartidaRepository $jugadoresPartidaRepository,SillaRepository $sillaRepository)
+    private $jugadoresPartidaRepository,$partidaRepository,$sillaRepository, $usuarioDispositivoRepo,$dispositivoRepo,$mesaRepo;
+    public function __construct(PartidaRepository $partidaRepository,
+        JugadoresPartidaRepository $jugadoresPartidaRepository,
+        SillaRepository $sillaRepository,
+        UsuarioDispositivoRepository $ususarioDispositivoRepository,
+        DispositivoRepository $dispositivoRepository,
+        MesaRepository $mesaRepository
+        )
     {
         $this->middleware('auth:api', ['except' => ['login','register']]);
         $this->jugadoresPartidaRepository= $jugadoresPartidaRepository;
         $this->partidaRepository= $partidaRepository;
         $this->sillaRepository= $sillaRepository;
-
+        $this->usuarioDispositivoRepo= $ususarioDispositivoRepository;
+        $this->dispositivoRepo = $dispositivoRepository;
+        $this->mesaRepo= $mesaRepository;
     }
     public function login(Request $request)
     {
-        error_log("login");
-        $user=User::where('username','=',$request->usuario)->first();
-        error_log($user);
-        $codDevice=null;
-        $codigo_dispositivo= $request->codigo_dispositivo;
-        if(!$codigo_dispositivo){
-            return response()->json([
-                'status' => 'error',
-                'code'=>200,
-                'message' => 'El código dispositivo es requerido.',
-                'data' => null
-            ],200);
-        }
-        $codDevice= $request->codigo_dispositivo;
-        error_log($codDevice);
-        $device= Dispositivo::findDevice($codDevice);
-        if(is_null($device)){
-            error_log("no existe");
-            return response()->json([
-                'status' => 'error',
-                'code'=>200,
-                'message' => 'El código dispositivo no coincide con ningun registro',
-                'data' => null
-            ],200);
-        }
-        // $conectado= UserDispositivo::isConectedUser($user->id,$device->id);
-        // //el usuario solo puede loguearse en un dispositivo
-        // if(!is_null($conectado)){
-        //     UserDispositivo::disconectedUserDispositivo($user->id,$device->id);
-        //     Silla::desocuparSilla($device->id);
-        // }
+        try {
+            DB::beginTransaction();
 
-        if(!is_null($user) && Hash::check($request->password, $user->password) && $user->estado=="activo"){
-            error_log("Entra al login despues de password");
-            Token::where('user_id', $user->id)
-                ->update(['revoked' => true]);
-            error_log("llega antes de token");
-            $token = $user->createToken('app_digix')->accessToken;
-            if(!is_null($codDevice) && $device){
-                error_log($codDevice);
-                UserDispositivo::conectedUserDispositivo($user->id,$device->id);
-                Silla::ocuparSilla($device->id);
+             error_log("login");
+            $user=User::active()->where('username','=',$request->usuario)->first();
+            error_log($user);
+            $codDevice=null;
+            $codigo_dispositivo= $request->codigo_dispositivo;
+            if(!$codigo_dispositivo){
+                DB::rollBack();
+                return response()->json([
+                    'status' => 'error',
+                    'code'=>200,
+                    'message' => 'El código dispositivo es requerido.',
+                    'data' => null
+                ],200);
             }
-            error_log("llega despues de user_informacion");
-            $user_informacion= User::where('id',$user->id)->select('id','name','username','email','profile_photo_path')->withSum('saldo as saldo','saldo')->first();
-            $saldo = $user_informacion->saldo ?? 0;
-            $informacion = [
-                'id' => $user_informacion->id,
-                'name' => $user_informacion->name,
-                'username' => $user_informacion->username,
-                'email'=>$user_informacion->email,
-                'saldo' => $saldo,
-                'profile_photo_path'=>$user_informacion->profile_photo_path,
+            $codDevice= $request->codigo_dispositivo;
+            error_log($codDevice);
+            $dispositivo = $this->dispositivoRepo->obtenerDispositivoPorCodigo($codDevice);
+            if(!$dispositivo){
+                error_log("no existe");
+                DB::rollBack();
+                return response()->json([
+                    'status' => 'error',
+                    'code'=>200,
+                    'message' => 'El código dispositivo no coincide con ningun registro',
+                    'data' => null
+                ],200);
+            }
 
-            ];
-            error_log("llega antes del return");
+            if($this->dispositivoRepo->dispositivoEnEstado($dispositivo->id, Estado::OCUPADO->value)) {
+                DB::rollBack();
+                return response()->json([
+                    'status' => 'error',
+                    'code' => 200, 
+                    'message' => 'El dispositivo ya está en uso por otro jugador.',
+                    'data' => null,
+                ], 200);
+            }
+            
+
+            if($user !==null && Hash::check($request->password, $user->password) && $user->estado=="activo"){
+                error_log("Entra al login despues de password");
+                Token::where('user_id', $user->id)
+                    ->update(['revoked' => true]);
+                error_log("llega antes de token");
+                $token = $user->createToken('app_digix')->accessToken;
+                if($codDevice !== null && $dispositivo){
+                    error_log($codDevice);
+                    $userDispo= $this->usuarioDispositivoRepo->conectarUsurioDispositivo($user->id,$dispositivo->id);
+                    if(!$userDispo) {
+                        throw new \Exception('No se pudo conectar el usuario al dispositivo.');
+                    }
+                    $this->sillaRepository->cambiarEstadoSilla($dispositivo->id, Estado::OCUPADO->value);
+                    
+                }
+                error_log("llega despues de user_informacion");
+                $user_informacion= User::where('id',$user->id)
+                    ->select('id','name','username','email','profile_photo_path')
+                    ->withSum('saldo as saldo','saldo')->first();
+                $saldo = $user_informacion->saldo ?? 0;
+                $informacion = [
+                    'id' => $user_informacion->id,
+                    'name' => $user_informacion->name,
+                    'username' => $user_informacion->username,
+                    'email'=>$user_informacion->email,
+                    'saldo' => $saldo,
+                    'profile_photo_path'=>$user_informacion->profile_photo_path,
+
+                ];
+                error_log("llega antes del return");
+                DB::commit();
+                return response()->json([
+                    'status'=>'success',
+                    'jugador'=>$informacion,
+                    'token'=>$token,
+                    'message'=>'Inicio de sesión exitoso- Bienvenido de nuevo, ' . $user->name . '!',
+                ], 200);
+            }
+            error_log("no existe");
+
+
+            DB::rollBack();
             return response()->json([
-                'status'=>'success',
-                'jugador'=>$informacion,
-                'token'=>$token,
-                'message'=>'Inicio de sesión exitoso- Bienvenido de nuevo, ' . $user->name . '!',
-            ], 200);
+                'error'=>"Credenciales inválidas"
+            ], 401);
+                
+        } catch (\Throwable $th) {
+            //throw $th;
+            DB::rollBack();
+            return response()->json([
+                // 'msg'=>$th->getMessage(),
+                'mensaje'=>"Ha ocurrido un error inesperado"
+        ], 500);
         }
-        error_log("no existe");
-        return response()->json([
-            'error'=>"Credenciales inválidas"
-        ], 401);
+       
     }
     public function register(Request $request)
     {
@@ -131,13 +171,15 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         try {
+            DB::beginTransaction();
             error_log("logout");
             $userId = $request->user()->id;
 
             //user nuevo no existe partida , crea la partida
-            $userDevice= UserDispositivo::getConexionActivoUser($userId);
-            if(is_null($userDevice)){
+            $userDispositivo = $this->usuarioDispositivoRepo->getUsuarioConectado($userId);
+            if(!$userDispositivo){
                 error_log("no existe");
+                DB::rollBack();
                 return response()->json([
                     'status' => 'error',
                     'code'=>200,
@@ -146,9 +188,12 @@ class AuthController extends Controller
                 ],200);
             }
 
-            $device= Dispositivo::findDeviceId($userDevice->dispositivo_id);
-            $silla_mesa = $this->sillaRepository->first_silla_dispositivo($device->id);
+            $dispositivo = $this->dispositivoRepo->first_key($userDispositivo->dispositivo_id);
+
+            $silla_mesa = $this->sillaRepository->first_silla_dispositivo($dispositivo->id);
             $partida= $this->partidaRepository->first_partida($silla_mesa->mesa_id);
+
+            
 
             $user_partida=null;
             if($partida){
@@ -156,11 +201,12 @@ class AuthController extends Controller
             }
 
             //jugador que no se unió a ninguna partida
-            if(is_null($user_partida)){
-                UserDispositivo::disconectedUserDispositivo($userDevice->id);
-                Silla::desocuparSilla($device->id);
+            if($user_partida === null){
+                $this->usuarioDispositivoRepo->desconectarUsurioDispositivo($userDispositivo);
+                $this->sillaRepository->cambiarEstadoSilla($dispositivo->id, Estado::DISPONIBLE->value);
                 $request->user()->token()->revoke();
                 error_log("exitoso");
+                DB::commit();
                 return response()->json([
                     'status' => 'success',
                     'code'=>200,
@@ -169,21 +215,27 @@ class AuthController extends Controller
                 ]);
             }
             //jugador que esta en una partida
-            $user_partida->user_retirado= 'si';
-            $user_partida->update();
+            $this->jugadoresPartidaRepository->retirarJugadorDePartida($user_partida);
             $cant_jugadores = $this->jugadoresPartidaRepository->count_jugadores_partida($partida->id);
-            UserDispositivo::disconectedUserDispositivo($userDevice->id);
-            Silla::desocuparSilla($device->id);
+            $this->usuarioDispositivoRepo->desconectarUsurioDispositivo($userDispositivo);
+            $this->sillaRepository->cambiarEstadoSilla($dispositivo->id, Estado::DISPONIBLE->value);
+            
+            
             if($cant_jugadores==0){
-                $mesa= Mesa::find($silla_mesa->mesa_id);
-                $mesa->estado_mesa= 'disponible';
-                $mesa->update();
-
-                $partida->estado_partida='cancelado';
-                $partida->update();
+                
+                $this->mesaRepo->cambiarEstadoMesa($silla_mesa->mesa_id, Estado::DISPONIBLE->value);
+                $this->partidaRepository->cambiarEstadoDePartida(
+                    $partida->id,
+                    Estado::CANCELADO->value,
+                    Estado::CERRADO->value
+                );
+                
             }
             $request->user()->token()->revoke();
             error_log("exitoso jugador en partida");
+
+
+            DB::commit();
             return response()->json([
                 'status' => 'success',
                 'code'=>200,
@@ -192,9 +244,9 @@ class AuthController extends Controller
             ]);
 
 
-
         } catch (\Throwable $th) {
             error_log($th);
+            DB::rollBack();
             //throw $th;
             return response()->json([
                 'status'=>'error',

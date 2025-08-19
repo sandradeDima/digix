@@ -186,17 +186,10 @@ const validateMultiplo5 = () => {
             Guardar
           </PrimaryButton>
           <CancelButton :href="route('mesa.listar')"> Cancelar </CancelButton>
+          
         </form>
       </div>
     </div>
   </AppLayout>
 </template>
 
-<style scoped>
-.input-file {
-  width: 100%;
-}
-.btn-cancelar {
-  margin-left: 3px;
-}
-</style>

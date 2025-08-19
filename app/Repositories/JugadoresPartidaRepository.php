@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\JugadoresPartida;
+use App\Enums\Estado;
 
 class JugadoresPartidaRepository extends BaseRepository
 {
@@ -43,6 +44,7 @@ class JugadoresPartidaRepository extends BaseRepository
         $m_jp= $this->model->active()
         ->where('partida_id',$partida_id)
         ->where('user_id',$user_id)
+        ->where('user_retirado','no')
         ->first();
 
         return $m_jp ? true: false;
@@ -144,6 +146,7 @@ class JugadoresPartidaRepository extends BaseRepository
         return $this->model->active()
             ->where('partida_id',$partidaId)
             ->where('user_id',$userId)
+            ->where('user_retirado',Estado::NO->value)
             ->first();
     }
 
@@ -236,6 +239,12 @@ class JugadoresPartidaRepository extends BaseRepository
         return $this->model->active()
             ->where('partida_id', $partidaId)
             ->count();
+    }
+    public function retirarJugadorDePartida($jugadorPartida){
+        return $this->actualizar($jugadorPartida,[
+            'user_retirado' => Estado::SI->value,
+        ]);
+        
     }
 
 

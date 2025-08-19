@@ -167,4 +167,12 @@ class MesaRepository extends BaseRepository
             ->orderBy('created_at', 'asc')
             ->get();
     }
+
+    public function cambiarEstadoMesa($mesaId, string $estado){
+        $mesa= $this->first_key($mesaId);
+        return $this->actualizar($mesa,[
+            'estado_mesa' => $estado,
+        ]);
+        
+    }
 }

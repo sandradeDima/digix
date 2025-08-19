@@ -14,6 +14,7 @@ use App\Repositories\RondaRepository;
 use Illuminate\Support\Facades\DB;
 use App\Events\ActualizarJuego;
 use Illuminate\Support\Facades\Log;
+use App\Enums\Estado;
 
 
 class PartidaRepository extends BaseRepository
@@ -395,6 +396,15 @@ class PartidaRepository extends BaseRepository
 
     public function getCodigo($partidaId){
         return $this->model->active()->where('id', $partidaId)->value('codigo');
+    }
+
+    public function cambiarEstadoDePartida($partidaId, string $estadoPartida, string $estadoJuego){
+        $partida = $this->first_key($partidaId);
+        return $this->actualizar($partida,[
+            'estado_partida' => $estadoPartida,
+            'estado_juego'=>$estadoJuego
+        ]);
+        
     }
 
 

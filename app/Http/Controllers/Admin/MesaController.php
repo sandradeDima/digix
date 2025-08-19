@@ -239,7 +239,7 @@ class MesaController extends Controller
     }
     public function controlar_juego($slug)
     {
-
+        
         $mesa = $this->mesaRepository->first_slug($slug);
 
         // informacion de la partida
@@ -253,7 +253,7 @@ class MesaController extends Controller
             ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
             ->join('saldos as s', 'users.id', '=', 's.user_id')
             ->where('partidas.id', $partida->id)
-            // ->where('jp.user_retirado','no')
+            ->where('jp.user_retirado','no')
             ->where('jp.estado_jugador', '=', 'activo')
             ->select(
                 'users.id',
@@ -275,6 +275,7 @@ class MesaController extends Controller
             )
             ->get();
 
+
         $resultado = [];
         $ronda_en_curso = $this->rondaRepository->first_ronda_en_curso($partida->id);
 
@@ -282,7 +283,7 @@ class MesaController extends Controller
 
         $cartas_cumunitarias = [];
         if ($partida->estado_partida != 'en_espera') {
-            if (!is_null($ronda_en_curso)) {
+            if ($ronda_en_curso !== null) {
                 $cartas_cumunitarias = $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
                 // $cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id,4);
             } else {

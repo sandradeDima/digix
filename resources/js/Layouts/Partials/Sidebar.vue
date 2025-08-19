@@ -108,7 +108,7 @@
           </span>
           <span class="sidebar-text">Configuración</span>
           <span class="sidebar-chevron">
-            &nbsp<i class="fas fa-chevron-right" v-if="!submenuOpen"></i>
+            &nbsp;<i class="fas fa-chevron-right" v-if="!submenuOpen"></i>
             <i class="fas fa-chevron-down" v-if="submenuOpen"></i>
           </span>
         </div>
@@ -190,7 +190,7 @@
           >
             <i class="fas fa-sign-out-alt"></i>
           </span>
-          &nbsp Cerrar Sesión
+          &nbsp; Cerrar Sesión
         </button>
       </li>
     </ul>
