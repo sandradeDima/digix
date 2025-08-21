@@ -407,6 +407,7 @@ class PartidaController extends Controller
                 // Verify role assignment worked correctly
                 $this->verificar_asignacion_roles($nueva_partida->id);
             }
+            $this->jugadoresPartidaRepository->inicializar_time_banks_partida($nueva_partida->id, $mesa->time_bank);
 
             // Check player balances
             $jugadores = $this->jugadoresPartidaRepository->get_jugadores_partida($nueva_partida->id);

@@ -314,6 +314,7 @@ class PartidaController extends Controller
                 $jugadorId = $jugador->id;
                 $partidaId = $partida->id;
                 $timeBanksRestantes = $this->jugadoresPartidaRepository->obtener_time_banks_restantes($jugadorId, $partidaId);
+                error_log("time banks restantes: $timeBanksRestantes");
                 if($ronda_en_curso !=null && $ronda_en_curso->id != null){
                     error_log("ronda en curso : $ronda_en_curso");
                 $ultimaApuestaJugador = $this->apuestaEnRondaRepository->get_ultima_apuesta($ronda_en_curso->id, $jugadorId);
