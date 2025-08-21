@@ -338,7 +338,11 @@ class PartidaController extends Controller
 
                 $apuesta=null;
                 if(!is_null($ronda_en_curso)){
+                    error_log("entra a apuesta");
+                    error_log("ronda en curso---------------------: ".$ronda_en_curso->id);
+                    error_log("jugador id: ".$jugador->id);
                     $apuesta= ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id,$jugador->id);
+                    error_log("apuesta: ".$apuesta);
                 }
                 $cartas_user=[];
                 if($partida->estado_partida!='en_espera'){
@@ -1280,20 +1284,25 @@ class PartidaController extends Controller
             if($role_sm_blind && $role_big_blind){
 
                 $ronda_en_curso= $this->rondaRepository->first_ronda_en_curso($partida_id);
-                $ids_ronda= Ronda::where('partida_id',$partida_id)->pluck('id');
-
+                // $ids_ronda= Ronda::where('partida_id',$partida_id)->pluck('id');
+                error_log("entra a ids ronda");
+                error_log($partida_id);
+                $ids_ronda = $this->rondaRepository->first_ronda_en_curso($partida_id)?->id;
+                error_log("ids ronda: ".$ids_ronda);
+                
                 //if($ronda_en_curso->nro_ronda===1){}
                     $big= $this->jugadoresPartidaRepository->first_is_big_blind($partida_id);
-                    $item_max_apuesta = Ronda::find_apuesta_mayor_ronda($partida_id);
-
+                    $item_max_apuesta = ApuestaEnRonda::find_apuesta_mayor_en_ronda($ids_ronda);
+                    error_log("item max apuesta: ".$item_max_apuesta);
                     //$item_max_apuesta= ApuestaEnRonda::find_apuesta_mayor_rondas($ids_ronda);
                     //return $item_max_apuesta;
-                    $apuesta_mayor_en_curso= $item_max_apuesta->monto;
+                    $apuesta_mayor_en_curso= $item_max_apuesta->monto ?? 0;
+                    error_log("apuesta mayor en curso: ".$apuesta_mayor_en_curso);
 
                     $big_blind_bet = $this->jugadoresPartidaRepository->first_is_big_blind($partida_id)->monto_apuesta ??0;
-                    if($apuesta_mayor_en_curso < $big_blind_bet){
-                        $apuesta_mayor_en_curso = $big_blind_bet;
-                    }
+                    // if($apuesta_mayor_en_curso < $big_blind_bet){
+                    //     $apuesta_mayor_en_curso = $big_blind_bet;
+                    // }
                     /*
                     if(!$apuesta_mayor){
                         if($big->monto_apuesta > $apuesta_mayor){
@@ -1312,7 +1321,15 @@ class PartidaController extends Controller
 
                 if(!is_null($big)){
                     if($accion_j=='igualar'){
-                        $apuesta_user= ApuestaEnRonda::find_apuestas_user($ids_ronda,$user_id);
+                        error_log("entra a igualar");
+                        error_log("ids ronda: ".$ids_ronda);
+                        error_log("user id: ".$user_id);
+                        try{
+                            $apuesta_user= ApuestaEnRonda::first_apuesta_ronda_user($ids_ronda,$user_id) ?? 0;
+                        }catch(\Throwable $th){
+                            error_log("error en apuesta user");
+                            error_log($th);
+                        }
 
 
                         // $monto_result= $monto_apuesta + $apuesta_user->monto;
@@ -1330,6 +1347,7 @@ class PartidaController extends Controller
                         error_log("apuestasssss");
                         error_log($monto_result);
                         error_log($apuesta_mayor_en_curso);
+                        
                         if($monto_result == $apuesta_mayor_en_curso){
                             $model_r = new ApuestaEnRonda();
                             $model_r->monto= $monto_apuesta;
@@ -1351,7 +1369,7 @@ class PartidaController extends Controller
                         }
                     }else if($accion_j== 'pasar'){
                         try{
-                            $apuesta_user = ApuestaEnRonda::find_apuestas_user($ids_ronda,$user_id);
+                            $apuesta_user = ApuestaEnRonda::first_apuesta_ronda_user($ids_ronda,$user_id);
                             $monto_ya_apostado = $apuesta_user ? $apuesta_user->monto : 0;
 
                             if($monto_ya_apostado >= $apuesta_mayor_en_curso){
@@ -1386,7 +1404,9 @@ class PartidaController extends Controller
                     }else if($accion_j == 'subir'){
                         error_log("llega al accion subir");
                         //$apuesta_user= ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id,$user_id);
-                        $apuesta_user= ApuestaEnRonda::find_apuestas_user($ids_ronda,$user_id);
+                        $apuesta_user= ApuestaEnRonda::first_apuesta_ronda_user($ids_ronda,$user_id);
+                        error_log("ids ronda: ".$ids_ronda);
+                        error_log("user id: ".$user_id);
                         error_log("la apuesta en ronda es: ".$apuesta_user);
                         //$apuesta_user= $this->rondaRepository->find_apuestas_ronda_user($partida_id,$user_id);
                         $monto_result= $monto_apuesta + $apuesta_user->monto;

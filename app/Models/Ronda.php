@@ -51,6 +51,13 @@ class Ronda extends Model
         ->first();
         return $model_ra;
     }
+    public static function find_apuesta_mayor_en_ronda($partida_id, $ronda_id){
+        return self::where('partida_id', $partida_id)
+        ->where('id', $ronda_id)
+        ->withMax('apuestas_en_rondas', 'monto')
+        ->orderBy('apuestas_en_rondas_max_monto','desc')
+        ->first();
+    }
     public static function find_apuesta_user_rondas($partida_id,$userId){
         return self::where('partida_id', $partida_id)
         ->withSum(['apuestas_en_rondas as monto_apuestas' => function ($query) use($userId) {
