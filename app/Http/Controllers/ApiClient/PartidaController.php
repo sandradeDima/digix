@@ -424,6 +424,7 @@ class PartidaController extends Controller
 
 
         }  catch (\Exception $e) {
+            error_log("error en get_partida_mesa: ".$e);
             return response()->json([
                 'status' => 'error',
                 'code'=>500,
