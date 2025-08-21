@@ -225,6 +225,7 @@ class PartidaController extends Controller
 
     public function get_partida_mesa(Request $request){
         try {
+            error_log("codigo mesa: ".$request);
             $mesa= $this->mesaRepository->first_codigo('codigo',$request->codigo_mesa);
             if(!$mesa){
                 error_log("no hay mesa");
@@ -233,7 +234,7 @@ class PartidaController extends Controller
             }
             $partida= $this->partidaRepository->first_partida($mesa->id);
             error_log("Entra a el log de get_partida_mesa");
-            error_log(json_encode($partida));
+            error_log(json_encode($partida ?? "no hay partida"));
             $user = auth("api")->user();
             if(!$user){
                 error_log("no hay user");
@@ -406,7 +407,7 @@ class PartidaController extends Controller
 //             }
              error_log("This is a console message llego antes.\n");
             $ids_ronda= Ronda::where('partida_id',$partidaId)->pluck('id');
-            $apuesta_maxima = ApuestaEnRonda::find_apuesta_mayor_rondas($ids_ronda)->monto;
+            $apuesta_maxima = ApuestaEnRonda::find_apuesta_mayor_rondas($ids_ronda)->monto ?? 0;
             error_log("apuesta_maxima--------------".$apuesta_maxima);
             ActualizarJuego::dispatch($mesa,$partida,$jugadores,$cartas_cumunitarias, $ronda_en_curso? $ronda_en_curso->nro_ronda :0, $pots);
             error_log("This is a console message llego despues.\n");
