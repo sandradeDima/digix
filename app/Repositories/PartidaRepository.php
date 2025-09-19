@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Log;
 
 class PartidaRepository extends BaseRepository
 {
-    protected $mesaRepository,$partidaRepository,$rondaRepository;
+    private  $mesaRepository,$partidaRepository,$rondaRepository;
     public function __construct(Partida $partida,MesaRepository $mesaRepository,RondaRepository $rondaRepository)
     {
         parent::__construct($partida);
@@ -120,8 +120,18 @@ class PartidaRepository extends BaseRepository
     public function get_partidas_finalizado_grupo_iniciado_mesa($mesa_id){
         return $this->model->active()
             ->where('mesa_id',$mesa_id)
-            ->where('estado_juego','iniciado')
+            ->where('estado_juego','en_curso')
             ->get();
+    }
+
+    public function get_partidas_mesa($mesa_id, $estado = null) {
+        $query = $this->model->active()->where('mesa_id', $mesa_id);
+
+        if ($estado !== null) {
+            $query->where('estado_partida', $estado);
+        }
+
+        return $query->get();
     }
 
 

@@ -15,190 +15,169 @@ use App\Models\Partida;
 use App\Models\Mesa;
 use App\Models\Silla;
 use App\Models\User;
+use App\Services\UsuarioService;
 
 class UserController extends Controller
 {
-    public function getUser(Request $request){
-        $userName = $request->get('username');
-        $usuario = User::where('username', $userName)->first();
-
-        if($usuario == null){
-            return response()->json(['usuario' => 'usuario-no-encontrado']);
+    public function __construct(
+        protected UsuarioService $usuarioService
+    ) {}
+    public function getUser(Request $request)
+    {
+        try {
+            return $this->usuarioService->obtenerUsuario($request->get('username'));
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
         }
-
-        return response()->json(['usuario' => $usuario->username, 'id' => $usuario->id]);
     }
 
-    public function getMesas(Request $request){
-       $salas = Mesa::all();
-        return response()->json(['salas' => $salas]);
-    }
-
-    public function get_cartas_partida_jugador(Request $request){
-
-        $partidas_cartas=PartidaCartas::with('carta')->where('user_id','=',$request->user_id)->get();
-        return response()->json(['cartas' => $partidas_cartas]);
-    }
-    public function get_ganador(Request $request){
-
-        $partidas_cartas=PartidaCartas::with('carta')->where('user_id','=',$request->user_id)->get();
-        return response()->json(['cartas' => $partidas_cartas]);
-    }
-
-    public function getSala(Request $request){
-        $sala = Mesa::where('codigo', $request->get('codigo'))->first();
-
-        if($sala->sillas->where('estado','ocupada')->count() == $sala->capacidad){
-            //disparar evento para indicar que inicie el juego
-
-            event(new PartidaStatusChanged($sala));
+    public function getMesas(Request $request)
+    {
+        try {
+            return $this->usuarioService->listarMesas();
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
         }
-
-        return response()->json(['sala' => $sala]);
     }
 
-    public function ingresarSala(Request $request){
-
-        $usuario = User::find($request->get('user_id'));
-        $salaId = $request->get('sala_id');
-
-        $sala = Mesa::find($salaId);
-        $usuariosSala = $sala->sillas->where('estado','ocupada')->count();
-        $salaCapacidad = $sala->capacidad;
-
-        if($usuariosSala == $salaCapacidad){
-            return response()->json(['message' => 'sala-llena']);
+    public function get_cartas_partida_jugador(Request $request)
+    {
+        try {
+            return $this->usuarioService->listarCartasPartidaJugador($request->user_id);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
         }
-
-        if(!$sala->sillas->contains($usuario->silla)){
-            $sala->jugadores = $sala->jugadores + 1;
-            $sala->save();
-            ////asignar la silla
-            $silla = $sala->sillas->where('estado','vacia')->first();
-            $silla->user_id = $usuario->id;
-            $silla->estado = 'ocupada';
-            $silla->save();
-
+    }
+    public function get_ganador(Request $request)
+    {
+        try {
+            return $this->usuarioService->obtenerGanador($request->user_id);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
         }
+    }
 
-        if($sala->sillas->where('estado','ocupada')->count() == $sala->capacidad){
-            //disparar evento para indicar que inicie el juego
-            $sala->estado = 'llena';
-            $sala->save();
-            //event(new PartidaStatusChanged($sala));
+    public function getSala(Request $request)
+    {
+        try {
+            return $this->usuarioService->obtenerSala($request->get('codigo'));
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
         }
+    }
 
-        event(new SalaListaUpdated());
-
-        return response()->json(['message' => 'ingreso-exitoso']);
+    public function ingresarSala(Request $request)
+    {
+        try {
+            return $this->usuarioService->ingresarSala($request->get('user_id'), $request->get('sala_id'));
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
     }
 
 
-    public function declararGanadorRival(Request $request){
-
-        $pozo = $request->get('pozo');
-        $jugadorId = $request->get('jugador_id');
-
-        ////disparar evento declarar ganador
-
+    public function declararGanadorRival(Request $request)
+    {
+        try {
+            return $this->usuarioService->declararGanadorRival($request->get('pozo'), $request->get('jugador_id'));
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
     }
 
-    public function pasarTurno(Request $request){
-        $sala = Mesa::where("codigo", $request->get('codigo'))->first();
-        event(new PasarTurnoJugador($sala));
-
+    public function pasarTurno(Request $request)
+    {
+        try {
+            return $this->usuarioService->pasarTurno($request->get('codigo'));
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
     }
 
-    public function igualarApuesta(Request $request){
-        $sala = Mesa::where("codigo", $request->get('codigo'))->first();
-        //$sala = Sala::where("id", "1")->first();
-
-        $pozo = $request->get('pozo');
-        $apuestaGeneral = $request->get('apuesta_general');
-        $cantidadCartasMesa= $request->get("cartas");
-
-        $partida = Partida::where('sala_id', $sala->id)->first();
-        $cartasPartida = $partida->cartas;
-        $cartas = Cartas::all();
-        $cartasRevueltas=$cartas->shuffle();
-
-        $noRepetidas=$cartasRevueltas->diff($cartasPartida);
-
-        $sacadas=[];
-        if($cantidadCartasMesa==0){
-            $aux = $noRepetidas->random(3);
-            $partida->cartas()->attach($aux);
-            $sacadas= $aux;
+    public function igualarApuesta(Request $request)
+    {
+        try {
+            return $this->usuarioService->igualarApuesta(
+                $request->get('codigo'),
+                $request->get('pozo'),
+                $request->get('apuesta_general'),
+                $request->get("cartas")
+            );
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
         }
-        if($cantidadCartasMesa==3){
-            ///estamos en el flop
-            $aux = $noRepetidas->random(1);
-            $partida->cartas()->attach($aux);
-            $sacadas= $aux;
-        }
-        if($cantidadCartasMesa===4){
-            ///estamos en el turn
-            $aux = $noRepetidas->random(1);
-            $partida->cartas()->attach($aux);
-            $sacadas= $aux;
-        }
-        if($cantidadCartasMesa===5){
-            ///estamos en el river ya no se sacan cartas colocar logica para definir ganador
-
-        }
-
-
-        event(new IgualarApuestaJugador($sala,$pozo,$apuestaGeneral,$sacadas));
-        //////disparar evento de igualar apuesta
-
-
-
-
     }
 
-    public function getCartas(Request $request){
-        $cartas = Cartas::all();
-
-        return response()->json(['cartas' => $cartas]);
-    }
-
-    public function iniciarJuego(Request $request){
-
-        $sala = Mesa::where("codigo", $request->get('codigo'))->first();
-        $sala->jugadores_listos = $sala->jugadores_listos + 1;
-        $sala->save();
-        if($sala->jugadores_listos == $sala->capacidad){
-            $this->comenzarPartida($sala->codigo);
+    public function getCartas(Request $request)
+    {
+        try {
+            return $this->usuarioService->listarCartas();
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
         }
-
-        return response()->json(['message' => 'jugador confirmado']);
     }
 
-    public function comenzarPartida(){
-
-        //$sala  = Sala::where('codigo',$codigoSala)->first();
-        $sala = Mesa::where("codigo", "sala-1")->first();
-        //crear la partida
-        $partida =Partida::create(
-            [
-                'estado' => 'en_proceso',
-                'descripcion' => 'Partida de la sala '.$sala->descripcion,
-                'sala_id' => $sala->id,
-                'monto' => 0,
-            ]);
-
-        ////obtener jugadores de la sala
-        $jugadores = $sala->sillas->where('estado','ocupada')->pluck('user_id');
-
-        ////asignar jugadores a la partida
-        $partida->users()->attach($jugadores);
-
-
-
-        ////disparar el evento pa iniciar el ljuego devolviendo las dos cartas
-
-        //return response()->json(['jugadores' => $jugadoresMax]);
-        event(new PartidaStart($sala,$partida));
-
+    public function iniciarJuego(Request $request)
+    {
+        try {
+            return $this->usuarioService->iniciarJuego($request->get('codigo'));
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
     }
 }

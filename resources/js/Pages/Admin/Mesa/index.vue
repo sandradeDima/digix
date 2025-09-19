@@ -20,6 +20,8 @@ const url_page = {
   sillas: "mesa.sillas",
   crear_partida: "mesa.crear_partida",
   finalizar_grupo: "mesa.finalizar_grupo",
+  abrir_mesa: "mesa.abrir_mesa",
+  cerrar_mesa: "mesa.cerrar_mesa",
   controlar_juego: "mesa.controlar_juego",
 };
 var mesa_selec = null;
@@ -46,6 +48,42 @@ const finalizar_grupo = async (id) => {
   if (resp) {
     router.post(
       route(url_page.finalizar_grupo),
+      {
+        id: id,
+      },
+      {
+        preserveState: false,
+        onSuccess: () => showSweetMessage(true),
+        onError: () => showSweetMessage(false),
+      }
+    );
+  }
+};
+
+const cerrar_mesa = async (id) => {
+  let title_sw = "Estas seguro que quieres finalizar grupos jugados";
+  let resp = await Sweetpage_message.accion_con_confirmation(title_sw);
+  if (resp) {
+    router.post(
+      route(url_page.cerrar_mesa),
+      {
+        id: id,
+      },
+      {
+        preserveState: false,
+        onSuccess: () => showSweetMessage(true),
+        onError: () => showSweetMessage(false),
+      }
+    );
+  }
+};
+
+const abrir_mesa = async (id) => {
+  let title_sw = "Estas seguro que quieres finalizar grupos jugados";
+  let resp = await Sweetpage_message.accion_con_confirmation(title_sw);
+  if (resp) {
+    router.post(
+      route(url_page.abrir_mesa),
       {
         id: id,
       },
@@ -262,6 +300,9 @@ function get_estado(item) {
   if (item.partidas_en_pausa > 0) {
     return "En pausa";
   }
+  if (item.partidas_cerrada > 0) {
+    return "Cerrada";
+  }
 }
 function validate_partida(item) {
   if (
@@ -422,14 +463,24 @@ onMounted(() => {
                 <i class="fas fa-gamepad"></i>
               </inertia-link>
               <button
-                v-if="item.estado_juego_participados >= 1"
-                class="btn btn-danger btn-sm ms-1"
+                v-if="item.partidas_en_curso >= 1"
+                class="btn btn-danger btn-sm text-white ms-1"
                 as="button"
                 type="button"
-                title="Finalizar juegos"
-                @click="finalizar_grupo(item.id)"
+                title="Cerrar Juegos"
+                @click="cerrar_mesa(item.id)"
               >
                 <i class="fas fa-stop"></i>
+              </button>
+              <button
+                v-if="item.partidas_cerrada >= 1"
+                class="btn btn-success btn-sm text-white ms-1"
+                as="button"
+                type="button"
+                title="Abrir Juegos"
+                @click="abrir_mesa(item.id)"
+              >
+                <i class="fas fa-play"></i>
               </button>
               <button
                 class="btn btn-danger btn-sm ms-1"

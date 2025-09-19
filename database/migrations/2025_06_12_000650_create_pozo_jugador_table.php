@@ -11,15 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('pot_player', function (Blueprint $table) {
+        Schema::create('pozo_jugador', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('pot_id')->constrained('pots')->cascadeOnDelete();
+            $table->foreignId('pozo_id')->constrained('pozo')->cascadeOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->unsignedBigInteger('contributed')->default(0);
-            $table->boolean('eligible')->default(true);
+            $table->unsignedBigInteger('monto_contribuido')->default(0);
+            $table->boolean('elegible')->default(true);
             $table->timestamps();
 
-            $table->unique(['pot_id', 'user_id']);   // one row per player per pot
+            $table->unique(['pozo_id', 'user_id']);   // one row per player per pot
         });
     }
 
@@ -29,6 +29,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('pot_player');
+        Schema::dropIfExists('pozo_jugador');
     }
 };

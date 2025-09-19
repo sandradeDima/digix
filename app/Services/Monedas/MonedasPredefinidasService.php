@@ -74,7 +74,7 @@ class MonedasPredefinidasService
     }
 
 
-    public function get_monedas_ingreso($campo = 'created_at', $orden = 'asc'){
+    public function obtenerMonedasIngreso($campo = 'created_at', $orden = 'asc'){
         try {
 
             $monedas = $this->monedasPredefinidasRepository->obtenerTodasIngreso($campo,$orden);
@@ -83,7 +83,7 @@ class MonedasPredefinidasService
             throw new Exception($e->getMessage(), $e->getCode());
         }
     }
-    public function get_monedas_retiro($campo = 'created_at', $orden = 'asc'){
+    public function obtenerMonedasRetiro($campo = 'created_at', $orden = 'asc'){
         try {
             $monedas = $this->monedasPredefinidasRepository->obtenerTodasRetiro($campo,$orden);
             return $monedas;

@@ -81,6 +81,8 @@ Route::group(
         Route::get('/sillas-mesa/{slug}', [MesaController::class, 'mesa_sillas'])->name('mesa.sillas');
         Route::get('/mesa-sillas-paginar/{slug}', [MesaController::class, 'mesa_sillas_paginar'])->name('mesa.sillas.paginar');
         Route::post('/finalizar_grupo', [MesaController::class, 'finalizar_grupo'])->name('mesa.finalizar_grupo');
+        Route::post('/cerrar_mesa', [MesaController::class, 'cerrar_mesa'])->name('mesa.cerrar_mesa');
+        Route::post('/abrir_mesa', [MesaController::class, 'abrir_mesa'])->name('mesa.abrir_mesa');
         Route::get('/mesa-controlar-juego/{slug}', [MesaController::class, 'controlar_juego'])->name('mesa.controlar_juego');
 
 

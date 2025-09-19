@@ -4,14 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Pot extends Model
+class Pozo extends Model
 {
-    protected $fillable = ['partida_id', 'ronda_id', 'amount', 'status'];
+    protected $fillable = ['partida_id', 'ronda_id', 'monto', 'estado'];
 
     public function players()
     {
-        return $this->belongsToMany(User::class, 'pot_player')
-            ->withPivot(['contributed', 'eligible'])
+        return $this->belongsToMany(User::class, 'pozo_jugador')
+            ->withPivot(['monto_contribuido', 'elegible'])
             ->withTimestamps();
     }
 

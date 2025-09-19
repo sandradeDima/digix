@@ -24,16 +24,16 @@ class ActualizarJuego implements  ShouldBroadcastNow
     public $jugadores;
     public $cartas_comunitarias;
     public $nro_ronda;
-    public $sidePots;
+    public $pozosParalelos;
 
-    public function __construct($mesa, $partida,$jugadores,$cartas_comunitarias, $nro_ronda, $sidePots)
+    public function __construct($mesa, $partida,$jugadores,$cartas_comunitarias, $nro_ronda, $pozosParalelos)
     {
         $this->mesaId = $mesa->id;
         $this->partida = $partida;
         $this->jugadores = $jugadores;
         $this->cartas_comunitarias = $cartas_comunitarias;
         $this->nro_ronda = $nro_ronda;
-        $this->sidePots = $sidePots ?? null;
+        $this->pozosParalelos = $pozosParalelos ?? null;
     }
 
 
@@ -57,7 +57,7 @@ class ActualizarJuego implements  ShouldBroadcastNow
             'jugadores' => $this->jugadores,
             'cartas_comunitarias' => $this->cartas_comunitarias,
             'nro_ronda' => $this->nro_ronda,
-            'sidePots' => $this->sidePots ?? null,
+            'pozosParalelos' => $this->pozosParalelos ?? null,
         ];
     }
 

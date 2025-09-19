@@ -2,50 +2,85 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Models\Ficha;
-use App\Models\User;
 use App\Http\Controllers\Controller;
+use App\Models\Ficha;
+use App\Services\FichaService;
+use App\Services\UsuarioService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use App\Repositories\FichaRepository;
-
-use Illuminate\Support\Str;
 
 class FichaController extends Controller
 {
     private $fichaRepository;
-    public function __construct(FichaRepository $fichaRepository)
-    {
-        $this->fichaRepository = $fichaRepository;
-    }
+    public function __construct(
+        protected FichaService $fichaService,
+        protected UsuarioService $usuarioService,
+    ) {}
 
-    public function index(){
-        //return $this->fichaRepository->allp();
-        return Inertia::render('Admin/Ficha/index',[
-            'lista'=>$this->fichaRepository->allp()
-        ]);
+    public function index()
+    {
+        try {
+            $todos = $this->fichaService->allp();
+            return Inertia::render('Admin/Ficha/index', [
+                'lista' => $todos
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
     }
     public function create()
     {
-        $users= User::active()->where('rol','jugador')->get();
-        return Inertia::render('Admin/Ficha/nuevo',[
-            'users'=>$users
-        ]);
+        try {
+            $users = $this->usuarioService->listarPorAtributos([
+                ["rol", "=", 'jugador']
+            ]);
+            return Inertia::render('Admin/Ficha/nuevo', [
+                'users' => $users
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
     }
     public function store(Request $request)
     {
-        $item= new Ficha();
-        $item->valor = $request->valor;
-        $item->user_id = $request->user_id;
-        $item->save();
-        return to_route('ficha.index');
+        try {
+            $item = new Ficha();
+            $item->valor = $request->valor;
+            $item->user_id = $request->user_id;
+            $this->fichaService->save($item);
+            return to_route('ficha.index');
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
     }
-
     public function delete(Request $request)
     {
-        $item= $this->fichaRepository->first_key($request->id);
-        $item->delete();
-        return to_route('ficha.index');
+        try {
+            $item = $this->fichaRepository->first_key($request->id);
+            $this->fichaService->delete($item);
+            return to_route('ficha.index');
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
     }
-
 }

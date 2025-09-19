@@ -434,7 +434,7 @@ const getInitials = (name) => {
                     @click="show_pregunta_iniciar_partida(props.mesa.id)"
                     v-if="props.jugadores_partida.length > 1"
                   >
-                    Iniciar Partida 
+                    Iniciar Partida
                   </PrimaryButton>
                   <PrimaryButton
                     style="background: orange"
@@ -656,7 +656,7 @@ const getInitials = (name) => {
                     </div>
                   </div>
                   <div class="community-cards">
-                    <div v-for="player in bote.eligible_players" :key="player.user_id">
+                    <div v-for="player in bote.elegible_players" :key="player.user_id">
                       <div class="d-flex justify-content-between">
                         <span>{{ player.name }}</span>
                       </div>

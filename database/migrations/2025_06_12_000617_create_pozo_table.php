@@ -11,13 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('pots', function (Blueprint $table) {
+        Schema::create('pozo', function (Blueprint $table) {
             $table->id();
             $table->foreignId('partida_id')->constrained()->cascadeOnDelete();
             $table->foreignId('ronda_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('ganador_id')->nullable()->constrained('users')->nullOnDelete();                  // set to NULL if user is deleted
-            $table->unsignedBigInteger('amount')->default(0);
-            $table->enum('status', ['en_juego', 'pagado'])->default('en_juego');
+            $table->unsignedBigInteger('monto')->default(0);
+            $table->enum('estado_pozo', ['en_juego', 'pagado'])->default('en_juego');
             $table->timestamps();
         });
     }
@@ -27,6 +27,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('pots');
+        Schema::dropIfExists('pozo');
     }
 };
