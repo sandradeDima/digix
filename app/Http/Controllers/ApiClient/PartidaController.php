@@ -250,6 +250,7 @@ class PartidaController extends Controller
         }
 
     }
+ 
 
 
 }

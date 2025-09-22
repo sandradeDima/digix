@@ -6,6 +6,7 @@ use App\Http\Controllers\ApiClient\JugadasController;
 use App\Http\Controllers\ApiClient\AuthController;
 use App\Http\Controllers\ApiClient\CartasController;
 use App\Http\Controllers\ApiClient\FichaController;
+use App\Http\Controllers\ApiClient\HistorialPartidaController;
 use App\Http\Controllers\ApiClient\UserController;
 use App\Http\Controllers\ApiClient\LinkCodeController;
 use App\Http\Controllers\ApiClient\PartidaController;
@@ -100,6 +101,7 @@ Route::group([
 
         Route::post('/get_ganador2', [JugadasController::class, 'get_ganador2']);
         Route::post('/usar_time_bank', [PartidaController::class ,'utilizar_time_bank_jugador']);
+        Route::post('/save_historial', [HistorialPartidaController::class ,'save_historial']);
 
     });
 });

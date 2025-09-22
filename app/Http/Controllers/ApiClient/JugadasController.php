@@ -39,4 +39,5 @@ class JugadasController extends Controller
             ], 403);
         }
     }
+ 
 }
