@@ -2,7 +2,12 @@
 
 
   <div>
-        <svg width="100" height="100" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <svg width="100" height="100" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"
+        data-bs-toggle="tooltip" data-bs-placement="top"
+        data-bs-custom-class="custom-tooltip"
+        :data-bs-title="'Bs. '+ formatearMoneda(value)"
+        
+        >
                 <circle cx="256" cy="256" r="256" :fill="color" />
                 <circle cx="256" cy="256" r="200" fill="white" />
                 <circle cx="256" cy="256" r="170" :fill="color" />
@@ -41,6 +46,7 @@
 import { computed } from 'vue';
 import { onMounted } from 'vue';
 // import { abreviarNumero } from '@/Pages/Utils/formatNumber';
+import { formatearMoneda } from '@/Pages/Utils/formatNumber';
 
 const props = defineProps({
   value: Number,
@@ -59,10 +65,20 @@ const calcularFontSize = (texto) => {
   return 80;
 };
 
+onMounted(() => {
+  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+    new bootstrap.Tooltip(el)
+  })
+})
  
 </script>
 
 <style scoped>
+.custom-tooltip {
+  --bs-tooltip-bg: #222;
+  --bs-tooltip-color: #fff;
+  --bs-tooltip-border-radius: .5rem;
+}
 
 .chip {
   width: 100px;  

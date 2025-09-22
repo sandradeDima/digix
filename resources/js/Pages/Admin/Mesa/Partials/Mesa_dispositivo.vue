@@ -127,7 +127,7 @@ const copyToClipboard = async () => {
               <hr class="mt-0 mb-2" />
             </div>
             <form @submit.prevent="submitGenerate">
-              <PrimaryButton type="submit" title="Generar código de vinculación"><i class="fas fa-magic" ></i>&nbsp Generar</PrimaryButton>
+              <PrimaryButton type="submit" title="Generar código de vinculación"><i class="fas fa-magic" ></i>&nbsp; Generar</PrimaryButton>
             </form>
             <div class="col-12 mb-1">
               <div class="py-2 d-flex align-items-center gap-2 flex-wrap">
@@ -191,14 +191,14 @@ const copyToClipboard = async () => {
         </div>
 
         <PrimaryButton type="buttom" @click="reloadPage()" title="Actualizar dispositivos vinculados">
-          <i class="fas fa-sync-alt"></i>&nbsp Actualizar
+          <i class="fas fa-sync-alt"></i>&nbsp; Actualizar
         </PrimaryButton>
 
         <!-- <PrimaryButton type="buttom" @click="submit()" >
                         Guardar
                     </PrimaryButton> -->
         <CancelButton :href="route('mesa.listar')">
-          <i class="fas fa-reply"></i> &nbsp Salir
+          <i class="fas fa-reply"></i> &nbsp; Salir
         </CancelButton>
       </div>
     </div>
@@ -210,13 +210,6 @@ const copyToClipboard = async () => {
 .contador {
   width: 2rem;
 }
-.input-file {
-  width: 100%;
-}
-.btn-cancelar {
-  margin-left: 3px;
-}
-
 .table-align-fix {
   border-collapse: separate;
   border-spacing: 0;

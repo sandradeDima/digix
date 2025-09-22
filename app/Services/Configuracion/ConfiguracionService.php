@@ -47,7 +47,12 @@ class ConfiguracionService
             throw new Exception($e->getMessage(),$e->getCode());
         }
     }
-
+    public function crearMontoTope($monto){
+        return $this->configuaracionRepository->crear([
+            'monto_ficha_tope'=>    $monto,
+            'slug'=>    'monto-tope-'.$monto
+        ]);
+    }
  
   
 }

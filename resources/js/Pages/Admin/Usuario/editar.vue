@@ -90,11 +90,4 @@ const submit = () => {
   </AppLayout>
 </template>
 
-<style scoped>
-.input-file {
-  width: 100%;
-}
-.btn-cancelar {
-  margin-left: 3px;
-}
-</style>
+

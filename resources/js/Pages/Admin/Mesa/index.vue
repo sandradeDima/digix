@@ -421,7 +421,7 @@ onMounted(() => {
               {{ value }}
             </span>
           </template>
-          <template #actions="{ item, index }">
+          <template #actions="{ item }">
             <div class="d-flex gap-2">
               <inertia-link
                 :href="route(url_page.edit, item.slug)"

@@ -1574,7 +1574,7 @@ class PartidaService extends PartidaRepository
         }
     }
     // NO BORRAR COMPARAR CON EL OTRO METODO SIMILAR
-    private function crearPartida($mesa_id)
+    public function crearPartida($mesa_id)
     {
 
         try {

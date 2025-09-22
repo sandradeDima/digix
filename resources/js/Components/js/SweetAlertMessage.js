@@ -56,8 +56,7 @@ export default {
             text: "No podras revertir esto!",
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: '#000000',
-            // confirmButtonColor: '#3085d6',
+            confirmButtonColor: '#2D3748',
             cancelButtonColor: '#d33',
             confirmButtonText: 'Sí, ERP!',
             cancelButtonText: 'Cancelar'
@@ -107,7 +106,7 @@ export default {
                 icon: 'error',
                 title: 'Error',
                 html:   mensaje,
-                confirmButtonColor: '#007bff',
+                confirmButtonColor: '#2D3748',
             })
        
     },

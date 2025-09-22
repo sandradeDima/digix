@@ -33,15 +33,26 @@ class ApuestaEnRonda extends Model
         ->first();
         return $model_ra;
     }
+    public static function find_apuesta_mayor_en_ronda($ronda_id){
+        //return the max apuesta in ronda, keep in mind that a user can have more than one apuesta, sum all the apuestas of the user and return the max, only return {monto:int}
+        $model_ra = self::where('ronda_id', $ronda_id)
+        ->select(DB::raw('SUM(monto) as monto'))
+        ->orderBy('monto','desc')
+        ->groupBy('user_id')
+        ->first();
+        return $model_ra;
+    }
     public static function first_apuesta_ronda_user($rondaId,$userId){        
-        return self::where('ronda_id',$rondaId)
-                ->where('user_id',$userId)->select(DB::raw('SUM(monto) as monto'))->get()
-                ->map(function($apuesta) {
-                    $apuesta->monto = $apuesta->monto ?? 0;
-                    return $apuesta;
-                })
+        $result = self::where('ronda_id',$rondaId)
+                ->where('user_id',$userId)
+                ->select(DB::raw('SUM(monto) as monto'))
                 ->first();
-
+        
+        if ($result) {
+            $result->monto = $result->monto ?? 0;
+        }
+        
+        return $result;
     }
     public static function find_apuesta_mayor_rondas($idsRonda)
     {

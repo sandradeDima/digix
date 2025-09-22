@@ -98,7 +98,7 @@ function validar_modal() {
             </span>
           </template>
 
-          <template #actions="{ item, index }">
+          <template #actions="{ item }">
             <div class="d-flex gap-2">
               <button
                 class="btn btn-info btn-sm ms-1"

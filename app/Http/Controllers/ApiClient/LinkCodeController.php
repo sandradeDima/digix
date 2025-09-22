@@ -16,6 +16,7 @@ class LinkCodeController extends Controller
     public function  verify(Request $request)
     {
         try {
+            error_log("llega al verify");
             $code = $request->input('code');
             $code_device = $request->input('code_device');
             return $this->linkCodeService->verificarVinculacionDispositivo($code, $code_device);

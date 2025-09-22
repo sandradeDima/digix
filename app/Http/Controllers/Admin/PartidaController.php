@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Services\PartidaService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use mysql_xdevapi\Exception;
 
 class PartidaController extends Controller
@@ -91,7 +90,6 @@ class PartidaController extends Controller
             ], 500);
         }
     }
-
 
     public function get_cartas_comunitarias(Request $request)
     {

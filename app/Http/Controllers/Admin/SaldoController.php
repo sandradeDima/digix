@@ -4,9 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SaldoRequest;
-use App\Models\Saldo;
-use App\Models\Transaccion;
-use App\Models\User;
 use App\Repositories\MonedasPredefinidasRepository;
 use App\Repositories\MotivoRetiroRepository;
 use App\Repositories\SaldoRepository;
@@ -17,7 +14,6 @@ use App\Services\TransaccionService;
 use App\Services\UsuarioService;
 use App\Utils\RespuestaMensaje;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Throwable;
 

@@ -248,6 +248,7 @@ class PartidaController extends Controller
                 'message' => $th->getMessage()
             ], 500);
         }
+
     }
 
 

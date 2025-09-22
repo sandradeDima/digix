@@ -77,6 +77,22 @@ class BaseRepository
         $this->registrarBitacora($model,self::ACCION_ACTUALIZAR );
         return $model;
     }
+    public function crear(array $datos)
+    {
+        $model = $this->model->create($datos);
+        $this->registrarBitacora($model, self::ACCION_GUARDAR);
+
+        return $model;
+    }
+
+    public function actualizar(Model $model, array $datos)
+    {
+        $model->update($datos);
+        $this->registrarBitacora($model, self::ACCION_ACTUALIZAR);
+
+        return $model;
+    }
+
 
 
     public function delete(Model $model)

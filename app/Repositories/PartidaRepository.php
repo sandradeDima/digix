@@ -14,6 +14,7 @@ use App\Repositories\RondaRepository;
 use Illuminate\Support\Facades\DB;
 use App\Events\ActualizarJuego;
 use Illuminate\Support\Facades\Log;
+use App\Enums\Estado;
 
 
 class PartidaRepository extends BaseRepository
@@ -207,7 +208,9 @@ class PartidaRepository extends BaseRepository
     public function emitir_evento_get_partida_mesa($codigoMesa){
 
         try {
+            error_log("entra a emitir_evento_get_partida_mesa");
             $mesa= $this->mesaRepository->first_codigo('codigo',$codigoMesa);
+            error_log("mesa: ".$mesa);
             $partida= $this->first_partida($mesa->id);
             $users = DB::table('users')
             ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
@@ -252,8 +255,12 @@ class PartidaRepository extends BaseRepository
                 }
 
                 $apuesta=null;
+                error_log("ronda en curso---------------------: ".$ronda_en_curso);
                 if(!is_null($ronda_en_curso)){
+                    error_log("ronda en curso: ".$ronda_en_curso->id);
+                    error_log("jugador id: ".$jugador->id);
                     $apuesta= ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id,$jugador->id);
+                    error_log("apuesta: ".$apuesta);
                 }
                 $cartas_user=[];
                 if($partida->estado_partida!='en_espera'){
@@ -405,6 +412,15 @@ class PartidaRepository extends BaseRepository
 
     public function getCodigo($partidaId){
         return $this->model->active()->where('id', $partidaId)->value('codigo');
+    }
+
+    public function cambiarEstadoDePartida($partidaId, string $estadoPartida, string $estadoJuego){
+        $partida = $this->first_key($partidaId);
+        return $this->actualizar($partida,[
+            'estado_partida' => $estadoPartida,
+            'estado_juego'=>$estadoJuego
+        ]);
+        
     }
 
 

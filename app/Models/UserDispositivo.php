@@ -28,11 +28,22 @@ class UserDispositivo extends Model
     public static function conectedUserDispositivo($userId,$dispositivoId)
     {
         $date = Carbon::now('America/La_Paz');
+                
+        $existe = self::where('user_id', $userId)
+            ->where('dispositivo_id', $dispositivoId)
+            ->whereNull('fecha_hr_desconectado')
+            ->first();
+
+        if ($existe) {
+            return $existe;
+        }
+        
         $datoUD= self::create([
             'fecha_hr_conectado' => $date,
             'user_id'=>$userId,
             'dispositivo_id' => $dispositivoId,
         ]);
+
         $device= Dispositivo::find($dispositivoId);
         $device->estado_dispositivo= 'ocupado';
         $device->update();
@@ -50,6 +61,7 @@ class UserDispositivo extends Model
         $device->update();
         return $model;
     }
+    
     public static function isConectedUser($userId,$dispositivoId)
     {
         $datoUD = self::where('user_id', $userId)

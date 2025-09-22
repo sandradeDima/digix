@@ -5,7 +5,8 @@ import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
 import Pagination from "../../GlobalComponents/Pagination.vue";
 import TableFilter from "@/Components/TableComponent.vue";
 import ModalAgregarRetirarFicha from './Partials/AgregarRetirar.vue';
-import { ref, onMounted, watch, nextTick } from 'vue'
+import {formatearMoneda} from "@/Pages/Utils/formatNumber"
+import { ref, onMounted, watch, nextTick,computed  } from 'vue'
 
 
 const props = defineProps({
@@ -61,8 +62,7 @@ function cargar_saldo(jugador){
     lista_monedas.value=props.monedas_agregar;
     lista_motivos.value=props.motivos;
     console.log(`Edit  saldo : ${jugador.username}`);
-    console.log("monedas cargado ",lista_monedas);;
-     urlAccion.value=url_page.ingresar;
+    urlAccion.value=url_page.ingresar;
     cargar_modal(jugador);
 }
 
@@ -70,49 +70,35 @@ function retirar_saldo(jugador){
   tipo.value="retiro";
   titulo_modal.value="Retirar Saldo Para Usuario : ";
   lista_monedas.value=props.monedas_retiro;
-lista_motivos.value=props.motivos;
-   urlAccion.value=url_page.retirar;
-  console.log("monedas retiro ",lista_monedas);;
-    cargar_modal(jugador);
+  lista_motivos.value=props.motivos;
+  urlAccion.value=url_page.retirar;
+  cargar_modal(jugador);
 }
 function cargar_modal(jugador){
-  mostrarModal.value=true;
-
-    jugador_selec.value=jugador;
+  
+  mostrarModal.value  =true;
+  jugador_selec.value =jugador;
+  console.log("carga modal",mostrarModal.value);
 }
 
 function guardarFicha(dato){
 
     jugador_selec.value=null;
-     mostrarModal.value = false;
-   compTablaFiltro.value?.fetchData();
-
-}
-function cancelarModal(){
+    mostrarModal.value = false;
+    compTablaFiltro.value?.fetchData();
 
 }
 
-function validar_modal(){
-
-   if(Object.keys(jugador_selec).length == 0  || jugador_selec==null ){
-     return false;
-   }
-   if( lista_motivos.value.length==0){
+const validar_modal = computed(() => {
+  if (!jugador_selec.value || Object.keys(jugador_selec.value).length === 0) {
     return false;
-   }
-
-
-
-
-   return true;
-}
-
-
-/*
-onMounted(() => {
-
+  }
+  if (lista_motivos.value.length === 0) {
+    return false;
+  }
+  return true;
 });
-*/
+
 
 </script>
 <template>
@@ -158,12 +144,12 @@ onMounted(() => {
           model-key="data"
         >
           <template #cells="{ key, item, value }">
-            <span v-if="key === 'saldo'"> Bs. {{ item.saldo }} </span>
+            <span v-if="key === 'saldo'"> Bs. {{ formatearMoneda(item.saldo) }} </span>
             <span v-else>
               {{ value }}
             </span>
           </template>
-          <template #actions="{ item, index }">
+          <template #actions="{ item }">
             <div class="d-flex gap-2">
 
 
@@ -208,19 +194,20 @@ onMounted(() => {
 
 
 
-    <template v-if="validar_modal()">
-         <ModalAgregarRetirarFicha
-      :tipo="tipo"
-      v-model="mostrarModal"
-      :title="titulo_modal"
-      :jugador="jugador_selec"
-      :urlAccion="urlAccion"
-      :monedas="lista_monedas"
-      :motivos="lista_motivos"
-      @submit="guardarFicha"
-      @close="cancelarModal"
-  />
-    </template>
+    <!-- <template v-if="validar_modal"> -->
+      <ModalAgregarRetirarFicha
+          :key="`${jugador_selec?.id}-${tipo}`"
+          :tipo="tipo"
+          v-model="mostrarModal"
+          :title="titulo_modal"
+          :jugador="jugador_selec"
+          :urlAccion="urlAccion"
+          :monedas="lista_monedas"
+          :motivos="lista_motivos"
+          @submit="guardarFicha"
+          @close="cancelarModal"
+      />
+    <!-- </template> -->
 
 
 
