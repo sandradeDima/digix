@@ -19,7 +19,7 @@ class HistorialPartidaService extends HistorialPartidaRepository
     }
     
   
-   public function save_historial(array $data)
+   public function registrar_historial_partida(array $data)
     {
       
 

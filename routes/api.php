@@ -101,7 +101,7 @@ Route::group([
 
         Route::post('/get_ganador2', [JugadasController::class, 'get_ganador2']);
         Route::post('/usar_time_bank', [PartidaController::class ,'utilizar_time_bank_jugador']);
-        Route::post('/save_historial', [HistorialPartidaController::class ,'save_historial']);
+        Route::post('/registrar_historial_partida', [HistorialPartidaController::class ,'registrar_historial_partida']);
 
     });
 });

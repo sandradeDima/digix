@@ -17,12 +17,12 @@ class HistorialPartidaController extends Controller
     }
   
 
-       public function save_historial(Request $request)
+       public function registrar_historial_partida(Request $request)
     {
         try {
 
            
-          $resp= $this->historialpartidaService->save_historial([
+          $resp= $this->historialpartidaService->registrar_historial_partida([
                     'partida_id'  => $request->partida_id,
                     'datos' => $request->data,
               
