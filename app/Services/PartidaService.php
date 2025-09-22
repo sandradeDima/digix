@@ -12,7 +12,7 @@ use App\Models\ApuestaEnRonda;
 use App\Models\Cartas;
 use App\Models\JugadoresPartida;
 use App\Models\Partida;
-use App\Models\PartidaCartas;
+use App\Models\CartasPrivadas;
 use App\Models\Pozo;
 use App\Models\Ronda;
 use App\Models\User;
@@ -134,7 +134,7 @@ class PartidaService extends PartidaRepository
                     $cartas = $arr_cartas[$i];
                     $jugador = $jugadores[$i];
                     foreach ($cartas as $key => $carta) {
-                        $partida_carta = new PartidaCartas();
+                        $partida_carta = new CartasPrivadas();
                         $partida_carta->carta_id =   $carta['id'];
                         $partida_carta->user_id =    $jugador->user_id;
                         $partida_carta->partida_id = $jugador->partida_id;
@@ -206,7 +206,7 @@ class PartidaService extends PartidaRepository
                 $dato["jugadores"] = $jugadores;
                 $dato["cartas_comunitarias_pre_flop"] = $cartas_preflop;
                 $dato["cartas_usadas"] = $cartasComunitarias;
-                $dato["partida_cartas"] = PartidaCartas::where('partida_id', '=', $partida->id)->get();
+                $dato["cartas_privadas"] = CartasPrivadas::where('partida_id', '=', $partida->id)->get();
                 $dato["rondas"] = Ronda::where('partida_id', '=', $partida->id)->get();
 
                 $this->accionesRepository->guardar_accion($dato);
@@ -326,7 +326,7 @@ class PartidaService extends PartidaRepository
                 $userId = $jugadores[$index]->user_id;
                 error_log("Cartas para user_id={$userId}: " . json_encode($mano));
                 foreach ($mano as $carta) {
-                    $partida_carta = new PartidaCartas();
+                    $partida_carta = new CartasPrivadas();
                     $partida_carta->carta_id = $carta['id'];
                     $partida_carta->user_id = $userId;
                     $partida_carta->partida_id = $nueva_partida->id;
@@ -659,7 +659,7 @@ class PartidaService extends PartidaRepository
     public function obtenerGanador2($partidaId, $mesaId)
     {
         try {
-            $jugadores = PartidaCartas::with('carta')->where('partida_id', $partidaId)->get();
+            $jugadores = CartasPrivadas::with('carta')->where('partida_id', $partidaId)->get();
             $agrupadoPorUsuario = collect($jugadores)->groupBy('user_id')->map(function ($items, $key) {
                 return [
                     'user_id' => $key,
@@ -865,7 +865,7 @@ class PartidaService extends PartidaRepository
         //obtener cartas de cada jugador en el bote
         $cartas_jugadores = DB::table('pozo as p')
             ->join('pozo_jugador      as pp', 'pp.pozo_id',   '=', 'p.id')
-            ->join('partida_cartas  as cj', function ($j) {
+            ->join('cartas_privadas  as cj', function ($j) {
                 // same player AND same hand/partida
                 $j->on('cj.user_id',    '=', 'pp.user_id')
                     ->on('cj.partida_id', '=', 'p.partida_id');
@@ -940,7 +940,7 @@ class PartidaService extends PartidaRepository
                 foreach ($jugadores as $jugador ){
                 $contador=0;
                     while ($contador<$cartas_por_jugador ){
-                        $partida_carta=new PartidaCartas();
+                        $partida_carta=new CartasPrivadas();
                         $partida_carta->carta_id=$cartas_barajadas[$index]->id;
                         $partida_carta->user_id=$jugador->user_id;
                         $partida_carta->partida_id=$jugador->partida_id;
@@ -1811,7 +1811,7 @@ class PartidaService extends PartidaRepository
                     $cartas = $arr_cartas[$i];
                     $jugador = $jugadores[$i];
                     foreach ($cartas as $key => $carta) {
-                        $partida_carta = new PartidaCartas();
+                        $partida_carta = new CartasPrivadas();
                         $partida_carta->carta_id =   $carta['id'];
                         $partida_carta->user_id =    $jugador->user_id;
                         $partida_carta->partida_id = $jugador->partida_id;
@@ -1833,7 +1833,7 @@ class PartidaService extends PartidaRepository
                 $dato["jugadores"] = $jugadores;
                 $dato["cartas_comunitarias_pre_flop"] = $cartas_preflop;
                 $dato["cartas_usadas"] = $cartasComunitarias;
-                $dato["partida_cartas"] = PartidaCartas::where('partida_id', '=', $partida->id)->get();
+                $dato["cartas_privadas"] = CartasPrivadas::where('partida_id', '=', $partida->id)->get();
                 $dato["rondas"] = Ronda::where('partida_id', '=', $partida->id)->get();
 
                 $this->accionesRepository->guardar_accion($dato);
@@ -1958,7 +1958,7 @@ class PartidaService extends PartidaRepository
 
     public function listarCartasPreflopUsuario($partidaId, $userId)
     {
-        $jugadoresCartas = PartidaCartas::with('carta')->where('partida_id', $partidaId)->where('user_id', $userId)->get();
+        $jugadoresCartas = CartasPrivadas::with('carta')->where('partida_id', $partidaId)->where('user_id', $userId)->get();
         $cartas = $jugadoresCartas->map(function ($item, $key) {
             return $item['carta'];
         });
@@ -1978,7 +1978,7 @@ class PartidaService extends PartidaRepository
                 ]
             );
         }
-        $jugadoresCartas = PartidaCartas::where('partida_id', $partidaId)
+        $jugadoresCartas = CartasPrivadas::where('partida_id', $partidaId)
             ->select('user_id', 'partida_id', DB::raw('json_arrayagg(carta_id) as cartas'))
             ->groupBy('user_id', 'partida_id')
             ->get();

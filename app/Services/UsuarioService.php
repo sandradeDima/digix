@@ -11,7 +11,7 @@ use App\Utils\RespuestaHelper;
 use App\Models\Cartas;
 use App\Models\Mesa;
 use App\Models\Partida;
-use App\Models\PartidaCartas;
+use App\Models\CartasPrivadas;
 use App\Models\User;
 use App\Repositories\UsuarioRepository;
 
@@ -43,13 +43,13 @@ class UsuarioService extends UsuarioRepository
     public function listarCartasPartidaJugador($usuarioId)
     {
 
-        $partidas_cartas = PartidaCartas::with('carta')->where('user_id', '=', $usuarioId)->get();
+        $partidas_cartas = CartasPrivadas::with('carta')->where('user_id', '=', $usuarioId)->get();
         return RespuestaHelper::message('success', 200, '', ['cartas' => $partidas_cartas]);
     }
     public function obtenerGanador($usuarioId)
     {
 
-        $partidas_cartas = PartidaCartas::with('carta')->where('user_id', '=', $usuarioId)->get();
+        $partidas_cartas = CartasPrivadas::with('carta')->where('user_id', '=', $usuarioId)->get();
         return RespuestaHelper::message('success', 200, '', ['cartas' => $partidas_cartas]);
     }
 

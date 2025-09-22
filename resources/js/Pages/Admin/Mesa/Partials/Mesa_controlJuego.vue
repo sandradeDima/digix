@@ -698,26 +698,10 @@ const getInitials = (name) => {
                       </span>
                     </div>
                   </div>
-<<<<<<< HEAD
                   <div class="community-cards">
                     <div v-for="player in bote.elegible_players" :key="player.user_id">
                       <div class="d-flex justify-content-between">
                         <span>{{ player.name }}</span>
-=======
-
-                  <!-- Always show players and cards -->
-                  <div class="players-grid">
-                    <div v-for="player in bote.eligible_players" :key="player.user_id" class="player-card mb-4">
-                      <div class="player-header">
-                        <div class="player-name">{{ player.name }}</div>
-                        <!-- Winner chip below player name (consistent row height) -->
-                        <div v-if="bote.ganador && bote.ganador.ganador_id == player.user_id" class="winner-badge">
-                          <span class="badge bg-warning text-dark">
-                            <i class="fas fa-crown me-1"></i> Ganador
-                          </span>
-                        </div>
-                        <div v-else class="winner-placeholder"></div>
->>>>>>> b2926fb35fbb0b9219b67d8e0a6d34ae93e050b7
                       </div>
 
                       <!-- player cards -->

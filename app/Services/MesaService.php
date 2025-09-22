@@ -6,7 +6,7 @@ use App\Events\MesaCreated;
 use App\Models\ApuestaEnRonda;
 use App\Models\Dispositivo;
 use App\Models\Mesa;
-use App\Models\PartidaCartas;
+use App\Models\CartasPrivadas;
 use App\Models\Silla;
 use App\Repositories\BaseRepository;
 use App\Repositories\DispositivoRepository;
@@ -51,10 +51,7 @@ class MesaService extends MesaRepository
             throw new Exception($e->getMessage());
         }
     }
-    public function actualizar(Mesa $model)
-    {
-        $this->update($model);
-    }
+
     public function eliminar($mesaId)
     {
         try {
@@ -280,7 +277,7 @@ class MesaService extends MesaRepository
     }
     private function obtenerCartasPreFlop($partidaId, $userId)
     {
-        $jugadoresCartas = PartidaCartas::with('carta')->where('partida_id', $partidaId)->where('user_id', $userId)->get();
+        $jugadoresCartas = CartasPrivadas::with('carta')->where('partida_id', $partidaId)->where('user_id', $userId)->get();
         $cartas = $jugadoresCartas->map(function ($item, $key) {
             return $item['carta'];
         });

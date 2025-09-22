@@ -5,11 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class PartidaCartas extends Model
+class CartasPrivadas extends Model
 {
 
     use HasFactory;
-    protected $table="partida_cartas";
+    protected $table="cartas_privadas";
     protected $fillable=[
         'id',
         'partida_id',

@@ -117,7 +117,7 @@ class MesaController extends Controller
             $item->max_time_bank = $request->max_time_bank;
             $item->tiempo_turno = $request->tiempo_turno;
 
-            $this->mesaService->actualizar($item);
+            $this->mesaService->update($item);
             return to_route('mesa.listar');
         } catch (\Throwable $th) {
             return response()->json([

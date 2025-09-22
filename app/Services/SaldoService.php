@@ -25,15 +25,7 @@ class SaldoService extends SaldoRepository
 
             ->first();
     }
-    public function actualizar($usuarioId)
-    {
-        return User::where('id', '=', $usuarioId)->withSum('saldo', 'saldo')
-            ->with(['transacciones' => function ($query) {
-                $query->orderBy('fecha_transaccion', 'desc');
-            }])
 
-            ->first();
-    }
 
     public function guardar($usuarioId, $saldo)
     {
