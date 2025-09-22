@@ -47,14 +47,10 @@ class Partida extends Model
         'updated_at',
     ];
 
-    public function users()
-    {
-        return $this->belongsToMany(User::class, 'partida_users', 'partida_id', 'user_id');
-    }
 
     public function cartas()
     {
-        return $this->belongsToMany(Cartas::class, 'partida_cartas', 'partida_id', 'carta_id');
+        return $this->belongsToMany(Cartas::class, 'cartas_privadas', 'partida_id', 'carta_id');
     }
 
     public function mesa(){

@@ -19,7 +19,7 @@ use App\Enums\Estado;
 
 class PartidaRepository extends BaseRepository
 {
-    protected $mesaRepository,$partidaRepository,$rondaRepository;
+    private  $mesaRepository,$partidaRepository,$rondaRepository;
     public function __construct(Partida $partida,MesaRepository $mesaRepository,RondaRepository $rondaRepository)
     {
         parent::__construct($partida);
@@ -121,8 +121,18 @@ class PartidaRepository extends BaseRepository
     public function get_partidas_finalizado_grupo_iniciado_mesa($mesa_id){
         return $this->model->active()
             ->where('mesa_id',$mesa_id)
-            ->where('estado_juego','iniciado')
+            ->where('estado_juego','en_curso')
             ->get();
+    }
+
+    public function get_partidas_mesa($mesa_id, $estado = null) {
+        $query = $this->model->active()->where('mesa_id', $mesa_id);
+
+        if ($estado !== null) {
+            $query->where('estado_partida', $estado);
+        }
+
+        return $query->get();
     }
 
 
@@ -198,7 +208,9 @@ class PartidaRepository extends BaseRepository
     public function emitir_evento_get_partida_mesa($codigoMesa){
 
         try {
+            error_log("entra a emitir_evento_get_partida_mesa");
             $mesa= $this->mesaRepository->first_codigo('codigo',$codigoMesa);
+            error_log("mesa: ".$mesa);
             $partida= $this->first_partida($mesa->id);
             $users = DB::table('users')
             ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
@@ -243,8 +255,12 @@ class PartidaRepository extends BaseRepository
                 }
 
                 $apuesta=null;
+                error_log("ronda en curso---------------------: ".$ronda_en_curso);
                 if(!is_null($ronda_en_curso)){
+                    error_log("ronda en curso: ".$ronda_en_curso->id);
+                    error_log("jugador id: ".$jugador->id);
                     $apuesta= ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id,$jugador->id);
+                    error_log("apuesta: ".$apuesta);
                 }
                 $cartas_user=[];
                 if($partida->estado_partida!='en_espera'){

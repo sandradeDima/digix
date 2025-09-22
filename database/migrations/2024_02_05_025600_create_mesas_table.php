@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('codigo')->unique();
             $table->string('descripcion');
+            $table->enum('modalidad',['texas', 'omaha'])->default('texas');
             $table->integer('max_jugadores')->default(9);
             $table->integer('min_jugadores')->default(2);
             $table->integer('min_apuesta')->default(5);

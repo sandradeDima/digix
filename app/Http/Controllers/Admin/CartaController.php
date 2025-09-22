@@ -3,10 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Cartas;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use App\Models\Cartas;
-use Illuminate\Support\Str;
 
 class CartaController extends Controller
 {

@@ -1,0 +1,286 @@
+<?php
+
+namespace App\Services;
+
+use App\Events\MesaCreated;
+use App\Models\ApuestaEnRonda;
+use App\Models\Dispositivo;
+use App\Models\Mesa;
+use App\Models\CartasPrivadas;
+use App\Models\Silla;
+use App\Repositories\BaseRepository;
+use App\Repositories\DispositivoRepository;
+use App\Repositories\MesaRepository;
+use App\Repositories\PartidaRepository;
+use App\Repositories\RondaRepository;
+use App\Repositories\SillaRepository;
+use Exception;
+use Illuminate\Support\Facades\DB;
+
+class MesaService extends MesaRepository
+{
+    public function __construct(
+        protected  Mesa $mesa,
+        protected  SillaRepository $sillaRepository,
+        protected  DispositivoRepository $dispositivoRepository,
+        protected  PartidaRepository $partidaRepository,
+        protected  RondaRepository $rondaRepository,
+    ) {
+        parent::__construct($mesa);
+    }
+    public function guardar(Mesa $model)
+    {
+        try {
+            DB::beginTransaction();
+            $this->save($model);
+            MesaCreated::dispatch($model);
+            for ($i = 1; $i < 10; $i++) {
+                $maxIdS = Silla::max('id');
+                Silla::create([
+                    'nro_silla' => $i,
+                    'codigo' => 'S0' . ($maxIdS + 1),
+                    'orden' => $i,
+                    'ganador' => false,
+                    'estado_silla' => "disponible",
+                    'mesa_id' => $model->id,
+                ]);
+            }
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollback();
+            throw new Exception($e->getMessage());
+        }
+    }
+
+    public function eliminar($mesaId)
+    {
+        try {
+            DB::beginTransaction();
+
+            $item = Mesa::find($mesaId);
+            $this->delete($item);
+
+            //desvincular dispositivos
+            $dispositivos = Dispositivo::where('mesa_id', $item->id)
+                ->where('estado', 'activo')
+                ->get();
+            foreach ($dispositivos as $dispositivo) {
+                $item_silla = $this->sillaRepository->first_codigo('dispositivo_id', $dispositivo->id);
+                $item_silla->dispositivo_id = null;
+                $item_silla->update();
+
+                $dispositivo->vinculado = 0;
+                $dispositivo->estado = 'inactivo';
+                $dispositivo->update();
+            }
+
+            DB::commit();
+
+        } catch (Exception $e) {
+            DB::rollback();
+            throw new Exception($e->getMessage());
+        }
+    }
+    public function obtenerDispositivos($mesaId)
+    {
+        $mesa = $this->obtenerPorId($mesaId);
+
+        $dispositivos = $this->dispositivoRepository->dispositivo_disponible();
+        $device_relacionado = $this->dispositivoRepository->get_relation_id('mesa_id', $mesa->id);
+
+        return [
+            'mesa' => $mesa,
+            'dispositivos' => $dispositivos,
+            'device_relacionado' => $device_relacionado
+        ];
+    }
+    public function vincularDispositivo($mesaId, $dispositivos)
+    {
+        try {
+            DB::beginTransaction();
+            foreach ($dispositivos as $valor) {
+                $model = $this->dispositivoRepository->first_key($valor);
+                $model->mesa_id = $mesaId;
+                $model->vinculado = true;
+                $model->update();
+            }
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollback();
+            throw new Exception($e->getMessage());
+        }
+    }
+    public function obtenerSillas($mesaId)
+    {
+        $mesa = $this->obtenerPorId($mesaId);
+        $sillas = $this->sillaRepository->get_relation_id('mesa_id', $mesa->id);
+
+        return [
+            'mesa' => $mesa,
+            'lista' => $sillas,
+        ];
+    }
+
+    public function finalizarGrupo($mesaId)
+    {
+        try {
+            DB::beginTransaction();
+            $partidas = $this->partidaRepository->get_partidas_finalizado_grupo_iniciado_mesa($mesaId);
+            foreach ($partidas as $key => $value) {
+                if ($value->estado_partida == 'en_espera') {
+                    $value->estado_partida = 'Cerrada';
+                }
+                $value->estado_juego = 'Cerrada';
+                $value->update();
+
+                $this->partidaRepository->registrarBitacora($value, BaseRepository::ACCION_ACTUALIZAR);
+            }
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollback();
+            throw new Exception($e->getMessage());
+        }
+    }
+
+    public function abrirMesa($mesaId)
+    {
+        try {
+            DB::beginTransaction();
+            $partidas = $this->partidaRepository->get_partidas_mesa($mesaId,'cerrada');
+            foreach ($partidas as $key => $value) {
+                $value->estado_partida = 'en_curso';
+                $value->update();
+
+                $this->partidaRepository->registrarBitacora($value, BaseRepository::ACCION_ACTUALIZAR);
+            }
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollback();
+            throw new Exception($e->getMessage());
+        }
+    }
+
+    public function cerrarMesa($mesaId)
+    {
+        try {
+            DB::beginTransaction();
+            $partidas = $this->partidaRepository->get_partidas_mesa($mesaId,'en_curso');
+            foreach ($partidas as $key => $value) {
+                $value->estado_partida = 'cerrada';
+                $value->update();
+
+                $this->partidaRepository->registrarBitacora($value, BaseRepository::ACCION_ACTUALIZAR);
+            }
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollback();
+            throw new Exception($e->getMessage());
+        }
+    }
+    public function controlarJuego($mesaId)
+    {
+
+        $mesa = $this->obtenerPorId($mesaId);
+
+        $partida = $this->partidaRepository->first_partida($mesa->id);
+
+        $users = DB::table('users')
+            ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
+            ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
+            ->join('saldos as s', 'users.id', '=', 's.user_id')
+            ->where('partidas.id', $partida->id)
+            // ->where('jp.user_retirado','no')
+            ->where('jp.estado_jugador', '=', 'activo')
+            ->select(
+                'users.id',
+                'users.name',
+                'users.username',
+                'users.email',
+                'users.profile_photo_path',
+                's.saldo',
+                'jp.id as jp_id',
+                'jp.is_dealer',
+                'jp.is_small_blind',
+                'jp.is_big_blind',
+                'jp.es_turno',
+                'jp.es_ganador',
+                'jp.user_id',
+                'jp.partida_id',
+                'jp.monto_apuesta',
+                'jp.posicion_jugador_en_silla'
+            )
+            ->get();
+
+        $resultado = [];
+        $ronda_en_curso = $this->rondaRepository->first_ronda_en_curso($partida->id);
+
+        $cartas_cumunitarias = [];
+
+        $cartas_cumunitarias = [];
+        if ($partida->estado_partida != 'en_espera') {
+            if (!is_null($ronda_en_curso)) {
+                $cartas_cumunitarias = $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
+                // $cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id,4);
+            } else {
+                //$cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
+            }
+        }
+
+        foreach ($users as $jugador) {
+            $jugadorId = $jugador->id;
+
+            if (!isset($resultado[$jugadorId])) {
+                $resultado[$jugadorId] = [
+                    'id' => $jugador->id,
+                    'name' => $jugador->name,
+                    'username' => $jugador->username,
+                    'email' => $jugador->email,
+                    'saldo' => $jugador->saldo,
+                    'profile_photo_path' => $jugador->profile_photo_path,
+                    'detalle' => [] // Subobjeto para jugadores_partida
+                ];
+            }
+
+            $apuesta = null;
+            if (!is_null($ronda_en_curso)) {
+                $apuesta = ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id, $jugador->id);
+            }
+            $cartas_user = [];
+            if ($partida->estado_partida != 'en_espera') {
+                $cartas_user = $this->obtenerCartasPreFlop($partida->id, $jugador->id);
+            }
+            $resultado[$jugadorId]['detalle'] = (object)[
+                'id' => $jugador->jp_id,
+                'partida_id' => $jugador->partida_id,
+                'user_id' => $jugador->user_id,
+                'is_dealer' => $jugador->is_dealer,
+                'is_small_blind' => $jugador->is_small_blind,
+                'is_big_blind' => $jugador->is_big_blind,
+                'es_turno' => $jugador->es_turno,
+                'es_ganador' => $jugador->es_ganador,
+                'monto_apuesta' => $jugador->monto_apuesta,
+                'posicion_jugador_en_silla' => $jugador->posicion_jugador_en_silla,
+                'apuesta' => $apuesta ? $apuesta->monto : 0,
+                'cartas' => $cartas_user,
+
+            ];
+        }
+        $jugadoresConDetalles = collect($resultado)->values();
+
+        return  [
+            'mesa' => $mesa,
+            'partida' => $partida, //object
+            'jugadores_partida' => $jugadoresConDetalles,  //array
+            'cartas_comunitarias' => $cartas_cumunitarias,
+            'ronda_disponible' => $ronda_en_curso ? $ronda_en_curso->nro_ronda + 1 : 1,
+        ];
+    }
+    private function obtenerCartasPreFlop($partidaId, $userId)
+    {
+        $jugadoresCartas = CartasPrivadas::with('carta')->where('partida_id', $partidaId)->where('user_id', $userId)->get();
+        $cartas = $jugadoresCartas->map(function ($item, $key) {
+            return $item['carta'];
+        });
+        return $cartas;
+    }
+}

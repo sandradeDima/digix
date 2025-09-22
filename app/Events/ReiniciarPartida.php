@@ -33,13 +33,13 @@ class ReiniciarPartida implements ShouldBroadcastNow
     public function broadcastOn(): array
     {
         return [
-            new PrivateChannel('channel-mesa-'.$this->mesaId),
+            new Channel('channel-mesa-'.$this->mesaId),
         ];
     }
 
     public function broadcastWith():array
     {
-        return [];
+        return ["data"=>"data"];
 
     }
 

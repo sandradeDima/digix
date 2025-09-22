@@ -48,7 +48,10 @@ class ApuestaEnRondaRepository extends BaseRepository
             ->take($nro_apuestas)
             ->get();
     }
-
+    public function getAccionesDeLaRonda(int $rondaId)
+    {
+        return $this->model->where('ronda_id', $rondaId)->orderBy('id', 'asc')->get();
+    }
 
 
 

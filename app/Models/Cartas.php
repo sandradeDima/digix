@@ -20,14 +20,14 @@ class Cartas extends Model
         //'id'
     ];
 
-     //metodos 
+     //metodos
      public function obtener_valor(){}
      public function obtener_palo(){}
 
     //  public function scopeActive($query){
     //     return $query->where('estado','activo');
     // }
-       
+
     public static function barajar() {
         $cartas= Cartas::all();
        return  $cartas->shuffle();
@@ -65,13 +65,13 @@ class Cartas extends Model
         ];
     }
 
-    
+
     // Método para repartir una carta
     public function repartirCarta() {
         return array_pop($this->cartas);  // Retira la última carta del mazo
     }
-    public function partida_cartas(){
-        return $this->hasMany(PartidaCartas::class);
+    public function cartas_privadas(){
+        return $this->hasMany(CartaPrivada::class);
         // 'carta_id','id'
     }
 

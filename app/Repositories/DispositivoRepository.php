@@ -12,7 +12,7 @@ class DispositivoRepository extends BaseRepository
         parent::__construct($dispositivo);
     }
 
-    public function allp()
+    public function obtenerTodosPaginado()
     {
         return $this->model->active()->with('mesa')
             ->orderBy('created_at', 'asc')
