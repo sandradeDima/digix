@@ -265,6 +265,7 @@ class PartidaController extends Controller
         }
 
     }
+ 
 
 
 }

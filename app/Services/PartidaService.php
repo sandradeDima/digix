@@ -44,8 +44,9 @@ class PartidaService extends PartidaRepository
         protected SillaRepository $sillaRepository,
         protected juegoRepository $juegoRepository,
         protected ApuestaEnRondaRepository $apuestaEnRondaRepository,
+        protected PartidaRepository $partidaRepository,
     ) {
-        parent::__construct($partida, $mesaRepository, $rondaRepository);
+        parent::__construct($partida, $mesaRepository, $rondaRepository,$partidaRepository);
     }
     public function iniciarPartidaPorId($mesaId)
     {
@@ -2793,4 +2794,5 @@ class PartidaService extends PartidaRepository
     {
         $this->rondaRepository->finalizar_ultima_ronda($partida, $ronda);
     }
+   
 }
