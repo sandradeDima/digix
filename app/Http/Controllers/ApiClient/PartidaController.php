@@ -75,6 +75,21 @@ class PartidaController extends Controller
             ], 500);
         }
     }
+
+    public function actualizar_informacion_partida(Request $request)
+    {
+        try {
+            $datosCompletos = $request->json()->all();
+            return $this->partidaService->actualizarInformacionPartida();
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'code' => 500,
+                'message' => 'An error occurred',
+                'errors' => $e->getMessage()
+            ], 500);
+        }
+    }
     public function crear_partida($mesa_id)
     {
         try {

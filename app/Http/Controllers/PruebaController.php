@@ -21,20 +21,20 @@ use App\Repositories\RondaRepository;
 use App\Models\ApuestaEnRonda;
 
 use App\Models\Cartas;
-use App\Models\PartidaCartas;
+use App\Models\CartasPrivadas;
 use App\Models\Ronda;
 use Illuminate\Support\Facades\DB;
 class PruebaController extends Controller
 {
     private $mesaRepository, $dispositivoRepository,$sillaRepository,$rondaRepository,
     $jugadoresPartidaRepository,$partidaRepository;
-    public function __construct(MesaRepository $mesaRepository, 
-    DispositivoRepository $dispositivoRepository, 
+    public function __construct(MesaRepository $mesaRepository,
+    DispositivoRepository $dispositivoRepository,
     SillaRepository $sillaRepository,
     JugadoresPartidaRepository $jugadoresPartidaRepository,
     PartidaRepository $partidaRepository,
     RondaRepository $rondaRepository
-    
+
     )
     {
         // $this->middleware('auth:sanctum');
@@ -45,8 +45,8 @@ class PruebaController extends Controller
         $this->jugadoresPartidaRepository= $jugadoresPartidaRepository;
         $this->partidaRepository = $partidaRepository;
         $this->rondaRepository = $rondaRepository;
-        
-    
+
+
     }
     public function index(){
 
@@ -59,7 +59,7 @@ class PruebaController extends Controller
         $cartas_comunitarias=[];
         foreach ($comunitarias as $key => $value) {
             foreach ($value as $key => $itemcarta) {
-                array_push($cartas_comunitarias,(object)$itemcarta);  
+                array_push($cartas_comunitarias,(object)$itemcarta);
             }
         }
         return response()->json([
@@ -68,10 +68,10 @@ class PruebaController extends Controller
 
         return $this->jugadoresPartidaRepository->get_jugadores_partida(7);
         // Definir un array con algunos textos en negrita usando etiquetas HTML
-        
+
 
         //$ids= Ronda::where('partida_id',3)->pluck('id');
-      
+
        // return ApuestaEnRonda::find_apuesta_mayor_rondas($ids);
         return $this->rondaRepository->find_apuestas_ronda_user(3,2);
         return Ronda::find_apuesta_user_rondas(3,4);
@@ -84,7 +84,7 @@ class PruebaController extends Controller
                 })
                 ->first();
 
-        
+
         return $this->rondaRepository->getSumaTotalRondas(3);
 
         $totalPartidas= $this->partidaRepository->get_partidas_activo_en_mesa(1);
@@ -98,11 +98,11 @@ class PruebaController extends Controller
             //return $m_user;
             if(!is_null($m_user)){
                 $user_en_espera = $this->jugadoresPartidaRepository->verify_jugador_en_espera_partida(3,$m_user->id);
-                
+
                 if($user_en_espera){
                     /*
                     $user = auth("api")->user();
-                    
+
                     $item_jugador=  JugadoresPartida::active()->jugadorSalaEspera($user->id)->first();
                     if(!is_null($item_jugador)){
                         $item_jugador->estado_jugador = 'activo';
@@ -133,7 +133,7 @@ class PruebaController extends Controller
 
         /*
         $user=User::where('email','=','player1@player.com')->withSum('saldo as saldo','saldo')
-    
+
         ->first();
         return $user;
         */
@@ -147,7 +147,7 @@ class PruebaController extends Controller
         $jugadores = $this->jugadoresPartidaRepository->get_jugadores_partida($partidaId);
        // return $jugadores;
         $cartas_repartidas= Cartas::repartirCartasAJugadores($count_jugadores);
-        
+
         $arr_cartas=  $cartas_repartidas['jugadorManos'];
         $cartas_restantes= $cartas_repartidas['cartasRestantes'];
         $cartas_comunitarias= Cartas::repartirCartasComunitarias($cartas_restantes);
@@ -168,7 +168,7 @@ class PruebaController extends Controller
             $cartas= $arr_cartas[$i];
             $jugador= $jugadores[$i];
             foreach ($cartas as $key => $carta) {
-                $partida_carta=new PartidaCartas();
+                $partida_carta=new CartasPrivadas();
                 $partida_carta->carta_id=   $carta['id'];
                 $partida_carta->user_id=    $jugador->user_id;
                 $partida_carta->partida_id= $jugador->partida_id;
@@ -176,7 +176,7 @@ class PruebaController extends Controller
                 array_push($cartas_preflop, (object)['id'=>$carta['id'],'valor'=>$carta['valor'],'palo'=>$carta['palo']]);
             }
         }
-  
+
         $cartas_flop = $this->cargarCartas($cartasFlop);
         $cartas_turn = $this->cargarCartas($cartasTurn);
         $cartas_river = $this->cargarCartas($cartasRiver);
@@ -187,7 +187,7 @@ class PruebaController extends Controller
         $this->crear_rondas($partidaId,'river',4,$cartas_river);
         return 'muy bien';
 
-        
+
       //  return $cartas_comunitarias;
         return response()->json([
             $cartas_comunitarias
@@ -202,7 +202,7 @@ class PruebaController extends Controller
             //         $dealerIndex = $partida % $numJugadores;
             //         $smallBlindIndex = ($dealerIndex + 1) % $numJugadores;
             //         $bigBlindIndex = ($dealerIndex + 2) % $numJugadores;
-                
+
             //         $dealer = $jugadores[$dealerIndex];
             //         $smallBlind = $jugadores[$smallBlindIndex];
             //         $bigBlind = $jugadores[$bigBlindIndex];
@@ -221,7 +221,7 @@ class PruebaController extends Controller
        return $jugadores;
 
 
-        
+
     }
     public function cargarCartas($cartas){
         $carta_ronda=[];

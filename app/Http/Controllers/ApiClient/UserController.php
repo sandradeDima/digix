@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\ApiClient;
 
 use App\Http\Controllers\Controller;
-use App\Models\PartidaCartas;
+use App\Models\CartasPrivadas;
 use Illuminate\Http\Request;
 use App\Events\IgualarApuestaJugador;
 use App\Events\PartidaStart;

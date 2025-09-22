@@ -1199,6 +1199,23 @@ class PartidaService extends PartidaRepository
         }
     }
 
+    public function actualizarInformacionPartida()
+    {
+        try {
+
+            return RespuestaHelper::message(
+                'success',
+                200,
+                'Datos recuperado exitosamente!.',
+                [
+                    'partida' => '',
+                ]
+            );
+        } catch (\Throwable $th) {
+            throw new \Exception($th->getMessage());
+        }
+    }
+
     public function obtenerPartidaMesaLocal($codigoMesa)
     {
         try {

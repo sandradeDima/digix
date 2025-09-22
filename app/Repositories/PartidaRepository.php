@@ -2,19 +2,17 @@
 
 namespace App\Repositories;
 
+use App\Events\ActualizarJuego;
 use App\Events\MostrarCartasComunitarias;
 use App\Events\MostrarCartasComunitariasRiver;
 use App\Events\MostrarCartasComunitariasTurn;
 use App\Models\ApuestaEnRonda;
+use App\Models\CartasPrivadas;
 use App\Models\Partida;
-use App\Models\PartidaCartas;
 use App\Models\Ronda;
 use App\Repositories\MesaRepository;
 use App\Repositories\RondaRepository;
 use Illuminate\Support\Facades\DB;
-use App\Events\ActualizarJuego;
-use Illuminate\Support\Facades\Log;
-use App\Enums\Estado;
 
 
 class PartidaRepository extends BaseRepository
@@ -138,7 +136,7 @@ class PartidaRepository extends BaseRepository
 
     public function get_ganador($partida_id ){
 
-       $jugadores=PartidaCartas::with('carta')->where('partida_id', $partida_id)->get();
+       $jugadores=CartasPrivadas::with('carta')->where('partida_id', $partida_id)->get();
 
         $agrupadoPorUsuario = collect($jugadores)->groupBy('user_id')->map(function ($items, $key) {
             return [
@@ -299,7 +297,7 @@ class PartidaRepository extends BaseRepository
         }
     }
     public function get_cartas_preflop_user($partidaId, $userId){
-        $jugadoresCartas=PartidaCartas::with('carta')->where('partida_id', $partidaId)->where('user_id',$userId)->get();
+        $jugadoresCartas=CartasPrivadas::with('carta')->where('partida_id', $partidaId)->where('user_id',$userId)->get();
         $cartas= $jugadoresCartas->map(function ($item, $key){
             return $item['carta'];
         });
@@ -420,7 +418,7 @@ class PartidaRepository extends BaseRepository
             'estado_partida' => $estadoPartida,
             'estado_juego'=>$estadoJuego
         ]);
-        
+
     }
 
 
