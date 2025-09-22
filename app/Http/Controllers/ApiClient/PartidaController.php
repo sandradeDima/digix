@@ -1253,7 +1253,7 @@ class PartidaController extends Controller
                             $this->rondaRepository->actualizarApuestasRonda($partida_id);
                             $this->partidaRepository->actualizarBotePartida($partida_id,$monto_apuesta);
 
-                           $this->apuestaEnRondaRepository->registrarBitacora($model_r,BaseRepository::ACCION_GUARDAR);  //bitacora
+                            $this->apuestaEnRondaRepository->registrarBitacora($model_r,BaseRepository::ACCION_GUARDAR);  //bitacora
 
                             $this->rebuildPots($partida_id);
 

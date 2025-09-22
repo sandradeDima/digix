@@ -524,8 +524,10 @@ class PartidaController extends Controller
             }
 
             if ($siguienteJugador) {
-                $siguienteJugador->es_turno = true;
-                $siguienteJugador->update();
+                // $siguienteJugador->es_turno = true;
+                // $siguienteJugador->update();
+                $this->jugadoresPartidaRepository->actualizarTurnoJugador($siguienteJugador);
+
             }
         }
     }
