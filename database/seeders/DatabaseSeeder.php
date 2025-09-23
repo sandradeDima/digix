@@ -5,7 +5,7 @@ namespace Database\Seeders;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 
 use App\Models\MonedasPredefinidas;
-use App\Models\MotivoRetiro;
+use App\Models\Motivo;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder

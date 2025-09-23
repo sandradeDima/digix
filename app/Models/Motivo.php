@@ -5,14 +5,15 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
-class MotivoRetiro extends Model
+class Motivo extends Model
 {
     use HasFactory;
 
-    protected $table="motivo_retiro";
+    protected $table="motivo";
     protected $fillable = [
         'id',
         'descripcion',
+        'tipo',
         'estado',
         'slug'
     ];

@@ -6,20 +6,20 @@ use App\Enums\DefaultRowState;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MotivoRetiroRequest;
 use App\Services\Configuracion\ConfiguracionService;
-use App\Services\MotivoRetiro\MotivoRetiroService;
+use App\Services\Motivo\MotivoService;
 use App\Utils\RespuestaMensaje;
 use Exception;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Throwable;
 
-class MotivoRetiroController extends Controller
+class MotivoController extends Controller
 {
 
     protected $rutaPaginaRaiz = 'Admin/Configuraciones/Motivos/';
-    protected $nombreRuta = 'motivos_retiro';
+    protected $nombreRuta = 'motivos';
     public function __construct(
-        protected MotivoRetiroService $motivoRetiroServicio,
+        protected MotivoService $motivoServicio,
         protected ConfiguracionService $configuracionServicio
     ) {}
 
@@ -29,11 +29,20 @@ class MotivoRetiroController extends Controller
             'mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO,
         ]);
     }
+    public function listar($tipo )
+    {
+          return response()->json(
+                [
+                    'data' =>  $this->motivoServicio->listar($tipo),
+                  
+                ]
+            );
+    }
 
     public function paginar(Request $request)
     {
         try {
-            $query = $this->motivoRetiroServicio->obtenerTodos();
+            $query = $this->motivoServicio->obtenerTodos();
             $resultados = $this->filtrarPaginadoQuery(
                 $request,
                 $query
@@ -60,14 +69,14 @@ class MotivoRetiroController extends Controller
     {
         return Inertia::render($this->rutaPaginaRaiz . 'nuevo', [
             'datos' => [
-                'motivoRetiro' => null
+                'motivo' => null
             ]
         ]);
     }
     public function edit($slug)
     {
         try {
-            $motivo = $this->motivoRetiroServicio->get_model_slug($slug);
+            $motivo = $this->motivoServicio->get_model_slug($slug);
 
             if (empty($motivo)) {
                 return back()->withErrors('Motivo no encontrado');
@@ -75,7 +84,7 @@ class MotivoRetiroController extends Controller
 
             return Inertia::render($this->rutaPaginaRaiz . 'editar', [
                 'datos' => [
-                    'motivoRetiro' => $motivo
+                    'motivo' => $motivo
                 ]
             ]);
         } catch (Throwable $e) {
@@ -91,11 +100,9 @@ class MotivoRetiroController extends Controller
     public function store(MotivoRetiroRequest $request)
     {
         try {
-            $data  = request()->only('descripcion');
-
+            $data  = request()->only('descripcion','tipo');
             $data['estado'] = DefaultRowState::Activo;
-
-            $this->motivoRetiroServicio->guardar($data);
+            $this->motivoServicio->guardar($data);
 
             return to_route($this->nombreRuta . '.index', ['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO]);
         } catch (Throwable $e) {
@@ -111,13 +118,13 @@ class MotivoRetiroController extends Controller
     public function update(Request $request)
     {
         try {
-            $motivo = $request->only('id', 'descripcion');
+            $motivo = $request->only('id', 'descripcion','tipo');
             $motivo['slug'] = $motivo['descripcion'];
             if ($request->exists('estado')) {
                 $motivo['estado'] = $request->get('estado');
             }
 
-            $marca = $this->motivoRetiroServicio->actualizar($motivo['id'], $motivo);
+            $marca = $this->motivoServicio->actualizar($motivo['id'], $motivo);
             return to_route($this->nombreRuta . '.index', ['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO]);
         } catch (Exception $e) {
             return response()->json([
@@ -131,7 +138,7 @@ class MotivoRetiroController extends Controller
     public function delete(Request $request)
     {
         try {
-            $this->motivoRetiroServicio->eliminar($request->get('id'));
+            $this->motivoServicio->eliminar($request->get('id'));
 
             return back()->with([
                 'mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO,

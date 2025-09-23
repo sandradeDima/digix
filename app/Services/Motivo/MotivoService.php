@@ -1,20 +1,20 @@
 <?php
 
-namespace App\Services\MotivoRetiro;
+namespace App\Services\Motivo;
 
 
  
-use App\Models\MotivoRetiro;
+use App\Models\Motivo;
 use App\Repositories\MonedasPredefinidasRepository;
-use App\Repositories\MotivoRetiroRepository;
+use App\Repositories\MotivoRepository;
 use Illuminate\Http\Response;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
 
-class MotivoRetiroService
+class MotivoService
 {
     public function __construct(
-        protected MotivoRetiroRepository $motivoRetiroRepository,
+        protected MotivoRepository $MotivoRepository,
          protected MonedasPredefinidasRepository $monedasPredefinidasRepository
     ){}
 
@@ -26,23 +26,27 @@ class MotivoRetiroService
     */
 
     public function guardar(array $data): Model {
-        $motivo = new MotivoRetiro($data);
-        return $this->motivoRetiroRepository->save($motivo);
+        $motivo = new Motivo($data);
+        return $this->MotivoRepository->save($motivo);
     }
     public function obtenerTodos() {
      
-        return $this->motivoRetiroRepository->obtenerTodos();
+        return $this->MotivoRepository->obtenerTodos();
+    }
+    public function listar($tipo) {
+     
+        return $this->MotivoRepository->listar_tipo($tipo);
     }
 
 
       public function eliminar(int|string $id){
         try {
-            $motivo = $this->motivoRetiroRepository->obtenerPorId($id);
+            $motivo = $this->MotivoRepository->obtenerPorId($id);
        
             if(!$motivo) {
                 throw new Exception('Motivo no encontrado ID: ' . $id, Response::HTTP_NOT_FOUND);
             }
-            return $this->motivoRetiroRepository->eliminar($motivo);
+            return $this->MotivoRepository->eliminar($motivo);
         } catch (Exception $e){
             throw new Exception($e->getMessage(), $e->getCode());
         }
@@ -50,7 +54,7 @@ class MotivoRetiroService
 
     public function get_model_slug($slug){
         try {
-            $motivo = $this->motivoRetiroRepository->first_slug($slug);
+            $motivo = $this->MotivoRepository->first_slug($slug);
        
             if(!$motivo) {
                 throw new Exception('Motivo no encontrado SLUG: ' . $slug, Response::HTTP_NOT_FOUND);
@@ -84,13 +88,13 @@ class MotivoRetiroService
 
     public function actualizar(int $id, array $data): Model {
         try{
-            $motivo = $this->motivoRetiroRepository->obtenerPorId($id);
+            $motivo = $this->MotivoRepository->obtenerPorId($id);
             if(!$motivo) {
                 throw new Exception('Motivo no encontrado ID: ' . $id, Response::HTTP_NOT_FOUND );
             }
             $motivo->fill($data);
       
-            return $this->motivoRetiroRepository->update($motivo);
+            return $this->MotivoRepository->update($motivo);
         } catch (Exception $e){
             throw new Exception($e->getMessage(),$e->getCode());
         }

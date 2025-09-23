@@ -2,14 +2,15 @@
 
 namespace App\Repositories;
 
- use App\Repositories\BaseRepository;
-use App\Models\MotivoRetiro;
+use App\Models\DetalleMotivo;
+use App\Repositories\BaseRepository;
+ 
 
-class MotivoRetiroRepository  extends BaseRepository
+class DetalleMotivoRepository  extends BaseRepository
 {
-    public function __construct(MotivoRetiro $motivoRetiro)
+    public function __construct(DetalleMotivo $detalleMotivo)
     {
-        parent::__construct($motivoRetiro);
+        parent::__construct($detalleMotivo);
     }
 
     public function allp()
@@ -20,7 +21,7 @@ class MotivoRetiroRepository  extends BaseRepository
     }
     public function obtenerTodos()
     {
-        return $this->model->active() 
+        return $this->model->active()->with('user') 
             ->orderBy('created_at', 'desc');
     }
 

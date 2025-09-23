@@ -6,7 +6,7 @@ import CrearEditar from "./Partials/CrearEditar.vue";
 
 const props = defineProps({
   datos: {
-        motivoRetiro: {
+        motivo: {
             type: Object,
             default: () => {},
         }

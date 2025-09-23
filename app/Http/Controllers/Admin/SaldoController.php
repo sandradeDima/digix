@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SaldoRequest;
 use App\Repositories\MonedasPredefinidasRepository;
-use App\Repositories\MotivoRetiroRepository;
+use App\Repositories\MotivoRepository;
 use App\Repositories\SaldoRepository;
 use App\Repositories\TransaccionRepository;
 use App\Services\Monedas\MonedasPredefinidasService;
@@ -13,11 +13,12 @@ use App\Services\SaldoService;
 use App\Services\TransaccionService;
 use App\Services\UsuarioService;
 use App\Utils\RespuestaMensaje;
+use Exception;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Throwable;
 
-
+use function PHPUnit\Framework\isNull;
 
 class SaldoController extends Controller
 {
@@ -28,7 +29,7 @@ class SaldoController extends Controller
         protected UsuarioService $usuarioService,
         SaldoRepository $saldoRepository,
         MonedasPredefinidasRepository $monedasPredefRepository,
-        MotivoRetiroRepository $motivosRetiroRepository,
+        MotivoRepository $motivosRetiroRepository,
         TransaccionRepository $transacionesRepository,
         private MonedasPredefinidasService $monedasPredefService
 
@@ -199,7 +200,8 @@ class SaldoController extends Controller
     public function ingresar(SaldoRequest $request)
     {
         try {
-            $this->saldoService->ingresar($request->user_id, $request->saldo);
+            
+            $this->saldoService->ingresar($request->user_id, $request->saldo,$request->motivo_id);
 
             return to_route('saldo.listar', ['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO, 'status' => 'success']);
         } catch (Throwable $e) {
@@ -219,6 +221,7 @@ class SaldoController extends Controller
 
             return to_route('saldo.listar', ['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO, 'status' => 'success']);
         } catch (Throwable $e) {
+          
             dd($e->getMessage());
             return response()->json([
                 'mensaje' => RespuestaMensaje::MENSAJE_ERROR,

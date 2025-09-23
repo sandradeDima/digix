@@ -19,7 +19,7 @@ const props = defineProps({
   errors: Object,
   
     datos: {
-    motivoRetiro: {
+    motivo: {
       type: Object,
       default: () => {},
     },
@@ -47,18 +47,22 @@ const props = defineProps({
   },
 });
 
-const title = "Motivo Retiro";
-const page = "motivos_retiro";
+const title = "Motivo";
+const page = "motivos";
+ 
+
 const url_page = {
   listar: page + ".index",
 };
 
 onMounted(() => {});
 
- const { motivoRetiro } = props.datos;
+ const { motivo } = props.datos;
 const form = useFormInertia({
-  id: motivoRetiro?.id ?? 0,
-  descripcion: motivoRetiro?.descripcion ?? "",
+  id: motivo?.id ?? 0,
+  descripcion: motivo?.descripcion ?? "",
+  tipo: motivo?.tipo ?? "retiro",
+
  
  
 });
@@ -68,25 +72,30 @@ const vsVista = toTypedSchema(
   z.object({
     id: z.number(),
     descripcion: z.string().trim().min(1, Constantes.MENSAJE_VALIDACION.REQUERIDO),
-  
+     tipo: z.string().min(1, Constantes.MENSAJE_VALIDACION.REQUERIDO) 
   })
 );
 
 //Inicializamos la data
 const { handleSubmit, errors } = useForm({
   validationSchema: vsVista,
-  initialValues: form.data(),
+  initialValues:   {
+    ...form.data(),
+    tipo: form.tipo || "retiro",  
+  },
 });
 
 //Enlazamos con
 const { value: id } = useField("id");
 const { value: descripcion } = useField("descripcion");
- 
+ const { value: tipo } = useField("tipo");
 
 const emit = defineEmits(["closeModal"]);
 const submit = handleSubmit((values) => {
   form.id = values.id;
   form.descripcion = values.descripcion;
+  form.tipo = values.tipo;
+ 
  
 
   if (props.onModal) {
@@ -147,7 +156,43 @@ const colorGlobal = Constantes.COLOR_GLOBAL;
               </div>
             </div>
              
-             
+             <div class="col-md-12 col-12">
+              <div class="mb-3">
+
+                  
+                    <div>
+                       <InputLabel for="tipo" value="Tipo" />
+                    </div>
+                    
+                  <div class="btn-group" role="group" aria-label="Tipo">
+                        <input
+                          type="radio"
+                          class="btn-check"
+                          name="tipo"
+                          id="ingreso"
+                          value="ingreso"
+                          v-model="tipo"
+                          autocomplete="off"
+                        >
+                        <label class="btn btn-outline-primary" for="ingreso">Ingreso</label>
+
+                        <input
+                          type="radio"
+                          class="btn-check"
+                          name="tipo"
+                          id="retiro"
+                          value="retiro"
+                          v-model="tipo"
+                          autocomplete="off"
+                        >
+                        <label class="btn btn-outline-danger" for="retiro">Retiro</label>
+                      </div>
+              </div>
+            
+
+
+
+             </div>
           </div>
           
           <div class="d-flex gap-2">

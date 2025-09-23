@@ -27,6 +27,11 @@ const url_page = {
   retirar:"saldo.retirar"
 };
 
+const tipo_motivo={
+  ingreso:'ingreso',
+  retiro:'retiro'
+};
+
 var mostrarModal=ref(false);
  var jugador_selec=ref(null);
  var titulo_modal=ref(null);
@@ -56,21 +61,33 @@ const showSweetMessage = (estado) => {
   Sweetpage_message.show_message_alert(estado);
 };
 
-function cargar_saldo(jugador){
+async function cargar_saldo(jugador){
     tipo.value="agregar";
     titulo_modal.value="Agregar Saldo Para Usuario : ";
     lista_monedas.value=props.monedas_agregar;
-    lista_motivos.value=props.motivos;
+    lista_motivos.value=await listar_motivos(tipo_motivo.ingreso);
     console.log(`Edit  saldo : ${jugador.username}`);
     urlAccion.value=url_page.ingresar;
     cargar_modal(jugador);
 }
 
-function retirar_saldo(jugador){
+async function listar_motivos(tipo){
+    try {
+    const response = await axios.get(`/admin/listar_motivos/${tipo}`);
+  
+    return response.data.data;
+  } catch (error) {
+     console.log(error);
+ 
+  }
+}
+
+async function retirar_saldo(jugador){
   tipo.value="retiro";
   titulo_modal.value="Retirar Saldo Para Usuario : ";
   lista_monedas.value=props.monedas_retiro;
-  lista_motivos.value=props.motivos;
+  //lista_motivos.value=props.motivos;
+  lista_motivos.value=await listar_motivos(tipo_motivo.retiro);
   urlAccion.value=url_page.retirar;
   cargar_modal(jugador);
 }

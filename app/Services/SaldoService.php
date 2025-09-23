@@ -2,16 +2,18 @@
 
 namespace App\Services;
 
+use App\Models\DetalleMotivo;
 use App\Models\Saldo;
 use App\Models\Transaccion;
 use App\Models\User;
+use App\Repositories\DetalleMotivoRepository;
 use App\Repositories\SaldoRepository;
 use Illuminate\Support\Facades\DB;
 
 class SaldoService extends SaldoRepository
 {
     public function __construct(
-        protected  Saldo $saldo,
+        protected  Saldo $saldo, protected DetalleMotivoRepository $detalleMotivoRepository
     ) {
         parent::__construct($saldo);
     }
@@ -65,9 +67,11 @@ class SaldoService extends SaldoRepository
             throw new \Exception($e->getMessage(), $e->getCode());
         }
     }
-    public function ingresar($usuarioId, $saldo)
+    public function ingresar($usuarioId, $saldo,$motivoId)
     {
         try {
+
+          
             DB::beginTransaction();
 
             $fndsaldo = $this->first_codigo('user_id', $usuarioId);
@@ -87,6 +91,14 @@ class SaldoService extends SaldoRepository
                 $this->save($item);
                 //$item->save();
             }
+
+              if(!is_null($motivoId)){
+                  $this->detalleMotivoRepository->crear([
+                    'saldos_id'  => $item->id,
+                    'motivo_id' => $motivoId,
+                ]);
+              }
+            
 
             $itemTransac = new Transaccion();
             $itemTransac->monto = $saldo;
@@ -121,6 +133,15 @@ class SaldoService extends SaldoRepository
                     //$item->motivo_retiro="listado retiro";
                     $item->update();
 
+                  
+                  $this->detalleMotivoRepository->crear([
+                    'saldos_id'  => $item->id,
+                    'motivo_id' => $motivoId,
+
+               
+                ]);
+                
+
                     $this->saveBitacora($item, $motivo);
                 } else {
 
@@ -138,6 +159,7 @@ class SaldoService extends SaldoRepository
 
             DB::commit();
         } catch (\Exception $e) {
+    
             DB::rollback();
             throw new \Exception($e->getMessage(), $e->getCode());
         }

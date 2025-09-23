@@ -31,7 +31,7 @@
                       <div v-if="form.errors.saldo" class="text-danger">{{ form.errors.saldo }}</div>
                   </div>  
                   
-                   <div class="  align-items-start mb-3 justify-content-center mt-2" v-if="tipo=='retiro'">
+                   <div class="  align-items-start mb-3 justify-content-center mt-2" >
                       <label class="form-label">Motivo </label>
                       <Multiselect   v-if="listMotivos.length > 0"  
                           v-model="form.motivo_id" 
@@ -93,9 +93,7 @@ const props = defineProps({
   }
 });
 
-const url_pages={
-
-}
+ 
 
 const vsVista = toTypedSchema(
   z.object({

@@ -4,7 +4,7 @@ namespace App\Repositories;
 
 use App\Models\Configuraciones;
 use App\Repositories\BaseRepository;
-use App\Models\MotivoRetiro;
+use App\Models\Motivo;
 
 class ConfiguracionRepository  extends BaseRepository
 {
