@@ -79,7 +79,7 @@ class PartidaController extends Controller
     public function actualizar_informacion_partida(Request $request)
     {
         try {
-            $datosCompletos = $request->json()->all();
+            $dataObject = json_decode($request->getContent());
             return $this->partidaService->actualizarInformacionPartida();
         } catch (\Exception $e) {
             return response()->json([
@@ -265,7 +265,7 @@ class PartidaController extends Controller
         }
 
     }
- 
+
 
 
 }
