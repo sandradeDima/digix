@@ -14,6 +14,7 @@ class Mesa extends Model
         'codigo',
         'estado',
         'descripcion',
+        'modalidad',
         'max_jugadores',
         'min_jugadores',
         'min_apuesta',

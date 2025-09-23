@@ -22,7 +22,7 @@ class JugadoresPartida extends Model
         'partida_id',
         'user_id',
         'estado_jugador',
-        'user_retirado',
+        // 'user_retirado',
         'estado',
         'time_banks_restantes_jugador'
     ];

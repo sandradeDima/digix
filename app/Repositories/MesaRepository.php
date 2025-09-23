@@ -41,6 +41,31 @@ class MesaRepository extends BaseRepository
             ->groupBy('mesas.id', 'mesas.descripcion', 'mesas.slug', 'mesas.min_jugadores', 'mesas.max_jugadores', 'mesas.min_apuesta', 'mesas.estado_mesa');
     }
 
+    public function first_codigo($campo, $code)
+    {
+        return $this->model->with([
+                'partidas' => function ($q) {
+                    $q->activas()
+                    ->with(['rondas' => function ($r) {
+                        $r->where('estado_ronda', 'en_curso');
+                    }])
+                    ->limit(1); 
+                }
+            ])
+        ->where($campo, $code)
+        ->first();
+    }
+
+    // public function first_codigo($campo,$code)
+    // {
+    //     return $this->model->active()->with(['partidas.rondas'=> function($q){
+    //             $q->where('estado_ronda','en_curso');
+    //         }])
+    //         ->where($campo,$code)
+    //         // ->select('id','codigo as mesa_id','estado','modalidad')
+    //         ->first();
+    // }
+
     public function allp()
     {
 

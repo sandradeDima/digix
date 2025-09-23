@@ -142,7 +142,7 @@ class LinkCodeService extends LinkCodeRepository
                 }
 
                 return RespuestaHelper::message(
-                    'error',
+                    'success',
                     200,
                     'Código válido, registrado y vinculado correctamente!.',
                     [

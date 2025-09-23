@@ -3,7 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-
+use App\Enums\Estado;
 return new class extends Migration
 {
     /**
@@ -19,7 +19,15 @@ return new class extends Migration
             $table->integer('max_jugadores')->default(9);
             $table->integer('min_jugadores')->default(2);
             $table->integer('min_apuesta')->default(5);
-            $table->string('estado_mesa')->default('disponible'); //inactivo ,activa, en espera, finalizada
+            // $table->string('estado_mesa')->default('disponible'); //inactivo ,activa, en espera, finalizada
+            $table->enum('estado_mesa',[
+                Estado::DISPONIBLE->value,
+                Estado::LISTA->value,
+                Estado::ACTIVA->value,
+                Estado::PAUSADA->value,
+                Estado::FINALIZADA->value,
+                Estado::CERRADA->value
+            ])->default(Estado::DISPONIBLE->value);
             $table->string('slug')->unique();
             $table->string('estado')->default('activo');
 
