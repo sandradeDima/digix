@@ -46,7 +46,6 @@ class PartidaController extends Controller
         }
     }
 
-
     public function pausar_partida(Request $request)
     {
         try {

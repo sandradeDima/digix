@@ -71,7 +71,7 @@ class Cartas extends Model
         return array_pop($this->cartas);  // Retira la última carta del mazo
     }
     public function cartas_privadas(){
-        return $this->hasMany(CartasPrivadas::class);
+        return $this->hasMany(CartaPrivada::class);
         // 'carta_id','id'
     }
 

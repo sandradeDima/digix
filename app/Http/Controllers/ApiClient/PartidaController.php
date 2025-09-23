@@ -240,7 +240,9 @@ class PartidaController extends Controller
     public function guardar_apuestas_jugador(Request $request)
     {
         try {
+            
             return $this->partidaService->guardarApuestasJugador($request->valor_ficha,$request->partida_id,$request->accion_jugador);
+
         } catch (\Throwable $th) {
             return response()->json([
                 'estatus' => 'error',

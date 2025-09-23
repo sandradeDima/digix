@@ -488,7 +488,7 @@ const getInitials = (name) => {
                       Cartas Preflop
                     </PrimaryButton>
 
-                    <div v-if="props.ronda_disponible > 1">
+                    <div class="d-flex flex-column gap-2" v-if="props.ronda_disponible > 1">
                       <PrimaryButton
                         type="buttom"
                         class="btn btn-info"
