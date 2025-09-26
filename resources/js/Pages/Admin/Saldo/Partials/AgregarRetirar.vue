@@ -93,7 +93,6 @@ const props = defineProps({
   }
 });
 
- 
 
 const vsVista = toTypedSchema(
   z.object({
@@ -114,7 +113,18 @@ const vsVista = toTypedSchema(
 const modalRefJugador = ref(null)
 let modalInstance = null
 const listMotivos = ref([]);
- 
+  watch(
+  () => props.motivos,
+  (newVal) => {
+    if (Array.isArray(newVal) && newVal.length > 0) {
+      listMotivos.value = newVal.map((item) => ({ value: item.id, label: item.descripcion }));
+    } else {
+      listMotivos.value = [];
+    }
+  },
+  { immediate: true, deep: true }
+);
+
 function  validar_numeros(event){
 
     let value = event.target.value.replace(/\D/g, '');

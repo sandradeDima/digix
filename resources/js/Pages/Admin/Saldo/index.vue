@@ -74,7 +74,8 @@ async function cargar_saldo(jugador){
 async function listar_motivos(tipo){
     try {
     const response = await axios.get(`/admin/listar_motivos/${tipo}`);
-  
+     // console.log("caragndo tipo= ",tipo );
+    //  console.log("listar_motivos ",response.data.data );
     return response.data.data;
   } catch (error) {
      console.log(error);
