@@ -19,7 +19,6 @@ class JugadoresPartidaRepository extends BaseRepository
             ->paginate(10);
     }
 
-
     public function all()
     {
         return $this->model->active()
@@ -29,8 +28,8 @@ class JugadoresPartidaRepository extends BaseRepository
     public function get_jugadores_partida($partida_id){
          return $this->model->active()
          ->where('partida_id',$partida_id)
-         ->where('user_retirado','no')
-         ->where('estado_jugador','activo')
+        //  ->where('user_retirado',Estado::NO->value)
+         ->where('estado_jugador',Estado::ACTIVO->value)
          ->orderBy('posicion_jugador_en_silla','asc')
          ->get();
     }
@@ -44,7 +43,8 @@ class JugadoresPartidaRepository extends BaseRepository
         $m_jp= $this->model->active()
         ->where('partida_id',$partida_id)
         ->where('user_id',$user_id)
-        ->where('user_retirado','no')
+        // ->where('user_retirado',Estado::NO->value)
+        ->where('estado_jugador','!=',Estado::RETIRADO->value)
         ->first();
 
         return $m_jp ? true: false;
@@ -52,8 +52,9 @@ class JugadoresPartidaRepository extends BaseRepository
     public function count_jugadores_partida($partida_id){
         return $this->model->active()
         ->where('partida_id',$partida_id)
-        ->where('user_retirado','no')
-        ->where('estado_jugador','activo')
+        // ->where('user_retirado',Estado::NO->value)
+        // ->where('estado_jugador','!=',Estado::RETIRADO->value)
+        ->where('estado_jugador',Estado::ACTIVO->value)
         ->orderBy('posicion_jugador_en_silla','asc')
         ->count();
    }
@@ -138,7 +139,7 @@ class JugadoresPartidaRepository extends BaseRepository
         $mod_jp=  $this->model->active()
         ->where('partida_id',$partidaId)
         ->where('user_id',$userId)
-        ->where('estado_jugador','sala_espera')
+        ->where('estado_jugador',Estado::SALA_ESPERA->value)
         ->first();
         return $mod_jp? true:false;
     }
@@ -229,7 +230,7 @@ class JugadoresPartidaRepository extends BaseRepository
     {
         return $this->model->active()
             ->where('partida_id', $partidaId)
-            ->where('user_retirado', 'no')
+            ->where('user_retirado', Estado::NO->value)
             ->pluck('user_id')
             ->toArray();
     }
@@ -245,6 +246,12 @@ class JugadoresPartidaRepository extends BaseRepository
             'user_retirado' => Estado::SI->value,
         ]);
         
+    }
+
+    public function actualizarTurnoJugador($jugadorPartida){
+        return $this->actualizar($jugadorPartida,[
+            'es_turno' => Estado::SI->value,
+        ]);
     }
 
 

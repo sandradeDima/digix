@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\Estado;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+
 
 class Partida extends Model
 {
@@ -46,6 +48,15 @@ class Partida extends Model
         'created_at',
         'updated_at',
     ];
+
+    public function scopeActivas($query)
+    {
+        return $query->whereIn('estado_partida', [
+            Estado::EN_ESPERA->value,
+            Estado::EN_CURSO->value,
+            Estado::EN_PAUSA->value
+        ]);
+    }
 
 
     public function cartas()

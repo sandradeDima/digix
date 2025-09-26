@@ -5,15 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class CartasPrivadas extends Model
+class CartaPrivada extends Model
 {
-
     use HasFactory;
-    protected $table="cartas_privadas";
+    protected $table="carta_privada";
     protected $fillable=[
         'id',
-        'partida_id',
         'carta_id',
+        'partida_id',
         'user_id',
     ];
 
@@ -21,6 +20,10 @@ class CartasPrivadas extends Model
         'created_at',
         'updated_at',
     ];
+
+    public function scopeActive($query){
+        return $query->where('estado','activo');
+    }
 
     public function user(){
         return $this->belongsTo(User::class ,'user_id','id');
@@ -32,6 +35,5 @@ class CartasPrivadas extends Model
         public function partida(){
         return $this->belongsTo(Partida::class ,'partida_id','id');
     }
-
 
 }

@@ -37,6 +37,7 @@ class PartidaRepository extends BaseRepository
     {
         $partidasConMesas = DB::table('partidas as p')
             ->join('mesas as m', 'p.mesa_id', '=', 'm.id')
+            // ->join('rondas as r', 'r.partida_id', '=', 'p.id')
             ->where('p.mesa_id', '=', $mesa_id)
             ->where(function ($query) {
                 $query->where('p.estado_partida', 'en_espera')

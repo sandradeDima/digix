@@ -3,7 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-
+use App\Enums\Estado;
 return new class extends Migration
 {
     /**
@@ -17,7 +17,18 @@ return new class extends Migration
             $table->string('fecha_hora_iniciado');
             $table->string('fecha_hora_finalizado')->nullable();
             $table->integer('monto_total_bote')->default(0);
-            $table->string('estado_partida')->default("en_espera"); //en_espera,en_curso,pausa,finalizado,cancelado
+            // $table->string('estado_partida')->default("en_espera"); //en_espera,en_curso,pausa,finalizado,cancelado
+           
+            $table->enum('estado_partida',[
+                Estado::ESPERANDO_INICIO->value,
+                Estado::ACTIVA->value,
+                Estado::PAUSADA->value,
+                Estado::ESPERANDO_COUPIER->value,
+                Estado::ESPERANDO_GANADOR->value,
+                Estado::FINALIZADA->value,
+                
+            ])->default(Estado::DISPONIBLE->value);
+
             $table->string('tipo_poker')->default("Texas Hold em");
             $table->string('estado_juego')->default('iniciado'); // iniciado y cerrado
             $table->integer('tiempo_turno')->default(30); // Tiempo de turno en segundos

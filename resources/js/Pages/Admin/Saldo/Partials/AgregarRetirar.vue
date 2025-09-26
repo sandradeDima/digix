@@ -98,7 +98,17 @@ const props = defineProps({
 const vsVista = toTypedSchema(
   z.object({
      user_id: z.number().nullable(), // si puede ser null
-  })
+      })
+  /* .superRefine((data, ctx) => {
+      // validación cruzada
+      if (data.tipo === "retiro" && !data.motivo_id) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["motivo_id"], // el error se asigna a este campo
+          message: "El motivo es obligatorio en un retiro",
+        });
+      }
+    }) */
 );
 
 const modalRefJugador = ref(null)
