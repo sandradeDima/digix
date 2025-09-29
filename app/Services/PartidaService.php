@@ -1629,20 +1629,25 @@ class PartidaService extends PartidaRepository
     {
         try {
             $mesa = $this->mesaRepository->first_codigo('codigo', $codigoMesa);
- 
-             
+            
+          
+          
             if (!$mesa) {
                 error_log("no hay mesa");
+
+              return  $this->mensaje_error("No se encontró la mesa");
             } else {
                 error_log("hay mesa");
             }
             $partida = $this->first_partida($mesa->id);
-
+ 
+             if(is_null($partida)){
+                 return  $this->mensaje_error("No se encontró la partida");
+             }
+            
+            
             $partidaM = $mesa->partidas->first();
-           // return $partidaM;
-
-    
-           // return $resultadoMesa;
+           
 
             error_log("Entra a el log de get_partida_mesa");
             error_log(json_encode($partida));
@@ -1920,6 +1925,18 @@ class PartidaService extends PartidaRepository
         } catch (\Throwable $th) {
             throw new \Exception($th->getMessage());
         }
+    }
+    private function mensaje_error($mensaje){
+                 return RespuestaHelper::message(
+                'error',
+                200,
+                $mensaje,
+                [
+                   
+                    "data"=>[]
+                 
+                ]
+            );
     }
     // NO BORRAR COMPARAR CON EL OTRO METODO SIMILAR
     public function crearPartida($mesa_id)

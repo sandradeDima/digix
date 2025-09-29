@@ -76,6 +76,9 @@ const fetchData = async (
       },
     });
     data.value = response.data[props.modelKey].data || [];
+
+    console.log("data1" ,data.value);
+    console.log("fetchUrl" ,props.fetchUrl);
     listaExcel = response.data.listaExcel;
     pagination.value = {
       current_page: response.data[props.modelKey].current_page,
