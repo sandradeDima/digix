@@ -16,6 +16,7 @@ use App\Repositories\RondaRepository;
 use App\Repositories\SillaRepository;
 use Exception;
 use Illuminate\Support\Facades\DB;
+use App\Enums\Estado;
 
 class MesaService extends MesaRepository
 {
@@ -190,7 +191,7 @@ class MesaService extends MesaRepository
             ->join('saldos as s', 'users.id', '=', 's.user_id')
             ->where('partidas.id', $partida->id)
             // ->where('jp.user_retirado','no')
-            ->where('jp.estado_jugador', '=', 'activo')
+            ->where('jp.estado_jugador', '=', Estado::ACTIVO->value)
             ->select(
                 'users.id',
                 'users.name',
@@ -217,7 +218,7 @@ class MesaService extends MesaRepository
         $cartas_cumunitarias = [];
 
         $cartas_cumunitarias = [];
-        if ($partida->estado_partida != 'en_espera') {
+        if ($partida->estado_partida != Estado::ESPERANDO_INICIO->value) {
             if (!is_null($ronda_en_curso)) {
                 $cartas_cumunitarias = $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
                 // $cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id,4);
@@ -246,7 +247,7 @@ class MesaService extends MesaRepository
                 $apuesta = ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id, $jugador->id);
             }
             $cartas_user = [];
-            if ($partida->estado_partida != 'en_espera') {
+            if ($partida->estado_partida != Estado::ESPERANDO_INICIO->value) {
                 $cartas_user = $this->obtenerCartasPreFlop($partida->id, $jugador->id);
             }
             $resultado[$jugadorId]['detalle'] = (object)[

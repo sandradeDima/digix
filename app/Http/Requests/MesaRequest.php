@@ -26,12 +26,14 @@ class MesaRequest extends FormRequest
             return [
               //  'codigo'=>'required|unique:mesas,codigo,'.$this->id,
                 'descripcion' => 'required|max:50',
+                'modalidad' => 'required|max:100',
                 'max_jugadores' => 'required|numeric|max:100',
             ];
         }else{
             return [
               //  'codigo' => 'required|unique:mesas|max:100',
                 'max_jugadores' => 'required|numeric|max:100',
+                'modalidad' => 'required|max:100',
             ];
         }
        
@@ -42,6 +44,7 @@ class MesaRequest extends FormRequest
             //'codigo.required' => 'El campo código  es requerido',
             //'codigo.unique' => 'El código  que ingresó ya existe',
             'descripcion.required' => 'El campo descripcion es requerido',
+            'modalidad.required' => 'El campo modalidad es requerido',
             'max_jugadores.required' => 'El campo max. jugadores  es requerido',
         ];
     }

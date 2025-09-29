@@ -72,6 +72,7 @@ class MesaController extends Controller
             $maxId = Mesa::max('id');
             $item->codigo = 'mesa-' . ($maxId + 1);
             $item->descripcion = $request->descripcion . ' ' . ($maxId + 1);
+            $item->modalidad = $request->modalidad;
             $item->max_jugadores = $request->max_jugadores;
             $item->small_blind = $request->small_blind;
             $item->big_blind = $request->big_blind;
@@ -108,6 +109,7 @@ class MesaController extends Controller
             $item = Mesa::find($request->id);
             $item->codigo = $request->codigo;
             $item->descripcion = $request->descripcion;
+            $item->modalidad = $request->modalidad;
             $item->max_jugadores = $request->max_jugadores;
 
             $item->straddle = $request->straddle;
