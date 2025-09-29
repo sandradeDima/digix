@@ -4,7 +4,7 @@ namespace App\Repositories;
 
 use App\Models\Mesa;
 use Illuminate\Support\Facades\DB;
-
+use App\Enums\Estado;
 class MesaRepository extends BaseRepository
 {
     public function __construct(Mesa $mesa)
@@ -22,6 +22,7 @@ class MesaRepository extends BaseRepository
             ->select(
                 'mesas.id',
                 'mesas.descripcion',
+                'mesas.modalidad',
                 'mesas.slug',
                 'mesas.min_jugadores',
                 'mesas.max_jugadores',
@@ -29,13 +30,39 @@ class MesaRepository extends BaseRepository
                 'mesas.estado_mesa',
                 DB::raw('COUNT(DISTINCT dispositivos.id ) as total_user_dispositivos'),
                 // DB::raw("COUNT(DISTINCT user_dispositivo.dispositivo_id ) as total_user_dispositivos_conectados"),
+                
                 DB::raw("COUNT(DISTINCT CASE WHEN user_dispositivo.estado_conectado != 0 THEN user_dispositivo.dispositivo_id END) as total_user_dispositivos_conectados"),
-                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'cerrada') as partidas_cerrada"),
-                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_espera') as partidas_en_espera"),
-                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_curso') as partidas_en_curso"),
-                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_pausa') as partidas_en_pausa"),
-                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_juego = 'iniciado') as estado_juego_participados"),
-                DB::raw("(SELECT COUNT(*) FROM sillas WHERE sillas.mesa_id = mesas.id AND sillas.estado_silla = 'ocupado') as cant_silla_ocupado")
+              //  DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = Estado::CERRADO->value) as partidas_cerrada"),
+                DB::raw("
+                    (SELECT COUNT(*)
+                    FROM partidas
+                    WHERE partidas.mesa_id = mesas.id
+                    AND partidas.estado_partida = " . Estado::FINALIZADA->value . "
+                    ) as partidas_finalizada
+                "),
+
+
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = ". Estado::ESPERANDO_INICIO->value .") as partidas_esperando_inicio"),
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = ". Estado::ACTIVA->value .") as partidas_activa"),
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = ". Estado::PAUSADA->value .") as partidas_pausada"),
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_juego = ". Estado::INICIADO->value .") as estado_juego_participados"),
+                DB::raw("(SELECT COUNT(*) FROM sillas WHERE sillas.mesa_id = mesas.id AND sillas.estado_silla = ". Estado::OCUPADO->value .") as cant_silla_ocupado")
+
+
+                // Mesa::withCount([
+                // 'partidas as partidas_cerrada' => function ($q) {
+                //     $q->where('estado_partida', Estado::CERRADO->value);
+                // }
+                // ])->get();
+
+                
+                // DB::raw("COUNT(DISTINCT CASE WHEN user_dispositivo.estado_conectado != 0 THEN user_dispositivo.dispositivo_id END) as total_user_dispositivos_conectados"),
+                // DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'cerrada') as partidas_cerrada"),
+                // DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_espera') as partidas_en_espera"),
+                // DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_curso') as partidas_en_curso"),
+                // DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_pausa') as partidas_en_pausa"),
+                // DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_juego = 'iniciado') as estado_juego_participados"),
+                // DB::raw("(SELECT COUNT(*) FROM sillas WHERE sillas.mesa_id = mesas.id AND sillas.estado_silla = 'ocupado') as cant_silla_ocupado")
 
             )
             ->groupBy('mesas.id', 'mesas.descripcion', 'mesas.slug', 'mesas.min_jugadores', 'mesas.max_jugadores', 'mesas.min_apuesta', 'mesas.estado_mesa');

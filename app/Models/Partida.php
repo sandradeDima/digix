@@ -16,6 +16,7 @@ class Partida extends Model
         'id',
         'estado',
         'codigo',
+        'modalidad',
         'monto_total_bote',
         'fecha_hora_iniciado',
         'fecha_hora_finalizado',

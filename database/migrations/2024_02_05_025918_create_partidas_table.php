@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('partidas', function (Blueprint $table) {
             $table->id();
             $table->string('codigo')->unique(); // M1-P1, M1-P2, M1-P3, M1-P4
+            $table->string('modalidad')->default('texas_holdem');
             $table->string('fecha_hora_iniciado');
             $table->string('fecha_hora_finalizado')->nullable();
             $table->integer('monto_total_bote')->default(0);

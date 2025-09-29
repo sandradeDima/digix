@@ -470,12 +470,12 @@ const getInitials = (name) => {
                     style="background: orange"
                     type="buttom"
                     @click="show_pregunta_pausar_partida(props.mesa.id)"
-                    v-if="props.partida.estado_partida != 'en_espera'"
+                    v-if="props.partida.estado_partida != 'esperando_inicio'"
                   >
-                    <span v-if="props.partida.estado_partida === 'en_curso'"
+                    <span v-if="props.partida.estado_partida === 'activa'"
                       >Pausar Partida</span
                     >
-                    <span v-if="props.partida.estado_partida === 'en_pausa'"
+                    <span v-if="props.partida.estado_partida === 'pausada'"
                       >Continuar Partida</span
                     >
                   </PrimaryButton>

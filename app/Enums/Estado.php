@@ -38,6 +38,7 @@ enum Estado: string
     //case PAUSADA ="pausada"; //tomaremos el estado ya definido
     case ESPERANDO_COUPIER ="esperando_coupier";
     case ESPERANDO_GANADOR ="esperando_ganador";
+    // case FINALIZADA ="finalizada";
      
 
 
