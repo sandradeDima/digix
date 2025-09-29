@@ -103,6 +103,8 @@ Route::group([
         Route::post('/usar_time_bank', [PartidaController::class ,'utilizar_time_bank_jugador']);
         Route::post('/registrar_historial_partida', [HistorialPartidaController::class ,'registrar_historial_partida']);
 
+        Route::post("/get_informacion_mesa",[PartidaController::class, 'get_informacion_mesa']);
+
     });
 });
 

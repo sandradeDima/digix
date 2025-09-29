@@ -62,6 +62,20 @@ class PartidaController extends Controller
             ], 500);
         }
     }
+    public function get_informacion_mesa(Request $request)
+    {
+        try {
+            
+            return $this->partidaService->obtener_info_partida_mesa($request->codigo_mesa);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'code' => 500,
+                'message' => 'An error occurred',
+                'errors' => $e->getMessage()
+            ], 500);
+        }
+    }
     public function obtener_informacion_partida_actual(Request $request)
     {
         try {

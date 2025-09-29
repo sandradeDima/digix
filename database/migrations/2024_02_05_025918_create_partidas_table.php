@@ -27,7 +27,7 @@ return new class extends Migration
                 Estado::ESPERANDO_GANADOR->value,
                 Estado::FINALIZADA->value,
                 
-            ])->default(Estado::DISPONIBLE->value);
+            ])->default(Estado::ESPERANDO_INICIO->value);
 
             $table->string('tipo_poker')->default("Texas Hold em");
             $table->string('estado_juego')->default('iniciado'); // iniciado y cerrado
