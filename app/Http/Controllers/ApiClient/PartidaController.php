@@ -79,8 +79,8 @@ class PartidaController extends Controller
     public function actualizar_informacion_partida(Request $request)
     {
         try {
-            $dataObject = json_decode($request->getContent());
-            return $this->partidaService->actualizarInformacionPartida();
+            $data = json_decode($request->getContent());
+            return $this->partidaService->actualizarInformacionPartida($data);
         } catch (\Exception $e) {
             return response()->json([
                 'status' => 'error',
@@ -240,7 +240,7 @@ class PartidaController extends Controller
     public function guardar_apuestas_jugador(Request $request)
     {
         try {
-            
+
             return $this->partidaService->guardarApuestasJugador($request->valor_ficha,$request->partida_id,$request->accion_jugador);
 
         } catch (\Throwable $th) {

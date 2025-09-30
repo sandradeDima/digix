@@ -31,7 +31,7 @@ class Ronda extends Model
 
 
     public function scopeActive($query){
-        return $query->where('estado_ronda','activo');
+        return $query->where('estado','activo');
     }
     public function scopeEncurso($query){
         return $query->where('estado_ronda','en_curso');

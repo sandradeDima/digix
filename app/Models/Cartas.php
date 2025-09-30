@@ -12,6 +12,7 @@ class Cartas extends Model
     protected  $fillable = [
         'valor',
         'palo',
+        'estado',
     ];
 
     protected $hidden = [
@@ -20,17 +21,23 @@ class Cartas extends Model
         //'id'
     ];
 
-     //metodos
-     public function obtener_valor(){}
-     public function obtener_palo(){}
+    //metodos
+    public function scopeActive($query)
+    {
+        return $query->where('estado', 'activo');
+    }
+
+    public function obtener_valor() {}
+    public function obtener_palo() {}
 
     //  public function scopeActive($query){
     //     return $query->where('estado','activo');
     // }
 
-    public static function barajar() {
-        $cartas= Cartas::all();
-       return  $cartas->shuffle();
+    public static function barajar()
+    {
+        $cartas = Cartas::all();
+        return  $cartas->shuffle();
     }
     public static function repartirCartasAJugadores($num_jugadores)
     {
@@ -48,7 +55,8 @@ class Cartas extends Model
         ];
     }
 
-    public static function repartirCartasComunitarias($cartas_restantes){
+    public static function repartirCartasComunitarias($cartas_restantes)
+    {
         // flop
         $carta_flop = $cartas_restantes->slice(0, 3);
         // turn
@@ -56,7 +64,7 @@ class Cartas extends Model
         // river
         $carta_river = $cartas_restantes->slice(4, 1);
         $comunitarias = $carta_flop->merge($carta_turn)->merge($carta_river);
-        $coeb= get_object_vars($carta_flop);
+        $coeb = get_object_vars($carta_flop);
         return [
             'flop' => $carta_flop,
             'turn' => $carta_turn,
@@ -67,12 +75,13 @@ class Cartas extends Model
 
 
     // Método para repartir una carta
-    public function repartirCarta() {
+    public function repartirCarta()
+    {
         return array_pop($this->cartas);  // Retira la última carta del mazo
     }
-    public function cartas_privadas(){
+    public function cartas_privadas()
+    {
         return $this->hasMany(CartaPrivada::class);
         // 'carta_id','id'
     }
-
 }

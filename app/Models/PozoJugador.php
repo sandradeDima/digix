@@ -9,11 +9,12 @@ class PozoJugador extends Model
 {
     use HasFactory;
 
-    protected $table="pozo_ganador";
+    protected $table="pozo_jugador";
     protected $fillable=[
         'id',
         'pozo_id',
         'user_id',
+        'estado',
         'monto_contribuido',
         'elegible'
     ];

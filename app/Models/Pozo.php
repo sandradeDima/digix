@@ -6,8 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class Pozo extends Model
 {
-    protected $fillable = ['partida_id', 'ronda_id', 'monto', 'estado'];
+    protected $table = 'pozo';
+    protected $fillable = ['partida_id', 'ronda_id', 'monto', 'estado', 'estado_pozo','tipo'];
 
+    public function scopeActive($query){
+        return $query->where('estado','activo');
+    }
     public function players()
     {
         return $this->belongsToMany(User::class, 'pozo_jugador')

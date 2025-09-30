@@ -13,6 +13,7 @@ class PozoGanador extends Model
         'id',
         'pozo_id',
         'user_id',
+        'estado',
         'monto',
         'jugada'
     ];

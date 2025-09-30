@@ -21,7 +21,7 @@ use App\Repositories\RondaRepository;
 use App\Models\ApuestaEnRonda;
 
 use App\Models\Cartas;
-use App\Models\CartasPrivadas;
+use App\Models\CartaPrivada;
 use App\Models\Ronda;
 use Illuminate\Support\Facades\DB;
 class PruebaController extends Controller
@@ -168,7 +168,7 @@ class PruebaController extends Controller
             $cartas= $arr_cartas[$i];
             $jugador= $jugadores[$i];
             foreach ($cartas as $key => $carta) {
-                $partida_carta=new CartasPrivadas();
+                $partida_carta=new CartaPrivada();
                 $partida_carta->carta_id=   $carta['id'];
                 $partida_carta->user_id=    $jugador->user_id;
                 $partida_carta->partida_id= $jugador->partida_id;

@@ -18,6 +18,7 @@ class Mesa extends Model
         'min_jugadores',
         'min_apuesta',
         'estado_mesa',
+        'modalidad',
 
         'straddle',
         'small_blind',
