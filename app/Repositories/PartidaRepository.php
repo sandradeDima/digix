@@ -39,10 +39,17 @@ class PartidaRepository extends BaseRepository
             ->join('mesas as m', 'p.mesa_id', '=', 'm.id')
             // ->join('rondas as r', 'r.partida_id', '=', 'p.id')
             ->where('p.mesa_id', '=', $mesa_id)
-            ->where(function ($query) {
+           /* ->where(function ($query) {
                 $query->where('p.estado_partida', 'en_espera')
                     ->orWhere('p.estado_partida', 'en_curso')
                     ->orWhere('p.estado_partida', 'en_pausa');
+            })
+            */
+ 
+             ->where(function ($query) {
+                $query->where('p.estado_partida', Estado::ESPERANDO_INICIO->value)
+                    ->orWhere('p.estado_partida', Estado::ACTIVA->value)
+                    ->orWhere('p.estado_partida', Estado::PAUSADA->value);
             })
             ->select(
                 'p.id',

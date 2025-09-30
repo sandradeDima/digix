@@ -1364,6 +1364,10 @@ class PartidaService extends PartidaRepository
             }
             $partida = $this->first_partida($mesa->id);
 
+            if(is_null($partida)){
+                 return  $this->mensaje_error("No se encontró la partida");
+             }
+
             $partidaM = $mesa->partidas->first();
            // return $partidaM;
 
