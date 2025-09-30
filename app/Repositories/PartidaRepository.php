@@ -57,7 +57,7 @@ class PartidaRepository extends BaseRepository
                 'p.monto_total_bote',
                 'p.estado_partida',
                 'p.mesa_id',
-                'p.tipo_poker',
+                'p.modalidad',
                 'p.estado_juego',
                 'm.descripcion as nombre_mesa',
                 'm.tiempo_turno',
@@ -122,7 +122,7 @@ class PartidaRepository extends BaseRepository
     {
         return $this->model->active()
             ->where('mesa_id',$mesa_id)
-            ->where('estado_juego','iniciado')
+            ->where('estado_juego', Estado::INICIADO->value)
             ->count();
     }
 

@@ -65,7 +65,7 @@ class Mesa extends Model
 
     public function partidas()
     {
-        return $this->hasMany(Partida::class);
+        return $this->hasMany(Partida::class, 'mesa_id','id');
     }
 
     public function dispositivos()

@@ -15,8 +15,8 @@ return new class extends Migration
             $table->id();
             $table->string('codigo')->unique();
             $table->string('descripcion');
-            $table->string('modalidad')->default('texas_holdem');
-            // $table->enum('modalidad',['texas_holdem', 'omaha'])->default('texas_holdem');
+            // $table->string('modalidad')->default('texas_holdem');
+            $table->enum('modalidad',['texas_holdem', 'omaha'])->default('texas_holdem');
             $table->integer('max_jugadores')->default(9);
             $table->integer('min_jugadores')->default(2);
             $table->integer('min_apuesta')->default(5);
