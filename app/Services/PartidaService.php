@@ -30,6 +30,7 @@ use App\Repositories\SaldoRepository;
 use App\Repositories\SillaRepository;
 use App\Utils\PokerHandEvaluator;
 use Illuminate\Support\Facades\DB;
+use App\Enums\Estado;
 
 class PartidaService extends PartidaRepository
 {
@@ -1387,13 +1388,13 @@ class PartidaService extends PartidaRepository
             
             error_log("llega despues de partida");
             //user se conecta si ya existe la partida se une a la partida en espera
-            if ($partida->estado_partida === 'en_espera') {
+            if ($partida->estado_partida === Estado::ESPERANDO_INICIO->value) {
                 $this->crearJugadoresPartida($partida->id, $mesa->id);
             }
             error_log("llega despues de partida en espera");
 
             //si un usuario se conecta y la partida ya esta en curso , no podra unirse
-            if ($partida->estado_partida === 'en_curso') {
+            if ($partida->estado_partida === Estado::ACTIVA->value) {
                 //  $userId = $request->user()->id;
                 $verify_jugador = $this->jugadoresPartidaRepository->verify_jugador_partida($partida->id, $user->id);
                 $verify_jugador_sala_espera = $this->jugadoresPartidaRepository->verify_jugador_partida_sala_espera($partida->id, $user->id);
@@ -1426,7 +1427,7 @@ class PartidaService extends PartidaRepository
                 ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
                 ->join('saldos as s', 'users.id', '=', 's.user_id')
                 ->where('partidas.id', '=', $partida->id)
-                ->where('jp.estado_jugador', '=', 'activo')
+                ->where('jp.estado_jugador', '=', Estado::ACTIVO->value)
                 ->select(
                     'users.id',
                     'users.name',
@@ -1454,7 +1455,7 @@ class PartidaService extends PartidaRepository
             $ronda_en_curso = $this->rondaRepository->first_ronda_en_curso($partida->id);
             $cartas_cumunitarias = [];
 
-            if ($partida->estado_partida != 'en_espera') {
+            if ($partida->estado_partida != Estado::ESPERANDO_INICIO->value) {
                 //                error_log("Entra a el log de cartas cumunitarias");
                 if (!is_null($ronda_en_curso)) {
                     $cartas_cumunitarias = $this->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
@@ -1512,7 +1513,7 @@ class PartidaService extends PartidaRepository
                     $apuesta = ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id, $jugador->id);
                 }
                 $cartas_user = [];
-                if ($partida->estado_partida != 'en_espera') {
+                if ($partida->estado_partida != Estado::ESPERANDO_INICIO->value) {
                     $cartas_user = $this->get_cartas_preflop_user($partida->id, $jugador->id);
                 }
 
