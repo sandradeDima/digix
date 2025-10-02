@@ -66,7 +66,10 @@ class Partida extends Model
     }
 
     public function mesa(){
-        return $this->belongsTo(Mesa::class);
+        return $this->belongsTo(Mesa::class );
+    }
+    public function ganador(){
+        return $this->belongsTo(User::class,'ganador_id', 'id');
     }
 
     public function jugadores_partidas(){

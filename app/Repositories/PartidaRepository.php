@@ -431,7 +431,10 @@ class PartidaRepository extends BaseRepository
         
     }
 
-
+ public function obtenerTodos(){
+        return $this->model->active()->with(['ganador','mesa']) 
+            ->orderBy('created_at', 'desc');
+ }
 
    
 

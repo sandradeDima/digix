@@ -37,6 +37,19 @@
           <span class="sidebar-text">Mesas </span>
         </inertia-link>
       </li>
+      <li class="nav-item" :class="{ active: route().current('partida.listar') }">
+        <inertia-link
+          :href="route('partida.listar')"
+          :active="route().current('partida.listar')"
+          class="nav-link"
+          @click="handleClick"
+        >
+          <span class="sidebar-icon">
+            <i class="fas fa-table"></i>
+          </span>
+          <span class="sidebar-text">Partidas </span>
+        </inertia-link>
+      </li>
 
       <li class="nav-item" :class="{ active: route().current('dispositivo.listar') }">
         <inertia-link

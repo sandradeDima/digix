@@ -3145,5 +3145,8 @@ class PartidaService extends PartidaRepository
     {
         $this->rondaRepository->finalizar_ultima_ronda($partida, $ronda);
     }
+    public function obtenerTodos(){
+        return $this->partidaRepository->obtenerTodos();
+    }
    
 }
