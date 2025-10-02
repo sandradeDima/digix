@@ -33,7 +33,7 @@ class SillaRepository extends BaseRepository
     public function get_sillas_para_ubicar_user_mesa($mesa_id){
         return $this->model->active()
         ->where('mesa_id',$mesa_id)
-        ->where('estado_silla','ocupado')
+        ->where('estado_silla',Estado::OCUPADO->value)
         ->whereNotNull('dispositivo_id')
         ->orderBy('orden','asc')
         ->get();

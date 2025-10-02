@@ -6,6 +6,7 @@ use App\Events\FinalizarRonda;
 use App\Models\Ronda;
 use Illuminate\Notifications\Action;
 use Illuminate\Support\Facades\DB;
+use App\Enums\Estado;
 
 class RondaRepository extends BaseRepository
 {
@@ -20,7 +21,7 @@ class RondaRepository extends BaseRepository
     }
     public function first_ronda_en_curso($partidaId){
         return $this->model->where('partida_id', $partidaId)
-        ->where('estado_ronda','en_curso')
+        ->where('estado_ronda',Estado::EN_CURSO->value)
         ->first();
     }
     public function find_apuestas_ronda_user($partidaId, $userId){

@@ -21,7 +21,7 @@ class Partida extends Model
         'fecha_hora_iniciado',
         'fecha_hora_finalizado',
         'estado_partida',
-        'tipo_poker',
+        // 'tipo_poker',
         'estado_juego',
         'ganador_id',
         'mesa_id'
@@ -53,9 +53,9 @@ class Partida extends Model
     public function scopeActivas($query)
     {
         return $query->whereIn('estado_partida', [
-            Estado::EN_ESPERA->value,
-            Estado::EN_CURSO->value,
-            Estado::EN_PAUSA->value
+            Estado::ESPERANDO_INICIO->value,
+            Estado::ACTIVA->value,
+            Estado::PAUSADA->value
         ]);
     }
 
