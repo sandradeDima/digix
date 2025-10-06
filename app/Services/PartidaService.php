@@ -41,6 +41,7 @@ use Exception;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
+
 class PartidaService extends PartidaRepository
 {
     public function __construct(
@@ -1679,7 +1680,6 @@ class PartidaService extends PartidaRepository
         try {
             $mesa = $this->mesaRepository->first_codigo('codigo', $codigoMesa);
 
-
             if (!$mesa) {
                 error_log("no hay mesa");
             } else {
@@ -1687,15 +1687,17 @@ class PartidaService extends PartidaRepository
             }
             $partida = $this->first_partida($mesa->id);
 
-            /*if(is_null($partida)){
-                 return  $this->mensaje_error("No se encontró la partida");
-             }
 
-            $partidaM = $mesa->partidas->first();
+
+            // if(is_null($partida)){
+            //      return  $this->mensaje_error("No se encontró la partida");
+            //  }
+
+
            // return $partidaM;
 
 
-           // return $resultadoMesa;*/
+           // return $resultadoMesa;
 
             error_log("Entra a el log de get_partida_mesa");
             error_log(json_encode($partida));
@@ -1707,20 +1709,24 @@ class PartidaService extends PartidaRepository
             }
             error_log("llega despues de auth");
             //user nuevo no existe partida , crea la partida
-            if (is_null($partida)) {
+
+            if ($partida === null) {
+                // return "va crear";
                 $partida = $this->crearPartida($mesa->id);
             }
 
 
             error_log("llega despues de partida");
             //user se conecta si ya existe la partida se une a la partida en espera
+
+
             if ($partida->estado_partida === Estado::ESPERANDO_INICIO->value) {
                 $this->crearJugadoresPartida($partida->id, $mesa->id);
             }
             error_log("llega despues de partida en espera");
 
             //si un usuario se conecta y la partida ya esta en curso , no podra unirse
-            if ($partida->estado_partida === 'en_curso') {
+            if ($partida->estado_partida === Estado::ACTIVA->value) {
                 //  $userId = $request->user()->id;
                 $verify_jugador = $this->jugadoresPartidaRepository->verify_jugador_partida($partida->id, $user->id);
                 $verify_jugador_sala_espera = $this->jugadoresPartidaRepository->verify_jugador_partida_sala_espera($partida->id, $user->id);
@@ -1746,14 +1752,14 @@ class PartidaService extends PartidaRepository
                 }
             }
 
-            $partida_ronda = $this->rondaRepository->first_ronda_en_curso($partida->id);
+            // $partida_ronda = $this->rondaRepository->first_ronda_en_curso($partida->id);
 
             $users = DB::table('users')
                 ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
                 ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
                 ->join('saldos as s', 'users.id', '=', 's.user_id')
                 ->where('partidas.id', '=', $partida->id)
-                ->where('jp.estado_jugador', '=', 'activo')
+                ->where('jp.estado_jugador', '=', Estado::ACTIVO->value)
                 ->select(
                     'users.id',
                     'users.name',
@@ -1912,8 +1918,6 @@ class PartidaService extends PartidaRepository
             error_log("This is a console message llego antes.\n");
             ActualizarJuego::dispatch($mesa, $partida, $jugadores, $cartas_cumunitarias, $ronda_en_curso ? $ronda_en_curso->nro_ronda : 0, $pozo);
             error_log("This is a console message llego despues.\n");
-
-
 
             return response()->json([
                 'status' => 'success',
@@ -2257,8 +2261,9 @@ class PartidaService extends PartidaRepository
                 $partida->mesa_id = $mesa->id;
                 $partida->estado_partida = Estado::ESPERANDO_INICIO->value;
                 $partida->monto_total_bote = 0;
-                $partida->tipo_poker = 'Texas Hold em';
-                $partida->estado_juego = 'iniciado';
+                $partida->modalidad = $mesa->modalidad;
+                // $partida->tipo_poker = ;
+                $partida->estado_juego = Estado::INICIADO->value; // 'iniciado';
                 $partida->fecha_hora_iniciado = now();
                 $partida->save();
                 $partida = $this->first_partida($mesa->id);
@@ -2270,7 +2275,7 @@ class PartidaService extends PartidaRepository
                 $mesa =  $this->mesaRepository->first_key($mesa_id);
                 //si la cantidad de jugadores es mayor a 2, cambia a estado de la mesa a "Lista"
                 if (count($jugadores) > 1) {
-                    $mesa->estado_mesa = 'lista';
+                    $mesa->estado_mesa = Estado::LISTA->value;// 'lista';
                     $mesa->update();
                 }
 
@@ -2307,7 +2312,7 @@ class PartidaService extends PartidaRepository
                     if ($user_en_espera) {
                         $item_jugador =  JugadoresPartida::active()->jugadorSalaEspera($partida_id, $user->id)->first();
                         if (!is_null($item_jugador)) {
-                            $item_jugador->estado_jugador = 'activo';
+                            $item_jugador->estado_jugador = Estado::ACTIVO->value; // 'activo';
                             $item_jugador->update();
                         }
                         continue;
@@ -2320,7 +2325,7 @@ class PartidaService extends PartidaRepository
                         $item->monto_apuesta = 0;
                         $item->partida_id = $partida_id;
                         $item->user_id = $m_user->id;
-                        $item->estado_jugador = $m_user->id === $user->id ? 'activo' : 'sala_espera';
+                        $item->estado_jugador = $m_user->id === $user->id ? Estado::ACTIVO->value : Estado::SALA_ESPERA->value;
                         $item->save();
                     }
                 }
