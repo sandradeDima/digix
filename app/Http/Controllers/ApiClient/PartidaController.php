@@ -69,11 +69,16 @@ class PartidaController extends Controller
     public function emitir_evento(Request $request)
     {
         try {
-            return $this->partidaService->emitir_evento(
+             $this->partidaService->emitir_evento(
                 $request->canal_id,
                 $request->evento_nombre,
                 $request->evento_datos,
             );
+            return response()->json([
+                'status' => 'success',
+                'code' => 200,
+                'message' => 'Evento registrado correctamente!',
+            ], 200);
         } catch (\Exception $e) {
             return response()->json([
                 'estatus' => 'error',
