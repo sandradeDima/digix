@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('valor');
             $table->string('palo');
+            $table->string('estado')->default('activo');
             $table->timestamps();
         });
     }

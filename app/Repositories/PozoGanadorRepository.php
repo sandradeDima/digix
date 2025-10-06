@@ -2,16 +2,14 @@
 
 namespace App\Repositories;
 
- use App\Repositories\BaseRepository;
 use App\Models\PozoGanador;
 
-class PozoGanadorRepository  extends BaseRepository
+class PozoGanadorRepository extends BaseRepository
 {
-    public function __construct(PozoGanador $pozoGanador)
+    public function __construct(PozoGanador $pozo)
     {
-        parent::__construct($pozoGanador);
+        parent::__construct($pozo);
     }
-
 
 
 }

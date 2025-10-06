@@ -306,6 +306,7 @@ function get_estado(item) {
 }
 function validate_partida(item) {
   if (
+    //item.partidas_en_espera > 0 ||
     item.partidas_esperando_inicio > 0 ||
     item.partidas_activa > 0 ||
     item.partidas_pausada > 0

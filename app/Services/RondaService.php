@@ -18,10 +18,10 @@ class RondaService extends RondaRepository
 
     public function obtenerCartasComunitarias($partidaId)
     {
-        
+
         $rondas = Ronda::active()->with('carta_comunitarias.carta')
             ->where('partida_id', $partidaId)
-            ->get();        
+            ->get();
 
         return  $rondas->mapWithKeys(function ($ronda) {
             $nombre = strtolower($ronda->nombre); // ej: flop, turn, river
@@ -35,13 +35,13 @@ class RondaService extends RondaRepository
 
             return [$nombre => $cartas];
         })->toArray();
-            
+
         // return $comunitarias;
     }
     public function obtenerTurnoRondaActiva($partidaId){
 
         try {
-        
+
             $jugador = $this->jugadoresPartidaService->obtenerTurnoActual($partidaId);
 
             $ronda = Ronda::active()
@@ -55,13 +55,14 @@ class RondaService extends RondaRepository
                 'acciones_permitidas' => $ronda?->acciones_permitidas ?? []
             ];
 
-            
+
         } catch (\Throwable $th) {
             throw new \Exception($th->getMessage());
         }
 
-       
-   
-        
+
+
+
     }
 }
+

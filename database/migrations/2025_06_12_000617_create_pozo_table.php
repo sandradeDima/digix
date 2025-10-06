@@ -17,8 +17,9 @@ return new class extends Migration
             $table->foreignId('ronda_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('ganador_id')->nullable()->constrained('users')->nullOnDelete();                  // set to NULL if user is deleted
             $table->unsignedBigInteger('monto')->default(0);
-            $table->string('tipo');
-            $table->enum('estado_pozo', ['en_juego', 'pagado'])->default('en_juego');
+            $table->string('estado')->default('activo');
+            $table->enum('estado_pozo', ['abierto', 'cerrado'])->default('abierto');
+            $table->enum('tipo', ['main', 'side'])->default('main');
             $table->timestamps();
         });
     }

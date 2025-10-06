@@ -14,6 +14,7 @@ class PozoJugador extends Model
         'id',
         'pozo_id',
         'user_id',
+        'estado',
         'monto_contribuido',
         'elegible'
     ];

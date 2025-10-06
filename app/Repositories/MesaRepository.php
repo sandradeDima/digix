@@ -30,10 +30,10 @@ class MesaRepository extends BaseRepository
                 'mesas.estado_mesa',
                 DB::raw('COUNT(DISTINCT dispositivos.id ) as total_user_dispositivos'),
                 // DB::raw("COUNT(DISTINCT user_dispositivo.dispositivo_id ) as total_user_dispositivos_conectados"),
-                
+
                 DB::raw("COUNT(DISTINCT CASE WHEN user_dispositivo.estado_conectado != 0 THEN user_dispositivo.dispositivo_id END) as total_user_dispositivos_conectados"),
               //  DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = Estado::CERRADO->value) as partidas_cerrada"),
-               
+
               DB::raw("
                     (SELECT COUNT(*)
                     FROM partidas
@@ -54,7 +54,7 @@ class MesaRepository extends BaseRepository
                 // }
                 // ])->get();
 
-                
+
                 // DB::raw("COUNT(DISTINCT CASE WHEN user_dispositivo.estado_conectado != 0 THEN user_dispositivo.dispositivo_id END) as total_user_dispositivos_conectados"),
                 // DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'cerrada') as partidas_cerrada"),
                 // DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = 'en_espera') as partidas_en_espera"),
@@ -75,7 +75,7 @@ class MesaRepository extends BaseRepository
                     ->with(['rondas' => function ($r) {
                         $r->where('estado_ronda', 'en_curso');
                     }])
-                    ->limit(1); 
+                    ->limit(1);
                 }
             ])
         ->where($campo, $code)
@@ -225,6 +225,6 @@ class MesaRepository extends BaseRepository
         return $this->actualizar($mesa,[
             'estado_mesa' => $estado,
         ]);
-        
+
     }
 }

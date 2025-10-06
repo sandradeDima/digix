@@ -243,7 +243,7 @@ onMounted(async () => {
 });
 
 function mostrar_cartas_comunitarias() {
-  if (props.ronda_disponible == 1 && props.partida.estado_partida != "en_espera") {
+  if (props.ronda_disponible == 1 && props.partida.estado_partida != "esperando_inicio") {
     getCartasComunitarias(props.partida.id);
   }
 }
@@ -288,7 +288,7 @@ const getCartasComunitarias = async (partidaId) => {
   };
   let resp = await axios.post("/admin/get_cartas_comunitarias_finalizadas", data);
   cartasComunitarias.value = resp.data.cartas_comunitarias;
-  if (!(props.ronda_disponible == 1 && props.partida.estado_partida != "en_espera")) {
+  if (!(props.ronda_disponible == 1 && props.partida.estado_partida != "esperando_inicio")) {
     mostrar_mensaje("Partida", resp.data.message);
   }
 };
@@ -479,7 +479,7 @@ const getInitials = (name) => {
                       >Continuar Partida</span
                     >
                   </PrimaryButton>
-                  <div class="d-flex flex-column gap-2" v-if="props.partida.estado_partida != 'en_espera'">
+                  <div class="d-flex flex-column gap-2" v-if="props.partida.estado_partida != 'esperando_inicio'">
                     <PrimaryButton
                       type="buttom"
                       class="btn btn-info"

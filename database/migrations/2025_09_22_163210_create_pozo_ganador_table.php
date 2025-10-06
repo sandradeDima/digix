@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('pozo_id')->constrained('pozo')->cascadeOnDelete();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            $table->string('estado')->default('activo');
             $table->unsignedBigInteger('monto')->default(0);
             $table->string('jugada');
             $table->timestamps();

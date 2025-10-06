@@ -2,14 +2,14 @@
 
 namespace App\Services;
 
-use App\Utils\RespuestaHelper;
 use App\Models\Cartas;
-use App\Models\PartidaCartas;
+use App\Models\CartaPrivada;
 use App\Models\Ronda;
 use App\Repositories\juegoRepository;
 use App\Repositories\PartidaRepository;
 use App\Repositories\SaldoRepository;
 use App\Repositories\TransaccionRepository;
+use App\Utils\RespuestaHelper;
 
 class JuegoService extends juegoRepository
 {
@@ -25,7 +25,7 @@ class JuegoService extends juegoRepository
     public function obtenerGanador2($partidaId)
     {
         try {
-            $jugadores = PartidaCartas::with('carta')->where('partida_id', $partidaId)->get();
+            $jugadores = CartaPrivada::with('carta')->where('partida_id', $partidaId)->get();
 
             $agrupadoPorUsuario = collect($jugadores)->groupBy('user_id')->map(function ($items, $key) {
                 return [

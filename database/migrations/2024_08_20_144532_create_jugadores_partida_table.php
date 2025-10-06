@@ -23,7 +23,6 @@ return new class extends Migration
             $table->integer('monto_apuesta')->default(0);
             $table->foreignId('partida_id')->constrained('partidas');
             $table->foreignId('user_id')->constrained(table: 'users');
-            // $table->string('user_retirado')->default('no'); // no y si solo se toma encuenta ajugadores no retirado
             $table->enum('estado_jugador',['sala_espera', 'activo', 'finalizado','retirado'])->default('sala_espera'); //sala_espera , activo , finalizado
             $table->string('estado')->default('activo');
             $table->integer('time_banks_restantes_jugador')->default(0);
