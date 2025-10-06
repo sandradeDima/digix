@@ -24,6 +24,13 @@ enum Estado: string
     case RETIRADO ="retirado";
 
 
+    
+    //ESTADO RONDA
+    case PENDIENTE ="pendiente";
+    // case EN_CURSO ="en_curso";
+    // case FINALIZADA ="finalizada";
+
+
     //ESTADO DE MESA
     // case DISPONIBLE ="disponible"; //tomaremos el estado ya definido
     case LISTA ="lista";

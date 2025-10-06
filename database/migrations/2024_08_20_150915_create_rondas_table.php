@@ -18,7 +18,8 @@ return new class extends Migration
             $table->string('estado_ronda')->default('pendiente');  // pendiente , en_curso, finalizado,cancelado
             $table->string('estado')->default('activo');
             $table->integer('monto_bote')->default(0);
-            $table->json('cartas_comunitarias');
+            // $table->json('cartas_comunitarias');
+            $table->string('estado')->default('activo');
             $table->foreignId('partida_id')->constrained('partidas')->onUpdate('cascade')->onDelete('cascade');
             $table->timestamps();
         });

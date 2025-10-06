@@ -28,4 +28,14 @@ class Pozo extends Model
     {
         return $this->belongsTo(Ronda::class);
     }
+
+    public function jugadores()
+    {
+        return $this->hasMany(PozoJugador::class ,'pozo_id', 'id');
+    }
+    public function ganadores()
+    {
+        return $this->hasMany(PozoGanador::class, 'pozo_id', 'id');
+    }
+
 }

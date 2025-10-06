@@ -79,5 +79,4 @@ class Cartas extends Model
     {
         return array_pop($this->cartas);  // Retira la última carta del mazo
     }
-
 }

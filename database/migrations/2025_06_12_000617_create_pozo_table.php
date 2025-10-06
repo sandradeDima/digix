@@ -19,7 +19,7 @@ return new class extends Migration
             $table->unsignedBigInteger('monto')->default(0);
             $table->string('estado')->default('activo');
             $table->enum('estado_pozo', ['abierto', 'cerrado'])->default('abierto');
-            $table->enum('tipo', ['main', 'pagado'])->default('main');
+            $table->enum('tipo', ['main', 'side'])->default('main');
             $table->timestamps();
         });
     }
