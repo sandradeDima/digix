@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\Estado;
 use App\Events\ActualizarJuego;
+use App\Events\EmitirEvento;
 use App\Events\EsperandoDealer;
 use App\Events\FinalizarRonda;
 use App\Events\GanadorDesignado;
@@ -1680,8 +1681,17 @@ class PartidaService extends PartidaRepository
                     'cartas_comunitarias' => $cartas_cumunitarias
                 ]
             );
-        } catch (\Throwable $th) {
-            throw new \Exception($th->getMessage());
+        } catch (Throwable $th) {
+            throw new Exception($th->getMessage());
+        }
+    }
+
+    public function emitir_evento($canalId, $eventoNombre, $eventoDatos)
+    {
+        try {
+            event(new EmitirEvento($canalId, $eventoNombre, $eventoDatos));
+        } catch (Throwable $th) {
+            throw new Exception($th->getMessage());
         }
     }
 
@@ -1702,10 +1712,10 @@ class PartidaService extends PartidaRepository
             //  }
 
 
-           // return $partidaM;
+            // return $partidaM;
 
 
-           // return $resultadoMesa;
+            // return $resultadoMesa;
 
             error_log("Entra a el log de get_partida_mesa");
             error_log(json_encode($partida));
@@ -1826,7 +1836,7 @@ class PartidaService extends PartidaRepository
                     $apuesta = ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id, $jugador->id);
                 }
 
-                $cartas_privadas = $this->cartaService->obtenerCartaPrivadaUsuarioPartida($partidaId,$jugador->id);
+                $cartas_privadas = $this->cartaService->obtenerCartaPrivadaUsuarioPartida($partidaId, $jugador->id);
 
                 if (!isset($resultado[$jugadorId])) {
                     $resultado[$jugadorId] = [
@@ -1848,7 +1858,7 @@ class PartidaService extends PartidaRepository
                         "time_banks_restantes" => $timeBanksRestantes ?: 0,
                         'cartas_privadas' => [],
 
-                       // 'detalle' => [] // Subobjeto para jugadores_partida
+                        // 'detalle' => [] // Subobjeto para jugadores_partida
                     ];
                 }
 
@@ -1946,17 +1956,20 @@ class PartidaService extends PartidaRepository
         }
     }
 
-    public function obtenerCartasComunitarias($partidaId){
+    public function obtenerCartasComunitarias($partidaId)
+    {
         return $this->rondaService->obtenerCartasComunitarias($partidaId);
-
     }
-    public function obtenerPozos($partidaId){
+    public function obtenerPozos($partidaId)
+    {
         return $this->pozoService->obtenerPozos($partidaId);
     }
-    public function obtenerGanadores($partidaId){
+    public function obtenerGanadores($partidaId)
+    {
         return $this->pozoService->obtenerGanadores($partidaId);
     }
-    public function obtenerTurnoActual($partidaId){
+    public function obtenerTurnoActual($partidaId)
+    {
         return $this->rondaService->obtenerTurnoRondaActiva($partidaId);
     }
 
@@ -2303,7 +2316,7 @@ class PartidaService extends PartidaRepository
                 $mesa =  $this->mesaRepository->first_key($mesa_id);
                 //si la cantidad de jugadores es mayor a 2, cambia a estado de la mesa a "Lista"
                 if (count($jugadores) > 1) {
-                    $mesa->estado_mesa = Estado::LISTA->value;// 'lista';
+                    $mesa->estado_mesa = Estado::LISTA->value; // 'lista';
                     $mesa->update();
                 }
 
@@ -2426,8 +2439,6 @@ class PartidaService extends PartidaRepository
 
                 $smallBlind->es_turno = true;
                 $smallBlind->update();
-
-
             } else if (count($jugadores) >= 3) {
                 $partida = $totalPartidas - 1;
                 $numJugadores = count($jugadores);
@@ -2451,7 +2462,6 @@ class PartidaService extends PartidaRepository
                 $primerTurnoIndex = ($bigBlindIndex + 1) % $numJugadores;
                 $jugadores[$primerTurnoIndex]->es_turno = true;
                 $jugadores[$primerTurnoIndex]->update();
-
             }
         }
     }

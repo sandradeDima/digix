@@ -4,6 +4,7 @@ namespace App\Http\Controllers\ApiClient;
 
 use App\Events\MostrarCartasComunitarias;
 use App\Http\Controllers\Controller;
+use App\Services\Configuracion\ConfiguracionService;
 use App\Services\PartidaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -13,6 +14,7 @@ class PartidaController extends Controller
 {
     public function __construct(
         protected PartidaService $partidaService,
+        protected ConfiguracionService $configuracionSrv,
     ) {
         $this->middleware('auth:api')->except(['get_partida_mesa_local', 'test_pusher', 'get_winner']);
     }
@@ -40,12 +42,12 @@ class PartidaController extends Controller
     {
         try {
             return $this->partidaService->obtenerPartidaMesaLocal($codigoMesa);
-        } catch (\Throwable $th) {
+        } catch (\Exception $e) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
                 'error' => 'Ocurrió un error',
-                'message' => $th->getMessage()
+                'message' => $e->getMessage()
             ], 500);
         }
     }
@@ -56,10 +58,28 @@ class PartidaController extends Controller
             return $this->partidaService->obtenerPartidaMesa($request->codigo_mesa);
         } catch (\Exception $e) {
             return response()->json([
-                'status' => 'error',
+                'estatus' => 'error',
                 'code' => 500,
-                'message' => 'An error occurred',
-                'errors' => $e->getMessage()
+                'error' => 'Ocurrió un error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function emitir_evento(Request $request)
+    {
+        try {
+            return $this->partidaService->emitir_evento(
+                $request->canal_id,
+                $request->evento_nombre,
+                $request->evento_datos,
+            );
+        } catch (\Exception $e) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $e->getMessage()
             ], 500);
         }
     }
@@ -85,15 +105,15 @@ class PartidaController extends Controller
             return response()->json([
                 'status' => 'error',
                 'code' => 500,
-                'message' => 'An error occurred',
-                'errors' => $e->getMessage()
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
             ], 500);
         }
     }
 
     public function enviar_informacion_partida(Request $request)
     {
-        $webhookUrl = 'http://localhost:5678/webhook/e17f290c-81c4-442e-9059-43d2fa69e53b';
+        $webhookUrl = $this->configuracionSrv->obtenerPorAtributo("codigo", "N8N_URL_JSON_INICIAL");
 
         $data = [
             'message' => 'Hola desde Laravel',
@@ -103,7 +123,7 @@ class PartidaController extends Controller
         ];
 
         // Enviar POST request
-        $response = Http::post($webhookUrl, $data);
+        $response = Http::post($webhookUrl->valor, $data);
 
         if ($response->successful()) {
             $n8nResponse = $response->json();
@@ -122,12 +142,12 @@ class PartidaController extends Controller
         try {
             $data = json_decode($request->getContent());
             return $this->partidaService->actualizarInformacionPartida($data);
-        } catch (\Exception $e) {
+        } catch (\Throwable $th) {
             return response()->json([
                 'status' => 'error',
                 'code' => 500,
-                'message' => 'An error occurred',
-                'errors' => $e->getMessage()
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
             ], 500);
         }
     }
@@ -135,13 +155,12 @@ class PartidaController extends Controller
     {
         try {
             return $this->partidaService->crearPartida($mesa_id);
-
-        } catch (\Throwable $th) {
+        } catch (\Exception $e) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
                 'error' => 'Ocurrió un error',
-                'message' => $th->getMessage()
+                'message' => $e->getMessage()
             ], 500);
         }
     }
@@ -150,16 +169,14 @@ class PartidaController extends Controller
     {
         try {
             return $this->partidaService->iniciarPartidaPorCodigo($request->codigo_mesa);
-
-        } catch (\Throwable $th) {
+        } catch (\Exception $e) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
                 'error' => 'Ocurrió un error',
-                'message' => $th->getMessage()
+                'message' => $e->getMessage()
             ], 500);
         }
-
     }
 
     public function get_cartas_comunitarias(Request $request)
@@ -167,27 +184,26 @@ class PartidaController extends Controller
         try {
             $partidaId = $request->partida_id;
             $nroRonda = $request->nro_ronda;
-            return $this->partidaService->listarCartasComunitariasRonda($partidaId,$nroRonda);
-
-        } catch (\Throwable $th) {
+            return $this->partidaService->listarCartasComunitariasRonda($partidaId, $nroRonda);
+        } catch (\Exception $e) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
                 'error' => 'Ocurrió un error',
-                'message' => $th->getMessage()
+                'message' => $e->getMessage()
             ], 500);
         }
     }
     public function get_cartas_preflop_user($partidaId, $userId)
     {
         try {
-            return $this->partidaService->listarCartasPreflopUsuario($partidaId,$userId);
-        } catch (\Throwable $th) {
+            return $this->partidaService->listarCartasPreflopUsuario($partidaId, $userId);
+        } catch (\Exception $e) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
                 'error' => 'Ocurrió un error',
-                'message' => $th->getMessage()
+                'message' => $e->getMessage()
             ], 500);
         }
     }
@@ -196,15 +212,14 @@ class PartidaController extends Controller
     {
         try {
             return $this->partidaService->listarCartasPreflop($request->partida_id);
-        } catch (\Throwable $th) {
+        } catch (\Exception $e) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
                 'error' => 'Ocurrió un error',
-                'message' => $th->getMessage()
+                'message' => $e->getMessage()
             ], 500);
         }
-
     }
 
     public function get_rondas_partida(Request $request)
@@ -213,12 +228,12 @@ class PartidaController extends Controller
             return $this->partidaService->listarRondasPartida(
                 $request->partida_id,
             );
-        } catch (\Throwable $th) {
+        } catch (\Exception $e) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
                 'error' => 'Ocurrió un error',
-                'message' => $th->getMessage()
+                'message' => $e->getMessage()
             ], 500);
         }
     }
@@ -232,15 +247,14 @@ class PartidaController extends Controller
                 $request->partida_id,
                 $request->valor_ficha,
             );
-        } catch (\Throwable $th) {
+        } catch (\Exception $e) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
                 'error' => 'Ocurrió un error',
-                'message' => $th->getMessage()
+                'message' => $e->getMessage()
             ], 500);
         }
-
     }
 
 
@@ -253,12 +267,12 @@ class PartidaController extends Controller
                 $request->accion_jugador,
                 $request->ronda_id,
             );
-        } catch (\Throwable $th) {
+        } catch (\Exception $e) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
                 'error' => 'Ocurrió un error',
-                'message' => $th->getMessage()
+                'message' => $e->getMessage()
             ], 500);
         }
     }
@@ -266,15 +280,14 @@ class PartidaController extends Controller
     {
         try {
             return $this->partidaService->utilizarTimeBankJugador($request->partida_id);
-        } catch (\Throwable $th) {
+        } catch (\Exception $e) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
                 'error' => 'Ocurrió un error',
-                'message' => $th->getMessage()
+                'message' => $e->getMessage()
             ], 500);
         }
-
     }
 
 
@@ -282,14 +295,13 @@ class PartidaController extends Controller
     {
         try {
 
-            return $this->partidaService->guardarApuestasJugador($request->valor_ficha,$request->partida_id,$request->accion_jugador);
-
-        } catch (\Throwable $th) {
+            return $this->partidaService->guardarApuestasJugador($request->valor_ficha, $request->partida_id, $request->accion_jugador);
+        } catch (\Exception $e) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
                 'error' => 'Ocurrió un error',
-                'message' => $th->getMessage()
+                'message' => $e->getMessage()
             ], 500);
         }
     }
@@ -297,18 +309,14 @@ class PartidaController extends Controller
     public function finalizar_partida(Request $request)
     {
         try {
-            return $this->partidaService->finalizarPartida($request->partida,$request->ronda);
-        } catch (\Throwable $th) {
+            return $this->partidaService->finalizarPartida($request->partida, $request->ronda);
+        } catch (\Exception $e) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
                 'error' => 'Ocurrió un error',
-                'message' => $th->getMessage()
+                'message' => $e->getMessage()
             ], 500);
         }
-
     }
-
-
-
 }

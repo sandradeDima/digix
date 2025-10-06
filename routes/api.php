@@ -100,6 +100,7 @@ Route::group([
         Route::post('/registrar_historial_partida', [HistorialPartidaController::class ,'registrar_historial_partida']);
         Route::post('/actualizar_informacion_partida', [PartidaController::class, 'actualizar_informacion_partida']);
         Route::post("/obtener_informacion_partida",[PartidaController::class, 'obtener_informacion_partida']);
+        Route::post("/emitir_evento",[PartidaController::class, 'emitir_evento']);
         Route::post("/enviar_informacion_partida",[PartidaController::class, 'enviar_informacion_partida']);
 
         Route::post('/get_ganador2', [JugadasController::class, 'get_ganador2']);
