@@ -5,7 +5,8 @@ import { ref, onMounted, watch, nextTick } from "vue";
 import AppLayout from "@/Layouts/AppLayout.vue";
 
 const props = defineProps({
-  configuracion: Object,
+  configuracionFichaMonto: Object,
+  configuracionN8NUrl: Object,
   urlAccion: String,
   errors: Object,
 });
@@ -17,8 +18,10 @@ const url_page = {
 const title = "Configuraciones Generales";
 
 const formMonto = useFormInertia({
-  id: props.configuracion?.id ?? null,
-  monto_ficha_tope: props.configuracion?.monto_ficha_tope ?? 1000,
+  ficha_monto_id: props.configuracionFichaMonto?.id ?? null,
+  monto_maximo: props.configuracionFichaMonto?.valor ?? 1000,
+  n8n_url_id: props.configuracionN8NUrl?.id ?? null,
+  url: props.configuracionN8NUrl?.valor ?? '',
 });
 
 const actualizarMonto = () => {
@@ -40,7 +43,7 @@ const reloadPage = () => {
   router.get(route("configuracion.index"));
 };
 onMounted(() => {
-  console.log("monto tope ", props.configuracion);
+  console.log("monto tope ", props.configuracionFicha);
 });
 </script>
 
@@ -69,31 +72,50 @@ onMounted(() => {
       </div>
       <div class="card-body">
         <form @submit.prevent="actualizarMonto" class="mb-4">
-          <div class="col-md-4 col-12">
+          <div class="col-md-2 col-12">
             <label for="monto" class="form-label">Monto tope ficha</label>
 
             <div class="input-group mb-3">
               <input
                 type="number"
-                v-model="formMonto.monto_ficha_tope"
+                v-model="formMonto.monto_maximo"
                 class="form-control"
-                placeholder="monto"
+                placeholder="Monto Máximo"
                 aria-label="monto"
                 aria-describedby="button-addonmonto"
               />
 
-              <button
+            </div>
+            <div v-if="formMonto.errors.monto_maximo" class="text-danger mt-1">
+              {{ formMonto.errors.monto_maximo }}
+            </div>
+          </div>
+          <div class="col-md-10 col-12">
+            <label for="monto" class="form-label">N8N Url</label>
+
+            <div class="input-group mb-3">
+              <input
+                type="text"
+                v-model="formMonto.url"
+                class="form-control"
+                placeholder="Url"
+                aria-label="url"
+                aria-describedby="button-addonmonto"
+              />
+
+
+            </div>
+            <div v-if="formMonto.errors.url" class="text-danger mt-1">
+              {{ formMonto.errors.url }}
+            </div>
+          </div>
+          <button
                 :disabled="formMonto.processing"
                 class="btn btn-success mx-1 text-white"
                 id="button-addonmonto"
               >
                 Guardar
               </button>
-            </div>
-            <div v-if="formMonto.errors.monto_ficha_tope" class="text-danger mt-1">
-              {{ formMonto.errors.monto_ficha_tope }}
-            </div>
-          </div>
         </form>
       </div>
     </div>

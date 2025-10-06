@@ -98,7 +98,7 @@
         class="nav-item"
         :class="{
           active:
-            route().current('motivos_retiro.index') ||
+            route().current('motivos.index') ||
             route().current('configuracion.index'),
         }"
       >
@@ -130,17 +130,17 @@
           </li>
            <li
             class="nav-item"
-            :class="{ active: route().current('motivos_retiro.index') }"
+            :class="{ active: route().current('motivos.index') }"
           >
             <inertia-link
-              :href="route('motivos_retiro.index')"
-              :active="route().current('motivos_retiro.index')"
+              :href="route('motivos.index')"
+              :active="route().current('motivos.index')"
               class="nav-link"
             >
               <span class="sidebar-icon">
                 <i class="fas fa-tag"></i>
               </span>
-              <span class="sidebar-text">Motivos de Retiro</span>
+              <span class="sidebar-text">Motivos</span>
             </inertia-link>
           </li>
           <li

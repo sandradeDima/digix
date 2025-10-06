@@ -6,7 +6,7 @@ import CrearEditar from "./Partials/CrearEditar.vue";
 
 const props = defineProps({
   datos: {
-        motivoRetiro: {
+        motivo: {
             type: Object,
             default: () => {},
         }
@@ -15,7 +15,7 @@ const props = defineProps({
 });
 
 const title = "Motivos crear";
-const page = 'motivos_retiro';
+const page = 'motivos';
 const form_accion = "Crear";
 
 const url_page = {

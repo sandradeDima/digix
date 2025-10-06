@@ -7,34 +7,41 @@ use App\Repositories\HistorialPartidaRepository;
 use Illuminate\Http\Response;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Throwable;
 
 class HistorialPartidaService extends HistorialPartidaRepository
 {
-    public function __construct( HistorialPartida $historial,
+    public function __construct(
+        HistorialPartida $historial,
         protected  HistorialPartidaRepository $historialPartidaRepository,
- 
-    ){
-                 parent::__construct($historial);
+        protected  PartidaService $partidaService,
 
+    ) {
+        parent::__construct($historial);
     }
-    
-  
-   public function save_historial(array $data)
+
+
+    public function registrar_historial_partida($data)
     {
-      
-
         try {
-           
-                 $historial = $this->crear($data);
-        
-            
-            return $historial;
+            //validar json
+            if (!isset($data->partida_id) || !isset($data->data)) {
+                throw new Exception("Datos históricos de partida no válidos.");
+            }
 
-        } catch (Exception $e) {
-            
-            throw $e;  
+            DB::beginTransaction();
+            $historial = $this->crear([
+                'partida_id'  => $data->partida_id,
+                'datos' => $data->data,
+            ]);
+            $datos = json_decode($data->getContent());
+            $this->partidaService->actualizarInformacionPartida($datos->data);
+            DB::commit();
+            return $historial;
+        } catch (Throwable $e) {
+            DB::rollBack();
+            throw new Exception($e->getMessage());
         }
     }
-    
-  
 }

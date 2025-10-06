@@ -15,7 +15,7 @@ use App\Http\Controllers\Admin\LinkCodeController;
 use App\Http\Controllers\Admin\FichaController;
 use App\Http\Controllers\Admin\MonedasPredefinidasController;
 use App\Http\Controllers\Admin\SaldoController;
-use App\Http\Controllers\Admin\MotivoRetiroController;
+use App\Http\Controllers\Admin\MotivoController;
 use App\Http\Controllers\PruebaController;
 use Illuminate\Support\Facades\Auth;
 /*
@@ -145,13 +145,17 @@ Route::group(
 
 
 
-        Route::get('/motivos-retiro', [MotivoRetiroController::class, 'index'])->name('motivos_retiro.index');
-        Route::get('/motivos-retiro-paginar', [MotivoRetiroController::class, 'paginar'])->name('motivos_retiro.paginar');
-        Route::get('/create-motivos-retiro', [MotivoRetiroController::class, 'create'])->name('motivos_retiro.create');
-        Route::post('/store-motivos-retiro', [MotivoRetiroController::class, 'store'])->name('motivos_retiro.store');
-        Route::get('/edit-motivos-retiro/{slug}', [MotivoRetiroController::class, 'edit'])->name('motivos_retiro.edit');
-        Route::post('/delete-motivos-retiro', [MotivoRetiroController::class, 'delete'])->name('motivos_retiro.delete');
-        Route::post('/update-motivos-retiro', [MotivoRetiroController::class, 'update'])->name('motivos_retiro.update');
+        Route::get('/motivos', [MotivoController::class, 'index'])->name('motivos.index');
+        Route::get('/listar_motivos/{tipo}', [MotivoController::class, 'listar'])->name('motivos.listar');
+
+
+        Route::get('/motivos-paginar', [MotivoController::class, 'paginar'])->name('motivos.paginar');
+        Route::get('/create-motivos', [MotivoController::class, 'create'])->name('motivos.create');
+        Route::post('/store-motivos', [MotivoController::class, 'store'])->name('motivos.store');
+        Route::get('/edit-motivos/{slug}', [MotivoController::class, 'edit'])->name('motivos.edit');
+        Route::post('/delete-motivos', [MotivoController::class, 'delete'])->name('motivos.delete');
+        Route::post('/update-motivos', [MotivoController::class, 'update'])->name('motivos.update');
+     
 
         Route::get('/monedas-predef', [MonedasPredefinidasController::class, 'index'])->name('monedas_predefinidas.index');
         Route::post('/store-monedas-predef', [MonedasPredefinidasController::class, 'store'])->name('monedas_predefinidas.store');

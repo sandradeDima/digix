@@ -21,7 +21,26 @@ enum Estado: string
     //juegador partida
     case INICIADO ="iniciado";
 
-    
+    case RETIRADO ="retirado";
+
+
+    //ESTADO DE MESA
+    // case DISPONIBLE ="disponible"; //tomaremos el estado ya definido
+    case LISTA ="lista";
+    case ACTIVA ="activa";
+    case PAUSADA ="pausada";
+    case FINALIZADA ="finalizada";
+    case CERRADA ="cerrada";
+
+    //ESTADO DE PARTIDA
+    case ESPERANDO_INICIO= 'esperando_inicio';
+    //case ACTIVA ="activa";  //tomaremos el estado ya definido
+    //case PAUSADA ="pausada"; //tomaremos el estado ya definido
+    case ESPERANDO_COUPIER ="esperando_coupier";
+    case ESPERANDO_GANADOR ="esperando_ganador";
+    // case FINALIZADA ="finalizada";
+     
+
 
     
     public static function toArray(): array {

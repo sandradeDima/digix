@@ -29,7 +29,7 @@ class SaldoRequest extends FormRequest
         return [
             'saldo' => 'required|integer|min:1',
             'tipo' => 'required|in:agregar,retiro',
-            'motivo_id' => 'required|integer|exists:motivo_retiro,id',
+            'motivo_id' => 'required|integer|exists:motivo,id',
 
         
         ];

@@ -6,6 +6,7 @@ use App\Events\MostrarCartasComunitarias;
 use App\Http\Controllers\Controller;
 use App\Services\PartidaService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use mysql_xdevapi\Exception;
 
 class PartidaController extends Controller
@@ -62,6 +63,20 @@ class PartidaController extends Controller
             ], 500);
         }
     }
+    public function obtener_informacion_partida(Request $request)
+    {
+        try {
+
+            return $this->partidaService->obtener_info_partida_mesa($request->codigo_mesa);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'code' => 500,
+                'message' => 'An error occurred',
+                'errors' => $e->getMessage()
+            ], 500);
+        }
+    }
     public function obtener_informacion_partida_actual(Request $request)
     {
         try {
@@ -73,6 +88,32 @@ class PartidaController extends Controller
                 'message' => 'An error occurred',
                 'errors' => $e->getMessage()
             ], 500);
+        }
+    }
+
+    public function enviar_informacion_partida(Request $request)
+    {
+        $webhookUrl = 'http://localhost:5678/webhook/e17f290c-81c4-442e-9059-43d2fa69e53b';
+
+        $data = [
+            'message' => 'Hola desde Laravel',
+            'user_id' => 123,
+            'timestamp' => now()->toISOString(),
+            'action' => 'user_registered'
+        ];
+
+        // Enviar POST request
+        $response = Http::post($webhookUrl, $data);
+
+        if ($response->successful()) {
+            $n8nResponse = $response->json();
+
+            return response()->json([
+                'status' => 'success',
+                'n8n_response' => $n8nResponse
+            ]);
+        } else {
+            return response()->json(['status' => 'error', 'message' => 'Error al enviar'], 500);
         }
     }
 

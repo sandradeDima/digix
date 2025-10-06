@@ -11,11 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('cartas_privadas', function (Blueprint $table) {
+        Schema::create('detalle_motivo', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('partida_id')->constrained('partidas');
-            $table->foreignId('carta_id')->constrained('cartas');
-            $table->foreignId('user_id')->constrained('users');
+              $table->string('slug')->unique();
+            $table->string('estado')->default('activo');
+            $table->foreignId('motivo_id')->constrained('motivo');
+            $table->foreignId('saldos_id')->constrained('saldos');
             $table->timestamps();
         });
     }
@@ -25,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('cartas_privadas');
+        Schema::dropIfExists('detalle_motivo');
     }
 };

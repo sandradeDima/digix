@@ -31,7 +31,7 @@
                       <div v-if="form.errors.saldo" class="text-danger">{{ form.errors.saldo }}</div>
                   </div>  
                   
-                   <div class="  align-items-start mb-3 justify-content-center mt-2" v-if="tipo=='retiro'">
+                   <div class="  align-items-start mb-3 justify-content-center mt-2" >
                       <label class="form-label">Motivo </label>
                       <Multiselect   v-if="listMotivos.length > 0"  
                           v-model="form.motivo_id" 
@@ -93,20 +93,38 @@ const props = defineProps({
   }
 });
 
-const url_pages={
-
-}
 
 const vsVista = toTypedSchema(
   z.object({
      user_id: z.number().nullable(), // si puede ser null
-  })
+      })
+  /* .superRefine((data, ctx) => {
+      // validación cruzada
+      if (data.tipo === "retiro" && !data.motivo_id) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["motivo_id"], // el error se asigna a este campo
+          message: "El motivo es obligatorio en un retiro",
+        });
+      }
+    }) */
 );
 
 const modalRefJugador = ref(null)
 let modalInstance = null
 const listMotivos = ref([]);
- 
+  watch(
+  () => props.motivos,
+  (newVal) => {
+    if (Array.isArray(newVal) && newVal.length > 0) {
+      listMotivos.value = newVal.map((item) => ({ value: item.id, label: item.descripcion }));
+    } else {
+      listMotivos.value = [];
+    }
+  },
+  { immediate: true, deep: true }
+);
+
 function  validar_numeros(event){
 
     let value = event.target.value.replace(/\D/g, '');

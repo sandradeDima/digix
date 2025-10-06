@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('historial_partida', function (Blueprint $table) {
             $table->id();
             $table->json('datos');
-            $table->foreignId('partida_id')->nullable()->constrained('partidas');
+            $table->foreignId('partida_id')->constrained('partidas');
             $table->timestamps();
         });
     }

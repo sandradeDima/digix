@@ -74,4 +74,10 @@ class Ronda extends Model
 
     }
 
+    public function partida()
+    {
+        return $this->belongsTo(Partida::class);
+    }
+
+
 }

@@ -11,9 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('motivo_retiro', function (Blueprint $table) {
+        Schema::create('motivo', function (Blueprint $table) {
             $table->id();
             $table->string('descripcion');
+            $table->enum('tipo', ['ingreso', 'retiro']);
              $table->string('estado')->default('activo');
              $table->string('slug')->unique();
             $table->timestamps();
@@ -25,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('motivo_retiro');
+        Schema::dropIfExists('motivo');
     }
 };

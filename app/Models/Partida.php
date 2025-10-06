@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\Estado;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+
 
 class Partida extends Model
 {
@@ -14,6 +16,7 @@ class Partida extends Model
         'id',
         'estado',
         'codigo',
+        'modalidad',
         'monto_total_bote',
         'fecha_hora_iniciado',
         'fecha_hora_finalizado',
@@ -47,10 +50,13 @@ class Partida extends Model
         'updated_at',
     ];
 
-
-    public function cartas()
+    public function scopeActivas($query)
     {
-        return $this->belongsToMany(Cartas::class, 'cartas_privadas', 'partida_id', 'carta_id');
+        return $query->whereIn('estado_partida', [
+            Estado::EN_ESPERA->value,
+            Estado::EN_CURSO->value,
+            Estado::EN_PAUSA->value
+        ]);
     }
 
     public function mesa(){

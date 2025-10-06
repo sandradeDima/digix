@@ -11,31 +11,34 @@ use Inertia\Inertia;
 
 class ConfiguracionController extends Controller
 {
-    protected ConfiguracionService $configuracionSrv;
     protected $rutaPaginaRaiz = 'Admin/Configuraciones/';
     protected $nombreRuta = 'configuracion';
-    public function __construct(ConfiguracionService $configuracionSrv)
-    {
-        $this->configuracionSrv = $configuracionSrv;
-    }
+    public function __construct(protected ConfiguracionService $configuracionSrv) {}
     public function index()
     {
         return Inertia::render($this->rutaPaginaRaiz . 'index', [
-            'configuracion' => $this->configuracionSrv->get_configuracion(),
+            'configuracionFichaMonto' => $this->configuracionSrv->obtenerPorAtributo("codigo", "FICHA_MONTO_MAXIMO"),
+            'configuracionN8NUrl' => $this->configuracionSrv->obtenerPorAtributo("codigo", "N8N_URL_JSON_INICIAL"),
             'mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO
         ]);
     }
     public function get_dato()
     {
         return response()->json([
-            'configuracion' => $this->configuracionSrv->get_configuracion()
+            'configuracion' => $this->configuracionSrv->obtenerPorAtributo("codigo", "FICHA_MONTO_MAXIMO")
         ]);
     }
     public function update(ConfiguracionRequest $request)
     {
         try {
-            $config = $request->only('id', 'monto_ficha_tope');
-            $config = $this->configuracionSrv->actualizar($config['id'], $config);
+            $valor = [
+                'valor' => $request->monto_maximo,
+            ];
+            $config = $this->configuracionSrv->actualizarConfiguracion($request->ficha_monto_id, $valor);
+            $valor = [
+                'valor' => $request->url,
+            ];
+            $config = $this->configuracionSrv->actualizarConfiguracion($request->n8n_url_id, $valor);
             return to_route('configuracion.index');
         } catch (Exception $e) {
             return response()->json([

@@ -13,10 +13,10 @@ const props = defineProps({
 });
 const title = "Configuracion Cajero";
 const url_page = {
-  index: "motivos_retiro.index",
-  create: "motivos_retiro.create",
-  edit: "motivos_retiro.edit",
-  delete: "motivos_retiro.delete",
+  index: "motivos.index",
+  create: "motivos.create",
+  edit: "motivos.edit",
+  delete: "motivos.delete",
 };
 
 const delete_Registro = async (id) => {

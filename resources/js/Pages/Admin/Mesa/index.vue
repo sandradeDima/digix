@@ -252,16 +252,16 @@ async function action_post_continuar_partida() {
 const validar_crear_partida = (mesa) => {
   if (
     mesa.total_user_dispositivos_conectados >= mesa.min_jugadores &&
-    mesa.partidas_en_espera === 0 &&
-    mesa.partidas_en_curso === 0 &&
-    mesa.partidas_en_pausa === 0
+    mesa.partidas_esperando_inicio === 0 &&
+    mesa.partidas_activa === 0 &&
+    mesa.partidas_pausada === 0
   ) {
     return true;
   }
   return false;
 };
 const validar_iniciar_partida = (mesa) => {
-  if (mesa.cant_silla_ocupado >= mesa.min_jugadores && mesa.partidas_en_espera === 1) {
+  if (mesa.cant_silla_ocupado >= mesa.min_jugadores && mesa.partidas_esperando_inicio === 1) {
     return true;
   }
   return false;
@@ -280,7 +280,7 @@ const validar_pausar_partida = (mesa) => {
 const validar_continuar_partida = (mesa) => {
   if (
     mesa.total_user_dispositivos_conectados >= mesa.min_jugadores &&
-    mesa.partidas_en_pausa === 1
+    mesa.partidas_pausada === 1
   ) {
     return true;
   }
@@ -291,24 +291,25 @@ const showSweetMessage = (estado) => {
 };
 
 function get_estado(item) {
-  if (item.partidas_en_espera > 0) {
-    return "En espera";
+  if (item.partidas_esperando_inicio > 0) {
+    return "Esperando inicio";
   }
-  if (item.partidas_en_curso > 0) {
+  if (item.partidas_activa > 0) {
     return "En curso";
   }
-  if (item.partidas_en_pausa > 0) {
+  if (item.partidas_pausada > 0) {
     return "En pausa";
   }
-  if (item.partidas_cerrada > 0) {
-    return "Cerrada";
+  if (item.partidas_finalizada > 0) {
+    return "Finalizada";
   }
 }
 function validate_partida(item) {
   if (
-    item.partidas_en_espera > 0 ||
-    item.partidas_en_curso > 0 ||
-    item.partidas_en_pausa > 0
+    //item.partidas_en_espera > 0 ||
+    item.partidas_esperando_inicio > 0 ||
+    item.partidas_activa > 0 ||
+    item.partidas_pausada > 0
   ) {
     return true;
   }
@@ -357,6 +358,10 @@ onMounted(() => {
             {
               key: 'descripcion',
               label: 'Descripción',
+            },
+            {
+              key: 'modalidad',
+              label: 'Modalidad',
             },
             {
               key: 'max_jugadores',
