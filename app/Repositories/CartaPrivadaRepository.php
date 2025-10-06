@@ -14,7 +14,7 @@ class CartaPrivadaRepository extends BaseRepository
 
     public function obtenerCartaPrivadaUsuarioPartida($partidaId, $userId){
 
-        return $this->model->with('carta') // relación hacia el modelo Carta
+        return $this->model->with('carta') 
         ->where('partida_id', $partidaId)
         ->where('user_id', $userId)
         ->get()
