@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Pozo extends Model
 {
+    protected $table="pozo";
     protected $fillable = ['partida_id', 'ronda_id', 'monto', 'estado'];
 
     public function players()
@@ -24,4 +25,14 @@ class Pozo extends Model
     {
         return $this->belongsTo(Ronda::class);
     }
+
+    public function jugadores()
+    {
+        return $this->hasMany(PozoJugador::class ,'pozo_id', 'id');
+    }
+    public function ganadores()
+    {
+        return $this->hasMany(PozoGanador::class, 'pozo_id', 'id');
+    }
+
 }

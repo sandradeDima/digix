@@ -31,7 +31,7 @@ class Ronda extends Model
 
 
     public function scopeActive($query){
-        return $query->where('estado_ronda','activo');
+        return $query->where('estado','activo');
     }
     public function scopeEncurso($query){
         return $query->where('estado_ronda','en_curso');
@@ -41,6 +41,9 @@ class Ronda extends Model
     }
     public function apuestas_en_rondas(){
         return $this->hasMany(ApuestaEnRonda::class);
+    }
+    public function acciones_permitidas(){
+        return $this->hasMany(AccionPermitida::class ,'ronda_id','id');
     }
 
     public static function find_apuesta_mayor_ronda($partida_id)
@@ -77,6 +80,9 @@ class Ronda extends Model
     public function partida()
     {
         return $this->belongsTo(Partida::class);
+    }
+    public function carta_comunitarias(){
+        return $this->hasMany(CartaComunitaria::class, 'ronda_id', 'id');
     }
 
 

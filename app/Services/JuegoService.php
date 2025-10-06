@@ -40,7 +40,9 @@ class JuegoService extends juegoRepository
             //  return $agrupadoPorUsuario;
 
 
-            $rondas = Ronda::where('nro_ronda', '>', 1)->where('partida_id', '=', $partidaId)->pluck('cartas_comunitarias');
+            $rondas = Ronda::where('nro_ronda', '>', 1)
+            ->where('partida_id', '=', $partidaId)
+            ->pluck('cartas_comunitarias');
 
             $resp = $rondas->map(function ($cartas) {
                 return  json_decode($cartas, true);

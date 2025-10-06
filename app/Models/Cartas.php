@@ -70,7 +70,7 @@ class Cartas extends Model
     public function repartirCarta() {
         return array_pop($this->cartas);  // Retira la última carta del mazo
     }
-    public function cartas_privadas(){
+    public function cartas_privada(){
         return $this->hasMany(CartaPrivada::class);
         // 'carta_id','id'
     }

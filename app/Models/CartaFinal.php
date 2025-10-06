@@ -25,7 +25,7 @@ class CartaFinal extends Model
     }
 
     public function carta(){
-        return $this->belongsTo(Cartas::class);
+        return $this->belongsTo(Cartas::class ,'carta_id','id');
     }
     public function pozo_ganador(){
         return $this->belongsTo(PozoGanador::class);
