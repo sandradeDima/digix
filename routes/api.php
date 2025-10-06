@@ -1,15 +1,14 @@
 <?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ApiClient\JugadasController;
 use App\Http\Controllers\ApiClient\AuthController;
 use App\Http\Controllers\ApiClient\CartasController;
 use App\Http\Controllers\ApiClient\FichaController;
 use App\Http\Controllers\ApiClient\HistorialPartidaController;
-use App\Http\Controllers\ApiClient\UserController;
+use App\Http\Controllers\ApiClient\JugadasController;
 use App\Http\Controllers\ApiClient\LinkCodeController;
 use App\Http\Controllers\ApiClient\PartidaController;
+use App\Http\Controllers\ApiClient\UserController;
+use Illuminate\Support\Facades\Route;
 
 
 
@@ -30,12 +29,13 @@ use App\Http\Controllers\ApiClient\PartidaController;
 // });
 Route::group([
     'prefix' => 'auth',
-    'namespace'=>'ApiClient',
-], function ()
-{
+    'namespace' => 'ApiClient',
+], function () {
     /* login */
     Route::post('/login', [AuthController::class, 'login']);
     Route::post('/register', [AuthController::class, 'register']);
+
+    Route::post("/emitir_evento", [PartidaController::class, 'emitir_evento']);
 
     Route::post('/vincular_dispositivo', [LinkCodeController::class, 'verify'])->name('link_code.verify');
     Route::post('/verificar_vinculacion', [LinkCodeController::class, 'verify_is_vinculado']);
@@ -45,11 +45,11 @@ Route::group([
     Route::middleware('auth:api')->group(function () {
 
         Route::post('logout', [AuthController::class, 'logout']);
-        Route::get('/verificarToken',[AuthController::class,'verificarToken']);
+        Route::get('/verificarToken', [AuthController::class, 'verificarToken']);
         Route::get('/get_cartas', [CartasController::class, 'getCartas']);
 
-        Route::get('/get_mesas',[UserController::class, 'getMesas']);
-        Route::post('/get_sala',[UserController::class, 'getSala']);
+        Route::get('/get_mesas', [UserController::class, 'getMesas']);
+        Route::post('/get_sala', [UserController::class, 'getSala']);
         Route::post('/get_user', [UserController::class, 'getUser']);
         Route::post('/ingresar_sala', [UserController::class, 'ingresarSala']);
         Route::post('/iniciar_juego', [UserController::class, 'iniciarJuego']);
@@ -64,8 +64,8 @@ Route::group([
         Route::get("/get_cartas_partida", [UserController::class, 'getCartasPartida']);
 
 
-        Route::get('/disparar_evento', function (){
-            $partida=\App\Models\Partida::find(1);
+        Route::get('/disparar_evento', function () {
+            $partida = \App\Models\Partida::find(1);
             event(new \App\Events\PartidaStatusChanged($partida));
             return "Iniciando Canales de Partidas";
         });
@@ -80,37 +80,35 @@ Route::group([
         Route::post('/crear_ficha', [FichaController::class, 'create_ficha']);
 
         Route::post("/get_cartas_partida_jugador", [UserController::class, 'get_cartas_partida_jugador']);
-     //  Route::post("/get_ganador", [FichaController::class, 'get_ganador']);
-      Route::post("/actualizar_bote", [FichaController::class, 'actualizar_bote']);
+        //  Route::post("/get_ganador", [FichaController::class, 'get_ganador']);
+        Route::post("/actualizar_bote", [FichaController::class, 'actualizar_bote']);
 
 
 
         //Route::post("/get_partida_mesa",[PartidaController::class, 'get_partida_mesa']);
-        Route::post("/get_info_mesa",[PartidaController::class, 'get_partida_mesa']);
-        Route::post("/get_cartas_comunitarias",[PartidaController::class, 'get_cartas_comunitarias']);
-        Route::post("/get_rondas_partida",[PartidaController::class, 'get_rondas_partida']);
-        Route::post("/get_repartir_cartas_preflop",[PartidaController::class, 'get_repartir_cartas_preflop']);
-        Route::post("/iniciar_partida",[PartidaController::class, 'iniciar_partida']);
+        Route::post("/get_info_mesa", [PartidaController::class, 'get_partida_mesa']);
+        Route::post("/get_cartas_comunitarias", [PartidaController::class, 'get_cartas_comunitarias']);
+        Route::post("/get_rondas_partida", [PartidaController::class, 'get_rondas_partida']);
+        Route::post("/get_repartir_cartas_preflop", [PartidaController::class, 'get_repartir_cartas_preflop']);
+        Route::post("/iniciar_partida", [PartidaController::class, 'iniciar_partida']);
 
 
 
-        Route::post("/apostar_ficha_en_partida_obligatoria",[PartidaController::class, 'apostar_ficha_en_partida_obligatoria']);
-        Route::post("/apostar_ficha_en_partida",[PartidaController::class, 'apostar_ficha_en_partida']);
-        Route::post("/guardar_apuestas_jugador",[PartidaController::class, 'guardar_apuestas_jugador']);
-        Route::post('/registrar_historial_partida', [HistorialPartidaController::class ,'registrar_historial_partida']);
+        Route::post("/apostar_ficha_en_partida_obligatoria", [PartidaController::class, 'apostar_ficha_en_partida_obligatoria']);
+        Route::post("/apostar_ficha_en_partida", [PartidaController::class, 'apostar_ficha_en_partida']);
+        Route::post("/guardar_apuestas_jugador", [PartidaController::class, 'guardar_apuestas_jugador']);
+        Route::post('/registrar_historial_partida', [HistorialPartidaController::class, 'registrar_historial_partida']);
         Route::post('/actualizar_informacion_partida', [PartidaController::class, 'actualizar_informacion_partida']);
-        Route::post("/obtener_informacion_partida",[PartidaController::class, 'obtener_informacion_partida']);
-        Route::post("/emitir_evento",[PartidaController::class, 'emitir_evento']);
-        Route::post("/enviar_informacion_partida",[PartidaController::class, 'enviar_informacion_partida']);
+        Route::post("/obtener_informacion_partida", [PartidaController::class, 'obtener_informacion_partida']);
+
+        Route::post("/enviar_informacion_partida", [PartidaController::class, 'enviar_informacion_partida']);
 
         Route::post('/get_ganador2', [JugadasController::class, 'get_ganador2']);
-        Route::post('/usar_time_bank', [PartidaController::class ,'utilizar_time_bank_jugador']);
-
-
+        Route::post('/usar_time_bank', [PartidaController::class, 'utilizar_time_bank_jugador']);
     });
 });
 
 
 
 
- Route::post('/get_ganador', [JugadasController::class, 'get_ganador']);
+Route::post('/get_ganador', [JugadasController::class, 'get_ganador']);
