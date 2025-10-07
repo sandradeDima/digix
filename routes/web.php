@@ -114,7 +114,7 @@ Route::group(
 
 
         Route::post('/generate-code', [LinkCodeController::class, 'generate'])->name('link_code.generate');
-        Route::post('/verify_code', [LinkCodeController::class, 'verify'])->name('link_code.verify');
+        // Route::post('/verify_code', [LinkCodeController::class, 'verify'])->name('link_code.verify');
 
 
         Route::get('/fichas', [FichaController::class, 'index'])->name('ficha.index');
@@ -155,7 +155,7 @@ Route::group(
         Route::get('/edit-motivos/{slug}', [MotivoController::class, 'edit'])->name('motivos.edit');
         Route::post('/delete-motivos', [MotivoController::class, 'delete'])->name('motivos.delete');
         Route::post('/update-motivos', [MotivoController::class, 'update'])->name('motivos.update');
-     
+
 
         Route::get('/monedas-predef', [MonedasPredefinidasController::class, 'index'])->name('monedas_predefinidas.index');
         Route::post('/store-monedas-predef', [MonedasPredefinidasController::class, 'store'])->name('monedas_predefinidas.store');
