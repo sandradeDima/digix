@@ -16,7 +16,7 @@ class PartidaController extends Controller
         protected PartidaService $partidaService,
         protected ConfiguracionService $configuracionSrv,
     ) {
-        $this->middleware('auth:api')->except(['get_partida_mesa_local', 'test_pusher', 'get_winner']);
+        $this->middleware('auth:api')->except(['get_partida_mesa_local', 'test_pusher', 'get_winner', 'emitir_evento']);
     }
     public function get_winner(Request $request)
     {
