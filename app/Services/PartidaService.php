@@ -30,7 +30,7 @@ use App\Repositories\BaseRepository;
 use App\Repositories\CartaComunitariaRepository;
 use App\Repositories\CartaPrivadaRepository;
 use App\Repositories\CartasRepository;
-use App\Repositories\juegoRepository;
+use App\Repositories\JuegoRepository;
 use App\Repositories\JugadoresPartidaRepository;
 use App\Repositories\MesaRepository;
 use App\Repositories\PartidaRepository;
@@ -66,7 +66,7 @@ class PartidaService extends PartidaRepository
         protected SaldoRepository $saldoRepository,
         protected AccionRepository $accionesRepository,
         protected SillaRepository $sillaRepository,
-        protected juegoRepository $juegoRepository,
+        protected JuegoRepository $juegoRepository,
         protected ApuestaEnRondaRepository $apuestaEnRondaRepository,
         protected PartidaRepository $partidaRepository,
         protected UsuarioRepository $usuarioRepository,
@@ -75,7 +75,7 @@ class PartidaService extends PartidaRepository
         protected PozoService $pozoService,
 
     ) {
-        parent::__construct($partida, $mesaRepository, $rondaRepository, $partidaRepository);
+        parent::__construct($partida, $mesaRepository, $rondaRepository);
     }
     public function iniciarPartidaPorId($mesaId)
     {
