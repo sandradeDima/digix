@@ -203,6 +203,8 @@ async function action_post_inciar_partida(mesaId) {
 
   let resp = await axios.post("/admin/iniciar_partida", data, null);
 
+  console.log("res",resp);
+
   if (validar_respuesta(resp.data)) {
     mostrar_mensaje("Partida", resp.data.message);
     reloadPage();

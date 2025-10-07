@@ -21,10 +21,11 @@ class RondaService extends RondaRepository
 
         $rondas = Ronda::active()->with('carta_comunitarias.carta')
             ->where('partida_id', $partidaId)
+            ->where('nombre', '!=', Estado::PRE_FLOP->value)
             ->get();
 
         return  $rondas->mapWithKeys(function ($ronda) {
-            $nombre = strtolower($ronda->nombre); // ej: flop, turn, river
+            $nombre = strtolower($ronda->nombre); // flop, turn, river
 
             $cartas = $ronda->carta_comunitarias->map(function ($cc) {
                 return [
