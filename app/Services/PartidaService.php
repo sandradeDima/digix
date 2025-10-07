@@ -15,6 +15,7 @@ use App\Repositories\PozoRepository;
 use App\Repositories\UsuarioRepository;
 use App\Utils\RespuestaHelper;
 use App\Models\ApuestaEnRonda;
+use App\Models\CartaComunitaria;
 use App\Models\Cartas;
 use App\Models\JugadoresPartida;
 use App\Models\Partida;
@@ -271,9 +272,9 @@ class PartidaService extends PartidaRepository
                 'message' => '¡No se encontró la partida!',
 
             ];
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollback();
-            throw new \Exception($e->getMessage(), $e->getCode());
+            throw new Exception($e->getMessage());
         }
     }
     public function reiniciarIniciarPartida($mesaId)
@@ -1041,10 +1042,18 @@ class PartidaService extends PartidaRepository
         if ($nro_ronda > 1) {
             $ronda->estado_ronda = 'pendiente';
         }
-
-        $ronda->cartas_comunitarias = json_encode($cartas_comunitarias);
         $ronda->partida_id = $partida_id;
         $ronda->save();
+        foreach ($cartas_comunitarias as $carta) {
+            $cartaComunitaria = new CartaComunitaria();
+            $cartaComunitaria->carta_id=$carta->id;
+            $cartaComunitaria->ronda_id=$ronda->id;
+            $cartaComunitaria->save();
+        }
+
+       // $ronda->cartas_comunitarias = json_encode($cartas_comunitarias);
+
+
     }
 
     private function actualizarCartasUsadas($cartas_ini_usuadas, $cartas)
