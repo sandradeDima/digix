@@ -111,7 +111,7 @@ class PartidaController extends Controller
                 'status' => 'error',
                 'code' => 500,
                 'error' => 'Ocurrió un error',
-                'message' => $th->getMessage()
+                'message' => $e->getMessage()
             ], 500);
         }
     }
@@ -147,12 +147,12 @@ class PartidaController extends Controller
         try {
             $data = json_decode($request->getContent());
             return $this->partidaService->actualizarInformacionPartida($data);
-        } catch (\Throwable $th) {
+        } catch (\Exception $e) {
             return response()->json([
                 'status' => 'error',
                 'code' => 500,
                 'error' => 'Ocurrió un error',
-                'message' => $th->getMessage()
+                'message' => $e->getMessage()
             ], 500);
         }
     }
