@@ -21,6 +21,12 @@ class CartaService extends CartasRepository
     public function obtenerCartaPrivadaUsuarioPartida($partidaId,$userId){
         return $this->cartaPrivadaRepository->obtenerCartaPrivadaUsuarioPartida($partidaId,$userId);
     }
+    public function guardarCartaPrivada($carta){
+        return $this->cartaPrivadaRepository->save($carta);
+    }
+    public function guardarCartaComunitaria($carta){
+        return $this->cartaComunitariaRepository->save($carta);
+    }
     // public function obtenerCartaComunitaria(){
     //     return $this->cartaComunitariaRepository->obtenerCartaComunitaria($partidaId);
     // }

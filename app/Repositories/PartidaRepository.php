@@ -90,8 +90,11 @@ class PartidaRepository extends BaseRepository
     public function actualizarBotePartida($partidaId, $valorFicha)
     {
         $m_p =  $this->model->active()->where('id', $partidaId)->first();
-        $m_p->monto_total_bote += $valorFicha;
-        $m_p->update();
+        //$m_p->monto_total_bote += $valorFicha;
+        //$m_p->update();
+        $monto = $m_p->monto_total_bote + $valorFicha;
+        return $this->actualizar($m_p, ['monto_total_bote'=>$monto]);
+        
     }
     public function get_partida_ronda($partida_id)
     {

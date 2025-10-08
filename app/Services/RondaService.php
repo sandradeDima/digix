@@ -46,13 +46,15 @@ class RondaService extends RondaRepository
             $jugador = $this->jugadoresPartidaService->obtenerTurnoActual($partidaId);
 
             $ronda = Ronda::active()
-                ->with('acciones_permitidas')
+                ->with(['acciones_permitidas' => function($query) {
+                    $query->active();
+                }])
                 ->where('estado_ronda', Estado::EN_CURSO->value)
                 ->first();
 
             return [
-                'jugador_id' => $jugador->id,
-                'fase' => $ronda?->estado_ronda ?? null,
+                'jugador_id' => $jugador?->id ?? "",
+                'fase' => $ronda?->estado_ronda ?? "",
                 'acciones_permitidas' => $ronda?->acciones_permitidas ?? []
             ];
 
@@ -61,9 +63,89 @@ class RondaService extends RondaRepository
             throw new \Exception($th->getMessage());
         }
 
+    }
+    public function obtenerCartasComunitariasDeRonda($partidaId,$nroRonda){
+        try {
 
+            $rondas = Ronda::active()
+                ->with('carta_comunitarias.carta')
+                ->where('partida_id', $partidaId)
+                ->where('nombre', '!=', Estado::PRE_FLOP->value)
+                ->where('nro_ronda', '<=', $nroRonda)
+                ->get();
+
+            if ($rondas->isEmpty()) {
+                return collect();
+            }
+
+            $cartas = $rondas->flatMap(function ($ronda) {
+                return $ronda->carta_comunitarias->map(function ($cc) {
+                    return (object) [
+                        'valor' => $cc->carta->valor,
+                        'palo'  => $cc->carta->palo,
+                    ];
+                });
+            })->values();
+
+            return $cartas;
+
+
+
+        //    $ronda = Ronda::active()
+        //         ->with('carta_comunitarias.carta')
+        //         ->where('partida_id', $rondaId)
+        //         ->where('nro_ronda', '<=', $nroRonda)
+        //         ->get();
+
+        //     if (!$ronda) {
+        //         return [];
+        //     }
+
+        // return $ronda->carta_comunitarias->map(function ($cc) {
+        //     return (object) [
+        //         'valor' => $cc->carta->valor,
+        //         'palo'  => $cc->carta->palo,
+        //     ];
+        // })->values();
+
+
+
+
+
+        } catch (\Throwable $th) {
+            throw new \Exception($th->getMessage());
+        }
 
 
     }
+    public function obtenerCartasComunitariasUnificado($partidaId){
+        try {
+            $rondas = Ronda::active()
+                ->with('carta_comunitarias.carta')
+                ->where('partida_id', $partidaId)
+                ->where('nombre', '!=', Estado::PRE_FLOP->value)
+                ->where('nro_ronda', '<=', Estado::FINALIZADA->value)
+                ->get();
+
+            if ($rondas->isEmpty()) {
+                return collect();
+            }
+            $cartas = $rondas->flatMap(function ($ronda) {
+                return $ronda->carta_comunitarias->map(function ($cc) {
+                    return (object) [
+                        'valor' => $cc->carta->valor,
+                        'palo'  => $cc->carta->palo,
+                    ];
+                });
+            })->values();
+
+            return $cartas;
+
+
+        } catch (\Throwable $th) {
+            throw new \Exception($th->getMessage());
+        }
+    }
+
 }
 
