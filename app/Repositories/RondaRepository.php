@@ -15,7 +15,7 @@ class RondaRepository extends BaseRepository
     public function first_ronda_partida($partidaId)
     {
         return $this->model->where('partida_id', $partidaId)
-            ->where('nombre', 'preflop')
+            ->where('nombre', Estado::PRE_FLOP->value)
             ->first();
     }
     public function first_ronda_en_curso($partidaId)
@@ -139,7 +139,7 @@ class RondaRepository extends BaseRepository
                 throw new \Exception("No model found for partida_id: {$partidaId}, nro_ronda: {$nroRonda}");
             }
 
-            $model_r->estado_ronda = 'finalizado';
+            $model_r->estado_ronda = Estado::FINALIZADA->value;// 'finalizado';
             $model_r->save();
             error_log("Finalizar ultima ronda $model_r");
 
