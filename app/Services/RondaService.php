@@ -51,8 +51,8 @@ class RondaService extends RondaRepository
                 ->first();
 
             return [
-                'jugador_id' => $jugador->id,
-                'fase' => $ronda?->estado_ronda ?? null,
+                'jugador_id' => $jugador?->id ?? "",
+                'fase' => $ronda?->estado_ronda ?? "",
                 'acciones_permitidas' => $ronda?->acciones_permitidas ?? []
             ];
 

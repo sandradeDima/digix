@@ -53,6 +53,12 @@ enum Estado: string
     // case FINALIZADA ="finalizada";
      
 
+    //ESTADO POZO
+    case ABIERTO ="abierto";
+    // case CERRADO ="cerrado";  //tomaremos el estado ya definido
+    case MAIN ="main";
+    case SIDE ="side";
+
 
     
     public static function toArray(): array {
