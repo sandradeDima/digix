@@ -82,7 +82,7 @@ class Ronda extends Model
         return $this->belongsTo(Partida::class);
     }
     public function carta_comunitarias(){
-        return $this->hasMany(CartaComunitaria::class, 'ronda_id', 'id');
+        return $this->hasMany(CartaComunitaria::class, 'ronda_id', 'id')->where('estado', 'activo');;
     }
 
 

@@ -46,7 +46,9 @@ class RondaService extends RondaRepository
             $jugador = $this->jugadoresPartidaService->obtenerTurnoActual($partidaId);
 
             $ronda = Ronda::active()
-                ->with('acciones_permitidas')
+                ->with(['acciones_permitidas' => function($query) {
+                    $query->active();
+                }])
                 ->where('estado_ronda', Estado::EN_CURSO->value)
                 ->first();
 
@@ -87,7 +89,7 @@ class RondaService extends RondaRepository
             return $cartas;
 
 
-                
+
         //    $ronda = Ronda::active()
         //         ->with('carta_comunitarias.carta')
         //         ->where('partida_id', $rondaId)
@@ -107,13 +109,13 @@ class RondaService extends RondaRepository
 
 
 
-            
+
 
         } catch (\Throwable $th) {
             throw new \Exception($th->getMessage());
         }
 
-        
+
     }
     public function obtenerCartasComunitariasUnificado($partidaId){
         try {
@@ -128,7 +130,7 @@ class RondaService extends RondaRepository
 
             if ($rondas->isEmpty()) {
                 return collect();
-            }            
+            }
             $cartas = $rondas->flatMap(function ($ronda) {
                 return $ronda->carta_comunitarias->map(function ($cc) {
                     return (object) [

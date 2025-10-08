@@ -42,7 +42,13 @@ Route::group([
     Route::post('/test_pusher', [PartidaController::class, 'test_pusher']);
     Route::post('/finalizar_ronda', [PartidaController::class, 'finalizar_partida']);
     Route::post('/get_winner', [PartidaController::class, 'get_winner']);
+
     Route::post('/emitir_evento', [PartidaController::class, 'emitir_evento'])->withoutMiddleware(['auth:api']);
+    Route::post('/actualizar_informacion_partida', [PartidaController::class, 'actualizar_informacion_partida'])->withoutMiddleware(['auth:api']);
+    Route::post('/registrar_historial_partida', [HistorialPartidaController::class, 'registrar_historial_partida'])->withoutMiddleware(['auth:api']);
+    Route::post("/obtener_informacion_partida", [PartidaController::class, 'obtener_informacion_partida'])->withoutMiddleware(['auth:api']);
+    Route::post("/enviar_informacion_partida", [PartidaController::class, 'enviar_informacion_partida'])->withoutMiddleware(['auth:api']);
+
     Route::middleware('auth:api')->group(function () {
 
 
@@ -99,11 +105,11 @@ Route::group([
         Route::post("/apostar_ficha_en_partida_obligatoria", [PartidaController::class, 'apostar_ficha_en_partida_obligatoria']);
         Route::post("/apostar_ficha_en_partida", [PartidaController::class, 'apostar_ficha_en_partida']);
         Route::post("/guardar_apuestas_jugador", [PartidaController::class, 'guardar_apuestas_jugador']);
-        Route::post('/registrar_historial_partida', [HistorialPartidaController::class, 'registrar_historial_partida']);
-        Route::post('/actualizar_informacion_partida', [PartidaController::class, 'actualizar_informacion_partida']);
-        Route::post("/obtener_informacion_partida", [PartidaController::class, 'obtener_informacion_partida']);
 
-        Route::post("/enviar_informacion_partida", [PartidaController::class, 'enviar_informacion_partida']);
+
+
+
+
 
         Route::post('/get_ganador2', [JugadasController::class, 'get_ganador2']);
         Route::post('/usar_time_bank', [PartidaController::class, 'utilizar_time_bank_jugador']);
