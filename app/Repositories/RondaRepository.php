@@ -20,7 +20,7 @@ class RondaRepository extends BaseRepository
     }
     public function first_ronda_en_curso($partidaId)
     {
-        return $this->model->where('partida_id', $partidaId)
+        return Ronda::where('partida_id', $partidaId)
         ->where('estado_ronda',Estado::EN_CURSO->value)
         ->first();
     }

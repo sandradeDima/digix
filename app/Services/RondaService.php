@@ -64,7 +64,6 @@ class RondaService extends RondaRepository
     }
     public function obtenerCartasComunitariasDeRonda($partidaId,$nroRonda){
         try {
-
             $rondas = Ronda::active()
                 ->with('carta_comunitarias.carta')
                 ->where('partida_id', $partidaId)
@@ -118,11 +117,13 @@ class RondaService extends RondaRepository
     }
     public function obtenerCartasComunitariasUnificado($partidaId){
         try {
+            $ronda_curso = $this->first_ronda_en_curso($partidaId);
+            
             $rondas = Ronda::active()
                 ->with('carta_comunitarias.carta')
                 ->where('partida_id', $partidaId)
                 ->where('nombre', '!=', Estado::PRE_FLOP->value)
-                ->where('nro_ronda', '<=', Estado::FINALIZADA->value)
+                ->where('nro_ronda', '<=', $ronda_curso?->nro_ronda ?? 4)
                 ->get();
 
             if ($rondas->isEmpty()) {

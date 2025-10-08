@@ -96,7 +96,7 @@ class PartidaService extends PartidaRepository
                     ->orWhere('estado_partida', Estado::PAUSADA->value); //'en_pausa'
                 })
                 ->latest()->first();
-            if (!is_null($partida_encurso)) {
+            if ($partida_encurso !== null) {
                 return [
                     'status' => 'success',
                     'code' => 200,
@@ -198,9 +198,9 @@ class PartidaService extends PartidaRepository
                 */
                 
                 $this->crearRondas($partidaId, Estado::PRE_FLOP->value, 1, []);
-                $this->crearRondas($partidaId, Estado::FLOP->value, 1, $cartas_flop);
-                $this->crearRondas($partidaId, Estado::TURN->value, 2, $cartas_turn);
-                $this->crearRondas($partidaId, Estado::RIVER->value, 3, $cartas_river);
+                $this->crearRondas($partidaId, Estado::FLOP->value, 2, $cartas_flop);
+                $this->crearRondas($partidaId, Estado::TURN->value, 3, $cartas_turn);
+                $this->crearRondas($partidaId, Estado::RIVER->value, 4, $cartas_river);
                 
                 //aplicar descuento de apuestas a ciega menor y ciega mayor
 
@@ -393,9 +393,9 @@ class PartidaService extends PartidaRepository
 
             // Create rounds
             $this->crearRondas($nueva_partida->id, 'preflop', 1, $this->cargarCartas($cartas_comunitarias['flop']));
-            $this->rondaRepository->cambiar_estado_ronda($nueva_partida->id, 'en_curso', 1);
-            $this->crearRondas($nueva_partida->id, 'flop', 2, $this->cargarCartas($cartas_comunitarias['turn']));
-            $this->crearRondas($nueva_partida->id, 'turn', 3, $this->cargarCartas($cartas_comunitarias['river']));
+            $this->rondaRepository->cambiar_estado_ronda($nueva_partida->id, 'en_curso', 2);
+            $this->crearRondas($nueva_partida->id, 'flop', 3, $this->cargarCartas($cartas_comunitarias['turn']));
+            $this->crearRondas($nueva_partida->id, 'turn', 4, $this->cargarCartas($cartas_comunitarias['river']));
             error_log("Rondas creadas y preflop activado");
 
             // 🚨 Assign blinds here if not automatically handled
@@ -808,17 +808,19 @@ class PartidaService extends PartidaRepository
     public function listarCartasComunitariasFinalizadas($partidaId)
     {
         // $rondas=Ronda::where('nro_ronda','>',1)->where('partida_id','=',10)->pluck('cartas_comunitarias');
-        $rondas = Ronda::where('nro_ronda', '>', 1)
-        ->where('partida_id', '=', $partidaId)
-        ->pluck('cartas_comunitarias');
+        // $rondas = Ronda::where('nro_ronda', '>', 1)
+        // ->where('partida_id', '=', $partidaId)
+        // ->pluck('cartas_comunitarias');
+        
+        $cartas_comunitarias = $this->rondaService->obtenerCartasComunitariasUnificado($partidaId);
 
-        // $rondas = $this->rondaService->obtenerCartasComunitariasUnificado();
+        // return $cartas_comunitarias;
 
         // $comunitarias = $rondas->map(function ($cartas) {
         //     return  json_decode($cartas, true);
         // });
         // return $comunitarias;
-        $cartas_comunitarias = [];
+        // $cartas_comunitarias = [];
         // foreach ($comunitarias as $key => $value) {
         //     foreach ($value as $key => $itemcarta) {
         //         array_push($cartas_comunitarias, (object)$itemcarta);
@@ -2218,7 +2220,7 @@ class PartidaService extends PartidaRepository
             
 
             error_log("This is a console message llego antes.\n");
-            ActualizarJuego::dispatch($mesa, $partida, $jugadores, $cartas_cumunitarias, $ronda_en_curso ? $ronda_en_curso->nro_ronda : 0,$pozo);
+           // ActualizarJuego::dispatch($mesa, $partida, $jugadores, $cartas_cumunitarias, $ronda_en_curso ? $ronda_en_curso->nro_ronda : 0,$pozo);
             error_log("This is a console message llego despues.\n");
 
             $partidaId= $partida->id;
