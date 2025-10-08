@@ -33,6 +33,10 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  dataProp: {                // 👈 nuevo prop opcional
+    type: Array,
+    default: null
+  },
 });
 
 var sortColumn = props.sortBy;

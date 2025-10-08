@@ -36,6 +36,25 @@ class MesaController extends Controller
     {
         return Inertia::render('Admin/Mesa/index', []);
     }
+    public function get_modalidades()
+    {
+       try {
+           $query = $this->mesaService->get_modalidades();
+
+            return response()->json(
+                [
+                    'data' =>  $query,
+                ]
+            );
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
+    }
     public function paginar(Request $request)
     {
         try {

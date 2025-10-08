@@ -34,6 +34,26 @@ class PartidaController extends Controller
             ], 500);
         }
     }
+    public function filtrado_partidas($modalidad,$fecha_inicio,$fecha_fin)
+    {
+        try {
+            $datos = $this->partidaService->filtrado_partidas($modalidad,$fecha_inicio,$fecha_fin);
+            return response()->json([
+                'estatus' => 'success',
+                'code' => 200,
+                'data' => $datos,
+                'error' => null,
+                'message' =>  ""
+            ], 200);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
+    }
 
       public function paginar(Request $request)
     {

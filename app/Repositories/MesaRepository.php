@@ -12,6 +12,10 @@ class MesaRepository extends BaseRepository
         parent::__construct($mesa);
     }
 
+
+    public function get_modalidades(){
+     return  Mesa::pluck('modalidad');
+    }
     public function obtenerTodos()
     {
         return  DB::table('mesas')

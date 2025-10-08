@@ -3163,4 +3163,8 @@ class PartidaService extends PartidaRepository
         return $this->partidaRepository->obtenerTodos();
     }
    
+    public function filtrado_partidas($modalidad,$fecha_inicio,$fecha_fin){
+        return $this->partidaRepository->filtrado_partidas($modalidad,$fecha_inicio,$fecha_fin);
+    }
+   
 }

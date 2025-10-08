@@ -1,14 +1,71 @@
 <script setup>
 
 import TableFilter from "@/Components/TableComponent.vue";
-import { onMounted } from "vue";
+import { onMounted,ref } from "vue";
 import AppLayout from "@/Layouts/AppLayout.vue";
+import axios from "axios";
+
 defineProps({
   lista: Array,
   title: String,
 });
 const title = "Partidas";
+
+const url={
+  get_modalidades:'/admin/get-modalidades',
+  filtrado_partida:'/admin/filtrado-partida',
+};
+const modalidades = ref([]);
+var listado_filtro=ref([]);
+var filtro_busqueda=ref(
+  {
+    modalidad:null,
+    fecha_inicio:null,
+    fecha_fin:null,
+
+  }
+);
+
+ async function getModalidades() {
+  try {
+    const response = await axios.get(url.get_modalidades);
+    console.log("Modalidades:", response.data);
+    return response.data.data; // aquí están los valores
+  } catch (error) {
+    console.error("Error al obtener modalidades:", error);
+    return [];
+  }
+}
+
+async function  cargar_filtrado(modalidad, fecha_inicio,fecha_fin){
+     try {
+        const response = await axios.get(url.filtrado_partida+"/"+modalidad+"/"+fecha_inicio+"/"+fecha_fin);
+        console.log("cargar_filtrado:", response.data);
+        return response.data.data; // aquí están los valores
+      } catch (error) {
+        console.error("Error al obtener modalidades:", error);
+        return [];
+      }
+}
+async function filtrar_datos(){
+    console.log(filtro_busqueda.value);
+   var respuesta= await cargar_filtrado(filtro_busqueda.value.modalidad, filtro_busqueda.value.fecha_inicio, filtro_busqueda.value.fecha_fin);
+   listado_filtro.value=respuesta;
+   console.log("respuesta  filtrar_datos",respuesta);
+}
+function validar_busqueda(){
+  return filtro_busqueda.value.modalidad!=null &&filtro_busqueda.value.fecha_inicio!=null &&filtro_busqueda.value.fecha_fin!=null;
+}
+onMounted(async () => {
+  modalidades.value = await getModalidades()
+  console.log("El componente fue montado ✅", modalidades.value)
+})
+
+
 </script>
+
+
+
 
 
 <template>
@@ -41,7 +98,46 @@ const title = "Partidas";
           >
             <i class="fas fa-plus"></i> &nbsp;Crear
           </inertia-link> -->
+          
+
+  <div className="card shadow-sm border-0"  :style="{ maxWidth: '100%', margin: 'auto' }">
+      <div className="card-body">
+        <h5 className="card-title mb-4">Filtros de búsqueda</h5>
+
+         
+        <div className="mb-3">
+          <label htmlFor="opcion" className="form-label">Modalidad</label>
+          <select id="opcion" className="form-select" v-model="filtro_busqueda.modalidad">
+      
+            <option :value="mod" v-for="mod in modalidades" :key="mod"> {{ mod }}</option>
+            
+          </select>
         </div>
+
+        
+        <div className="row g-3">
+          <div className="col-sm-6">
+            <label htmlFor="fechaInicio" className="form-label">Fecha   Partida</label>
+            <input type="date" id="fechaInicio" className="form-control" v-model="filtro_busqueda.fecha_inicio" />
+          </div>
+
+          <div className="col-sm-6">
+            <label htmlFor="fechaFin" className="form-label"> &nbsp;</label>
+            <input type="date" id="fechaFin" className="form-control" v-model="filtro_busqueda.fecha_fin"  />
+          </div>
+        </div>
+
+        
+        <div className="text-end mt-4">
+          <button className="btn btn-primary" @click="filtrar_datos()" :disabled="!validar_busqueda()">Buscar</button>
+        </div>
+      </div>
+    </div>
+
+
+        </div>
+
+
 
        <TableFilter
           ref="compTablaFiltro"
@@ -72,6 +168,10 @@ const title = "Partidas";
               key: 'time_bank',
               label: 'Time bank',
             },
+            {
+              key: 'fecha_hora_iniciado',
+              label: 'Fecha Hora Iniciado',
+            },
              {
               key: 'ganador:name',
               label: 'Ganador',
@@ -85,6 +185,7 @@ const title = "Partidas";
           ]"
           fetch-url="/admin/partida-paginar"
           model-key="data"
+           :data-prop="listado_filtro"
         >
           <template #actions="{ item, index }">
             <div class="d-flex gap-2">
