@@ -59,12 +59,6 @@ class Partida extends Model
         ]);
     }
 
-
-    public function cartas()
-    {
-        return $this->belongsToMany(Cartas::class, 'cartas_privadas', 'partida_id', 'carta_id');
-    }
-
     public function mesa(){
         return $this->belongsTo(Mesa::class );
     }

@@ -65,6 +65,22 @@ class BaseRepository
         return $model;
     }
 
+    public function eliminarPorAtributo($campo, $textBusqueda)
+    {
+        $this2 = $this->model->active()->where($campo, $textBusqueda)->get();
+        foreach ($this2 as $model) {
+            $this->eliminar($model);
+        }
+    }
+
+    public function eliminarPorAtributos($condicion)
+    {
+        $this2=$this->listarPorAtributos($condicion);
+        foreach ($this2 as $model) {
+            $this->eliminar($model);
+        }
+    }
+
     public function save(Model $model)
     {
         $model->save();

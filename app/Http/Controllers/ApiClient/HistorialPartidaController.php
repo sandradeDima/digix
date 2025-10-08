@@ -10,25 +10,16 @@ use Illuminate\Http\Request;
 class HistorialPartidaController extends Controller
 {
 
-     public function __construct(
+    public function __construct(
         protected HistorialPartidaService $historialpartidaService,
-    ) {
-    
-    }
-  
+    ) {}
 
-       public function registrar_historial_partida(Request $request)
+
+    public function registrar_historial_partida(Request $request)
     {
         try {
-
-           
-          $resp= $this->historialpartidaService->registrar_historial_partida([
-                    'partida_id'  => $request->partida_id,
-                    'datos' => $request->data,
-              
-                ]);
-
-           return response()->json([
+            $resp = $this->historialpartidaService->registrar_historial_partida($request);
+            return response()->json([
                 'estatus' => 'success',
                 'code' => 200,
                 'error' => null,
@@ -42,7 +33,5 @@ class HistorialPartidaController extends Controller
                 'message' => $th->getMessage()
             ], 500);
         }
-
     }
-   
 }

@@ -19,11 +19,10 @@ return new class extends Migration
             $table->boolean('is_dealer')->default(false);
             $table->boolean('is_small_blind')->default(false);
             $table->boolean('is_big_blind')->default(false);
-            $table->boolean('es_turno')->default(true);
+            $table->boolean('es_turno')->default(false);
             $table->integer('monto_apuesta')->default(0);
             $table->foreignId('partida_id')->constrained('partidas');
-            $table->foreignId('user_id')->constrained(table: 'users');
-            // $table->string('user_retirado')->default('no'); // no y si solo se toma encuenta ajugadores no retirado
+            $table->foreignId('user_id')->constrained('users');
             $table->enum('estado_jugador',['sala_espera', 'activo', 'finalizado','retirado'])->default('sala_espera'); //sala_espera , activo , finalizado
             $table->string('estado')->default('activo');
             $table->integer('time_banks_restantes_jugador')->default(0);

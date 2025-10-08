@@ -13,6 +13,7 @@ class PozoGanador extends Model
         'id',
         'pozo_id',
         'user_id',
+        'estado',
         'monto',
         'jugada'
     ];
@@ -31,6 +32,10 @@ class PozoGanador extends Model
     }
     public function user(){
         return $this->belongsTo(User::class);
+    }
+    public function cartas_finales()
+    {
+        return $this->hasMany(CartaFinal::class, 'pozo_ganador_id', 'id');
     }
 
 }

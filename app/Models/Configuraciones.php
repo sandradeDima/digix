@@ -13,7 +13,8 @@ class Configuraciones extends Model
     protected $table="configuraciones";
     protected $fillable = [
         'id',
-        'monto_ficha_tope',
+        'codigo',
+        'valor',
         'estado',
         'slug'
     ];
@@ -21,5 +22,5 @@ class Configuraciones extends Model
    public function scopeActive($query){
         return $query->where('estado','activo');
     }
-   
+
 }

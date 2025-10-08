@@ -24,6 +24,18 @@ enum Estado: string
     case RETIRADO ="retirado";
 
 
+    
+    //ESTADO RONDA
+    case PENDIENTE ="pendiente";
+    // case EN_CURSO ="en_curso";
+    // case FINALIZADA ="finalizada";
+
+    case PRE_FLOP = "preflop";
+    case FLOP = "flop";
+    case TURN = "turn";
+    case RIVER = "river";
+
+
     //ESTADO DE MESA
     // case DISPONIBLE ="disponible"; //tomaremos el estado ya definido
     case LISTA ="lista";
@@ -40,6 +52,12 @@ enum Estado: string
     case ESPERANDO_GANADOR ="esperando_ganador";
     // case FINALIZADA ="finalizada";
      
+
+    //ESTADO POZO
+    case ABIERTO ="abierto";
+    // case CERRADO ="cerrado";  //tomaremos el estado ya definido
+    case MAIN ="main";
+    case SIDE ="side";
 
 
     

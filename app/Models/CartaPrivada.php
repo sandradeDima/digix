@@ -29,7 +29,7 @@ class CartaPrivada extends Model
         return $this->belongsTo(User::class ,'user_id','id');
     }
     public function carta(){
-        return $this->belongsTo(Cartas::class);
+        return $this->belongsTo(Cartas::class,'carta_id','id');
         // 'carta_id','id'
     }
         public function partida(){

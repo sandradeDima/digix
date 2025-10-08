@@ -13,7 +13,8 @@ return new class extends Migration
     {
         Schema::create('configuraciones', function (Blueprint $table) {
             $table->id();
-            $table->string('monto_ficha_tope');
+            $table->string('codigo');
+            $table->string('valor');
             $table->string('slug')->unique();
             $table->string('estado')->default('activo');
             $table->timestamps();
