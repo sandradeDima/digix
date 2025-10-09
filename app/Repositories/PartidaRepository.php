@@ -454,4 +454,25 @@ class PartidaRepository extends BaseRepository
             'estado_juego' => $estadoJuego
         ]);
     }
+ 
+
+ public function obtenerTodos(){
+        return $this->model->active()->with(['ganador','mesa']) 
+            ->orderBy('created_at', 'desc');
+ }
+
+   
+ public function filtrado_partidas($modalidad,$fecha_inicio,$fecha_fin){
+        return $this->model->active()->with(['ganador','mesa']) 
+           ->with(['ganador','mesa'])
+            ->where('modalidad', '=', $modalidad)
+          //  ->whereBetween('fecha_hora_iniciado', [$fecha_inicio, $fecha_fin])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+ }
+
+
+
+ 
 }

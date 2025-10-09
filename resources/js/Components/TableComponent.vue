@@ -33,6 +33,10 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  dataProp: {               
+    type: Array,
+    default: null
+  },
 });
 
 var sortColumn = props.sortBy;
@@ -58,7 +62,10 @@ const form = useForm({
 
 const isLoading = ref(false);
 
-const fetchData = async (
+const 
+
+
+fetchData = async (
   page = 1,
   nro_paginacion = pag_min.value,
   esDescarga = false
@@ -332,6 +339,17 @@ function cleanColumn() {
     }
   );
 }
+
+watch(
+  () => props.dataProp,
+  (newValue) => {
+    if (newValue) {
+      data.value = newValue
+      console.log("🔄 dataProp actualizado:", newValue)
+    }
+  },
+  { immediate: true, deep: true } // immediate = se ejecuta al montar, deep = observa arrays/objetos
+)
 </script>
 
 <template>

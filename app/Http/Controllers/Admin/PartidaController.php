@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Services\PartidaService;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use mysql_xdevapi\Exception;
 
 class PartidaController extends Controller
@@ -15,7 +16,10 @@ class PartidaController extends Controller
         $this->middleware('auth:sanctum');
         $this->middleware('admin');
     }
-
+   public function listar()
+    {
+        return Inertia::render('Admin/Partida/index', []);
+    }
     public function iniciar_partida(Request $request)
     {
         try {
@@ -30,6 +34,53 @@ class PartidaController extends Controller
             ], 500);
         }
     }
+    public function filtrado_partidas($modalidad,$fecha_inicio,$fecha_fin)
+    {
+        try {
+            $datos = $this->partidaService->filtrado_partidas($modalidad,$fecha_inicio,$fecha_fin);
+            return response()->json([
+                'estatus' => 'success',
+                'code' => 200,
+                'data' => $datos,
+                'error' => null,
+                'message' =>  ""
+            ], 200);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
+    }
+
+      public function paginar(Request $request)
+    {
+        try {
+            $query = $this->partidaService->obtenerTodos();
+            $resultados = $this->filtrarPaginadoQuery(
+                $request,
+                $query
+            );
+            $listaExcel =  $resultados->getCollection()->toArray();
+
+            return response()->json(
+                [
+                    'data' =>  $resultados,
+                    'listaExcel' => $listaExcel
+                ]
+            );
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
+    }
+
     public function reiniciar_y_iniciar_partida(Request $request)
     {
         try {

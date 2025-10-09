@@ -84,12 +84,16 @@ Route::group(
         Route::post('/cerrar_mesa', [MesaController::class, 'cerrar_mesa'])->name('mesa.cerrar_mesa');
         Route::post('/abrir_mesa', [MesaController::class, 'abrir_mesa'])->name('mesa.abrir_mesa');
         Route::get('/mesa-controlar-juego/{slug}', [MesaController::class, 'controlar_juego'])->name('mesa.controlar_juego');
+        Route::get('/get-modalidades', [MesaController::class, 'get_modalidades'])->name('mesa.get_modalidades');
 
 
 
 
 
         Route::post('/create_partida', [PartidaController::class, 'crear_partida'])->name('partida.create');
+        Route::get('/partida-listar', [PartidaController::class, 'listar'])->name('partida.listar');
+        Route::get('/filtrado-partida/{modalidad}/{fecha_inicio}/{fecha_fin}', [PartidaController::class, 'filtrado_partidas'])->name('partida.filtrado_partidas');
+        Route::get('/partida-paginar', [PartidaController::class, 'paginar'])->name('partida.paginar');
         Route::post('/iniciar_partida', [PartidaController::class, 'iniciar_partida'])->name('partida.iniciar');
         Route::post('/iniciar_partida_nueva', [PartidaController::class, 'reiniciar_y_iniciar_partida'])->name('partida.iniciar_nueva');
         Route::post('/pausar_partida', [PartidaController::class, 'pausar_partida'])->name('partida.pausar');

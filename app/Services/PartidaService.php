@@ -3523,4 +3523,14 @@ class PartidaService extends PartidaRepository
     {
         $this->rondaRepository->finalizar_ultima_ronda($partida, $ronda);
     }
+ 
+    public function obtenerTodos(){
+        return $this->partidaRepository->obtenerTodos();
+    }
+   
+    public function filtrado_partidas($modalidad,$fecha_inicio,$fecha_fin){
+        return $this->partidaRepository->filtrado_partidas($modalidad,$fecha_inicio,$fecha_fin);
+    }
+   
+ 
 }
