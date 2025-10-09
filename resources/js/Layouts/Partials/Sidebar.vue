@@ -45,7 +45,7 @@
           @click="handleClick"
         >
           <span class="sidebar-icon">
-            <i class="fas fa-table"></i>
+               <i class="fas fa-coins text-yellow-500"></i>
           </span>
           <span class="sidebar-text">Partidas </span>
         </inertia-link>

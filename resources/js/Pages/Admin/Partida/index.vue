@@ -5,6 +5,8 @@ import { onMounted,ref } from "vue";
 import AppLayout from "@/Layouts/AppLayout.vue";
 import axios from "axios";
 
+ 
+
 defineProps({
   lista: Array,
   title: String,
@@ -17,6 +19,7 @@ const url={
 };
 const modalidades = ref([]);
 var listado_filtro=ref([]);
+const compTablaFiltro = ref('compTablaFiltro');
 var filtro_busqueda=ref(
   {
     modalidad:null,
@@ -53,6 +56,22 @@ async function filtrar_datos(){
    listado_filtro.value=respuesta;
    console.log("respuesta  filtrar_datos",respuesta);
 }
+async function vertodo(){
+   filtro_busqueda.value = {
+    modalidad: null,
+    fecha_inicio: null,
+    fecha_fin: null,
+  };
+
+  // Limpias el listado local
+  listado_filtro.value = [];
+
+  // Llamas al método del componente hijo
+  if (compTablaFiltro.value) {
+    await compTablaFiltro.value.fetchData(); // 👈 esto carga la tabla inicial
+  }
+
+}
 function validar_busqueda(){
   return filtro_busqueda.value.modalidad!=null &&filtro_busqueda.value.fecha_inicio!=null &&filtro_busqueda.value.fecha_fin!=null;
 }
@@ -60,6 +79,8 @@ onMounted(async () => {
   modalidades.value = await getModalidades()
   console.log("El componente fue montado ✅", modalidades.value)
 })
+
+
 
 
 </script>
@@ -129,7 +150,8 @@ onMounted(async () => {
 
         
         <div className="text-end mt-4">
-          <button className="btn btn-primary" @click="filtrar_datos()" :disabled="!validar_busqueda()">Buscar</button>
+          <button className="btn btn-primary mx-1" @click="filtrar_datos()" :disabled="!validar_busqueda()">Buscar</button>
+          <button className="btn btn-primary mx-1" @click="vertodo()"  >Ver Todo</button>
         </div>
       </div>
     </div>
@@ -140,7 +162,7 @@ onMounted(async () => {
 
 
        <TableFilter
-          ref="compTablaFiltro"
+          :ref="compTablaFiltro"
           :headers="[
             {
               key: 'modalidad',
