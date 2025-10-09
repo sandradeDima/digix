@@ -2254,7 +2254,7 @@ class PartidaService extends PartidaRepository
             $informacionMesa = [
                 "id" => $mesa->id,
                 "mesa_id" => $mesa->codigo,
-                "estado_mesa" => $mesa->estado,
+                "estado_mesa" => $mesa->estado_mesa,
                 "modalidad" => $mesa->modalidad,
                 "small_blind" =>$mesa->small_blind,
                 "big_blind" =>$mesa->big_blind,
