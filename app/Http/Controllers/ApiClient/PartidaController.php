@@ -91,8 +91,12 @@ class PartidaController extends Controller
     public function obtener_informacion_partida(Request $request)
     {
         try {
-
-            return $this->partidaService->obtener_info_partida_mesa($request->codigo_mesa);
+            $this->partidaService->obtener_info_partida_mesa($request->codigo_mesa);
+            return response()->json([
+                'status' => 'success',
+                'code' => 200,
+                'message' => 'Información obtenida correctamente!',
+            ], 200);
         } catch (\Exception $e) {
             return response()->json([
                 'status' => 'error',
@@ -118,27 +122,20 @@ class PartidaController extends Controller
 
     public function enviar_informacion_partida(Request $request)
     {
-        $webhookUrl = $this->configuracionSrv->obtenerPorAtributo("codigo", "N8N_URL_JSON_INICIAL");
-
-        $data = [
-            'message' => 'Hola desde Laravel',
-            'user_id' => 123,
-            'timestamp' => now()->toISOString(),
-            'action' => 'user_registered'
-        ];
-
-        // Enviar POST request
-        $response = Http::post($webhookUrl->valor, $data);
-
-        if ($response->successful()) {
-            $n8nResponse = $response->json();
-
+        try {
+            $this->partidaService->enviarInformacionPartida($request->mesa_id);
             return response()->json([
                 'status' => 'success',
-                'n8n_response' => $n8nResponse
-            ]);
-        } else {
-            return response()->json(['status' => 'error', 'message' => 'Error al enviar'], 500);
+                'code' => 200,
+                'message' => 'Información enviada correctamente!',
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $e->getMessage()
+            ], 500);
         }
     }
 
@@ -147,12 +144,12 @@ class PartidaController extends Controller
         try {
             $data = json_decode($request->getContent());
             return $this->partidaService->actualizarInformacionPartida($data);
-        } catch (\Throwable $th) {
+        } catch (\Exception $e) {
             return response()->json([
                 'status' => 'error',
                 'code' => 500,
                 'error' => 'Ocurrió un error',
-                'message' => $th->getMessage()
+                'message' => $e->getMessage()
             ], 500);
         }
     }

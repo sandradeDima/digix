@@ -172,7 +172,7 @@ class PartidaController extends Controller
     public function get_cartas_comunitarias_finalizadas(Request $request)
     {
         try {
-            $datos = $this->partidaService->listarCartasComunitariasFinalizadas($request->partida_id);
+            $datos = $this->partidaService->listarCartasComunitariasFinalizadas($request->partidaId);
             return response()->json($datos, 200);
         } catch (\Throwable $th) {
             return response()->json([

@@ -285,14 +285,21 @@ const getGanador = async (partidaId) => {
 };
 
 const getCartasComunitarias = async (partidaId) => {
-  let data = {
-    partidaId: partidaId,
-  };
-  let resp = await axios.post("/admin/get_cartas_comunitarias_finalizadas", data);
-  cartasComunitarias.value = resp.data.cartas_comunitarias;
-  if (!(props.ronda_disponible == 1 && props.partida.estado_partida != "esperando_inicio")) {
-    mostrar_mensaje("Partida", resp.data.message);
+  try {
+    console.log(partidaId);
+      let data = {
+        partidaId: partidaId,
+      };
+      let resp = await axios.post("/admin/get_cartas_comunitarias_finalizadas", data);
+      console.log("res",resp);
+      cartasComunitarias.value = resp.data.cartas_comunitarias;
+      if (!(props.ronda_disponible == 1 && props.partida.estado_partida != "esperando_inicio")) {
+        mostrar_mensaje("Partida", resp.data.message);
+      }  
+  } catch (error) {
+    console.log(error);
   }
+  
 };
 const asignarGanadorBote = async (potId, userId) => {
   console.log(potId, userId);
@@ -548,6 +555,7 @@ const getInitials = (name) => {
               </div>
             </div>
           </div>
+           
 
           <!-- Mesa central ovalada con jugadores -->
           <div class="table-container">
@@ -653,7 +661,7 @@ const getInitials = (name) => {
                 <div class="info-item">
                   <span class="label">Cartas Comunitarias:</span>
                 </div>
-                <div class="community-cards">
+                <div class="community-cards" v-if="cartasComunitarias.length > 0">
                   <div
                     class="playing-card community"
                     v-for="(item, index) in cartasComunitarias"

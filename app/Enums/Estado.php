@@ -30,6 +30,8 @@ enum Estado: string
     // case EN_CURSO ="en_curso";
     // case FINALIZADA ="finalizada";
 
+    
+
     case PRE_FLOP = "preflop";
     case FLOP = "flop";
     case TURN = "turn";
