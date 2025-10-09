@@ -91,12 +91,7 @@ class PartidaController extends Controller
     public function obtener_informacion_partida(Request $request)
     {
         try {
-            $this->partidaService->obtener_info_partida_mesa($request->codigo_mesa);
-            return response()->json([
-                'status' => 'success',
-                'code' => 200,
-                'message' => 'Información obtenida correctamente!',
-            ], 200);
+            return $this->partidaService->obtener_info_partida_mesa($request->mesa_id);
         } catch (\Exception $e) {
             return response()->json([
                 'status' => 'error',

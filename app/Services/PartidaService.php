@@ -202,7 +202,7 @@ class PartidaService extends PartidaRepository
                 $this->crearRondas($partidaId, Estado::FLOP->value, 2, $cartas_flop);
                 $this->crearRondas($partidaId, Estado::TURN->value, 3, $cartas_turn);
                 $this->crearRondas($partidaId, Estado::RIVER->value, 4, $cartas_river);
-                
+
 
                 //aplicar descuento de apuestas a ciega menor y ciega mayor
 
@@ -836,7 +836,7 @@ class PartidaService extends PartidaRepository
         // $rondas = Ronda::where('nro_ronda', '>', 1)
         // ->where('partida_id', '=', $partidaId)
         // ->pluck('cartas_comunitarias');
-        
+
         $cartas_comunitarias = $this->rondaService->obtenerCartasComunitariasUnificado($partidaId);
 
         // return $cartas_comunitarias;
@@ -1107,6 +1107,11 @@ class PartidaService extends PartidaRepository
         $ronda = new Ronda();
         $ronda->nombre = $name_ronda;
         $ronda->nro_ronda = $nro_ronda;
+
+         if ($nro_ronda === 1) {
+            $ronda->estado_ronda =  Estado::EN_CURSO->value; // 'pendiente';
+        }
+
         if ($nro_ronda > 1) {
             $ronda->estado_ronda =  Estado::PENDIENTE->value; // 'pendiente';
         }
