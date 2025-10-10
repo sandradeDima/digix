@@ -102,9 +102,9 @@ class PartidaService extends PartidaRepository
 
             
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollback();
-            throw new \Exception($e->getMessage(), $e->getCode());
+            throw new Exception($e->getMessage());
         }
             
 
