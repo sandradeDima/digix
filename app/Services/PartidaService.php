@@ -2293,11 +2293,7 @@ class PartidaService extends PartidaRepository
                 "big_blind" =>$mesa->big_blind,
                 "ronda_actual" => $rondaActual,
                 "bote_total" => $partidaM->monto_total_bote,
-<<<<<<< HEAD
-                "tiempo_turno"=>$mesa->tiempo_turno
-=======
                 "tiempo_turno" => $mesa->tiempo_turno,
->>>>>>> d35139350a01a2697517ccfecf09e8ae3291244e
             ];
             $informacionPartida = [
                 "id" => $partida->id,
