@@ -2,18 +2,19 @@
 
 namespace App\Repositories;
 
+use Carbon\Carbon;
 use App\Enums\Estado;
-use App\Events\ActualizarJuego;
-use App\Events\MostrarCartasComunitarias;
-use App\Events\MostrarCartasComunitariasRiver;
-use App\Events\MostrarCartasComunitariasTurn;
-use App\Models\ApuestaEnRonda;
-use App\Models\CartaPrivada;
-use App\Models\Partida;
 use App\Models\Ronda;
+use App\Models\Partida;
+use App\Models\CartaPrivada;
+use App\Models\ApuestaEnRonda;
+use App\Events\ActualizarJuego;
+use Illuminate\Support\Facades\DB;
 use App\Repositories\MesaRepository;
 use App\Repositories\RondaRepository;
-use Illuminate\Support\Facades\DB;
+use App\Events\MostrarCartasComunitarias;
+use App\Events\MostrarCartasComunitariasTurn;
+use App\Events\MostrarCartasComunitariasRiver;
 
 
 class PartidaRepository extends BaseRepository
@@ -32,6 +33,9 @@ class PartidaRepository extends BaseRepository
             ->orderBy('created_at', 'asc')
             ->paginate(10);
     }
+    public function obtenerPartida($mesaId){
+        return $this->model->active()->activas()->where('mesa_id',$mesaId)->first();
+    }
     public function first_partida($mesa_id)
     {
         $partidasConMesas = DB::table('partidas as p')
@@ -47,7 +51,7 @@ class PartidaRepository extends BaseRepository
 
             ->where(function ($query) {
                 $query->where('p.estado_partida', Estado::ESPERANDO_INICIO->value)
-                    ->orWhere('p.estado_partida', 'en_espera')
+                    // ->orWhere('p.estado_partida', 'en_espera')
                     ->orWhere('p.estado_partida', Estado::ACTIVA->value)
                     ->orWhere('p.estado_partida', Estado::PAUSADA->value);
             })
@@ -462,13 +466,18 @@ class PartidaRepository extends BaseRepository
  }
 
    
- public function filtrado_partidas($modalidad,$fecha_inicio,$fecha_fin){
-        return $this->model->active()->with(['ganador','mesa']) 
-           ->with(['ganador','mesa'])
-            ->where('modalidad', '=', $modalidad)
-          //  ->whereBetween('fecha_hora_iniciado', [$fecha_inicio, $fecha_fin])
-            ->orderBy('created_at', 'desc')
-            ->get();
+
+  public function filtrado_partidas($modalidad,$fecha_inicio,$fecha_fin){
+    return $this->model->active()->with(['ganador','mesa']) 
+        ->where('modalidad', '=', $modalidad)
+        // ->whereBetween('fecha_hora_iniciado', [$fecha_inicio, $fecha_fin])
+        ->whereBetween('fecha_hora_iniciado', [
+            Carbon::parse($fecha_inicio)->startOfDay(),
+            Carbon::parse($fecha_fin)->endOfDay(),
+        ])
+
+        ->orderByDesc('created_at')
+        ->get();
 
  }
 
