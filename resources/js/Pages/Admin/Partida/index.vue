@@ -43,7 +43,7 @@ var filtro_busqueda=ref(
 async function  cargar_filtrado(modalidad, fecha_inicio,fecha_fin){
      try {
         const response = await axios.get(url.filtrado_partida+"/"+modalidad+"/"+fecha_inicio+"/"+fecha_fin);
-        console.log("cargar_filtrado:", response.data);
+        console.log("response:", response.data);
         return response.data.data; // aquí están los valores
       } catch (error) {
         console.error("Error al obtener modalidades:", error);
@@ -51,10 +51,16 @@ async function  cargar_filtrado(modalidad, fecha_inicio,fecha_fin){
       }
 }
 async function filtrar_datos(){
-    console.log(filtro_busqueda.value);
+  try {
+    console.log("filtro enviado",filtro_busqueda.value);
    var respuesta= await cargar_filtrado(filtro_busqueda.value.modalidad, filtro_busqueda.value.fecha_inicio, filtro_busqueda.value.fecha_fin);
    listado_filtro.value=respuesta;
    console.log("respuesta  filtrar_datos",respuesta);
+
+  } catch (error) {
+      console.error("Ocurrió un error al filtrar los datos:", error);
+  }
+    
 }
 async function vertodo(){
    filtro_busqueda.value = {
@@ -126,33 +132,36 @@ onMounted(async () => {
         <h5 className="card-title mb-4">Filtros de búsqueda</h5>
 
          
-        <div className="mb-3">
-          <label htmlFor="opcion" className="form-label">Modalidad</label>
-          <select id="opcion" className="form-select" v-model="filtro_busqueda.modalidad">
-      
-            <option :value="mod" v-for="mod in modalidades" :key="mod"> {{ mod }}</option>
-            
-          </select>
-        </div>
+        
 
         
-        <div className="row g-3">
-          <div className="col-sm-6">
-            <label htmlFor="fechaInicio" className="form-label">Fecha   Partida</label>
+        <div className="row g-3 mb-3">
+          <div className="col-sm-3 col-md-3 ">
+            <label htmlFor="opcion" className="form-label">Modalidad</label>
+              <select id="opcion" className="form-select" v-model="filtro_busqueda.modalidad">
+              <option :value="mod" v-for="mod in modalidades" :key="mod"> {{ mod }}</option>
+              
+            </select>
+          </div>
+          <div className="col-sm-3 col-md-2">
+            <label htmlFor="fechaInicio" className="form-label">Rango de Fecha</label>
             <input type="date" id="fechaInicio" className="form-control" v-model="filtro_busqueda.fecha_inicio" />
           </div>
 
-          <div className="col-sm-6">
+          <div className="col-sm-6 col-md-2">
             <label htmlFor="fechaFin" className="form-label"> &nbsp;</label>
             <input type="date" id="fechaFin" className="form-control" v-model="filtro_busqueda.fecha_fin"  />
           </div>
+        
+          <div className="colsm-3 col-md-3 text-end mt-4 d-flex justify-content-start align-items-end">
+            <button className="btn btn-primary mx-1" @click="filtrar_datos()" :disabled="!validar_busqueda()">Buscar</button>
+            <button className="btn btn-primary mx-1" @click="vertodo()"  >Ver Todo</button>
+          </div>
+          
         </div>
 
         
-        <div className="text-end mt-4">
-          <button className="btn btn-primary mx-1" @click="filtrar_datos()" :disabled="!validar_busqueda()">Buscar</button>
-          <button className="btn btn-primary mx-1" @click="vertodo()"  >Ver Todo</button>
-        </div>
+        
       </div>
     </div>
 

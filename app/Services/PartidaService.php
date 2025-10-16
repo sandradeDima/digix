@@ -79,17 +79,54 @@ class PartidaService extends PartidaRepository
     ) {
         parent::__construct($partida, $mesaRepository, $rondaRepository);
     }
+
+    public function crearPartidaConJugadores($mesa){
+        try {
+
+            if(!$mesa){
+                return [
+                    'status' => 'success',
+                    'code' => 200,
+                    'message' => 'No existe datos de la mesa',
+                ];
+
+            }
+            DB::beginTransaction();
+
+                $partida = $this->crearPartida($mesa);
+                $mesa->load('partidas.rondas');
+
+            DB::commit();
+
+            return $partida;
+
+
+
+        } catch (Exception $e) {
+            DB::rollback();
+            throw new Exception($e->getMessage());
+        }
+
+
+    }
     public function iniciarPartidaPorId($mesaId)
     {
         try {
             DB::beginTransaction();
             $mesa = $this->mesaRepository->first_key($mesaId);
 
+            $partida = $this->obtenerPartida($mesa->id);
+
+            if ($partida === null) {
+                $partida = $this->crearPartidaConJugadores($mesa);
+            }
+
             $partida = Partida::where('mesa_id', '=', $mesa->id)
                 ->where(function ($query) {
                     $query->where('estado_partida', '=', Estado::ESPERANDO_INICIO->value);
                 })
                 ->latest()->first();
+
 
             $partida_encurso = Partida::where('mesa_id', '=', $mesa->id)
                 ->where(function ($query) {
@@ -104,6 +141,7 @@ class PartidaService extends PartidaRepository
                     'message' => 'La partida ya se encuentra en curso.',
                 ];
             }
+
 
 
             $jugadores = $this->jugadoresPartidaRepository->get_jugadores_partida($partida->id);
@@ -144,13 +182,13 @@ class PartidaService extends PartidaRepository
                 // $partida->update();
                 $this->partidaRepository->actualizar($partida, ['estado_partida' => Estado::ACTIVA->value]);
 
-                // $this->registrarBitacora($partida, BaseRepository::ACCION_ACTUALIZAR);
 
                 //cartas para jugadores
                 $partidaId = $partida->id;
                 //    $count_jugadores = $this->jugadoresPartidaRepository->count_jugadores_partida($partidaId);
                 //$jugadores = $this->jugadoresPartidaRepository->get_jugadores_partida($partidaId);
                 // return $jugadores;
+                /*
                 $cartas_repartidas = Cartas::repartirCartasAJugadores(count($jugadores));
 
                 $arr_cartas =  $cartas_repartidas['jugadorManos'];
@@ -161,7 +199,7 @@ class PartidaService extends PartidaRepository
                 $cartasTurn = $cartas_comunitarias['turn'];
                 $cartasRiver = $cartas_comunitarias['river'];
                 $cartasComunitarias = $cartas_comunitarias['comunitarias'];
-
+                */
                 $cartas_preflop = [];
                 $cartas_flop = [];
                 $cartas_turn = [];
@@ -263,8 +301,8 @@ class PartidaService extends PartidaRepository
                 $dato = array();
                 $dato["partida"] = $partida;
                 $dato["jugadores"] = $jugadores;
-                $dato["cartas_comunitarias_pre_flop"] = $cartas_preflop;
-                $dato["cartas_usadas"] = $cartasComunitarias;
+                // $dato["cartas_comunitarias_pre_flop"] = $cartas_preflop;
+                // $dato["cartas_usadas"] = $cartasComunitarias;
                 $dato["cartas_privadas"] = CartaPrivada::where('partida_id', '=', $partida->id)->get();
                 $dato["rondas"] = Ronda::where('partida_id', '=', $partida->id)->get();
 
@@ -273,14 +311,14 @@ class PartidaService extends PartidaRepository
                 $this->registrarBitacora($partida, "Actualizar");
 
                 //$resp = $this->emitir_evento_get_partida_mesa($partida->mesa_id);
-                $resp = $this->emitir_evento_get_partida_mesa($mesa->codigo);
-                if (!$resp) {
-                    return [
-                        'status' => 'success',
-                        'code' => 200,
-                        'message' => 'Ups.. ocurrio un error al emitir el evento',
-                    ];
-                }
+                // $resp = $this->emitir_evento_get_partida_mesa($mesa->codigo);
+                // if (!$resp) {
+                //     return [
+                //         'status' => 'success',
+                //         'code' => 200,
+                //         'message' => 'Ups.. ocurrio un error al emitir el evento',
+                //     ];
+                // }
 
                 //enviar informacion inicial de partida - json
                 $this->enviarInformacionPartida($mesaId);
@@ -2101,13 +2139,13 @@ class PartidaService extends PartidaRepository
         try {
             $mesa = $this->mesaRepository->first_codigo('id', $mesaId);
 
+
             if (!$mesa) {
                 error_log("no hay mesa");
             } else {
                 error_log("hay mesa");
             }
             $partida = $this->first_partida($mesa->id);
-
 
 
 
@@ -2222,7 +2260,7 @@ class PartidaService extends PartidaRepository
             // ActualizarJuego::dispatch($mesa, $partida, $jugadores, $cartas_cumunitarias, $ronda_en_curso ? $ronda_en_curso->nro_ronda : 0,$pozo);
             error_log("This is a console message llego despues.\n");
 
-            $partidaId = $partida->id;
+
 
             $mesa = $this->mesaRepository->first_codigo('id', $mesaId); //llamare nuevamente
             $partidaM =     $mesa->partidas?->first();
@@ -2292,14 +2330,16 @@ class PartidaService extends PartidaRepository
         );
     }
     // NO BORRAR COMPARAR CON EL OTRO METODO SIMILAR
-    public function crearPartida($mesa_id)
+    public function crearPartida($mesa)
     {
 
         try {
-
-            $mesa =  $this->mesaRepository->get_mesa_id($mesa_id);
-            $partida_en_curso = Partida::active()->where('mesa_id', '=', $mesa->id)->where('estado_partida', '=', Estado::ESPERANDO_INICIO->value)->first();
-            if (!$partida_en_curso) {
+                $mesaId= $mesa->id;
+        //$mesa =  $this->mesaRepository->first_key($mesaId);
+            // $partida_en_curso = Partida::active()
+            // ->where('mesa_id', '=', $mesa->id)
+            // ->where('estado_partida', '=', Estado::ESPERANDO_INICIO->value)->first();
+            // if (!$partida_en_curso) {
                 DB::beginTransaction();
                 $dato =  Partida::max('id');
                 $newid =     $dato + 1;
@@ -2313,13 +2353,15 @@ class PartidaService extends PartidaRepository
                 $partida->estado_juego = Estado::INICIADO->value; // 'iniciado';
                 $partida->fecha_hora_iniciado = now();
                 $partida->save();
-                $partida = $this->first_partida($mesa->id);
+               // $partida = $this->first_partida($mesa->id);
 
-                $this->crearJugadoresPartida($partida->id, $mesa_id);
+
+
+                $this->crearJugadoresPartida($partida->id, $mesaId);
                 $jugadores = $this->jugadoresPartidaRepository->get_jugadores_partida($partida->id);
 
                 //actualizar mesa
-                $mesa =  $this->mesaRepository->first_key($mesa_id);
+                $mesa =  $this->mesaRepository->first_key($mesaId);
                 //si la cantidad de jugadores es mayor a 2, cambia a estado de la mesa a "Lista"
                 if (count($jugadores) > 1) {
                     $mesa->estado_mesa = Estado::LISTA->value; // 'lista';
@@ -2335,7 +2377,7 @@ class PartidaService extends PartidaRepository
                 DB::commit();
 
                 return $partida;
-            }
+            // }
         } catch (\Throwable $th) {
             DB::rollBack();
             return response()->json([
@@ -2346,7 +2388,70 @@ class PartidaService extends PartidaRepository
             ], 500);
         }
     }
+    /*
+    private function obtenerCantidadJugadoresConectadoEnMesa(){
+            $m_sillas = $this->sillaRepository->get_sillas_para_ubicar_user_mesa($mesa_id);
+            foreach ($m_sillas as $key => $item_s) {
+                $m_user = UserDispositivo::getConectedDeviceUser($item_s->dispositivo_id);
+
+    }
+    */
+    public function obtenerCantidadJugadoresConectadoEnMesa($mesa_id)
+    {
+        return UserDispositivo::whereIn('dispositivo_id', function ($query) use ($mesa_id) {
+                $query->select('dispositivo_id')
+                    ->from('sillas')
+                    ->where('mesa_id', $mesa_id)
+                    ->where('estado_silla', Estado::OCUPADO->value)
+                    ->whereNotNull('dispositivo_id');
+            })
+            ->whereNull('fecha_hr_desconectado')
+            ->where('estado_conectado', true)
+            ->count();
+    }
+
     private function crearJugadoresPartida($partida_id, $mesa_id)
+    {
+        try {
+            DB::beginTransaction();
+            // $user = auth("api")->user();
+            $m_sillas = $this->sillaRepository->get_sillas_para_ubicar_user_mesa($mesa_id);
+            foreach ($m_sillas as $key => $item_s) {
+                $m_user = UserDispositivo::getConectedDeviceUser($item_s->dispositivo_id);
+                if ($m_user !== null) {
+                    $user_en_espera = $this->jugadoresPartidaRepository->verify_jugador_en_espera_partida($partida_id, $m_user->id);
+                    if ($user_en_espera) {
+                        $item_jugador =  JugadoresPartida::active()->jugadorSalaEspera($partida_id, $m_user->id)->first();
+                        if (!is_null($item_jugador)) {
+                            $item_jugador->estado_jugador = Estado::ACTIVO->value; // 'activo';
+                            $item_jugador->update();
+                        }
+                        continue;
+                    } else {
+                        $item = new JugadoresPartida();
+                        $item->cantidad_ficha_jugador = 0;
+                        $item->posicion_jugador_en_silla = $item_s->orden;
+                        $item->is_small_blind = false;
+                        $item->is_big_blind = false;
+                        $item->monto_apuesta = 0;
+                        $item->partida_id = $partida_id;
+                        $item->user_id = $m_user->id;
+                        $item->estado_jugador = Estado::ACTIVO->value;
+                        // $item->estado_jugador = $m_user->id === $user->id ? Estado::ACTIVO->value : Estado::SALA_ESPERA->value;
+                        $item->save();
+                    }
+                }
+            }
+
+            DB::commit();
+
+        } catch (\Throwable $th) {
+            DB::rollback();
+            throw new \Exception($th->getMessage());
+        }
+    }
+
+    private function crearJugadoresPartida1($partida_id, $mesa_id)
     {
         try {
             DB::beginTransaction();

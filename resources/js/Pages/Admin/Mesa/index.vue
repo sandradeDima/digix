@@ -291,9 +291,6 @@ const showSweetMessage = (estado) => {
 };
 
 function get_estado(item) {
-  if (item.partidas_esperando_inicio > 0) {
-    return "Esperando inicio";
-  }
   if (item.partidas_cerrada > 0) {
     return "Cerrada";
   }
@@ -306,13 +303,11 @@ function get_estado(item) {
   if (item.partidas_finalizada > 0) {
     return "Finalizada";
   }
+  return "Esperando inicio";
 }
 function validate_partida(item) {
   if (
-    //item.partidas_en_espera > 0 ||
-    item.partidas_esperando_inicio > 0 ||
-    item.partidas_activa > 0 ||
-    item.partidas_pausada > 0
+    item.total_usuario_conectado >= 2
   ) {
     return true;
   }
@@ -383,7 +378,7 @@ onMounted(() => {
               label: 'Estado Mesa',
             },
             {
-              key: 'partidas_en_espera',
+              key: 'partidas_esperando_inicio',
               label: 'Estado Partida',
             },
           ]"
@@ -420,7 +415,7 @@ onMounted(() => {
                 {{ item.estado_mesa }}</strong
               >
             </span>
-            <span v-else-if="key === 'partidas_en_espera'">
+            <span v-else-if="key === 'partidas_esperando_inicio'">
               <span class="badge text-dark fs-6" style="background: gray">{{
                 get_estado(item)
               }}</span>

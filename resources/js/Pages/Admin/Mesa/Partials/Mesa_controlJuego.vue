@@ -240,8 +240,12 @@ function mostrar_mensaje(titulo, texto) {
 
 onMounted(async () => {
   cargarDatos();
-  await getBotes(props.partida.id);
-  await mostrar_cartas_comunitarias();
+  if(validarPartida.value){
+    await getBotes(props.partida.id);
+    await mostrar_cartas_comunitarias();
+  }
+  
+  
 });
 
 function mostrar_cartas_comunitarias() {
@@ -377,6 +381,11 @@ const getInitials = (name) => {
     .join("")
     .toUpperCase();
 };
+
+const validarPartida = computed(() => {
+  return props.partida !== null
+})
+
 /* */
 </script>
 <template>
@@ -423,7 +432,7 @@ const getInitials = (name) => {
             </div>
             <div class="side-panel mt-2">
               <div class="panel-header"><i class="fas fa-table"></i> Partida</div>
-              <div class="panel-content">
+              <div class="panel-content" v-if="validarPartida">
                 <div class="info-item">
                   <span class="label">Automático:</span>
                   <input
@@ -432,6 +441,7 @@ const getInitials = (name) => {
                     id="flexSwitchCheckDefault"
                   />
                 </div>
+
                 <div class="info-item">
                   <span class="label">Código:</span>
                   <span class="value highlight">{{ props.partida.codigo }}</span>
@@ -450,6 +460,7 @@ const getInitials = (name) => {
                   <span class="label">Tiempo Turno:</span>
                   <span class="value highlight">{{ props.partida.tiempo_turno }}</span>
                 </div>
+
               </div>
             </div>
             <div class="side-panel mt-2">
@@ -461,7 +472,7 @@ const getInitials = (name) => {
                   <PrimaryButton
                     type="buttom"
                     @click="show_pregunta_iniciar_partida(props.mesa.id)"
-                    v-if="props.jugadores_partida.length > 1"
+                    
                   >
                     Iniciar Partida
                   </PrimaryButton>
@@ -479,7 +490,7 @@ const getInitials = (name) => {
                     style="background: orange"
                     type="buttom"
                     @click="show_pregunta_pausar_partida(props.mesa.id)"
-                    v-if="props.partida.estado_partida != 'esperando_inicio'"
+                    v-if="validarPartida && props.partida.estado_partida != 'esperando_inicio'"
                   >
                     <span v-if="props.partida.estado_partida === 'activa'"
                       >Pausar Partida</span
@@ -488,7 +499,7 @@ const getInitials = (name) => {
                       >Continuar Partida</span
                     >
                   </PrimaryButton>
-                  <div class="d-flex flex-column gap-2" v-if="props.partida.estado_partida != 'esperando_inicio'">
+                  <div class="d-flex flex-column gap-2" v-if="validarPartida && props.partida.estado_partida != 'esperando_inicio'">
                     <PrimaryButton
                       type="buttom"
                       class="btn btn-info"
@@ -657,11 +668,11 @@ const getInitials = (name) => {
               </div>
 
               <!-- Cartas comunitarias debajo de los jugadores -->
-              <div class="community-cards-below">
+              <div class="community-cards-below" v-if="cartasComunitarias.length > 0">
                 <div class="info-item">
                   <span class="label">Cartas Comunitarias:</span>
                 </div>
-                <div class="community-cards" v-if="cartasComunitarias.length > 0">
+                <div class="community-cards" >
                   <div
                     class="playing-card community"
                     v-for="(item, index) in cartasComunitarias"
