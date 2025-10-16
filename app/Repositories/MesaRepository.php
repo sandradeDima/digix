@@ -48,6 +48,7 @@ class MesaRepository extends BaseRepository
                 DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = '". Estado::ESPERANDO_INICIO->value ."') as partidas_esperando_inicio"),
                 DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = '". Estado::ACTIVA->value ."') as partidas_activa"),
                 DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = '". Estado::PAUSADA->value ."') as partidas_pausada"),
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = '". Estado::CERRADA->value ."') as partidas_cerrada"),
                 DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_juego = '". Estado::INICIADO->value ."') as estado_juego_participados"),
                 DB::raw("(SELECT COUNT(*) FROM sillas WHERE sillas.mesa_id = mesas.id AND sillas.estado_silla = '". Estado::OCUPADO->value ."') as cant_silla_ocupado")
 

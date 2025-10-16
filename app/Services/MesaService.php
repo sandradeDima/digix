@@ -2,28 +2,27 @@
 
 namespace App\Services;
 
+use App\Enums\Estado;
 use App\Events\MesaCreated;
 use App\Models\ApuestaEnRonda;
+use App\Models\CartaPrivada;
 use App\Models\Dispositivo;
 use App\Models\Mesa;
-use App\Models\CartaPrivada;
 use App\Models\Silla;
 use App\Repositories\BaseRepository;
-use App\Repositories\DispositivoRepository;
 use App\Repositories\MesaRepository;
 use App\Repositories\PartidaRepository;
 use App\Repositories\RondaRepository;
 use App\Repositories\SillaRepository;
 use Exception;
 use Illuminate\Support\Facades\DB;
-use App\Enums\Estado;
 
 class MesaService extends MesaRepository
 {
     public function __construct(
         protected  Mesa $mesa,
         protected  SillaRepository $sillaRepository,
-        protected  DispositivoRepository $dispositivoRepository,
+        protected  DispositivoService $dispositivoService,
         protected  PartidaRepository $partidaRepository,
         protected  RondaRepository $rondaRepository,
     ) {
@@ -57,8 +56,11 @@ class MesaService extends MesaRepository
     {
         try {
             DB::beginTransaction();
-
             $item = Mesa::find($mesaId);
+
+            if($item->estado_mesa!=Estado::CERRADA->value){
+                throw new Exception("Solo se permite eliminar una mesa cuando está cerrada");
+            }
             $this->delete($item);
 
             //desvincular dispositivos
@@ -66,17 +68,10 @@ class MesaService extends MesaRepository
                 ->where('estado', 'activo')
                 ->get();
             foreach ($dispositivos as $dispositivo) {
-                $item_silla = $this->sillaRepository->first_codigo('dispositivo_id', $dispositivo->id);
-                $item_silla->dispositivo_id = null;
-                $item_silla->update();
-
-                $dispositivo->vinculado = 0;
-                $dispositivo->estado = 'inactivo';
-                $dispositivo->update();
+                $this->dispositivoService->eliminar($dispositivo->id);
             }
 
             DB::commit();
-
         } catch (Exception $e) {
             DB::rollback();
             throw new Exception($e->getMessage());
@@ -86,8 +81,8 @@ class MesaService extends MesaRepository
     {
         $mesa = $this->obtenerPorId($mesaId);
 
-        $dispositivos = $this->dispositivoRepository->dispositivo_disponible();
-        $device_relacionado = $this->dispositivoRepository->get_relation_id('mesa_id', $mesa->id);
+        $dispositivos = $this->dispositivoService->dispositivo_disponible();
+        $device_relacionado = $this->dispositivoService->get_relation_id('mesa_id', $mesa->id);
 
         return [
             'mesa' => $mesa,
@@ -100,7 +95,7 @@ class MesaService extends MesaRepository
         try {
             DB::beginTransaction();
             foreach ($dispositivos as $valor) {
-                $model = $this->dispositivoRepository->first_key($valor);
+                $model = $this->dispositivoService->first_key($valor);
                 $model->mesa_id = $mesaId;
                 $model->vinculado = true;
                 $model->update();
@@ -147,9 +142,12 @@ class MesaService extends MesaRepository
     {
         try {
             DB::beginTransaction();
-            $partidas = $this->partidaRepository->get_partidas_mesa($mesaId,'cerrada');
+            $mesa = $this->obtenerPorId($mesaId);
+            $mesa->estado_mesa = Estado::ACTIVA->value;
+            $mesa->update();
+            $partidas = $this->partidaRepository->get_partidas_mesa($mesaId, 'cerrada');
             foreach ($partidas as $key => $value) {
-                $value->estado_partida = 'en_curso';
+                $value->estado_partida = Estado::ACTIVA->value;
                 $value->update();
 
                 $this->partidaRepository->registrarBitacora($value, BaseRepository::ACCION_ACTUALIZAR);
@@ -165,9 +163,13 @@ class MesaService extends MesaRepository
     {
         try {
             DB::beginTransaction();
-            $partidas = $this->partidaRepository->get_partidas_mesa($mesaId,'en_curso');
+            $mesa = $this->obtenerPorId($mesaId);
+            $mesa->estado_mesa = Estado::CERRADA->value;
+            $mesa->update();
+
+            $partidas = $this->partidaRepository->get_partidas_mesa($mesaId, 'activa');
             foreach ($partidas as $key => $value) {
-                $value->estado_partida = 'cerrada';
+                $value->estado_partida = Estado::CERRADA->value;
                 $value->update();
 
                 $this->partidaRepository->registrarBitacora($value, BaseRepository::ACCION_ACTUALIZAR);

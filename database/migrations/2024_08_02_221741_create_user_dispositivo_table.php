@@ -18,6 +18,7 @@ return new class extends Migration
             $table->timestamp('fecha_hr_conectado');
             $table->timestamp('fecha_hr_desconectado')->nullable();
             $table->boolean('estado_conectado')->default(1);
+            $table->string('estado')->default('activo');
             $table->timestamps();
         });
     }

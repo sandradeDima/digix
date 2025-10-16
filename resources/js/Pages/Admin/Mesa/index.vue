@@ -294,8 +294,11 @@ function get_estado(item) {
   if (item.partidas_esperando_inicio > 0) {
     return "Esperando inicio";
   }
+  if (item.partidas_cerrada > 0) {
+    return "Cerrada";
+  }
   if (item.partidas_activa > 0) {
-    return "En curso";
+    return "Activa";
   }
   if (item.partidas_pausada > 0) {
     return "En pausa";
@@ -468,7 +471,7 @@ onMounted(() => {
                 <i class="fas fa-gamepad"></i>
               </inertia-link>
               <button
-                v-if="item.partidas_en_curso >= 1"
+                v-if="item.partidas_activa >= 1"
                 class="btn btn-danger btn-sm text-white ms-1"
                 as="button"
                 type="button"
@@ -488,6 +491,7 @@ onMounted(() => {
                 <i class="fas fa-play"></i>
               </button>
               <button
+               v-if="item.partidas_cerrada >= 1"
                 class="btn btn-danger btn-sm ms-1"
                 @click="delete_Registro(item.id)"
                 title="Eliminar"

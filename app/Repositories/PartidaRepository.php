@@ -94,7 +94,7 @@ class PartidaRepository extends BaseRepository
         //$m_p->update();
         $monto = $m_p->monto_total_bote + $valorFicha;
         return $this->actualizar($m_p, ['monto_total_bote'=>$monto]);
-        
+
     }
     public function get_partida_ronda($partida_id)
     {
@@ -315,7 +315,7 @@ class PartidaRepository extends BaseRepository
             }
             $jugadores = collect($resultado)->values();
 
-            ActualizarJuego::dispatch($mesa, $partida, $jugadores, $cartas_cumunitarias, $ronda_en_curso, null);
+            //ActualizarJuego::dispatch($mesa, $partida, $jugadores, $cartas_cumunitarias, $ronda_en_curso, null);
             return true;
         } catch (\Exception $e) {
             return response()->json([
@@ -454,16 +454,16 @@ class PartidaRepository extends BaseRepository
             'estado_juego' => $estadoJuego
         ]);
     }
- 
+
 
  public function obtenerTodos(){
-        return $this->model->active()->with(['ganador','mesa']) 
+        return $this->model->active()->with(['ganador','mesa'])
             ->orderBy('created_at', 'desc');
  }
 
-   
+
  public function filtrado_partidas($modalidad,$fecha_inicio,$fecha_fin){
-        return $this->model->active()->with(['ganador','mesa']) 
+        return $this->model->active()->with(['ganador','mesa'])
            ->with(['ganador','mesa'])
             ->where('modalidad', '=', $modalidad)
           //  ->whereBetween('fecha_hora_iniciado', [$fecha_inicio, $fecha_fin])
@@ -474,5 +474,5 @@ class PartidaRepository extends BaseRepository
 
 
 
- 
+
 }
