@@ -8,10 +8,16 @@ import InputError from "@/Components/InputError.vue";
 import InputLabel from "@/Components/InputLabel.vue";
 import TextInput from "@/Components/TextInput.vue";
 import CancelButton from "@/Components/CancelButton.vue";
+import Multiselect from "@vueform/multiselect";
+import "@vueform/multiselect/themes/default.css";
 
 const props = defineProps({
   mesa: Object,
 });
+const listaModalidades = ref([
+  { value:'texas_holdem',label:'Texas Hold em'},
+  { value:'omaha',label:'Omaha'},
+]);
 const error = ref("");
 const form = useForm({
   id: props.mesa.id,
@@ -24,6 +30,7 @@ const form = useForm({
   time_bank: props.mesa.time_bank,
   max_time_bank: props.mesa.max_time_bank,
   tiempo_turno: props.mesa.tiempo_turno,
+  modalidad:props.mesa.modalidad
 });
 const submit = () => {
   form.post("/admin/update-mesa", form);
@@ -73,7 +80,7 @@ const validateMultiplo5 = () => {
       <div class="card-body">
         <form @submit.prevent="submit">
           <div class="row">
-            <div class="mb-3">
+            <div class="col-md-6 mb-3">
               <InputLabel for="codigo" value="Código" />
               <TextInput
                 id="codigo"
@@ -94,6 +101,12 @@ const validateMultiplo5 = () => {
                 disabled
               />
               <InputError class="mt-1" :message="form.errors.nombre" />
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="codigo" class="form-label">Modalidad</label>
+
+              <Multiselect v-model="form.modalidad" :searchable="true" :options="listaModalidades" />
+              <InputError :message="form.errors.modalidad" />
             </div>
             <div class="col-md-6 mb-3">
               <label for="mx_jugador" class="form-label"
@@ -186,17 +199,10 @@ const validateMultiplo5 = () => {
             Guardar
           </PrimaryButton>
           <CancelButton :href="route('mesa.listar')"> Cancelar </CancelButton>
+          
         </form>
       </div>
     </div>
   </AppLayout>
 </template>
 
-<style scoped>
-.input-file {
-  width: 100%;
-}
-.btn-cancelar {
-  margin-left: 3px;
-}
-</style>

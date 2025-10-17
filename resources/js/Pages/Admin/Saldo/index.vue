@@ -6,7 +6,7 @@ import Pagination from "../../GlobalComponents/Pagination.vue";
 import TableFilter from "@/Components/TableComponent.vue";
 import ModalAgregarRetirarFicha from './Partials/AgregarRetirar.vue';
 import {formatearMoneda} from "@/Pages/Utils/formatNumber"
-import { ref, onMounted, watch, nextTick } from 'vue'
+import { ref, onMounted, watch, nextTick,computed  } from 'vue'
 
 
 const props = defineProps({
@@ -25,6 +25,11 @@ const url_page = {
   delete: "saldo.delete",
   ingresar:"saldo.ingresar",
   retirar:"saldo.retirar"
+};
+
+const tipo_motivo={
+  ingreso:'ingreso',
+  retiro:'retiro'
 };
 
 var mostrarModal=ref(false);
@@ -56,64 +61,62 @@ const showSweetMessage = (estado) => {
   Sweetpage_message.show_message_alert(estado);
 };
 
-function cargar_saldo(jugador){
+async function cargar_saldo(jugador){
     tipo.value="agregar";
     titulo_modal.value="Agregar Saldo Para Usuario : ";
     lista_monedas.value=props.monedas_agregar;
-    lista_motivos.value=props.motivos;
+    lista_motivos.value=await listar_motivos(tipo_motivo.ingreso);
     console.log(`Edit  saldo : ${jugador.username}`);
-    console.log("monedas cargado ",lista_monedas);;
-     urlAccion.value=url_page.ingresar;
+    urlAccion.value=url_page.ingresar;
     cargar_modal(jugador);
 }
 
-function retirar_saldo(jugador){
+async function listar_motivos(tipo){
+    try {
+    const response = await axios.get(`/admin/listar_motivos/${tipo}`);
+     // console.log("caragndo tipo= ",tipo );
+    //  console.log("listar_motivos ",response.data.data );
+    return response.data.data;
+  } catch (error) {
+     console.log(error);
+ 
+  }
+}
+
+async function retirar_saldo(jugador){
   tipo.value="retiro";
   titulo_modal.value="Retirar Saldo Para Usuario : ";
   lista_monedas.value=props.monedas_retiro;
-lista_motivos.value=props.motivos;
-   urlAccion.value=url_page.retirar;
-  console.log("monedas retiro ",lista_monedas);;
-    cargar_modal(jugador);
+  //lista_motivos.value=props.motivos;
+  lista_motivos.value=await listar_motivos(tipo_motivo.retiro);
+  urlAccion.value=url_page.retirar;
+  cargar_modal(jugador);
 }
 function cargar_modal(jugador){
-  mostrarModal.value=true;
-
-    jugador_selec.value=jugador;
+  
+  mostrarModal.value  =true;
+  jugador_selec.value =jugador;
+  console.log("carga modal",mostrarModal.value);
 }
 
 function guardarFicha(dato){
 
     jugador_selec.value=null;
-     mostrarModal.value = false;
-   compTablaFiltro.value?.fetchData();
-
-}
-function cancelarModal(){
+    mostrarModal.value = false;
+    compTablaFiltro.value?.fetchData();
 
 }
 
-function validar_modal(){
-
-   if(Object.keys(jugador_selec).length == 0  || jugador_selec==null ){
-     return false;
-   }
-   if( lista_motivos.value.length==0){
+const validar_modal = computed(() => {
+  if (!jugador_selec.value || Object.keys(jugador_selec.value).length === 0) {
     return false;
-   }
-
-
-
-
-   return true;
-}
-
-
-/*
-onMounted(() => {
-
+  }
+  if (lista_motivos.value.length === 0) {
+    return false;
+  }
+  return true;
 });
-*/
+
 
 </script>
 <template>
@@ -164,7 +167,7 @@ onMounted(() => {
               {{ value }}
             </span>
           </template>
-          <template #actions="{ item, index }">
+          <template #actions="{ item }">
             <div class="d-flex gap-2">
 
 
@@ -209,8 +212,9 @@ onMounted(() => {
 
 
 
-    <template v-if="validar_modal()">
+    <!-- <template v-if="validar_modal"> -->
       <ModalAgregarRetirarFicha
+          :key="`${jugador_selec?.id}-${tipo}`"
           :tipo="tipo"
           v-model="mostrarModal"
           :title="titulo_modal"
@@ -221,7 +225,7 @@ onMounted(() => {
           @submit="guardarFicha"
           @close="cancelarModal"
       />
-    </template>
+    <!-- </template> -->
 
 
 

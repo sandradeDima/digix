@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Enums\Estado;
 use App\Models\Silla;
 
 class SillaRepository extends BaseRepository
@@ -32,7 +33,7 @@ class SillaRepository extends BaseRepository
     public function get_sillas_para_ubicar_user_mesa($mesa_id){
         return $this->model->active()
         ->where('mesa_id',$mesa_id)
-        ->where('estado_silla','ocupado')
+        ->where('estado_silla',Estado::OCUPADO->value)
         ->whereNotNull('dispositivo_id')
         ->orderBy('orden','asc')
         ->get();
@@ -71,6 +72,12 @@ class SillaRepository extends BaseRepository
             ->get();
     }
 
+    public function cambiarEstadoSilla($dispositivoId, $estado = Estado::DISPONIBLE->value){
+        $silla = $this->model->active()->where('dispositivo_id', $dispositivoId)->firstOrFail(); 
+        return $this->actualizar( $silla,[
+            'estado_silla' => $estado
+        ]);
+    }
 
 
 }

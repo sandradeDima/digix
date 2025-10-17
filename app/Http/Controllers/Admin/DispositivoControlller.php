@@ -3,40 +3,42 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Repositories\DispositivoRepository;
-use Inertia\Inertia;
-use App\Models\Dispositivo;
 use App\Http\Requests\DispositivoRequest;
-use App\Repositories\SillaRepository;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\DB;
+use App\Models\Dispositivo;
+use App\Services\DispositivoService;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class DispositivoControlller extends Controller
 {
-    private $dispositivoRepository,$sillaRepository;
-    public function __construct(DispositivoRepository $dispositivoRepository, SillaRepository $sillaRepository)
-    {
+    public function __construct(
+        protected DispositivoService $dispositivoService,
+    ) {
         $this->middleware('auth:sanctum');
         $this->middleware('admin');
-        $this->dispositivoRepository = $dispositivoRepository;
-        $this->sillaRepository= $sillaRepository;
-
     }
-
-    public function index(){
-
-        return Inertia::render('Admin/Dispositivo/index',['lista'=>$this->dispositivoRepository->allp()]);
+    public function index()
+    {
+        try {
+            $todos = $this->dispositivoService->obtenerTodosPaginado();
+            return Inertia::render('Admin/Dispositivo/index', ['lista' => $todos]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
     }
-
-    public function listar(){
-
-        return Inertia::render('Admin/Dispositivo/index',[]);
+    public function listar()
+    {
+        return Inertia::render('Admin/Dispositivo/index', []);
     }
-
     public function paginar(Request $request)
     {
-            $query = $this->dispositivoRepository->obtenerTodos();
+        try {
+            $query = $this->dispositivoService->obtenerTodos();
             $resultados = $this->filtrarPaginadoQuery(
                 $request,
                 $query
@@ -51,7 +53,14 @@ class DispositivoControlller extends Controller
                     'listaExcel' => $listaExcel
                 ]
             );
-
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
     }
     public function create()
     {
@@ -59,38 +68,46 @@ class DispositivoControlller extends Controller
     }
     public function store(DispositivoRequest $request)
     {
-        $item= new Dispositivo();
-        $item->codigo_dispositivo = $request->codigo_dispositivo;
-        $item->nombre = $request->nombre;
-        $item->save();
-        return to_route('dispositivo.listar');
+        try {
+            $item = new Dispositivo();
+            $item->codigo_dispositivo = $request->codigo_dispositivo;
+            $item->nombre = $request->nombre;
+            $this->dispositivoService->save($item);
+
+            return to_route('dispositivo.listar');
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
     }
     public function edit($slug)
     {
-        $dispositivo= $this->dispositivoRepository->first_slug($slug);
-        return Inertia::render('Admin/Dispositivo/editar',['dispositivo'=>$dispositivo]);
+        try {
+            $dispositivo = $this->dispositivoService->first_slug($slug);
+            return Inertia::render('Admin/Dispositivo/editar', ['dispositivo' => $dispositivo]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
     }
     public function update(DispositivoRequest $request)
     {
+        try {
+            $item = Dispositivo::find($request->id);
+            $item->codigo_dispositivo = $request->codigo_dispositivo;
+            $item->nombre = $request->nombre;
+            $this->dispositivoService->update($item);
 
-         DB::beginTransaction();
-     try{
-
-          
-
-                $item= Dispositivo::find($request->id);
-                $item->codigo_dispositivo = $request->codigo_dispositivo;
-                $item->nombre = $request->nombre;
-                //$item->update();
-                 $this->dispositivoRepository->update($item);
-            DB::commit();
-
-        return to_route('dispositivo.listar');
-        
-
-
-     }catch (\Throwable $th) {
-            DB::rollBack();
+            return to_route('dispositivo.listar');
+        } catch (\Throwable $th) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
@@ -98,34 +115,14 @@ class DispositivoControlller extends Controller
                 'message' => $th->getMessage()
             ], 500);
         }
-
-    
     }
     public function delete(Request $request)
     {
+        try {
+            $this->dispositivoService->eliminar($request->id);
 
-
-          DB::beginTransaction();
-     try{
-
-
-        $item= $this->dispositivoRepository->first_key($request->id);
-        $item_silla= $this->sillaRepository->first_codigo('dispositivo_id',$item->id);
-
-        $item_silla->dispositivo_id=null;
-        $item_silla->update();
-
-        $item->vinculado = 0;
-        $item->estado = 'inactivo';
-       // $item->update();
-          $this->dispositivoRepository->update($item);
-       DB::commit();
-
-        return to_route('dispositivo.listar');
-
-
-         }catch (\Throwable $th) {
-            DB::rollBack();
+            return to_route('dispositivo.listar');
+        } catch (\Throwable $th) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
@@ -133,31 +130,49 @@ class DispositivoControlller extends Controller
                 'message' => $th->getMessage()
             ], 500);
         }
-
-
     }
+    public function desvincular_dispositivo(Request $request)
+    {
+        try {
+            $this->dispositivoService->desvincular($request->id);
 
-    public function desvincular_dispositivo(Request $request){
-        $item= $this->dispositivoRepository->first_key($request->id);
-        $item->vinculado = 0;
-        $item->mesa_id = NULL;
-        $item->update();
-        return to_route('dispositivo.listar');
-
+            return to_route('dispositivo.listar');
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
     }
-    public function get_inactivo(){
-        return Inertia::render('Admin/Dispositivo/Partials/dispositivoInactivo',['lista'=>$this->dispositivoRepository->all_inactive_p()]);
+    public function get_inactivo()
+    {
+        try {
+            $inactivos = $this->dispositivoService->all_inactive_p();
+            return Inertia::render('Admin/Dispositivo/Partials/dispositivoInactivo', ['lista' => $inactivos]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
     }
-    public function activate(Request $request){
+    public function activate(Request $request)
+    {
+        try {
+            $this->dispositivoService->activar($request->id);
 
-        $item= Dispositivo::find($request->id);
-        $item->estado= 'activo';
-        $item->vinculado = 0;
-        $item->mesa_id = NULL;
-        $item->update();
-        return to_route('dispositivo.listar');
-
+            return to_route('dispositivo.listar');
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
     }
-
-
 }

@@ -4,7 +4,7 @@ namespace App\Repositories;
 
 use App\Models\Cartas;
 
-class juegoRepository extends BaseRepository
+class JuegoRepository extends BaseRepository
 {
     public function __construct(Cartas $cartas)
     {

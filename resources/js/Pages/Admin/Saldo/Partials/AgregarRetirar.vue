@@ -1,13 +1,12 @@
 <template>
-  <div class="modal fade" tabindex="-1" ref="modalRef"  >
+  <div class="modal fade" tabindex="-1" ref="modalRefJugador">
     <div class="modal-dialog modal-dialog-centered" >
-      <div class="modal-content">
+      <div class="modal-content" v-if="validarModalContent">
  
         <div class="modal-header">
-          <h5 class="modal-title"  v-if="jugador!=null">{{ title }} {{ jugador.name }}  </h5>
+          <h5 class="modal-title"  v-if="jugador != null">{{ title }} {{ jugador.name }}  </h5>
           <button type="button" class="btn-close"  @click="cerrar" aria-label="Close"></button>
         </div>
-
          <form @submit="submit">
                 <div class="modal-body p-2 mx-2 content-responsivo">
                     <div class="d-flex gap-2 justify-content-center flex-wrap mx-2"  >
@@ -16,7 +15,7 @@
                         :value="moneda.monto"  
                         :color="moneda.color" 
                         style="margin:3px; cursor:pointer;" 
-                      @click="seleccionar_moneda(moneda)"
+                        @click="seleccionar_moneda(moneda)"
                       >  </Ficha>
                     </div> 
         
@@ -32,7 +31,7 @@
                       <div v-if="form.errors.saldo" class="text-danger">{{ form.errors.saldo }}</div>
                   </div>  
                   
-                   <div class="  align-items-start mb-3 justify-content-center mt-2" v-if="tipo=='retiro'">
+                   <div class="  align-items-start mb-3 justify-content-center mt-2" >
                       <label class="form-label">Motivo </label>
                       <Multiselect   v-if="listMotivos.length > 0"  
                           v-model="form.motivo_id" 
@@ -65,7 +64,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch, nextTick } from 'vue'
+import { ref, onMounted, watch, nextTick,computed } from 'vue'
 import InputLabel from '../../../../Components/InputLabel.vue';
 import Ficha from '../../../../Components/Ficha.vue';
 import { Head, router, useForm as useFormInertia } from "@inertiajs/vue3";
@@ -94,20 +93,38 @@ const props = defineProps({
   }
 });
 
-const url_pages={
-
-}
 
 const vsVista = toTypedSchema(
   z.object({
      user_id: z.number().nullable(), // si puede ser null
-  })
+      })
+  /* .superRefine((data, ctx) => {
+      // validación cruzada
+      if (data.tipo === "retiro" && !data.motivo_id) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["motivo_id"], // el error se asigna a este campo
+          message: "El motivo es obligatorio en un retiro",
+        });
+      }
+    }) */
 );
 
-const modalRef = ref(null)
+const modalRefJugador = ref(null)
 let modalInstance = null
 const listMotivos = ref([]);
- 
+  watch(
+  () => props.motivos,
+  (newVal) => {
+    if (Array.isArray(newVal) && newVal.length > 0) {
+      listMotivos.value = newVal.map((item) => ({ value: item.id, label: item.descripcion }));
+    } else {
+      listMotivos.value = [];
+    }
+  },
+  { immediate: true, deep: true }
+);
+
 function  validar_numeros(event){
 
     let value = event.target.value.replace(/\D/g, '');
@@ -119,7 +136,7 @@ function  validar_numeros(event){
   form.monto = value;
 }
 const form = useFormInertia({
-  user_id: props.jugador.id,
+  user_id: props.jugador?.id,
   saldo:  0,
   motivo_id:null,
   tipo:props.tipo
@@ -139,8 +156,8 @@ const emit = defineEmits(['update:modelValue', 'submit', 'close'])
 
   await nextTick()
 
-  if (modalRef.value) {
-    modalInstance = new bootstrap.Modal(modalRef.value, {
+  if (modalRefJugador.value) {
+    modalInstance = new bootstrap.Modal(modalRefJugador.value, {
       backdrop: 'static',
       keyboard: false
     })
@@ -240,12 +257,19 @@ function seleccionar_moneda(moneda){
   form.saldo=moneda.monto;
    input_monto.value?.focus();
 }
+
+const validarModalContent = computed(() => {
+  if (!props.jugador || Object.keys(props.jugador).length === 0) {
+    return false;
+  }
+  if (props.motivos.length === 0) {
+    return false;
+  }
+  return true;
+});
+
 </script>
 <style scoped>
-.multiselect__content-wrapper {
-  z-index: 9999 !important;
-} 
-
 .content-responsivo{
   min-height: 300px;
   max-height: 500px;

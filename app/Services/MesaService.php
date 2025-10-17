@@ -1,0 +1,372 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\Estado;
+use App\Events\MesaCreated;
+use App\Models\ApuestaEnRonda;
+use App\Models\CartaPrivada;
+use App\Models\Dispositivo;
+use App\Models\Mesa;
+use App\Models\Silla;
+use App\Models\UserDispositivo;
+use App\Repositories\BaseRepository;
+use App\Repositories\MesaRepository;
+use App\Repositories\PartidaRepository;
+use App\Repositories\RondaRepository;
+use App\Repositories\SillaRepository;
+use Exception;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+class MesaService extends MesaRepository
+{
+    public function __construct(
+        protected  Mesa $mesa,
+        protected  SillaRepository $sillaRepository,
+        protected  DispositivoService $dispositivoService,
+        protected  PartidaRepository $partidaRepository,
+        protected  RondaRepository $rondaRepository,
+    ) {
+        parent::__construct($mesa);
+    }
+    public function guardar(Mesa $model)
+    {
+        try {
+            DB::beginTransaction();
+            $this->save($model);
+            MesaCreated::dispatch($model);
+            for ($i = 1; $i < 10; $i++) {
+                $maxIdS = Silla::max('id');
+                Silla::create([
+                    'nro_silla' => $i,
+                    'codigo' => 'S0' . ($maxIdS + 1),
+                    'orden' => $i,
+                    'ganador' => false,
+                    'estado_silla' => "disponible",
+                    'mesa_id' => $model->id,
+                ]);
+            }
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollback();
+            throw new Exception($e->getMessage());
+        }
+    }
+
+    public function eliminar($mesaId)
+    {
+        try {
+            DB::beginTransaction();
+            $item = Mesa::find($mesaId);
+
+            if($item->estado_mesa!=Estado::CERRADA->value){
+                throw new Exception("Solo se permite eliminar una mesa cuando está cerrada");
+            }
+            $this->delete($item);
+
+            //desvincular dispositivos
+            $dispositivos = Dispositivo::where('mesa_id', $item->id)
+                ->where('estado', 'activo')
+                ->get();
+            foreach ($dispositivos as $dispositivo) {
+                $this->dispositivoService->eliminar($dispositivo->id);
+            }
+
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollback();
+            throw new Exception($e->getMessage());
+        }
+    }
+    public function obtenerDispositivos($mesaId)
+    {
+        $mesa = $this->obtenerPorId($mesaId);
+
+        $dispositivos = $this->dispositivoService->dispositivo_disponible();
+        $device_relacionado = $this->dispositivoService->get_relation_id('mesa_id', $mesa->id);
+
+        return [
+            'mesa' => $mesa,
+            'dispositivos' => $dispositivos,
+            'device_relacionado' => $device_relacionado
+        ];
+    }
+    public function vincularDispositivo($mesaId, $dispositivos)
+    {
+        try {
+            DB::beginTransaction();
+            foreach ($dispositivos as $valor) {
+                $model = $this->dispositivoService->first_key($valor);
+                $model->mesa_id = $mesaId;
+                $model->vinculado = true;
+                $model->update();
+            }
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollback();
+            throw new Exception($e->getMessage());
+        }
+    }
+    public function obtenerSillas($mesaId)
+    {
+        $mesa = $this->obtenerPorId($mesaId);
+        $sillas = $this->sillaRepository->get_relation_id('mesa_id', $mesa->id);
+
+        return [
+            'mesa' => $mesa,
+            'lista' => $sillas,
+        ];
+    }
+
+    public function finalizarGrupo($mesaId)
+    {
+        try {
+            DB::beginTransaction();
+            $partidas = $this->partidaRepository->get_partidas_finalizado_grupo_iniciado_mesa($mesaId);
+            foreach ($partidas as $key => $value) {
+                if ($value->estado_partida == 'en_espera') {
+                    $value->estado_partida = 'Cerrada';
+                }
+                $value->estado_juego = 'Cerrada';
+                $value->update();
+
+                $this->partidaRepository->registrarBitacora($value, BaseRepository::ACCION_ACTUALIZAR);
+            }
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollback();
+            throw new Exception($e->getMessage());
+        }
+    }
+
+    public function abrirMesa($mesaId)
+    {
+        try {
+            DB::beginTransaction();
+            $mesa = $this->obtenerPorId($mesaId);
+            $mesa->estado_mesa = Estado::ACTIVA->value;
+            $mesa->update();
+            $partidas = $this->partidaRepository->get_partidas_mesa($mesaId, 'cerrada');
+            foreach ($partidas as $key => $value) {
+                $value->estado_partida = Estado::ACTIVA->value;
+                $value->update();
+
+                $this->partidaRepository->registrarBitacora($value, BaseRepository::ACCION_ACTUALIZAR);
+            }
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollback();
+            throw new Exception($e->getMessage());
+        }
+    }
+
+    public function cerrarMesa($mesaId)
+    {
+        try {
+            DB::beginTransaction();
+            $mesa = $this->obtenerPorId($mesaId);
+            $mesa->estado_mesa = Estado::CERRADA->value;
+            $mesa->update();
+
+            $partidas = $this->partidaRepository->get_partidas_mesa($mesaId, 'activa');
+            foreach ($partidas as $key => $value) {
+                $value->estado_partida = Estado::CERRADA->value;
+                $value->update();
+
+                $this->partidaRepository->registrarBitacora($value, BaseRepository::ACCION_ACTUALIZAR);
+            }
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollback();
+            throw new Exception($e->getMessage());
+        }
+    }
+    public function informacionPartida($partida){
+
+        try {
+              $users = DB::table('users')
+            ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
+            ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
+            ->join('saldos as s', 'users.id', '=', 's.user_id')
+            ->where('partidas.id', $partida->id)
+            ->where('jp.estado_jugador', '=', Estado::ACTIVO->value)
+            ->select(
+                'users.id',
+                'users.name',
+                'users.username',
+                'users.email',
+                'users.profile_photo_path',
+                's.saldo',
+                'jp.id as jp_id',
+                'jp.is_dealer',
+                'jp.is_small_blind',
+                'jp.is_big_blind',
+                'jp.es_turno',
+                'jp.es_ganador',
+                'jp.user_id',
+                'jp.partida_id',
+                'jp.monto_apuesta',
+                'jp.posicion_jugador_en_silla'
+            )
+            ->get();
+
+             $resultado = [];
+        $ronda_en_curso = $this->rondaRepository->first_ronda_en_curso($partida->id);
+
+        $cartas_cumunitarias = [];
+
+        $cartas_cumunitarias = [];
+        if ($partida->estado_partida != Estado::ESPERANDO_INICIO->value) {
+            if (!is_null($ronda_en_curso)) {
+                $cartas_cumunitarias = $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
+                // $cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id,4);
+            } else {
+                //$cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
+            }
+        }
+
+        foreach ($users as $jugador) {
+            $jugadorId = $jugador->id;
+            if (!isset($resultado[$jugadorId])) {
+                $resultado[$jugadorId] = [
+                    'id' => $jugador->id,
+                    'name' => $jugador->name,
+                    'username' => $jugador->username,
+                    'email' => $jugador->email,
+                    'saldo' => $jugador->saldo,
+                    'profile_photo_path' => $jugador->profile_photo_path,
+                    'detalle' => [] // Subobjeto para jugadores_partida
+                ];
+            }
+
+            $apuesta = null;
+            if (!is_null($ronda_en_curso)) {
+                $apuesta = ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id, $jugador->id);
+            }
+            $cartas_user = [];
+            if ($partida->estado_partida != Estado::ESPERANDO_INICIO->value) {
+                $cartas_user = $this->obtenerCartasPreFlop($partida->id, $jugador->id);
+            }
+            $resultado[$jugadorId]['detalle'] = (object)[
+                'id' => $jugador->jp_id,
+                'partida_id' => $jugador->partida_id,
+                'user_id' => $jugador->user_id,
+                'is_dealer' => $jugador->is_dealer,
+                'is_small_blind' => $jugador->is_small_blind,
+                'is_big_blind' => $jugador->is_big_blind,
+                'es_turno' => $jugador->es_turno,
+                'es_ganador' => $jugador->es_ganador,
+                'monto_apuesta' => $jugador->monto_apuesta,
+                'posicion_jugador_en_silla' => $jugador->posicion_jugador_en_silla,
+                'apuesta' => $apuesta ? $apuesta->monto : 0,
+                'cartas' => $cartas_user,
+
+            ];
+        }
+        $jugadoresConDetalles = collect($resultado)->values();
+
+            return [
+            'jugadoresConDetalles'=>$jugadoresConDetalles,
+            'cartas_cumunitarias'=>$cartas_cumunitarias,
+            ];
+
+        } catch (\Throwable $th) {
+            //throw $th;
+            Log::error('Error en informacionPartida: ' . $th->getMessage());
+
+        }
+
+    }
+    public function controlarJuego($mesaId)
+    {
+
+        $mesa = $this->obtenerPorId($mesaId);
+
+        $partida = $this->partidaRepository->first_partida($mesa->id);
+
+        $datos = $partida ? $this->informacionPartida($partida) : [
+            'jugadoresConDetalles' => [],
+            'cartas_cumunitarias' => [],
+        ];
+
+
+        return  [
+            'mesa' => $mesa,
+            'partida' => $partida,
+            'jugadores_partida' => $datos['jugadoresConDetalles'],
+            'cartas_comunitarias' => $datos['cartas_cumunitarias'],
+            //'ronda_disponible' => $ronda_en_curso ? $ronda_en_curso->nro_ronda + 1 : 1,
+        ];
+    }
+    private function obtenerCartasPreFlop($partidaId, $userId)
+    {
+        $jugadoresCartas = CartaPrivada::with('carta')->where('partida_id', $partidaId)->where('user_id', $userId)->get();
+        $cartas = $jugadoresCartas->map(function ($item, $key) {
+            return $item['carta'];
+        });
+        return $cartas;
+    }
+
+    public function obtenerTodos()
+    {
+        return  DB::table('mesas')
+            ->leftJoin('dispositivos', 'mesas.id', '=', 'dispositivos.mesa_id')
+            ->leftJoin('user_dispositivo', 'dispositivos.id', '=', 'user_dispositivo.dispositivo_id')
+            ->join('sillas as s', 'mesas.id', '=', 's.mesa_id')
+            ->where('mesas.estado', '=', 'activo')
+            ->select(
+                'mesas.id',
+                'mesas.descripcion',
+                'mesas.modalidad',
+                'mesas.slug',
+                'mesas.min_jugadores',
+                'mesas.max_jugadores',
+                'mesas.min_apuesta',
+                'mesas.estado_mesa',
+                DB::raw('COUNT(DISTINCT dispositivos.id ) as total_user_dispositivos'),
+                DB::raw("COUNT(DISTINCT CASE WHEN user_dispositivo.estado_conectado != 0 THEN user_dispositivo.dispositivo_id END) as total_user_dispositivos_conectados"),
+
+                 DB::raw("
+                        COUNT(DISTINCT CASE
+                            WHEN user_dispositivo.estado_conectado = 1
+                            AND user_dispositivo.fecha_hr_desconectado IS NULL
+                            THEN user_dispositivo.dispositivo_id
+                        END) as total_usuario_conectado
+                    "),
+
+
+              DB::raw("
+                    (SELECT COUNT(*)
+                    FROM partidas
+                    WHERE partidas.mesa_id = mesas.id
+                    AND partidas.estado_partida = '" . Estado::FINALIZADA->value . "'
+                    ) as partidas_finalizada
+                "),
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = '". Estado::ESPERANDO_INICIO->value ."') as partidas_esperando_inicio"),
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = '". Estado::ACTIVA->value ."') as partidas_activa"),
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = '". Estado::CERRADA->value ."') as partidas_cerrada"),
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = '". Estado::PAUSADA->value ."') as partidas_pausada"),
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_juego = '". Estado::INICIADO->value ."') as estado_juego_participados"),
+                DB::raw("(SELECT COUNT(*) FROM sillas WHERE sillas.mesa_id = mesas.id AND sillas.estado_silla = '". Estado::OCUPADO->value ."') as cant_silla_ocupado")
+
+
+            )
+            ->groupBy('mesas.id', 'mesas.descripcion', 'mesas.slug', 'mesas.min_jugadores', 'mesas.max_jugadores', 'mesas.min_apuesta', 'mesas.estado_mesa');
+    }
+
+
+
+      public function obtenerCantidadJugadoresConectadoEnMesa($mesa_id)
+    {
+        return UserDispositivo::whereIn('dispositivo_id', function ($query) use ($mesa_id) {
+                $query->select('dispositivo_id')
+                    ->from('sillas')
+                    ->where('mesa_id', $mesa_id)
+                    ->where('estado_silla', Estado::OCUPADO->value)
+                    ->whereNotNull('dispositivo_id');
+            })
+            ->whereNull('fecha_hr_desconectado')
+            ->where('estado_conectado', true)
+            ->count();
+    }
+}

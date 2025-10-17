@@ -7,25 +7,16 @@
           <h5 class="modal-title" >{{ title }}   </h5>
          
         </div>
-
-  
-
-     
-                <div class="modal-body " style="margin-left: 20px;  margin-right: 20px;">
- 
-                        <JsonViewer :data="data" :expanded="expand" :darkMode="darkMode" />
-        
-                         
-                
-                </div>
-
-             
-                <div class="modal-footer">
-                  <button type="button" class="btn btn-light border" @click="cerrar">Cerrar</button>
-                 
-                </div>
-
     
+              <div class="modal-body " style="margin-left: 20px;  margin-right: 20px;">
+                  <JsonViewer :data="data" :expanded="expand" :darkMode="darkMode" />
+              </div>
+
+            
+              <div class="modal-footer">
+                <button type="button" class="btn btn-light border" @click="cerrar">Cerrar</button>
+                
+              </div>
 
       </div>
     </div>

@@ -20,6 +20,8 @@ const url_page = {
   sillas: "mesa.sillas",
   crear_partida: "mesa.crear_partida",
   finalizar_grupo: "mesa.finalizar_grupo",
+  abrir_mesa: "mesa.abrir_mesa",
+  cerrar_mesa: "mesa.cerrar_mesa",
   controlar_juego: "mesa.controlar_juego",
 };
 var mesa_selec = null;
@@ -46,6 +48,42 @@ const finalizar_grupo = async (id) => {
   if (resp) {
     router.post(
       route(url_page.finalizar_grupo),
+      {
+        id: id,
+      },
+      {
+        preserveState: false,
+        onSuccess: () => showSweetMessage(true),
+        onError: () => showSweetMessage(false),
+      }
+    );
+  }
+};
+
+const cerrar_mesa = async (id) => {
+  let title_sw = "Estas seguro que quieres finalizar grupos jugados";
+  let resp = await Sweetpage_message.accion_con_confirmation(title_sw);
+  if (resp) {
+    router.post(
+      route(url_page.cerrar_mesa),
+      {
+        id: id,
+      },
+      {
+        preserveState: false,
+        onSuccess: () => showSweetMessage(true),
+        onError: () => showSweetMessage(false),
+      }
+    );
+  }
+};
+
+const abrir_mesa = async (id) => {
+  let title_sw = "Estas seguro que quieres finalizar grupos jugados";
+  let resp = await Sweetpage_message.accion_con_confirmation(title_sw);
+  if (resp) {
+    router.post(
+      route(url_page.abrir_mesa),
       {
         id: id,
       },
@@ -214,16 +252,16 @@ async function action_post_continuar_partida() {
 const validar_crear_partida = (mesa) => {
   if (
     mesa.total_user_dispositivos_conectados >= mesa.min_jugadores &&
-    mesa.partidas_en_espera === 0 &&
-    mesa.partidas_en_curso === 0 &&
-    mesa.partidas_en_pausa === 0
+    mesa.partidas_esperando_inicio === 0 &&
+    mesa.partidas_activa === 0 &&
+    mesa.partidas_pausada === 0
   ) {
     return true;
   }
   return false;
 };
 const validar_iniciar_partida = (mesa) => {
-  if (mesa.cant_silla_ocupado >= mesa.min_jugadores && mesa.partidas_en_espera === 1) {
+  if (mesa.cant_silla_ocupado >= mesa.min_jugadores && mesa.partidas_esperando_inicio === 1) {
     return true;
   }
   return false;
@@ -242,7 +280,7 @@ const validar_pausar_partida = (mesa) => {
 const validar_continuar_partida = (mesa) => {
   if (
     mesa.total_user_dispositivos_conectados >= mesa.min_jugadores &&
-    mesa.partidas_en_pausa === 1
+    mesa.partidas_pausada === 1
   ) {
     return true;
   }
@@ -253,21 +291,23 @@ const showSweetMessage = (estado) => {
 };
 
 function get_estado(item) {
-  if (item.partidas_en_espera > 0) {
-    return "En espera";
+  if (item.partidas_cerrada > 0) {
+    return "Cerrada";
   }
-  if (item.partidas_en_curso > 0) {
-    return "En curso";
+  if (item.partidas_activa > 0) {
+    return "Activa";
   }
-  if (item.partidas_en_pausa > 0) {
+  if (item.partidas_pausada > 0) {
     return "En pausa";
   }
+  if (item.partidas_finalizada > 0) {
+    return "Finalizada";
+  }
+  return "Esperando inicio";
 }
 function validate_partida(item) {
   if (
-    item.partidas_en_espera > 0 ||
-    item.partidas_en_curso > 0 ||
-    item.partidas_en_pausa > 0
+    item.total_usuario_conectado >= 2
   ) {
     return true;
   }
@@ -318,6 +358,10 @@ onMounted(() => {
               label: 'Descripción',
             },
             {
+              key: 'modalidad',
+              label: 'Modalidad',
+            },
+            {
               key: 'max_jugadores',
               label: 'Max. Jugadores',
             },
@@ -334,7 +378,7 @@ onMounted(() => {
               label: 'Estado Mesa',
             },
             {
-              key: 'partidas_en_espera',
+              key: 'partidas_esperando_inicio',
               label: 'Estado Partida',
             },
           ]"
@@ -371,7 +415,7 @@ onMounted(() => {
                 {{ item.estado_mesa }}</strong
               >
             </span>
-            <span v-else-if="key === 'partidas_en_espera'">
+            <span v-else-if="key === 'partidas_esperando_inicio'">
               <span class="badge text-dark fs-6" style="background: gray">{{
                 get_estado(item)
               }}</span>
@@ -380,7 +424,7 @@ onMounted(() => {
               {{ value }}
             </span>
           </template>
-          <template #actions="{ item, index }">
+          <template #actions="{ item }">
             <div class="d-flex gap-2">
               <inertia-link
                 :href="route(url_page.edit, item.slug)"
@@ -422,16 +466,27 @@ onMounted(() => {
                 <i class="fas fa-gamepad"></i>
               </inertia-link>
               <button
-                v-if="item.estado_juego_participados >= 1"
-                class="btn btn-danger btn-sm ms-1"
+                v-if="item.partidas_activa >= 1"
+                class="btn btn-danger btn-sm text-white ms-1"
                 as="button"
                 type="button"
-                title="Finalizar juegos"
-                @click="finalizar_grupo(item.id)"
+                title="Cerrar Juegos"
+                @click="cerrar_mesa(item.id)"
               >
                 <i class="fas fa-stop"></i>
               </button>
               <button
+                v-if="item.partidas_cerrada >= 1"
+                class="btn btn-success btn-sm text-white ms-1"
+                as="button"
+                type="button"
+                title="Abrir Juegos"
+                @click="abrir_mesa(item.id)"
+              >
+                <i class="fas fa-play"></i>
+              </button>
+              <button
+               v-if="item.partidas_cerrada >= 1"
                 class="btn btn-danger btn-sm ms-1"
                 @click="delete_Registro(item.id)"
                 title="Eliminar"

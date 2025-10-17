@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\MotivoRetiro;
+use App\Models\Motivo;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -21,11 +21,33 @@ class MotivoRetiroSeeder extends Seeder
             'Problema técnico',
             'Retiro voluntario'
         ];
+          $descripcionesIngreso = [
+                'Recarga manual',
+                'Recarga automática',
+                'Promoción / Bono',
+                'Premio ganado',
+                'Devolución por error',
+                'Ajuste administrativo',
+                'Transferencia de otro usuario',
+                'Depósito bancario',
+                'Recuperación de saldo',
+                'Compensación por fallo técnico'
+            ];
 
         foreach ($descripciones as $descripcion) {
              
-            $motivo = MotivoRetiro::create([
+            $motivo = Motivo::create([
                 'descripcion' => $descripcion,
+                'tipo'=>'retiro'
+            ]);
+         
+            $motivo->save();
+        }
+        foreach ($descripcionesIngreso as $descripcionIng) {
+             
+            $motivo = Motivo::create([
+                'descripcion' => $descripcionIng,
+                'tipo'=>'ingreso'
             ]);
          
             $motivo->save();

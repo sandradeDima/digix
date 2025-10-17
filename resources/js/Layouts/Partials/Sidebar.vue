@@ -37,6 +37,19 @@
           <span class="sidebar-text">Mesas </span>
         </inertia-link>
       </li>
+      <li class="nav-item" :class="{ active: route().current('partida.listar') }">
+        <inertia-link
+          :href="route('partida.listar')"
+          :active="route().current('partida.listar')"
+          class="nav-link"
+          @click="handleClick"
+        >
+          <span class="sidebar-icon">
+               <i class="fas fa-coins text-yellow-500"></i>
+          </span>
+          <span class="sidebar-text">Partidas </span>
+        </inertia-link>
+      </li>
 
       <li class="nav-item" :class="{ active: route().current('dispositivo.listar') }">
         <inertia-link
@@ -98,7 +111,7 @@
         class="nav-item"
         :class="{
           active:
-            route().current('motivos_retiro.index') ||
+            route().current('motivos.index') ||
             route().current('configuracion.index'),
         }"
       >
@@ -108,7 +121,7 @@
           </span>
           <span class="sidebar-text">Configuración</span>
           <span class="sidebar-chevron">
-            &nbsp<i class="fas fa-chevron-right" v-if="!submenuOpen"></i>
+            &nbsp;<i class="fas fa-chevron-right" v-if="!submenuOpen"></i>
             <i class="fas fa-chevron-down" v-if="submenuOpen"></i>
           </span>
         </div>
@@ -130,17 +143,17 @@
           </li>
            <li
             class="nav-item"
-            :class="{ active: route().current('motivos_retiro.index') }"
+            :class="{ active: route().current('motivos.index') }"
           >
             <inertia-link
-              :href="route('motivos_retiro.index')"
-              :active="route().current('motivos_retiro.index')"
+              :href="route('motivos.index')"
+              :active="route().current('motivos.index')"
               class="nav-link"
             >
               <span class="sidebar-icon">
                 <i class="fas fa-tag"></i>
               </span>
-              <span class="sidebar-text">Motivos de Retiro</span>
+              <span class="sidebar-text">Motivos</span>
             </inertia-link>
           </li>
           <li
@@ -190,7 +203,7 @@
           >
             <i class="fas fa-sign-out-alt"></i>
           </span>
-          &nbsp Cerrar Sesión
+          &nbsp; Cerrar Sesión
         </button>
       </li>
     </ul>

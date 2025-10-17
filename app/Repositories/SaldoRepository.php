@@ -79,8 +79,11 @@ class SaldoRepository extends BaseRepository
     }
     public function descontarSaldoApuesta($userId, $valorApuesta){
         $msaldo = $this->get_saldo_user($userId);
-        $msaldo->saldo -= $valorApuesta;
-        $msaldo->update();
+        //$msaldo->saldo -= $valorApuesta;
+        //$msaldo->update();
+        $saldo= $msaldo->saldo - $valorApuesta;
+        return $this->actualizar($msaldo,['saldo' => $saldo]);
+        
     }
     public function verifySaldoAceptado($userId,$montoMinimo){
         $msaldo = $this->get_saldo_user($userId);
@@ -108,6 +111,12 @@ class SaldoRepository extends BaseRepository
         } catch (Exception $exception) {
             Log::error($exception->getMessage());
         }
+    }
+
+    public function getSaldoActual(int $userId): float
+    {
+        return (float) $this->model->where('user_id', $userId)->sum('saldo');
+
     }
 
 

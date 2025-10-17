@@ -21,22 +21,20 @@ class ConfiguracionRequest extends FormRequest
      */
     public function rules(): array
     {
-          if($this->has('id'))
-        {
-            return [
-              'monto_ficha_tope'=> 'required|integer|min:1'
-         
-            ];
-        }
+        return [
+            'monto_maximo' => 'required|integer|min:1',
+            'url' => 'required',
+        ];
     }
 
      public function messages(): array
     {
         return [
-           
-            'monto_ficha_tope.required' => 'El campo monto es requerido',
-            'monto_ficha_tope.min' => 'El campo monto debe ser mayor a cero',
-         
+
+            'monto_maximo.required' => 'El campo monto máximo es requerido',
+            'monto_maximo.min' => 'El campo monto máximo debe ser mayor a cero',
+            'url.required' => 'El campo url es requerido',
+
         ];
     }
 }

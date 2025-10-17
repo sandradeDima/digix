@@ -8,6 +8,8 @@ import InputError from "@/Components/InputError.vue";
 import InputLabel from "@/Components/InputLabel.vue";
 import TextInput from "@/Components/TextInput.vue";
 import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
+import Multiselect from "@vueform/multiselect";
+import "@vueform/multiselect/themes/default.css";
 defineProps({ errors: Object });
 
 const form = useForm({
@@ -17,7 +19,13 @@ const form = useForm({
   big_blind: 0,
   multiplicador_straddle: 2,
   straddle: 0,
+  modalidad:''
 });
+
+const listaModalidades = ref([
+  { value:'texas_holdem',label:'Texas Hold em'},
+  { value:'omaha',label:'Omaha'},
+]);
 
 const errorMessages = reactive({
   small_blind: "",
@@ -62,6 +70,7 @@ const validateMultipleOfFive = () => {
   }
 };
 
+
 watch(
   () => form.small_blind,
   () => validateMultipleOfFive()
@@ -103,6 +112,13 @@ watch(
               />
               <InputError :message="form.errors.descripcion" />
             </div>
+            <div class="mb-3">
+              <label for="codigo" class="form-label">Modalidad</label>
+
+              <Multiselect v-model="form.modalidad" :searchable="true" :options="listaModalidades" />
+              <InputError :message="form.errors.modalidad" />
+            </div>
+
 
             <div class="mb-3">
               <label for="mx_jugador" class="form-label">
@@ -197,11 +213,3 @@ watch(
   </AppLayout>
 </template>
 
-<style scoped>
-.input-file {
-  width: 100%;
-}
-.btn-cancelar {
-  margin-left: 3px;
-}
-</style>

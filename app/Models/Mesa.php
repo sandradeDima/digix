@@ -14,10 +14,12 @@ class Mesa extends Model
         'codigo',
         'estado',
         'descripcion',
+        'modalidad',
         'max_jugadores',
         'min_jugadores',
         'min_apuesta',
         'estado_mesa',
+        'modalidad',
 
         'straddle',
         'small_blind',
@@ -64,7 +66,7 @@ class Mesa extends Model
 
     public function partidas()
     {
-        return $this->hasMany(Partida::class);
+        return $this->hasMany(Partida::class, 'mesa_id','id');
     }
 
     public function dispositivos()

@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-
+use App\Enums\Estado;
 class JugadoresPartida extends Model
 {
     use HasFactory;
@@ -22,6 +22,7 @@ class JugadoresPartida extends Model
         'partida_id',
         'user_id',
         'estado_jugador',
+        // 'user_retirado',
         'estado',
         'time_banks_restantes_jugador'
     ];
@@ -34,7 +35,9 @@ class JugadoresPartida extends Model
         return $query->where('estado','activo');
     }
     public function scopeJugadorSalaEspera($query,$partidaId, $userId){
-        return $query->where('estado_jugador','sala_espera',)->where('partida_id',$partidaId)->where('user_id',$userId);
+        return $query->where('estado_jugador',Estado::SALA_ESPERA->value)
+                ->where('partida_id',$partidaId)
+                ->where('user_id',$userId);
     }
 
     public function user(){

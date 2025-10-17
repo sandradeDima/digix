@@ -55,7 +55,7 @@ class BaseRepository
         return $this->model->active()->where('id',$id)->first();
     }
 
-    
+
     public function eliminar(Model $model)
     {
         $model->estado = 'inactivo';
@@ -63,6 +63,22 @@ class BaseRepository
              $this->registrarBitacora($model,self::ACCION_ELIMINAR);
        // $this->registrarBitacora($model, Constantes::BITACORA_ACCION_ELIMINAR);
         return $model;
+    }
+
+    public function eliminarPorAtributo($campo, $textBusqueda)
+    {
+        $this2 = $this->model->active()->where($campo, $textBusqueda)->get();
+        foreach ($this2 as $model) {
+            $this->eliminar($model);
+        }
+    }
+
+    public function eliminarPorAtributos($condicion)
+    {
+        $this2=$this->listarPorAtributos($condicion);
+        foreach ($this2 as $model) {
+            $this->eliminar($model);
+        }
     }
 
     public function save(Model $model)
@@ -77,8 +93,24 @@ class BaseRepository
         $this->registrarBitacora($model,self::ACCION_ACTUALIZAR );
         return $model;
     }
+    public function crear(array $datos)
+    {
+        $model = $this->model->create($datos);
+        $this->registrarBitacora($model, self::ACCION_GUARDAR);
 
-    
+        return $model;
+    }
+
+    public function actualizar(Model $model, array $datos)
+    {
+        $model->update($datos);
+        $this->registrarBitacora($model, self::ACCION_ACTUALIZAR);
+
+        return $model;
+    }
+
+
+
     public function delete(Model $model)
     {
         $model->estado='inactivo';
@@ -91,7 +123,7 @@ class BaseRepository
         return  Carbon::now('America/La_Paz');
     }
 
-    
+
     public function registrarBitacora($model, $accion)
     {
         try {
@@ -105,6 +137,29 @@ class BaseRepository
         } catch (Exception $exception) {
             Log::error($exception->getMessage());
         }
+    }
+
+    public function obtenerPorAtributo($campo, $textBusqueda)
+    {
+        $this2 = $this->model->active()->where($campo, $textBusqueda)->first();
+        return $this2;
+    }
+    public function obtenerPorAtributos($condicion)
+    {
+        $this2 = $this->model->active()->where($condicion)->first();
+        return $this2;
+    }
+
+    public function listarPorAtributo($campo, $textBusqueda)
+    {
+        $this2 = $this->model->active()->where($campo, $textBusqueda)->get();
+        return $this2;
+    }
+
+    public function listarPorAtributos($condicion)
+    {
+        $this2 = $this->model->active()->where($condicion)->get();
+        return $this2;
     }
 }
 

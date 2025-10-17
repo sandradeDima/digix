@@ -4,7 +4,7 @@ namespace App\Repositories;
 
 use App\Models\Configuraciones;
 use App\Repositories\BaseRepository;
-use App\Models\MotivoRetiro;
+use App\Models\Motivo;
 
 class ConfiguracionRepository  extends BaseRepository
 {
@@ -27,7 +27,6 @@ class ConfiguracionRepository  extends BaseRepository
     public function get_configuracion()
     {
         return $this->model->active() 
-    
             ->orderBy('created_at', 'desc')->first();
     }
     

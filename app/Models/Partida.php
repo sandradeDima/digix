@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\Estado;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+
 
 class Partida extends Model
 {
@@ -14,11 +16,12 @@ class Partida extends Model
         'id',
         'estado',
         'codigo',
+        'modalidad',
         'monto_total_bote',
         'fecha_hora_iniciado',
         'fecha_hora_finalizado',
         'estado_partida',
-        'tipo_poker',
+        // 'tipo_poker',
         'estado_juego',
         'ganador_id',
         'mesa_id'
@@ -47,18 +50,20 @@ class Partida extends Model
         'updated_at',
     ];
 
-    public function users()
+    public function scopeActivas($query)
     {
-        return $this->belongsToMany(User::class, 'partida_users', 'partida_id', 'user_id');
-    }
-
-    public function cartas()
-    {
-        return $this->belongsToMany(Cartas::class, 'partida_cartas', 'partida_id', 'carta_id');
+        return $query->whereIn('estado_partida', [
+            Estado::ESPERANDO_INICIO->value,
+            Estado::ACTIVA->value,
+            Estado::PAUSADA->value
+        ]);
     }
 
     public function mesa(){
-        return $this->belongsTo(Mesa::class);
+        return $this->belongsTo(Mesa::class );
+    }
+    public function ganador(){
+        return $this->belongsTo(User::class,'ganador_id', 'id');
     }
 
     public function jugadores_partidas(){

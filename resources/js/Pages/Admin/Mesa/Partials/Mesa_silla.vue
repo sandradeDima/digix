@@ -194,7 +194,7 @@ const reloadPage = () => {
                         Guardar
                     </PrimaryButton> -->
         <CancelButton :href="route('mesa.listar')">
-          <i class="fas fa-reply"></i> &nbsp Salir
+          <i class="fas fa-reply"></i> &nbsp; Salir
         </CancelButton>
       </div>
     </div>
@@ -258,11 +258,5 @@ const reloadPage = () => {
 /* require('@vueform/multiselect/themes/default.css'); */
 .contador {
   width: 2rem;
-}
-.input-file {
-  width: 100%;
-}
-.btn-cancelar {
-  margin-left: 3px;
 }
 </style>

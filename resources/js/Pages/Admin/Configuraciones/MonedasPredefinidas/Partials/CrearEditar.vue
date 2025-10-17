@@ -19,7 +19,7 @@ const props = defineProps({
   errors: Object,
   
     datos: {
-    motivoRetiro: {
+    motivo: {
       type: Object,
       default: () => {},
     },
@@ -55,10 +55,10 @@ const url_page = {
 
 onMounted(() => {});
 
- const { motivoRetiro } = props.datos;
+ const { motivo } = props.datos;
 const form = useFormInertia({
-  id: motivoRetiro?.id ?? 0,
-  descripcion: motivoRetiro?.descripcion ?? "",
+  id: motivo?.id ?? 0,
+  descripcion: motivo?.descripcion ?? "",
  
  
 });

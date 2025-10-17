@@ -31,7 +31,7 @@ class Ronda extends Model
 
 
     public function scopeActive($query){
-        return $query->where('estado_ronda','activo');
+        return $query->where('estado','activo');
     }
     public function scopeEncurso($query){
         return $query->where('estado_ronda','en_curso');
@@ -42,6 +42,9 @@ class Ronda extends Model
     public function apuestas_en_rondas(){
         return $this->hasMany(ApuestaEnRonda::class);
     }
+    public function acciones_permitidas(){
+        return $this->hasMany(AccionPermitida::class ,'ronda_id','id');
+    }
 
     public static function find_apuesta_mayor_ronda($partida_id)
     {
@@ -50,6 +53,13 @@ class Ronda extends Model
         ->orderBy('apuestas_en_rondas_max_monto','desc')
         ->first();
         return $model_ra;
+    }
+    public static function find_apuesta_mayor_en_ronda($partida_id, $ronda_id){
+        return self::where('partida_id', $partida_id)
+        ->where('id', $ronda_id)
+        ->withMax('apuestas_en_rondas', 'monto')
+        ->orderBy('apuestas_en_rondas_max_monto','desc')
+        ->first();
     }
     public static function find_apuesta_user_rondas($partida_id,$userId){
         return self::where('partida_id', $partida_id)
@@ -66,5 +76,14 @@ class Ronda extends Model
 
 
     }
+
+    public function partida()
+    {
+        return $this->belongsTo(Partida::class);
+    }
+    public function carta_comunitarias(){
+        return $this->hasMany(CartaComunitaria::class, 'ronda_id', 'id')->where('estado', 'activo');;
+    }
+
 
 }

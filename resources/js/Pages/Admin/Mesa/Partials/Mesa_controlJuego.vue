@@ -59,6 +59,11 @@ const suitSymbol = (palo) => {
   return map[palo] ?? palo;
 };
 
+const getSuitColor = (palo) => {
+  const redSuits = ['corazones', 'diamantes'];
+  return redSuits.includes(palo) ? 'red-suit' : 'black-suit';
+};
+
 const submitPreflop = () => {
   showCartasJugador.value = true;
 
@@ -156,19 +161,10 @@ async function verGanadorBote(potID, partidaID) {
     confirmButtonText: "Asignar ganador",
     cancelButtonText: "Volver",
   }).then((res) => {
-    if (res.isConfirmed) winnersInfo.forEach((w) => determinarGanadorBote(w.id, potID));
+    if (res.isConfirmed) winnersInfo.forEach((w) => asignarGanadorBote(potID, w.id));
   });
 }
 
-function determinarGanadorBote(user_id, PotID) {
-  Swal.fire({
-    title: `El jugador con Id: ${user_id}, ha sido asignado ganador del bote: ${PotID}`,
-    icon: "success",
-    showCancelButton: false,
-    confirmButtonColor: "#3085d6",
-    confirmButtonText: "Volver",
-  });
-}
 
 function show_pregunta_pausar_partida(mesaId) {
   Swal.fire({
@@ -207,6 +203,8 @@ async function action_post_inciar_partida(mesaId) {
 
   let resp = await axios.post("/admin/iniciar_partida", data, null);
 
+  console.log("res",resp);
+
   if (validar_respuesta(resp.data)) {
     mostrar_mensaje("Partida", resp.data.message);
     reloadPage();
@@ -242,12 +240,16 @@ function mostrar_mensaje(titulo, texto) {
 
 onMounted(async () => {
   cargarDatos();
-  await getBotes(props.partida.id);
-  await mostrar_cartas_comunitarias();
+  if(validarPartida.value){
+    await getBotes(props.partida.id);
+    await mostrar_cartas_comunitarias();
+  }
+  
+  
 });
 
 function mostrar_cartas_comunitarias() {
-  if (props.ronda_disponible == 1 && props.partida.estado_partida != "en_espera") {
+  if (props.ronda_disponible == 1 && props.partida.estado_partida != "esperando_inicio") {
     getCartasComunitarias(props.partida.id);
   }
 }
@@ -287,13 +289,44 @@ const getGanador = async (partidaId) => {
 };
 
 const getCartasComunitarias = async (partidaId) => {
+  try {
+    console.log(partidaId);
+      let data = {
+        partidaId: partidaId,
+      };
+      let resp = await axios.post("/admin/get_cartas_comunitarias_finalizadas", data);
+      console.log("res",resp);
+      cartasComunitarias.value = resp.data.cartas_comunitarias;
+      if (!(props.ronda_disponible == 1 && props.partida.estado_partida != "esperando_inicio")) {
+        mostrar_mensaje("Partida", resp.data.message);
+      }  
+  } catch (error) {
+    console.log(error);
+  }
+  
+};
+const asignarGanadorBote = async (potId, userId) => {
+  console.log(potId, userId);
   let data = {
-    partidaId: partidaId,
+    partida_id: props.partida.id,
+    pot_id: potId,
+    user_id: userId,
+    mesa_id: props.mesa.id,
   };
-  let resp = await axios.post("/admin/get_cartas_comunitarias_finalizadas", data);
-  cartasComunitarias.value = resp.data.cartas_comunitarias;
-  if (!(props.ronda_disponible == 1 && props.partida.estado_partida != "en_espera")) {
-    mostrar_mensaje("Partida", resp.data.message);
+  let resp = await axios.post("/admin/asignar_ganador_bote", data);
+  console.log(resp);
+  if (resp.data.code == 200) {
+    Swal.fire({
+    title: `El jugador con Id: ${userId}, ha sido asignado ganador del bote: ${potId}`,
+    icon: "success",
+    showCancelButton: false,
+    confirmButtonColor: "#3085d6",
+    confirmButtonText: "Volver",
+  });
+  reloadPage();
+    // ronda_finalizada.value = true;
+  } else {
+    showSweetMessage(false, resp.data.message);
   }
 };
 
@@ -348,6 +381,11 @@ const getInitials = (name) => {
     .join("")
     .toUpperCase();
 };
+
+const validarPartida = computed(() => {
+  return props.partida !== null
+})
+
 /* */
 </script>
 <template>
@@ -394,7 +432,7 @@ const getInitials = (name) => {
             </div>
             <div class="side-panel mt-2">
               <div class="panel-header"><i class="fas fa-table"></i> Partida</div>
-              <div class="panel-content">
+              <div class="panel-content" v-if="validarPartida">
                 <div class="info-item">
                   <span class="label">Automático:</span>
                   <input
@@ -403,6 +441,7 @@ const getInitials = (name) => {
                     id="flexSwitchCheckDefault"
                   />
                 </div>
+
                 <div class="info-item">
                   <span class="label">Código:</span>
                   <span class="value highlight">{{ props.partida.codigo }}</span>
@@ -421,6 +460,7 @@ const getInitials = (name) => {
                   <span class="label">Tiempo Turno:</span>
                   <span class="value highlight">{{ props.partida.tiempo_turno }}</span>
                 </div>
+
               </div>
             </div>
             <div class="side-panel mt-2">
@@ -432,24 +472,34 @@ const getInitials = (name) => {
                   <PrimaryButton
                     type="buttom"
                     @click="show_pregunta_iniciar_partida(props.mesa.id)"
-                    v-if="props.jugadores_partida.length > 1"
+                    
                   >
-                    Iniciar Partida 
+                    Iniciar Partida
                   </PrimaryButton>
+
+                  <PrimaryButton
+                    type="buttom"
+                    @click="reloadPage"
+                    title="Actualizar jugadores"
+                    class="d-flex gap-2 justify-content-center align-items-center"
+                  >
+                  <i class="fas fa-sync-alt"></i>  Actualizar
+                  </PrimaryButton>
+
                   <PrimaryButton
                     style="background: orange"
                     type="buttom"
                     @click="show_pregunta_pausar_partida(props.mesa.id)"
-                    v-if="props.partida.estado_partida != 'en_espera'"
+                    v-if="validarPartida && props.partida.estado_partida != 'esperando_inicio'"
                   >
-                    <span v-if="props.partida.estado_partida === 'en_curso'"
+                    <span v-if="props.partida.estado_partida === 'activa'"
                       >Pausar Partida</span
                     >
-                    <span v-if="props.partida.estado_partida === 'en_pausa'"
+                    <span v-if="props.partida.estado_partida === 'pausada'"
                       >Continuar Partida</span
                     >
                   </PrimaryButton>
-                  <div v-if="props.partida.estado_partida != 'en_espera'">
+                  <div class="d-flex flex-column gap-2" v-if="validarPartida && props.partida.estado_partida != 'esperando_inicio'">
                     <PrimaryButton
                       type="buttom"
                       class="btn btn-info"
@@ -458,7 +508,7 @@ const getInitials = (name) => {
                       Cartas Preflop
                     </PrimaryButton>
 
-                    <div v-if="props.ronda_disponible > 1">
+                    <div class="d-flex flex-column gap-2" v-if="props.ronda_disponible > 1">
                       <PrimaryButton
                         type="buttom"
                         class="btn btn-info"
@@ -516,6 +566,7 @@ const getInitials = (name) => {
               </div>
             </div>
           </div>
+           
 
           <!-- Mesa central ovalada con jugadores -->
           <div class="table-container">
@@ -542,7 +593,7 @@ const getInitials = (name) => {
                       </div>
                     </div>
                   </div>
-                  <div class="row" style="marging: 0px !important">
+                  <div class="row m-0">
                     <div class="col-auto">
                       <div>
                         <span class="label">Rol:</span>
@@ -617,11 +668,11 @@ const getInitials = (name) => {
               </div>
 
               <!-- Cartas comunitarias debajo de los jugadores -->
-              <div class="community-cards-below">
+              <div class="community-cards-below" v-if="cartasComunitarias.length > 0">
                 <div class="info-item">
                   <span class="label">Cartas Comunitarias:</span>
                 </div>
-                <div class="community-cards">
+                <div class="community-cards" >
                   <div
                     class="playing-card community"
                     v-for="(item, index) in cartasComunitarias"
@@ -643,46 +694,67 @@ const getInitials = (name) => {
                   :key="bote.pot_id"
                   class="community-cards-below"
                 >
-                  <div class="section-title text-white">
-                    <div class="info-item">
-                      <span class="label" style="align-content: center;">Bote:</span>
-                      <span class="value highlight" style="width: 50%;align-content: center;">&nbsp {{ bote.amount }}</span>
+                  <div class="pot-header text-white">
+                    <div class="pot-title">
+                      <span class="pot-label">Bote:</span>
+                      <span class="pot-amount">{{ bote.amount }}</span>
+                    </div>
+
+                    <div class="pot-actions">
+                      <!-- Show Ver Ganador button only if no winner assigned -->
                       <button
-                        class="btn btn-info btn-sm"
+                        v-if="!bote.ganador"
+                        class="btn btn-info btn-sm btn-view-winner"
                         @click="verGanadorBote(bote.pot_id, props.partida.id)"
                       >
-                        <i class="fas fa-eye mx-1 text-white"></i> Ver Ganador
+                        <i class="fas fa-eye mx-1 text-white"></i>
+                        Ver ganador
                       </button>
+
+                      <!-- Show winner message if winner is assigned -->
+                      <span v-else class="winner-chip">
+                        <i class="fas fa-trophy me-1"></i>
+                        ¡Ganador del bote!
+                        <span v-if="bote.ganador" class="winner-name">{{ bote.ganador.name }}</span>
+                      </span>
                     </div>
                   </div>
                   <div class="community-cards">
-                    <div v-for="player in bote.eligible_players" :key="player.user_id">
+                    <div v-for="player in bote.elegible_players" :key="player.user_id">
                       <div class="d-flex justify-content-between">
                         <span>{{ player.name }}</span>
                       </div>
 
                       <!-- player cards -->
                       <div
-                        class="community-cards"
+                        class="player-cards-container mb-2"
                         v-if="lookupPlayerCards(player.user_id).length"
                       >
                         <div
                           v-for="c in lookupPlayerCards(player.user_id)"
                           :key="c.valor + c.palo"
-                          class="playing-card community"
-                          style="width: 4rem; color: black"
+                          class="playing-card"
+                          :class="getSuitColor(c.palo)"
                         >
-                          <div class="card-value" style="height: 0">{{ c.valor }}</div>
-                          <br />
-                          <div class="card-suit">{{ suitSymbol(c.palo) }}</div>
+                          <div class="card-content">
+                            <div class="card-value">{{ c.valor }}</div>
+                            <div class="card-suit">{{ suitSymbol(c.palo) }}</div>
+                          </div>
                         </div>
                       </div>
-                      <button
-                        class="btn btn-success btn-sm text-white mt-2"
-                        @click="determinarGanadorBote(player.user_id, bote.pot_id)"
-                      >
-                        <i class="fas fa-thumbs-up mx-1"></i> Determinar ganador
-                      </button>
+
+                      <!-- Button area - always reserve space for consistent height -->
+                      <div class="player-actions">
+                        <button
+                          v-if="!bote.ganador"
+                          class="btn btn-success btn-sm text-white"
+                          @click="asignarGanadorBote(bote.pot_id, player.user_id)"
+                        >
+                          <i class="fas fa-thumbs-up mx-1"></i> Determinar ganador
+                        </button>
+                        <!-- Empty space placeholder when winner is assigned -->
+                        <div v-else class="button-placeholder"></div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -691,7 +763,7 @@ const getInitials = (name) => {
           </div>
 
           <CancelButton :href="route('mesa.listar')">
-            <i class="fas fa-reply"></i> &nbsp Salir
+            <i class="fas fa-reply"></i> &nbsp; Salir
           </CancelButton>
         </div>
       </div>
@@ -700,19 +772,9 @@ const getInitials = (name) => {
 </template>
 
 <style scoped>
-/* require('@vueform/multiselect/themes/default.css'); */
 .contador {
   width: 2rem;
 }
-
-.input-file {
-  width: 100%;
-}
-
-.btn-cancelar {
-  margin-left: 3px;
-}
-
 .carta_palo_jugador {
   font-size: 13px;
 }
@@ -776,7 +838,6 @@ const getInitials = (name) => {
   display: grid;
   grid-template-columns: 20% 1fr;
   height: 100%;
-  /* background: radial-gradient(ellipse at center, #0a3a2a 0%, #062318 100%); */
   gap: 15px;
   padding: 20px;
   box-sizing: border-box;
@@ -839,7 +900,7 @@ const getInitials = (name) => {
 }
 
 /* Botones de acción */
-.action-buttons button {
+.action-buttons {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1251,5 +1312,137 @@ const getInitials = (name) => {
   .table-container {
     order: 1;
   }
+}
+
+/* Player cards styling */
+.player-cards-container {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.playing-card {
+  width: 60px;
+  height: 84px;
+  border-radius: 8px;
+  border: 2px solid #333;
+  background: linear-gradient(145deg, #ffffff, #f8f9fa);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  font-weight: bold;
+  transition: transform 0.2s ease;
+}
+
+.playing-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.3);
+}
+
+.card-content {
+  text-align: center;
+  line-height: 1;
+}
+
+.card-value {
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.card-suit {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.red-suit {
+  color: #dc3545;
+}
+
+.black-suit {
+  color: #212529;
+}
+
+/* Winner badge styling */
+.badge.bg-success {
+  background: linear-gradient(135deg, #28a745, #20c997) !important;
+  box-shadow: 0 2px 4px rgba(40, 167, 69, 0.3);
+}
+
+.badge.bg-warning {
+  background: linear-gradient(135deg, #ffc107, #ffdb4d) !important;
+  box-shadow: 0 2px 4px rgba(255, 193, 7, 0.3);
+  border: 1px solid #f0ad4e;
+}
+
+/* Player section separation */
+.player-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 15px;
+  backdrop-filter: blur(5px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.player-card:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.player-card + .player-card {
+  border-top: 2px solid rgba(212, 175, 55, 0.3);
+  margin-top: 20px;
+}
+
+/* Player header styling for consistent heights */
+.player-header { display: grid; grid-template-rows: 20px 24px; align-items: start; }
+.player-name { font-size: 1.05rem; line-height: 20px; font-weight: 600; }
+.winner-badge, .winner-placeholder { height: 24px; display: flex; align-items: center; }
+.winner-placeholder { visibility: hidden; }
+.player-card { display: flex; flex-direction: column; }
+
+.player-cards-container {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+/* Ensure both player boxes align and match heights naturally */
+.players-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  align-items: stretch; /* stretch cards to same height */
+}
+
+.players-grid .player-card {
+  height: 100%;
+}
+
+/* When using the two-column grid, don't add vertical separation rules */
+.players-grid .player-card + .player-card {
+  border-top: none;
+  margin-top: 0;
+}
+
+/* Button area styling for consistent heights */
+.player-actions {
+  min-height: 35px;
+  display: flex;
+  align-items: flex-start;
+  margin-top: 10px;
+}
+
+.button-placeholder {
+  height: 31px; /* Same height as btn-sm */
+  width: 100%;
 }
 </style>

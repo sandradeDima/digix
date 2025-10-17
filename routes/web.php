@@ -15,7 +15,7 @@ use App\Http\Controllers\Admin\LinkCodeController;
 use App\Http\Controllers\Admin\FichaController;
 use App\Http\Controllers\Admin\MonedasPredefinidasController;
 use App\Http\Controllers\Admin\SaldoController;
-use App\Http\Controllers\Admin\MotivoRetiroController;
+use App\Http\Controllers\Admin\MotivoController;
 use App\Http\Controllers\PruebaController;
 use Illuminate\Support\Facades\Auth;
 /*
@@ -81,18 +81,25 @@ Route::group(
         Route::get('/sillas-mesa/{slug}', [MesaController::class, 'mesa_sillas'])->name('mesa.sillas');
         Route::get('/mesa-sillas-paginar/{slug}', [MesaController::class, 'mesa_sillas_paginar'])->name('mesa.sillas.paginar');
         Route::post('/finalizar_grupo', [MesaController::class, 'finalizar_grupo'])->name('mesa.finalizar_grupo');
+        Route::post('/cerrar_mesa', [MesaController::class, 'cerrar_mesa'])->name('mesa.cerrar_mesa');
+        Route::post('/abrir_mesa', [MesaController::class, 'abrir_mesa'])->name('mesa.abrir_mesa');
         Route::get('/mesa-controlar-juego/{slug}', [MesaController::class, 'controlar_juego'])->name('mesa.controlar_juego');
+        Route::get('/get-modalidades', [MesaController::class, 'get_modalidades'])->name('mesa.get_modalidades');
 
 
 
 
 
         Route::post('/create_partida', [PartidaController::class, 'crear_partida'])->name('partida.create');
+        Route::get('/partida-listar', [PartidaController::class, 'listar'])->name('partida.listar');
+        Route::get('/filtrado-partida/{modalidad}/{fecha_inicio}/{fecha_fin}', [PartidaController::class, 'filtrado_partidas'])->name('partida.filtrado_partidas');
+        Route::get('/partida-paginar', [PartidaController::class, 'paginar'])->name('partida.paginar');
         Route::post('/iniciar_partida', [PartidaController::class, 'iniciar_partida'])->name('partida.iniciar');
         Route::post('/iniciar_partida_nueva', [PartidaController::class, 'reiniciar_y_iniciar_partida'])->name('partida.iniciar_nueva');
         Route::post('/pausar_partida', [PartidaController::class, 'pausar_partida'])->name('partida.pausar');
         Route::post('/continuar_partida', [PartidaController::class, 'continuar_partida'])->name('partida.continuar');
         Route::post("/get_cartas_comunitarias",[PartidaController::class, 'get_cartas_comunitarias'])->name('partida.get_cartas_comunitarias');
+        Route::post("/asignar_ganador_bote",[PartidaController::class, 'asignar_ganador_bote'])->name('partida.asignar_ganador_bote');
       //   Route::get('/test', [PartidaController::class, 'test'])->name('partida.test');
 
 
@@ -111,7 +118,7 @@ Route::group(
 
 
         Route::post('/generate-code', [LinkCodeController::class, 'generate'])->name('link_code.generate');
-        Route::post('/verify_code', [LinkCodeController::class, 'verify'])->name('link_code.verify');
+        // Route::post('/verify_code', [LinkCodeController::class, 'verify'])->name('link_code.verify');
 
 
         Route::get('/fichas', [FichaController::class, 'index'])->name('ficha.index');
@@ -142,13 +149,17 @@ Route::group(
 
 
 
-        Route::get('/motivos-retiro', [MotivoRetiroController::class, 'index'])->name('motivos_retiro.index');
-        Route::get('/motivos-retiro-paginar', [MotivoRetiroController::class, 'paginar'])->name('motivos_retiro.paginar');
-        Route::get('/create-motivos-retiro', [MotivoRetiroController::class, 'create'])->name('motivos_retiro.create');
-        Route::post('/store-motivos-retiro', [MotivoRetiroController::class, 'store'])->name('motivos_retiro.store');
-        Route::get('/edit-motivos-retiro/{slug}', [MotivoRetiroController::class, 'edit'])->name('motivos_retiro.edit');
-        Route::post('/delete-motivos-retiro', [MotivoRetiroController::class, 'delete'])->name('motivos_retiro.delete');
-        Route::post('/update-motivos-retiro', [MotivoRetiroController::class, 'update'])->name('motivos_retiro.update');
+        Route::get('/motivos', [MotivoController::class, 'index'])->name('motivos.index');
+        Route::get('/listar_motivos/{tipo}', [MotivoController::class, 'listar'])->name('motivos.listar');
+
+
+        Route::get('/motivos-paginar', [MotivoController::class, 'paginar'])->name('motivos.paginar');
+        Route::get('/create-motivos', [MotivoController::class, 'create'])->name('motivos.create');
+        Route::post('/store-motivos', [MotivoController::class, 'store'])->name('motivos.store');
+        Route::get('/edit-motivos/{slug}', [MotivoController::class, 'edit'])->name('motivos.edit');
+        Route::post('/delete-motivos', [MotivoController::class, 'delete'])->name('motivos.delete');
+        Route::post('/update-motivos', [MotivoController::class, 'update'])->name('motivos.update');
+
 
         Route::get('/monedas-predef', [MonedasPredefinidasController::class, 'index'])->name('monedas_predefinidas.index');
         Route::post('/store-monedas-predef', [MonedasPredefinidasController::class, 'store'])->name('monedas_predefinidas.store');

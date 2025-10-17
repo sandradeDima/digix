@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('partida_cartas', function (Blueprint $table) {
+        Schema::create('cartas_privadas', function (Blueprint $table) {
             $table->id();
             $table->foreignId('partida_id')->constrained('partidas');
             $table->foreignId('carta_id')->constrained('cartas');
@@ -24,6 +24,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('partida_cartas');
+        Schema::dropIfExists('cartas_privadas');
     }
 };

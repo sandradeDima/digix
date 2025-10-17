@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use Carbon\Carbon;
 use App\Models\Dispositivo;
 
 class DispositivoRepository extends BaseRepository
@@ -11,7 +12,7 @@ class DispositivoRepository extends BaseRepository
         parent::__construct($dispositivo);
     }
 
-    public function allp()
+    public function obtenerTodosPaginado()
     {
         return $this->model->active()->with('mesa')
             ->orderBy('created_at', 'asc')
@@ -80,6 +81,30 @@ class DispositivoRepository extends BaseRepository
             ->where('mesa_id',$mesa_id)
             ->get();
     }
+
+
+    public function cambiarEstadoDispositivo($dispositivoId, $estado = 'disponible'){
+        $dispositivo = $this->model->findOrFail($dispositivoId); 
+        return $this->actualizar( $dispositivo,[
+            'estado_dispositivo' => $estado
+        ]);
+    }
+    public function obtenerDispositivoPorCodigo($codigo){
+         return $this->model->active()
+            ->where('codigo_dispositivo', $codigo)
+            ->whereNotNull('mesa_id')
+            ->where('vinculado', 1)
+            ->first();
+    }
+    public function dispositivoEnEstado($dispositivoId,string $estado){
+        return $this->model->active()
+            ->where('id',$dispositivoId)
+            ->where('estado_dispositivo',$estado)
+            ->whereNotNull('mesa_id')
+            ->where('vinculado', 1)
+            ->exists();
+    }
+
 
 
 
