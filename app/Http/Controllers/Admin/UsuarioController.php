@@ -119,4 +119,9 @@ class UsuarioController extends Controller
         $this->usuarioRepository->delete($item);
         return to_route('user.listar');
     }
+
+    public function vista_360()
+    {
+        return Inertia::render('Admin/Usuario/vista_360', []);
+    }
 }
