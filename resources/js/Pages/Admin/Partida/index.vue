@@ -1,11 +1,8 @@
 <script setup>
-
 import TableFilter from "@/Components/TableComponent.vue";
-import { onMounted,ref } from "vue";
+import { onMounted, ref } from "vue";
 import AppLayout from "@/Layouts/AppLayout.vue";
 import axios from "axios";
-
- 
 
 defineProps({
   lista: Array,
@@ -13,23 +10,20 @@ defineProps({
 });
 const title = "Partidas";
 
-const url={
-  get_modalidades:'/admin/get-modalidades',
-  filtrado_partida:'/admin/filtrado-partida',
+const url = {
+  get_modalidades: "/admin/get-modalidades",
+  filtrado_partida: "/admin/filtrado-partida",
 };
 const modalidades = ref([]);
-var listado_filtro=ref([]);
-const compTablaFiltro = ref('compTablaFiltro');
-var filtro_busqueda=ref(
-  {
-    modalidad:null,
-    fecha_inicio:null,
-    fecha_fin:null,
+var listado_filtro = ref([]);
+const compTablaFiltro = ref("compTablaFiltro");
+var filtro_busqueda = ref({
+  modalidad: null,
+  fecha_inicio: null,
+  fecha_fin: null,
+});
 
-  }
-);
-
- async function getModalidades() {
+async function getModalidades() {
   try {
     const response = await axios.get(url.get_modalidades);
     console.log("Modalidades:", response.data);
@@ -40,30 +34,34 @@ var filtro_busqueda=ref(
   }
 }
 
-async function  cargar_filtrado(modalidad, fecha_inicio,fecha_fin){
-     try {
-        const response = await axios.get(url.filtrado_partida+"/"+modalidad+"/"+fecha_inicio+"/"+fecha_fin);
-        console.log("response:", response.data);
-        return response.data.data; // aquí están los valores
-      } catch (error) {
-        console.error("Error al obtener modalidades:", error);
-        return [];
-      }
-}
-async function filtrar_datos(){
+async function cargar_filtrado(modalidad, fecha_inicio, fecha_fin) {
   try {
-    console.log("filtro enviado",filtro_busqueda.value);
-   var respuesta= await cargar_filtrado(filtro_busqueda.value.modalidad, filtro_busqueda.value.fecha_inicio, filtro_busqueda.value.fecha_fin);
-   listado_filtro.value=respuesta;
-   console.log("respuesta  filtrar_datos",respuesta);
-
+    const response = await axios.get(
+      url.filtrado_partida + "/" + modalidad + "/" + fecha_inicio + "/" + fecha_fin
+    );
+    console.log("response:", response.data);
+    return response.data.data; // aquí están los valores
   } catch (error) {
-      console.error("Ocurrió un error al filtrar los datos:", error);
+    console.error("Error al obtener modalidades:", error);
+    return [];
   }
-    
 }
-async function vertodo(){
-   filtro_busqueda.value = {
+async function filtrar_datos() {
+  try {
+    console.log("filtro enviado", filtro_busqueda.value);
+    var respuesta = await cargar_filtrado(
+      filtro_busqueda.value.modalidad,
+      filtro_busqueda.value.fecha_inicio,
+      filtro_busqueda.value.fecha_fin
+    );
+    listado_filtro.value = respuesta;
+    console.log("respuesta  filtrar_datos", respuesta);
+  } catch (error) {
+    console.error("Ocurrió un error al filtrar los datos:", error);
+  }
+}
+async function vertodo() {
+  filtro_busqueda.value = {
     modalidad: null,
     fecha_inicio: null,
     fecha_fin: null,
@@ -76,27 +74,22 @@ async function vertodo(){
   if (compTablaFiltro.value) {
     await compTablaFiltro.value.fetchData(); // 👈 esto carga la tabla inicial
   }
-
 }
-function validar_busqueda(){
-  return filtro_busqueda.value.modalidad!=null &&filtro_busqueda.value.fecha_inicio!=null &&filtro_busqueda.value.fecha_fin!=null;
+function validar_busqueda() {
+  return (
+    filtro_busqueda.value.modalidad != null &&
+    filtro_busqueda.value.fecha_inicio != null &&
+    filtro_busqueda.value.fecha_fin != null
+  );
 }
 onMounted(async () => {
-  modalidades.value = await getModalidades()
-  console.log("El componente fue montado ✅", modalidades.value)
-})
-
-
-
-
+  modalidades.value = await getModalidades();
+  console.log("El componente fue montado ✅", modalidades.value);
+});
 </script>
 
-
-
-
-
 <template>
-      <AppLayout :title="title">
+  <AppLayout :title="title">
     <template #header>
       <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ title }}</h2>
     </template>
@@ -113,76 +106,94 @@ onMounted(async () => {
         "
       >
         <div class="d-flex justify-content-between">
-          <div><h3 class="card-title">{{ title }}</h3></div>
+          <div>
+            <h3 class="card-title">{{ title }}</h3>
+          </div>
         </div>
       </div>
       <div class="card-body">
         <div>
-         <!---- <inertia-link
+          <!---- <inertia-link
             :href="route(url_page.create)"
             class="btn btn-success btn-sm float-right text-white"
             type="button"
           >
             <i class="fas fa-plus"></i> &nbsp;Crear
           </inertia-link> -->
-          
 
-  <div className="card shadow-sm border-0"  :style="{ maxWidth: '100%', margin: 'auto' }">
-      <div className="card-body">
-        <h5 className="card-title mb-4">Filtros de búsqueda</h5>
+          <div
+            className="card shadow-sm border-0"
+            :style="{ maxWidth: '100%', margin: 'auto' }"
+          >
+            <div className="card-body">
+              <h5 className="card-title mb-4">Filtros de búsqueda</h5>
 
-         
-        
+              <div className="row g-3 mb-3">
+                <div className="col-sm-3 col-md-3 ">
+                  <label htmlFor="opcion" className="form-label">Modalidad</label>
+                  <select
+                    id="opcion"
+                    className="form-select"
+                    v-model="filtro_busqueda.modalidad"
+                  >
+                    <option :value="mod" v-for="mod in modalidades" :key="mod">
+                      {{ mod }}
+                    </option>
+                  </select>
+                </div>
+                <div className="col-sm-3 col-md-2">
+                  <label htmlFor="fechaInicio" className="form-label"
+                    >Rango de Fecha</label
+                  >
+                  <input
+                    type="date"
+                    id="fechaInicio"
+                    className="form-control"
+                    v-model="filtro_busqueda.fecha_inicio"
+                  />
+                </div>
 
-        
-        <div className="row g-3 mb-3">
-          <div className="col-sm-3 col-md-3 ">
-            <label htmlFor="opcion" className="form-label">Modalidad</label>
-              <select id="opcion" className="form-select" v-model="filtro_busqueda.modalidad">
-              <option :value="mod" v-for="mod in modalidades" :key="mod"> {{ mod }}</option>
-              
-            </select>
-          </div>
-          <div className="col-sm-3 col-md-2">
-            <label htmlFor="fechaInicio" className="form-label">Rango de Fecha</label>
-            <input type="date" id="fechaInicio" className="form-control" v-model="filtro_busqueda.fecha_inicio" />
-          </div>
+                <div className="col-sm-6 col-md-2">
+                  <label htmlFor="fechaFin" className="form-label"> &nbsp;</label>
+                  <input
+                    type="date"
+                    id="fechaFin"
+                    className="form-control"
+                    v-model="filtro_busqueda.fecha_fin"
+                  />
+                </div>
 
-          <div className="col-sm-6 col-md-2">
-            <label htmlFor="fechaFin" className="form-label"> &nbsp;</label>
-            <input type="date" id="fechaFin" className="form-control" v-model="filtro_busqueda.fecha_fin"  />
+                <div
+                  className="colsm-3 col-md-3 text-end mt-4 d-flex justify-content-start align-items-end"
+                >
+                  <button
+                    className="btn btn-primary mx-1"
+                    @click="filtrar_datos()"
+                    :disabled="!validar_busqueda()"
+                  >
+                    Buscar
+                  </button>
+                  <button className="btn btn-primary mx-1" @click="vertodo()">
+                    Ver Todo
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
-        
-          <div className="colsm-3 col-md-3 text-end mt-4 d-flex justify-content-start align-items-end">
-            <button className="btn btn-primary mx-1" @click="filtrar_datos()" :disabled="!validar_busqueda()">Buscar</button>
-            <button className="btn btn-primary mx-1" @click="vertodo()"  >Ver Todo</button>
-          </div>
-          
         </div>
 
-        
-        
-      </div>
-    </div>
-
-
-        </div>
-
-
-
-       <TableFilter
+        <TableFilter
           :ref="compTablaFiltro"
           :headers="[
             {
               key: 'modalidad',
               label: 'Modalidad',
             },
-             {
+            {
               key: 'estado_partida',
               label: 'Estado partida',
             },
-          
-          
+
             {
               key: 'estado_juego',
               label: 'Estado Juego',
@@ -203,7 +214,7 @@ onMounted(async () => {
               key: 'fecha_hora_iniciado',
               label: 'Fecha Hora Iniciado',
             },
-             {
+            {
               key: 'ganador:name',
               label: 'Ganador',
             },
@@ -211,16 +222,14 @@ onMounted(async () => {
               key: 'mesa:descripcion',
               label: 'Mesa',
             },
-           
-           
           ]"
           fetch-url="/admin/partida-paginar"
           model-key="data"
-           :data-prop="listado_filtro"
+          :data-prop="listado_filtro"
         >
           <template #actions="{ item, index }">
             <div class="d-flex gap-2">
-             <!---- <div>
+              <!---- <div>
                 <inertia-link
                   :href="route(url_page.edit, item.slug)"
                   class="btn btn-success btn-sm text-white ms-1"
@@ -239,10 +248,9 @@ onMounted(async () => {
                   <i class="fas fa-trash-alt"></i>
                 </button>
               </div> -->
-            </div> 
+            </div>
           </template>
         </TableFilter>
-
       </div>
     </div>
   </AppLayout>
