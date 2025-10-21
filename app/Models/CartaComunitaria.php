@@ -32,5 +32,7 @@ class CartaComunitaria extends Model
         return $this->belongsTo(Ronda::class);
     }
 
+   
+
 
 }

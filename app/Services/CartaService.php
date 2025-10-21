@@ -27,8 +27,15 @@ class CartaService extends CartasRepository
     public function guardarCartaComunitaria($carta){
         return $this->cartaComunitariaRepository->save($carta);
     }
-    // public function obtenerCartaComunitaria(){
-    //     return $this->cartaComunitariaRepository->obtenerCartaComunitaria($partidaId);
-    // }
+
+
+    public function eliminarCartaComunitariaDeRonda($idsCartasComunitarias){
+        return $this->cartaComunitariaRepository->eliminarArrayId($idsCartasComunitarias);
+        
+    }
+    public function eliminarCartaPrivadaDePartida($idsCartasPrivadas){
+        return $this->cartaComunitariaRepository->eliminarArrayId($idsCartasPrivadas);
+    }
+ 
 
 }
