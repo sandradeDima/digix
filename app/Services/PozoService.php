@@ -5,12 +5,14 @@ namespace App\Services;
 use App\Models\Pozo;
 use App\Repositories\PozoRepository;
 use App\Services\PozoGanadorService;
+use App\Repositories\PozoJugadorRepository;
 use App\Enums\Estado;
 class PozoService extends PozoRepository
 {
     public function __construct(
         protected Pozo $pozo,
-        protected PozoGanadorService $pozoGanadorService
+        protected PozoGanadorService $pozoGanadorService,
+        protected PozoJugadorRepository $pozoJugadorRepository
     ) {
         parent::__construct($pozo);
     }
@@ -53,5 +55,12 @@ class PozoService extends PozoRepository
         ];
 
         return $this->crear($dato);
+    }
+
+    public function eliminarPozoGanador($idsPozoGanadores){
+        return $this->pozoGanadorService->eliminarArrayId($idsPozoGanadores);
+    }
+    public function eliminarPozoJugador($idsPozoJugadores){
+        return $this->pozoJugadorRepository->eliminarArrayId($idsPozoJugadores);
     }
 }

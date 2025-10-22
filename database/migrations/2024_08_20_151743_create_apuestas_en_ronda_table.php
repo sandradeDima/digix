@@ -20,7 +20,7 @@ return new class extends Migration
             //$table->integer('tiempo_restante')->default(60); // Tiempo en segundos
             //$table->integer('time_bank')->default(60); // Tiempo adicional en segundos
             //$table->timestamp('ultima_accion')->nullable(); // Para controlar la última acción
-
+            $table->string('estado')->default('activo');
             $table->foreignId('user_id')->constrained('users');
             $table->timestamps();
         });

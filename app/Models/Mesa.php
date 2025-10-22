@@ -60,7 +60,7 @@ class Mesa extends Model
 
     public function sillas()
     {
-        return $this->hasMany(Silla::class);
+        return $this->hasMany(Silla::class,'mesa_id','id');
     }
 
 

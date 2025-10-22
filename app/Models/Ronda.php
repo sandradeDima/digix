@@ -17,7 +17,7 @@ class Ronda extends Model
         'es_ganador',
         'monto_bote',
         'partida_id',
-        'cartas_comunitarias'
+        // 'cartas_comunitarias'
     ];
 
     protected $hidden = [
@@ -25,10 +25,11 @@ class Ronda extends Model
         'updated_at',
     ];
 
+    /*
     protected $casts = [
         'cartas_comunitarias' => 'array',  // Si ya definiste esto, no necesitarás json_decode manualmente
     ];
-
+*/
 
     public function scopeActive($query){
         return $query->where('estado','activo');
@@ -76,14 +77,16 @@ class Ronda extends Model
 
 
     }
-
     public function partida()
     {
-        return $this->belongsTo(Partida::class);
+        return $this->belongsTo(Partida::class ,'partida_id','id');
     }
     public function carta_comunitarias(){
-        return $this->hasMany(CartaComunitaria::class, 'ronda_id', 'id')->where('estado', 'activo');;
+        return $this->hasMany(CartaComunitaria::class, 'ronda_id', 'id')->where('estado', 'activo');
     }
 
+    public function pozos(){
+        return $this->hasMany(Pozo::class, 'ronda _id', 'id');
+    }
 
 }
