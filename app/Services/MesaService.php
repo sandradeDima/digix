@@ -2,25 +2,29 @@
 
 namespace App\Services;
 
-use App\Enums\Estado;
-use App\Events\MesaCreated;
-use App\Models\ApuestaEnRonda;
-use App\Models\CartaPrivada;
-use App\Models\Dispositivo;
-use App\Models\Mesa;
-use App\Models\Silla;
-use App\Models\UserDispositivo;
-use App\Repositories\BaseRepository;
-use App\Repositories\MesaRepository;
-use App\Repositories\PartidaRepository;
-use App\Repositories\RondaRepository;
-use App\Repositories\SillaRepository;
-use App\Services\JugadoresPartidaService;
-use App\Services\PozoService;
-use App\Services\CartaService;
 use Exception;
+use App\Models\Mesa;
+use App\Enums\Estado;
+use App\Models\Silla;
+use App\Events\MesaCreated;
+use App\Models\Dispositivo;
+use App\Models\CartaPrivada;
+use App\Services\PozoService;
+use App\Models\ApuestaEnRonda;
+use App\Services\CartaService;
+use App\Services\RondaService;
+use App\Models\UserDispositivo;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use App\Repositories\BaseRepository;
+use App\Repositories\MesaRepository;
+use App\Repositories\RondaRepository;
+use App\Repositories\SillaRepository;
+use App\Repositories\PartidaRepository;
+use App\Repositories\AccionPermitidaRepository;
+use App\Services\JugadoresPartidaService;
+use Illuminate\Validation\ValidationException;
+
 class MesaService extends MesaRepository
 {
     public function __construct(
@@ -29,9 +33,11 @@ class MesaService extends MesaRepository
         protected  DispositivoService $dispositivoService,
         protected  PartidaRepository $partidaRepository,
         protected  RondaRepository $rondaRepository,
+        protected AccionPermitidaRepository $accionPermitidaRepository,
         protected JugadoresPartidaService $jugadoresPartidaService,
         protected PozoService $pozoService,
-        protected CartaService $cartaService
+        protected CartaService $cartaService,
+        protected RondaService $rondaService
     ) {
         parent::__construct($mesa);
     }
@@ -63,24 +69,28 @@ class MesaService extends MesaRepository
     {
         try {
             DB::beginTransaction();
-            $item = Mesa::find($mesaId);
+            $itemMesa = Mesa::find($mesaId);
 
-            if($item->estado_mesa!=Estado::CERRADA->value){
-                throw new Exception("Solo se permite eliminar una mesa cuando está cerrada");
+            if($itemMesa->estado_mesa!=Estado::CERRADA->value){
+                throw new Exception("Solo se permite eliminar una mesa cuando está cerrada"); 
             }
-            $this->delete($item);
 
             //desactivar partidas
 
-            $this->eliminarPartida($item);
+            $this->eliminarPartida($itemMesa);
 
             //desvincular dispositivos
-            $dispositivos = Dispositivo::where('mesa_id', $item->id)
+            $dispositivos = Dispositivo::where('mesa_id', $itemMesa->id)
                 ->where('estado', 'activo')
                 ->get();
             foreach ($dispositivos as $dispositivo) {
-                $this->dispositivoService->eliminar($dispositivo->id);
+                $this->dispositivoService->eliminarRelacion($dispositivo->id);
             }
+
+            $this->eliminarSillas($itemMesa);
+           
+            //elimina la mesa
+            $this->delete($itemMesa);
 
             DB::commit();
         } catch (Exception $e) {
@@ -94,65 +104,134 @@ class MesaService extends MesaRepository
             $this->eliminarPartidaCompleta($partida);
             $this->partidaRepository->eliminar($partida);
         }       
-        //$ultimaPartida = $mesa->partidas()->latest()->first();
     }
     public function eliminarPartidaCompleta($partida)
     {
-        if (!$partida) {
-            return;
-        }
+        try {
+            if (!$partida) {
+                return;
+            }
+                
+            //Eliminar rondas y sus cartas comunitarias
+            $this->eliminarRonda($partida);
             
-        //Eliminar rondas y sus cartas comunitarias
-        $this->eliminarRonda($partida);
-        
-        $this->eliminarCartaPrivada($partida);
+            $this->eliminarCartaPrivada($partida);
 
-        $this->eliminarPozo($partida);
+            //eliminar pozos, pozo jugador y pozo ganador
+            $this->eliminarPozo($partida);
 
-        $this->eliminarJugadoresPartida($partida);
+            $this->eliminarJugadoresPartida($partida);
 
+            
+        } catch (\Throwable $th) {
+            Log::error('Error al eliminar la partida: ' . $th->getMessage());
+            throw $th;
+        }
 
     }
 
-    public function eliminarJugadoresPartida($partida){
+    public function eliminarJugadoresPartida($partida):void{
         $jugadoresPartida = $partida->jugadores_partidas;
         foreach ($jugadoresPartida as $jugadorPartida) {
             $this->jugadoresPartidaService->eliminar($jugadorPartida);
         }
 
     }
-    public function eliminarPozo($partida){
-        $pozos = $partida->pozos;
+    public function eliminarPozo($partida):void{
+
+        $pozos = $partida->pozos()
+            ->with('jugadores:id,pozo_id','ganadores:id,pozo_id','ganadores.cartas_finales')
+            ->get(['id']);
+
+        $idsPozoJugadores = $pozos->flatMap(fn($r) => $r->jugadores->pluck('id'))->unique();
+        $idsPozoGanadores = $pozos->flatMap(fn($r) => $r->ganadores->pluck('id'))->unique();
+
+        $idsCartasFinales = $pozos
+        ->flatMap(fn($pozo) => 
+            $pozo->ganadores->flatMap(fn($g) => 
+                $g->cartas_finales->pluck('id')
+            )
+        )
+        ->unique();
+
+        if ($idsCartasFinales->isNotEmpty()) {
+            $this->eliminarCartasFinales($idsCartasFinales->toArray());
+        }
+        if ($idsPozoJugadores->isNotEmpty()) {
+            $this->eliminarPozoJugador($idsPozoJugadores->toArray());
+        }
+        if ($idsPozoGanadores->isNotEmpty()) {
+            $this->eliminarPozoGanador($idsPozoGanadores->toArray());
+        }
+
+        // $pozos = $partida->pozos;
         foreach ($pozos as $pozo) {
             $this->pozoService->eliminar($pozo);
         }
         
+        
     }
-    public function eliminarRonda($partida){
-        $rondas = $partida->load('rondas.carta_comunitarias');
-        $idsCartasComunitarias = $rondas->flatMap(fn($r) => $r->carta_comunitarias->pluck('id'));
+    public function eliminarRonda($partida):void{
+        $rondas = $partida->rondas()
+        ->with('carta_comunitarias:id,ronda_id','apuestas_en_rondas:id,ronda_id','acciones_permitidas:id,ronda_id')
+        ->get(['id']);
+    
+        $idsCartasComunitarias = $rondas
+        ->flatMap(fn($r) => $r->carta_comunitarias->pluck('id'))
+        ->unique();
 
+        
+
+        $idsApuestasEnRonda = $rondas
+        ->flatMap(fn($r) => $r->apuestas_en_rondas->pluck('id'))
+        ->unique();
+
+        $idsAccionesPermitidas = $rondas
+        ->flatMap(fn($r) => $r->acciones_permitidas->pluck('id'))
+        ->unique();
+
+        if ($idsApuestasEnRonda->isNotEmpty()) {
+            $this->eliminarApuestasEnRonda($idsApuestasEnRonda->toArray());
+        }
         if ($idsCartasComunitarias->isNotEmpty()) {
-            $this->eliminarCartasComunitarias($idsCartasComunitarias);
+            $this->eliminarCartasComunitarias($idsCartasComunitarias->toArray());
+        }
+        if ($idsAccionesPermitidas->isNotEmpty()) {
+            $this->eliminarAccionesPermitidas($idsAccionesPermitidas->toArray());
         }
 
         foreach ($rondas as $ronda) {
-           $this->rondaRepository->eliminar($ronda);
-        }
+          $this->rondaRepository->eliminar($ronda);
+        }        
     }
     public function eliminarCartasComunitarias($idsCartasComunitarias){
-        $this->cartaService->eliminarCartaComunitariaDeRonda($idsCartasComunitarias);
+       return $this->cartaService->eliminarCartaComunitariaDeRonda($idsCartasComunitarias);
     }
     public function eliminarCartaPrivada($partida){
-        $idsCartaPrivada = $partida->cartas_privadas->pluk('id');
-        $this->cartaService->eliminarCartaPrivadaDePartida($idsCartaPrivada);
+        $idsCartaPrivada = $partida->cartas_privadas()->pluck('id')->toArray();
+        return $this->cartaService->eliminarCartaPrivadaDePartida($idsCartaPrivada);
     }
-    public function eliminarPozoGanador(){
-        
+    public function eliminarApuestasEnRonda($idsApuestasEnRonda){
+        return $this->rondaService->eliminarApuestasEnRonda($idsApuestasEnRonda);
     }
-    public function eliminarPozoJugador(){
+    public function eliminarPozoGanador($idsPozoGanadores){
+        return $this->pozoService->eliminarPozoGanador($idsPozoGanadores);
+    }
 
+    public function eliminarPozoJugador($idsPozoJugadores){
+        return $this->pozoService->eliminarPozoJugador($idsPozoJugadores);
     }
+    public function eliminarCartasFinales($idsCartasFinales){
+        return $this->cartaService->eliminarCartasFinales($idsCartasFinales);
+    }
+    public function eliminarSillas($mesa){
+        $idsSillas = $mesa->sillas()->pluck('id')->toArray();
+        return $this->sillaRepository->eliminarArrayId($idsSillas);
+    }
+    public function eliminarAccionesPermitidas($idsAccionesPermitidas){
+        return $this->accionPermitidaRepository->eliminarArrayId($idsAccionesPermitidas);
+    }
+
 
 
     public function obtenerDispositivos($mesaId)

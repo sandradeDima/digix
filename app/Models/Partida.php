@@ -71,7 +71,7 @@ class Partida extends Model
     }
 
     public function rondas(){
-        return $this->hasMany(Ronda::class);
+        return $this->hasMany(Ronda::class,'partida_id','id');
     }
     public function pozos(){
         return $this->hasMany(Pozo::class, 'partida_id', 'id');
@@ -79,5 +79,6 @@ class Partida extends Model
     public function cartas_privadas(){
         return $this->hasMany(CartaPrivada::class, 'partida_id', 'id');
     }
+   
 
 }

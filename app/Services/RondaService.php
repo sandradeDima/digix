@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Ronda;
+use App\Repositories\ApuestaEnRondaRepository;
 use App\Repositories\RondaRepository;
 use App\Enums\Estado;
 use App\Services\JugadoresPartidaService;
@@ -11,7 +12,8 @@ class RondaService extends RondaRepository
 {
     public function __construct(
         protected  Ronda $ronda,
-        protected JugadoresPartidaService $jugadoresPartidaService
+        protected JugadoresPartidaService $jugadoresPartidaService,
+        protected ApuestaEnRondaRepository $apuestaEnRondaRepository
     ) {
         parent::__construct($ronda);
     }
@@ -146,6 +148,9 @@ class RondaService extends RondaRepository
         } catch (\Throwable $th) {
             throw new \Exception($th->getMessage());
         }
+    }
+    public function eliminarApuestasEnRonda($idsApuestasEnRonda){
+        return $this->apuestaEnRondaRepository->eliminarArrayId($idsApuestasEnRonda);
     }
 
 }

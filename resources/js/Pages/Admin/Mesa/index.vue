@@ -486,7 +486,7 @@ onMounted(() => {
                 <i class="fas fa-play"></i>
               </button>
               <button
-               v-if="item.partidas_cerrada >= 1"
+                v-if="item.partidas_cerrada >= 1"
                 class="btn btn-danger btn-sm ms-1"
                 @click="delete_Registro(item.id)"
                 title="Eliminar"

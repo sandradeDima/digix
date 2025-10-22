@@ -57,10 +57,10 @@ class PozoService extends PozoRepository
         return $this->crear($dato);
     }
 
-    public function eliminarPozoGanador($pozo){
-        return $this->pozoGanadorService->eliminar($pozo);
+    public function eliminarPozoGanador($idsPozoGanadores){
+        return $this->pozoGanadorService->eliminarArrayId($idsPozoGanadores);
     }
-    public function eliminarPozoJugador($pozo){
-        return $this->pozoJugadorRepository->eliminar($pozo);
+    public function eliminarPozoJugador($idsPozoJugadores){
+        return $this->pozoJugadorRepository->eliminarArrayId($idsPozoJugadores);
     }
 }
