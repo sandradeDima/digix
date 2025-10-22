@@ -32,20 +32,20 @@ Route::group([
     'namespace' => 'ApiClient',
 ], function () {
     /* login */
-    Route::post('/login', [AuthController::class, 'login']);
-    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login', [AuthController::class, 'login']);     ///login usuario
+    Route::post('/register', [AuthController::class, 'register']);  //crea un usuario
 
 
 
     Route::post('/vincular_dispositivo', [LinkCodeController::class, 'verify'])->name('link_code.verify');
-    Route::post('/verificar_vinculacion', [LinkCodeController::class, 'verify_is_vinculado']);
-    Route::post('/test_pusher', [PartidaController::class, 'test_pusher']);
-    Route::post('/finalizar_ronda', [PartidaController::class, 'finalizar_partida']);
-    Route::post('/get_winner', [PartidaController::class, 'get_winner']);
+    Route::post('/verificar_vinculacion', [LinkCodeController::class, 'verify_is_vinculado']); // retorna true si el dispositivo esta relacionado a una mesa y si existe ese codigo 
+    Route::post('/test_pusher', [PartidaController::class, 'test_pusher']);  //test pusher
+    Route::post('/finalizar_ronda', [PartidaController::class, 'finalizar_partida']); // busca la ronda de la partida y la actualiza con estado finalizado
+    Route::post('/get_winner', [PartidaController::class, 'get_winner']);  // test *eliminar
 
-    Route::post('/emitir_evento', [PartidaController::class, 'emitir_evento'])->withoutMiddleware(['auth:api']);
-    Route::post('/actualizar_informacion_partida', [PartidaController::class, 'actualizar_informacion_partida'])->withoutMiddleware(['auth:api']);
-    Route::post('/registrar_historial_partida', [HistorialPartidaController::class, 'registrar_historial_partida'])->withoutMiddleware(['auth:api']);
+    Route::post('/emitir_evento', [PartidaController::class, 'emitir_evento'])->withoutMiddleware(['auth:api']);  //emite eventos [Laravel Broadcasting]
+    Route::post('/actualizar_informacion_partida', [PartidaController::class, 'actualizar_informacion_partida'])->withoutMiddleware(['auth:api']);    // actualiza  mesa,partida, ronda,carta_comunitaria,pozos,accion_permitida,pozo_ganador
+    Route::post('/registrar_historial_partida', [HistorialPartidaController::class, 'registrar_historial_partida'])->withoutMiddleware(['auth:api']); // registra historial de la partida
     Route::post("/obtener_informacion_partida", [PartidaController::class, 'obtener_informacion_partida'])->withoutMiddleware(['auth:api']);
     Route::post("/enviar_informacion_partida", [PartidaController::class, 'enviar_informacion_partida'])->withoutMiddleware(['auth:api']);
 

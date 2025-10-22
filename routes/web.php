@@ -56,35 +56,35 @@ Route::group(
     Route::middleware(['auth:sanctum','admin'])->group(function () {
         Route::get('/home', [AdminController::class, 'index'])->name('admin.home');
 
-        Route::get('/dispositivos', [DispositivoControlller::class, 'index'])->name('dispositivo.index');
-        Route::get('/dispositivo-listar', [DispositivoControlller::class, 'listar'])->name('dispositivo.listar');
-        Route::get('/dispositivo-paginar', [DispositivoControlller::class, 'paginar'])->name('dispositivo.paginar');
-        Route::get('/create-dispositivo', [DispositivoControlller::class, 'create'])->name('dispositivo.create');
-        Route::post('/store-dispositivo', [DispositivoControlller::class, 'store'])->name('dispositivo.store');
-        Route::get('/edit-dispositivo/{slug}', [DispositivoControlller::class, 'edit'])->name('dispositivo.edit');
-        Route::post('/update-dispositivo', [DispositivoControlller::class, 'update'])->name('dispositivo.update');
-        Route::post('/delete-dispositivo', [DispositivoControlller::class, 'delete'])->name('dispositivo.delete');
-        Route::post('/desvincular-dispositivos', [DispositivoControlller::class, 'desvincular_dispositivo'])->name('dispositivo.desvincular');
-        Route::get('/dispositivos-inactivos', [DispositivoControlller::class, 'get_inactivo'])->name('dispositivo.inactivo');
-        Route::post('/dispositivos-activate', [DispositivoControlller::class, 'activate'])->name('dispositivo.activate');
+        Route::get('/dispositivos', [DispositivoControlller::class, 'index'])->name('dispositivo.index');  //muestra la vista del los dispositivos en el panel admin 
+        Route::get('/dispositivo-listar', [DispositivoControlller::class, 'listar'])->name('dispositivo.listar');  //muestra la vista Dispositivos
+        Route::get('/dispositivo-paginar', [DispositivoControlller::class, 'paginar'])->name('dispositivo.paginar'); //muestra listado filtrado dispositivos
+        Route::get('/create-dispositivo', [DispositivoControlller::class, 'create'])->name('dispositivo.create');     // muestra vista para crear Dispositivos   
+        Route::post('/store-dispositivo', [DispositivoControlller::class, 'store'])->name('dispositivo.store');     //  guarda datos de Dispositivos   
+        Route::get('/edit-dispositivo/{slug}', [DispositivoControlller::class, 'edit'])->name('dispositivo.edit'); // muestra vista para editar Dispositivos   
+        Route::post('/update-dispositivo', [DispositivoControlller::class, 'update'])->name('dispositivo.update');   // actualiza los datos Dispositivos   
+        Route::post('/delete-dispositivo', [DispositivoControlller::class, 'delete'])->name('dispositivo.delete');   // eliminado logico  de item  Dispositivo   
+        Route::post('/desvincular-dispositivos', [DispositivoControlller::class, 'desvincular_dispositivo'])->name('dispositivo.desvincular'); // desvincula dispositivo de la mesa [vinculado=0]
+        Route::get('/dispositivos-inactivos', [DispositivoControlller::class, 'get_inactivo'])->name('dispositivo.inactivo');  //listado paginado de dispositivos inactivos
+        Route::post('/dispositivos-activate', [DispositivoControlller::class, 'activate'])->name('dispositivo.activate');    //activa un dispositivo valor [vinculado=0]
 
-        Route::get('/mesas', [MesaController::class, 'index'])->name('mesa.index');
-        Route::get('/mesa-listar', [MesaController::class, 'listar'])->name('mesa.listar');
-        Route::get('/mesa-paginar', [MesaController::class, 'paginar'])->name('mesa.paginar');
-        Route::get('/create-mesa', [MesaController::class, 'create'])->name('mesa.create');
-        Route::post('/store-mesa', [MesaController::class, 'store'])->name('mesa.store');
-        Route::get('/edit-mesa/{slug}', [MesaController::class, 'edit'])->name('mesa.edit');
-        Route::post('/update-mesa', [MesaController::class, 'update'])->name('mesa.update');
-        Route::post('/delete-mesa', [MesaController::class, 'delete'])->name('mesa.delete');
-        Route::get('/dispositivos-mesa/{slug}', [MesaController::class, 'mesa_dipositivos'])->name('mesa.dispositivos');
-        Route::post('/store-dispositivos-mesa', [MesaController::class, 'estore_dispositivo'])->name('mesa.estore_dispositivo');
-        Route::get('/sillas-mesa/{slug}', [MesaController::class, 'mesa_sillas'])->name('mesa.sillas');
-        Route::get('/mesa-sillas-paginar/{slug}', [MesaController::class, 'mesa_sillas_paginar'])->name('mesa.sillas.paginar');
-        Route::post('/finalizar_grupo', [MesaController::class, 'finalizar_grupo'])->name('mesa.finalizar_grupo');
-        Route::post('/cerrar_mesa', [MesaController::class, 'cerrar_mesa'])->name('mesa.cerrar_mesa');
-        Route::post('/abrir_mesa', [MesaController::class, 'abrir_mesa'])->name('mesa.abrir_mesa');
+        Route::get('/mesas', [MesaController::class, 'index'])->name('mesa.index');    // //muestra la vista con el listado paginado del los mesa en el panel admin
+        Route::get('/mesa-listar', [MesaController::class, 'listar'])->name('mesa.listar');  //muestra la vista sin datos del los mesa en el panel admin
+        Route::get('/mesa-paginar', [MesaController::class, 'paginar'])->name('mesa.paginar');  //muestra el listado paginado de los datos de mesa
+        Route::get('/create-mesa', [MesaController::class, 'create'])->name('mesa.create');   // muestra vista para crear Mesa   
+        Route::post('/store-mesa', [MesaController::class, 'store'])->name('mesa.store'); //  guarda datos de Mesa   
+        Route::get('/edit-mesa/{slug}', [MesaController::class, 'edit'])->name('mesa.edit');   // muestra vista para editar Dispositivos 
+        Route::post('/update-mesa', [MesaController::class, 'update'])->name('mesa.update');  //actualiza los datos de Mesa
+        Route::post('/delete-mesa', [MesaController::class, 'delete'])->name('mesa.delete');   // eliminado logico  de item  Mesa 
+        Route::get('/dispositivos-mesa/{slug}', [MesaController::class, 'mesa_dipositivos'])->name('mesa.dispositivos');    // obtiene los dispositivos activos relacionados a la mesa
+        Route::post('/store-dispositivos-mesa', [MesaController::class, 'estore_dispositivo'])->name('mesa.estore_dispositivo');  //vincula los dispositivos con la mesa  // se puede validar que sea una mesa activa
+        Route::get('/sillas-mesa/{slug}', [MesaController::class, 'mesa_sillas'])->name('mesa.sillas');  //obtiene un listado sillas relacionados a una mesa
+        Route::get('/mesa-sillas-paginar/{slug}', [MesaController::class, 'mesa_sillas_paginar'])->name('mesa.sillas.paginar'); // retorna las sillas filtrando y paginando 
+        Route::post('/finalizar_grupo', [MesaController::class, 'finalizar_grupo'])->name('mesa.finalizar_grupo');  // selecciona las partidas de la mesa y las actualiza en estado_partida == 'en_espera'
+        Route::post('/cerrar_mesa', [MesaController::class, 'cerrar_mesa'])->name('mesa.cerrar_mesa');   /// actualiza el valor de las partidas de la mesa con el valor estado_partida='cerrada'
+        Route::post('/abrir_mesa', [MesaController::class, 'abrir_mesa'])->name('mesa.abrir_mesa');/// actualiza el valor de las partidas de la mesa con el valor estado_partida='en_curso'
         Route::get('/mesa-controlar-juego/{slug}', [MesaController::class, 'controlar_juego'])->name('mesa.controlar_juego');
-        Route::get('/get-modalidades', [MesaController::class, 'get_modalidades'])->name('mesa.get_modalidades');
+        Route::get('/get-modalidades', [MesaController::class, 'get_modalidades'])->name('mesa.get_modalidades');   // obtiene un listado de las modalidades
 
 
 
@@ -153,7 +153,7 @@ Route::group(
         Route::get('/listar_motivos/{tipo}', [MotivoController::class, 'listar'])->name('motivos.listar');
 
 
-        Route::get('/motivos-paginar', [MotivoController::class, 'paginar'])->name('motivos.paginar');
+        Route::get('/motivos-paginar', [MotivoController::class, 'paginar'])->name('motivos.paginar');   //lista los motivos
         Route::get('/create-motivos', [MotivoController::class, 'create'])->name('motivos.create');
         Route::post('/store-motivos', [MotivoController::class, 'store'])->name('motivos.store');
         Route::get('/edit-motivos/{slug}', [MotivoController::class, 'edit'])->name('motivos.edit');
