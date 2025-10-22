@@ -5,19 +5,23 @@ namespace App\Services;
 use App\Models\Dispositivo;
 use App\Repositories\DispositivoRepository;
 use App\Repositories\SillaRepository;
+use App\Repositories\UsuarioDispositivoRepository;
 use Exception;
 use Illuminate\Support\Facades\DB;
+use App\Enums\Estado;
 
 class DispositivoService extends DispositivoRepository
 {
     public function __construct(
         protected  Dispositivo $dispositivo,
-        protected SillaRepository $sillaRepository
+        protected SillaRepository $sillaRepository,
+        protected UsuarioDispositivoRepository $usuarioDispositivoRepository
+        
     ) {
         parent::__construct($dispositivo);
     }
 
-    function eliminar($dispositivoId)
+    function eliminarRelacion($dispositivoId)
     {
         try {
             DB::beginTransaction();
@@ -26,11 +30,25 @@ class DispositivoService extends DispositivoRepository
             $item_silla = $this->sillaRepository->first_codigo('dispositivo_id', $item->id);
 
             $item_silla->dispositivo_id = null;
+            $item_silla->estado_silla = Estado::DISPONIBLE->value;
             $item_silla->update();
+            $this->sillaRepository->eliminar($item_silla);
+
+            $userDisp = $this->usuarioDispositivoRepository->first_codigo('dispositivo_id', $item->id);
+            //verifica si esta conectado
+            if($userDisp){
+                $userDisp->estado_conectado = 0;
+                //$userDisp->estado = 'inactivo';
+                $this->update($userDisp);
+                $this->usuarioDispositivoRepository->eliminar($userDisp);
+
+            }
+
 
             $item->vinculado = 0;
-            $item->estado = 'inactivo';
+            $item->estado_dispositivo = Estado::DISPONIBLE->value;
             $this->update($item);
+            $this->eliminar($item);
 
             DB::commit();
 

@@ -16,6 +16,7 @@ class MesaRepository extends BaseRepository
     public function get_modalidades(){
      return  Mesa::pluck('modalidad');
     }
+    /*
     public function obtenerTodos()
     {
         return  DB::table('mesas')
@@ -48,6 +49,7 @@ class MesaRepository extends BaseRepository
                 DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = '". Estado::ESPERANDO_INICIO->value ."') as partidas_esperando_inicio"),
                 DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = '". Estado::ACTIVA->value ."') as partidas_activa"),
                 DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = '". Estado::PAUSADA->value ."') as partidas_pausada"),
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = '". Estado::CERRADA->value ."') as partidas_cerrada"),
                 DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_juego = '". Estado::INICIADO->value ."') as estado_juego_participados"),
                 DB::raw("(SELECT COUNT(*) FROM sillas WHERE sillas.mesa_id = mesas.id AND sillas.estado_silla = '". Estado::OCUPADO->value ."') as cant_silla_ocupado")
 
@@ -70,10 +72,11 @@ class MesaRepository extends BaseRepository
             )
             ->groupBy('mesas.id', 'mesas.descripcion', 'mesas.slug', 'mesas.min_jugadores', 'mesas.max_jugadores', 'mesas.min_apuesta', 'mesas.estado_mesa');
     }
+    */
 
     public function first_codigo($campo, $code)
     {
-        return $this->model->with([
+        return $this->model->active()->with([
                 'partidas' => function ($q) {
                     $q->activas()
                     ->with(['rondas' => function ($r) {

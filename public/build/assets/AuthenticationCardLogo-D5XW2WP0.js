@@ -1,1 +1,0 @@
-import{o as a,c as o,w as t,a as r,u as s,E as i}from"./app-DOsytxtP.js";const c={__name:"AuthenticationCardLogo",setup(l){return(n,e)=>(a(),o(s(i),{href:"/"},{default:t(()=>e[0]||(e[0]=[r("img",{src:"/images/logodigix.jpg",alt:"digixpoker",class:"logo-digixpoker",style:{"max-width":"10rem"}},null,-1)])),_:1,__:[0]}))}};export{c as _};

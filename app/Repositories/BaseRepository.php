@@ -8,6 +8,7 @@ use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
+
 class BaseRepository
 {
     protected $model;
@@ -107,6 +108,14 @@ class BaseRepository
         $this->registrarBitacora($model, self::ACCION_ACTUALIZAR);
 
         return $model;
+    }
+
+
+    public function eliminarArrayId(Array $ids)
+    {
+        $this->model->whereIn('id', $ids)->update(['estado' => 'inactivo']);
+        $this->registrarBitacora($ids, self::ACCION_ELIMINAR);
+        return true;
     }
 
 

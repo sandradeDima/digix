@@ -2,18 +2,19 @@
 
 namespace App\Repositories;
 
+use Carbon\Carbon;
 use App\Enums\Estado;
-use App\Events\ActualizarJuego;
-use App\Events\MostrarCartasComunitarias;
-use App\Events\MostrarCartasComunitariasRiver;
-use App\Events\MostrarCartasComunitariasTurn;
-use App\Models\ApuestaEnRonda;
-use App\Models\CartaPrivada;
-use App\Models\Partida;
 use App\Models\Ronda;
+use App\Models\Partida;
+use App\Models\CartaPrivada;
+use App\Models\ApuestaEnRonda;
+use App\Events\ActualizarJuego;
+use Illuminate\Support\Facades\DB;
 use App\Repositories\MesaRepository;
 use App\Repositories\RondaRepository;
-use Illuminate\Support\Facades\DB;
+use App\Events\MostrarCartasComunitarias;
+use App\Events\MostrarCartasComunitariasTurn;
+use App\Events\MostrarCartasComunitariasRiver;
 
 
 class PartidaRepository extends BaseRepository
@@ -32,6 +33,10 @@ class PartidaRepository extends BaseRepository
             ->orderBy('created_at', 'asc')
             ->paginate(10);
     }
+    public function obtenerPartida($mesaId)
+    {
+        return $this->model->active()->activas()->where('mesa_id', $mesaId)->first();
+    }
     public function first_partida($mesa_id)
     {
         $partidasConMesas = DB::table('partidas as p')
@@ -47,7 +52,7 @@ class PartidaRepository extends BaseRepository
 
             ->where(function ($query) {
                 $query->where('p.estado_partida', Estado::ESPERANDO_INICIO->value)
-                    ->orWhere('p.estado_partida', 'en_espera')
+                    // ->orWhere('p.estado_partida', 'en_espera')
                     ->orWhere('p.estado_partida', Estado::ACTIVA->value)
                     ->orWhere('p.estado_partida', Estado::PAUSADA->value);
             })
@@ -93,8 +98,7 @@ class PartidaRepository extends BaseRepository
         //$m_p->monto_total_bote += $valorFicha;
         //$m_p->update();
         $monto = $m_p->monto_total_bote + $valorFicha;
-        return $this->actualizar($m_p, ['monto_total_bote'=>$monto]);
-        
+        return $this->actualizar($m_p, ['monto_total_bote' => $monto]);
     }
     public function get_partida_ronda($partida_id)
     {
@@ -125,7 +129,7 @@ class PartidaRepository extends BaseRepository
     public function get_partidas_activo_en_mesa($mesa_id)
     {
         return $this->model->active()
-            ->where('mesa_id',$mesa_id)
+            ->where('mesa_id', $mesa_id)
             ->where('estado_juego', Estado::INICIADO->value)
             ->count();
     }
@@ -315,7 +319,7 @@ class PartidaRepository extends BaseRepository
             }
             $jugadores = collect($resultado)->values();
 
-            ActualizarJuego::dispatch($mesa, $partida, $jugadores, $cartas_cumunitarias, $ronda_en_curso, null);
+            //ActualizarJuego::dispatch($mesa, $partida, $jugadores, $cartas_cumunitarias, $ronda_en_curso, null);
             return true;
         } catch (\Exception $e) {
             return response()->json([
@@ -454,25 +458,28 @@ class PartidaRepository extends BaseRepository
             'estado_juego' => $estadoJuego
         ]);
     }
- 
 
- public function obtenerTodos(){
-        return $this->model->active()->with(['ganador','mesa']) 
+
+    public function obtenerTodos()
+    {
+        return $this->model->active()->with(['ganador', 'mesa'])
             ->orderBy('created_at', 'desc');
- }
+    }
 
-   
- public function filtrado_partidas($modalidad,$fecha_inicio,$fecha_fin){
-        return $this->model->active()->with(['ganador','mesa']) 
-           ->with(['ganador','mesa'])
+
+
+
+    public function filtrado_partidas($modalidad, $fecha_inicio, $fecha_fin)
+    {
+        return $this->model->active()->with(['ganador', 'mesa'])
             ->where('modalidad', '=', $modalidad)
-          //  ->whereBetween('fecha_hora_iniciado', [$fecha_inicio, $fecha_fin])
-            ->orderBy('created_at', 'desc')
+            // ->whereBetween('fecha_hora_iniciado', [$fecha_inicio, $fecha_fin])
+            ->whereBetween('fecha_hora_iniciado', [
+                Carbon::parse($fecha_inicio)->startOfDay(),
+                Carbon::parse($fecha_fin)->endOfDay(),
+            ])
+
+            ->orderByDesc('created_at')
             ->get();
-
- }
-
-
-
- 
+    }
 }

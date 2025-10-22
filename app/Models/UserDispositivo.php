@@ -25,10 +25,15 @@ class UserDispositivo extends Model
         'updated_at',
     ];
 
+    public function scopeActive($query)
+    {
+        return $query->where('estado', 'activo');
+    }
+
     public static function conectedUserDispositivo($userId,$dispositivoId)
     {
         $date = Carbon::now('America/La_Paz');
-                
+
         $existe = self::where('user_id', $userId)
             ->where('dispositivo_id', $dispositivoId)
             ->whereNull('fecha_hr_desconectado')
@@ -37,7 +42,7 @@ class UserDispositivo extends Model
         if ($existe) {
             return $existe;
         }
-        
+
         $datoUD= self::create([
             'fecha_hr_conectado' => $date,
             'user_id'=>$userId,
@@ -61,7 +66,7 @@ class UserDispositivo extends Model
         $device->update();
         return $model;
     }
-    
+
     public static function isConectedUser($userId,$dispositivoId)
     {
         $datoUD = self::where('user_id', $userId)

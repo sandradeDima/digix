@@ -106,6 +106,7 @@ Route::group(
         Route::get('/users', [UsuarioController::class, 'index'])->name('user.index');
         Route::get('/user-listar', [UsuarioController::class, 'listar'])->name('user.listar');
         Route::get('/user-paginar', [UsuarioController::class, 'paginar'])->name('user.paginar');
+        Route::get('/user-vista360', [UsuarioController::class, 'vista_360'])->name('user.vista_360');
         Route::get('/users-create', [UsuarioController::class, 'create'])->name('user.create');
         Route::post('/users-store', [UsuarioController::class, 'store'])->name('user.store');
         Route::get('/users-edit/{id}', [UsuarioController::class, 'edit'])->name('user.edit');
