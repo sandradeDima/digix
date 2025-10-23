@@ -56,8 +56,8 @@ Route::group([
         Route::get('/verificarToken', [AuthController::class, 'verificarToken']);
         Route::get('/get_cartas', [CartasController::class, 'getCartas']);
 
-        Route::get('/get_mesas', [UserController::class, 'getMesas']);
-        Route::post('/get_sala', [UserController::class, 'getSala']);
+        Route::get('/get_mesas', [UserController::class, 'getMesas']); //listado de mesas
+        Route::post('/get_sala', [UserController::class, 'getSala']);   //
         Route::post('/get_user', [UserController::class, 'getUser']);
         Route::post('/ingresar_sala', [UserController::class, 'ingresarSala']);
         Route::post('/iniciar_juego', [UserController::class, 'iniciarJuego']);

@@ -90,11 +90,11 @@ Route::group(
 
 
 
-        Route::post('/create_partida', [PartidaController::class, 'crear_partida'])->name('partida.create');
-        Route::get('/partida-listar', [PartidaController::class, 'listar'])->name('partida.listar');
+        Route::post('/create_partida', [PartidaController::class, 'crear_partida'])->name('partida.create');  // se crea la partida
+        Route::get('/partida-listar', [PartidaController::class, 'listar'])->name('partida.listar');           //Muestra la vista Partida/index sin datos 
         Route::get('/filtrado-partida/{modalidad}/{fecha_inicio}/{fecha_fin}', [PartidaController::class, 'filtrado_partidas'])->name('partida.filtrado_partidas');
-        Route::get('/partida-paginar', [PartidaController::class, 'paginar'])->name('partida.paginar');
-        Route::post('/iniciar_partida', [PartidaController::class, 'iniciar_partida'])->name('partida.iniciar');
+        Route::get('/partida-paginar', [PartidaController::class, 'paginar'])->name('partida.paginar');      //listado paginado de partidas 
+        Route::post('/iniciar_partida', [PartidaController::class, 'iniciar_partida'])->name('partida.iniciar');   //cambia esl estado de la partida ='activa'
         Route::post('/iniciar_partida_nueva', [PartidaController::class, 'reiniciar_y_iniciar_partida'])->name('partida.iniciar_nueva');
         Route::post('/pausar_partida', [PartidaController::class, 'pausar_partida'])->name('partida.pausar');
         Route::post('/continuar_partida', [PartidaController::class, 'continuar_partida'])->name('partida.continuar');
