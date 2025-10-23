@@ -321,7 +321,7 @@ class PartidaService extends PartidaRepository
                 // }
 
                 //enviar informacion inicial de partida - json
-                // $this->enviarInformacionPartida($mesaId);
+                $this->enviarInformacionPartida($mesaId);
 
                 DB::commit();
 
@@ -2138,10 +2138,19 @@ class PartidaService extends PartidaRepository
 
         try {
             $mesa = $this->mesaRepository->first_codigo('id', $mesaId);
-
+           
 
             if (!$mesa) {
                 error_log("no hay mesa");
+                return RespuestaHelper::message(
+                    'error',
+                    200,
+                    'La mesa a la cual desea obtener información no existe.',
+                    [
+                        'data' => null
+                    ]
+                );
+
             } else {
                 error_log("hay mesa");
             }
