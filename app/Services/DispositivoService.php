@@ -21,7 +21,7 @@ class DispositivoService extends DispositivoRepository
         parent::__construct($dispositivo);
     }
 
-    function eliminarRelacion($dispositivoId)
+    function eliminar($dispositivoId)
     {
         try {
             DB::beginTransaction();
@@ -31,7 +31,7 @@ class DispositivoService extends DispositivoRepository
 
             $item_silla->dispositivo_id = null;
             $item_silla->estado_silla = Estado::DISPONIBLE->value;
-            $item_silla->update();
+            $this->sillaRepository->update($item_silla);
             $this->sillaRepository->eliminar($item_silla);
 
             $userDisp = $this->usuarioDispositivoRepository->first_codigo('dispositivo_id', $item->id);
@@ -39,7 +39,7 @@ class DispositivoService extends DispositivoRepository
             if($userDisp){
                 $userDisp->estado_conectado = 0;
                 //$userDisp->estado = 'inactivo';
-                $this->update($userDisp);
+                $this->usuarioDispositivoRepository->update($userDisp);
                 $this->usuarioDispositivoRepository->eliminar($userDisp);
 
             }
@@ -48,7 +48,7 @@ class DispositivoService extends DispositivoRepository
             $item->vinculado = 0;
             $item->estado_dispositivo = Estado::DISPONIBLE->value;
             $this->update($item);
-            $this->eliminar($item);
+            $this->delete($item);
 
             DB::commit();
 

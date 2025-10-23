@@ -61,7 +61,7 @@ class BaseRepository
     {
         $model->estado = 'inactivo';
         $model->update();
-             $this->registrarBitacora($model,self::ACCION_ELIMINAR);
+        $this->registrarBitacora($model,self::ACCION_ELIMINAR);
        // $this->registrarBitacora($model, Constantes::BITACORA_ACCION_ELIMINAR);
         return $model;
     }
@@ -90,7 +90,7 @@ class BaseRepository
     }
     public function update(Model $model)
     {
-        $model->save();
+        $model->update();
         $this->registrarBitacora($model,self::ACCION_ACTUALIZAR );
         return $model;
     }
