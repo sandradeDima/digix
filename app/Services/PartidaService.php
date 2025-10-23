@@ -244,7 +244,7 @@ class PartidaService extends PartidaRepository
 
 
                 //enviar informacion inicial de partida - json
-               // $this->enviarInformacionPartida($mesaId);
+                $this->enviarInformacionPartida($mesaId);
 
                 DB::commit();
 
