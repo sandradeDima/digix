@@ -19,9 +19,10 @@ var listado_filtro = ref([]);
 const compTablaFiltro = ref("compTablaFiltro");
 var filtro_busqueda = ref({
   modalidad: null,
-  fecha_inicio: null,
-  fecha_fin: null,
+  fecha_inicio: new Date().toISOString().slice(0, 10),
+  fecha_fin: new Date().toISOString().slice(0, 10),
 });
+
 
 async function getModalidades() {
   try {
@@ -174,7 +175,7 @@ onMounted(async () => {
                     Buscar
                   </button>
                   <button className="btn btn-primary mx-1" @click="vertodo()">
-                    Ver Todo
+                    Ver Todos
                   </button>
                 </div>
               </div>
@@ -192,6 +193,10 @@ onMounted(async () => {
             {
               key: 'estado_partida',
               label: 'Estado partida',
+            },
+            {
+              key:'jugadores_partidas_count',
+              label:'Cantidad jugadores',
             },
 
             {
@@ -227,8 +232,9 @@ onMounted(async () => {
           model-key="data"
           :data-prop="listado_filtro"
         >
-          <template #actions="{ item, index }">
+          <template >
             <div class="d-flex gap-2">
+              
               <!---- <div>
                 <inertia-link
                   :href="route(url_page.edit, item.slug)"

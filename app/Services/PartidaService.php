@@ -206,35 +206,7 @@ class PartidaService extends PartidaRepository
                 $cartas_river = [];
                 //se asigna 2  cartas a cada jugador
 
-                /*
-                //NO SE VA CREAR CARTAS PRIVADAS
-                for ($i = 0; $i < count($arr_cartas); $i++) {
-                    $cartas = $arr_cartas[$i];
-                    $jugador = $jugadores[$i];
-                    foreach ($cartas as $key => $carta) {
-                        $partida_carta = new CartaPrivada();
-                        $partida_carta->carta_id =   $carta['id'];
-                        $partida_carta->user_id =    $jugador->user_id;
-                        $partida_carta->partida_id = $jugador->partida_id;
-                        // $partida_carta->save();
-                        $this->cartaService->guardarCartaPrivada($partida_carta);
-                        array_push($cartas_preflop, (object)['id' => $carta['id'], 'valor' => $carta['valor'], 'palo' => $carta['palo']]);
-                    }
-                }
-
-                $cartas_flop = $this->cargarCartas($cartasFlop);
-                $cartas_turn = $this->cargarCartas($cartasTurn);
-                $cartas_river = $this->cargarCartas($cartasRiver);
-
-                */
-
-
-                /*
-                $this->crearRondas($partidaId, 'preflop', 1, []);
-                $this->crearRondas($partidaId, 'flop', 2, $cartas_flop);
-                $this->crearRondas($partidaId, 'turn', 3, $cartas_turn);
-                $this->crearRondas($partidaId, 'river', 4, $cartas_river);
-                */
+            
 
                 $this->crearRondas($partidaId, Estado::PRE_FLOP->value, 1, []);
                 $this->crearRondas($partidaId, Estado::FLOP->value, 2, $cartas_flop);
@@ -245,47 +217,6 @@ class PartidaService extends PartidaRepository
                 //aplicar descuento de apuestas a ciega menor y ciega mayor
 
                 $ronda = $this->rondaRepository->first_ronda_partida($partidaId);
-
-                /*
-                //NO SE CREARA APUESTAS INICIALES
-                foreach ($jugadores as $key => $item) {
-
-                    $roles = [
-                        'small_blind' => [
-                            'user'  => $this->jugadoresPartidaRepository->get_is_small_blind($item->partida_id, $item->user_id),
-                            'monto' => $mesa->small_blind,
-                        ],
-                        'big_blind' => [
-                            'user'  => $this->jugadoresPartidaRepository->get_is_big_blind($item->partida_id, $item->user_id),
-                            'monto' => $mesa->big_blind,
-                        ],
-                    ];
-
-                    foreach ($roles as $accion => $data) {
-                        if ($data['user'] !== null) {
-
-                            $this->jugadoresPartidaRepository->actualizar($data['user'], [
-                                'monto_apuesta' => $data['monto'],
-                            ]);
-
-                            $apuesta = new ApuestaEnRonda();
-                            $apuesta->monto = $data['monto'];
-                            $apuesta->accion_jugador = $accion;
-                            $apuesta->ronda_id = $ronda->id;
-                            $apuesta->user_id = $item->user_id;
-                            $this->apuestaEnRondaRepository->save($apuesta);
-
-                            $this->rondaService->actualizar($ronda, [
-                                'estado_ronda' => Estado::EN_CURSO->value,
-                            ]);
-
-
-                            $this->saldoRepository->descontarSaldoApuesta($item->user_id, $data['monto']);
-                            $this->actualizarBotePartida($partidaId, $data['monto']);
-                        }
-                    }
-                }
-                */
 
 
 
@@ -310,18 +241,10 @@ class PartidaService extends PartidaRepository
 
                 $this->registrarBitacora($partida, "Actualizar");
 
-                //$resp = $this->emitir_evento_get_partida_mesa($partida->mesa_id);
-                // $resp = $this->emitir_evento_get_partida_mesa($mesa->codigo);
-                // if (!$resp) {
-                //     return [
-                //         'status' => 'success',
-                //         'code' => 200,
-                //         'message' => 'Ups.. ocurrio un error al emitir el evento',
-                //     ];
-                // }
+
 
                 //enviar informacion inicial de partida - json
-                $this->enviarInformacionPartida($mesaId);
+               // $this->enviarInformacionPartida($mesaId);
 
                 DB::commit();
 

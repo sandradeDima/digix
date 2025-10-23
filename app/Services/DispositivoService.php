@@ -32,7 +32,6 @@ class DispositivoService extends DispositivoRepository
             $item_silla->dispositivo_id = null;
             $item_silla->estado_silla = Estado::DISPONIBLE->value;
             $this->sillaRepository->update($item_silla);
-            $this->sillaRepository->eliminar($item_silla);
 
             $userDisp = $this->usuarioDispositivoRepository->first_codigo('dispositivo_id', $item->id);
             //verifica si esta conectado
@@ -58,7 +57,6 @@ class DispositivoService extends DispositivoRepository
             throw new Exception($e->getMessage());
         }
     }
-
     function desvincular($dispositivoId)
     {
         $item = $this->first_key($dispositivoId);
