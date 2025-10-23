@@ -7,6 +7,8 @@ import CancelButton from "@/Components/CancelButton.vue";
 import InputError from "@/Components/InputError.vue";
 import InputLabel from "@/Components/InputLabel.vue";
 import TextInput from "@/Components/TextInput.vue";
+import CustomSwitch from "@/Components/Switch.vue";
+import Tabs from "@/Components/Tabs.vue";
 import axios from "axios";
 
 // Evitar problemas de hidratación
@@ -21,13 +23,21 @@ defineProps({
   title: String,
 });
 
-const title = "Partidas";
+const title = "Perfil Jugador";
+
+const myTabs = ref([
+  { id: 1, title: "Datos Personales" },
+  { id: 2, title: "Partidas" },
+  { id: 3, title: "Movimientos" },
+  { id: 4, title: "Saldos" },
+]);
 
 const url = {
   get_modalidades: "/admin/get-modalidades",
   filtrado_partida: "/admin/filtrado-partida",
 };
 const modalidades = ref([]);
+const isEnabled = ref(false);
 const listado_filtro = ref([]);
 const compTablaFiltro = ref(null);
 
@@ -62,11 +72,6 @@ const searchTerm = ref("");
 
       <div class="card-body">
         <div class="profile-admin">
-          <header class="profile-header">
-            <h1>Administra tu perfil</h1>
-            <p>Actualiza tu información personal y cómo te ven los demás.</p>
-          </header>
-
           <div class="row">
             <div class="mb-3">
               <label for="codigo" class="form-label">Buscar por</label>
@@ -78,83 +83,49 @@ const searchTerm = ref("");
             </div>
           </div>
 
-          <hr class="divider" />
-
-          <section class="profile-picture-section">
-            <h2>Foto de perfil</h2>
-            <div class="profile-picture-options">
-              <label class="option">
-                <input type="checkbox" />
-                <span class="checkmark"></span>
-                Cambiar
-              </label>
-              <label class="option">
-                <input type="checkbox" />
-                <span class="checkmark"></span>
-                Eliminar
-              </label>
-            </div>
-          </section>
-
-          <hr class="divider" />
-
-          <section class="personal-data-section">
-            <h2>Datos personales</h2>
-
-            <div class="row">
-              <div class="mb-3">
-                <label class="form-label">Nombre</label>
-                <TextInput
-                  id="nombre"
-                  type="text"
-                  placeholder="Nombre"
-                />
-              </div>
-            </div>
-
-            <div class="data-grid">
-              <div class="data-row">
-                <div class="data-cell">
-                  <label>Nombre</label>
-                  <input type="text" />
+          <Tabs :tabs="myTabs">
+            <template v-slot:tab-content-1>
+              <section class="profile-picture-section">
+                <h2>Foto de perfil</h2>
+                <div class="profile-picture-options">
+                  <label class="option">
+                    <input type="checkbox" />
+                    <span class="checkmark"></span>
+                    Cambiar
+                  </label>
+                  <label class="option">
+                    <input type="checkbox" />
+                    <span class="checkmark"></span>
+                    Eliminar
+                  </label>
                 </div>
-                <div class="data-cell">
-                  <label>Apellidos</label>
-                  <input type="text" />
+              </section>
+              <div class="row">
+                <div class="mb-3">
+                  <label class="form-label">Nombre</label>
+                  <TextInput id="nombre" type="text" />
+                </div>
+              </div>
+              <div class="row">
+                <div class="mb-3">
+                  <label class="form-label">Correo</label>
+                  <TextInput id="correo" type="text" />
+                </div>
+              </div>
+              <div class="row">
+                <div class="mb-3">
+                  <label class="form-label">Bloqueado</label>
+                  <CustomSwitch v-model="isEnabled" />
                 </div>
               </div>
 
-              <div class="data-row">
-                <div class="data-cell">
-                  <label>Correo electrónico</label>
-                  <input type="email" disabled />
-                </div>
-                <div class="data-cell">
-                  <label>Teléfono (opcional)</label>
-                  <input type="tel" />
-                </div>
-              </div>
-            </div>
+            </template>
+            <template v-slot:tab-content-2>
+              <p>Contenido de la Pestaña 2</p>
+              <p>Más contenido aquí.</p>
+            </template>
+          </Tabs>
 
-            <p class="email-note">
-              No se puede editar aquí. Para cambiarlo, ve a Seguridad e inicio de sesión.
-            </p>
-          </section>
-
-          <hr class="divider" />
-
-          <section class="block-profile-section">
-            <div class="block-toggle">
-              <label class="toggle-label">
-                <input type="checkbox" />
-                <span class="slider"></span>
-              </label>
-              <div class="block-text">
-                <h3>Bloquear perfil</h3>
-                <p>Impide cambios y oculta algunos datos a otros usuarios.</p>
-              </div>
-            </div>
-          </section>
         </div>
       </div>
     </div>
