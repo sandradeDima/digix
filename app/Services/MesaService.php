@@ -84,7 +84,7 @@ class MesaService extends MesaRepository
                 ->where('estado', 'activo')
                 ->get();
             foreach ($dispositivos as $dispositivo) {
-                $this->dispositivoService->eliminarRelacion($dispositivo->id);
+                $this->dispositivoService->eliminar($dispositivo->id);
             }
 
             $this->eliminarSillas($itemMesa);
