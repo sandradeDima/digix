@@ -72,7 +72,7 @@ class MesaService extends MesaRepository
             $itemMesa = Mesa::find($mesaId);
 
             if($itemMesa->estado_mesa!=Estado::CERRADA->value){
-                throw new Exception("Solo se permite eliminar una mesa cuando está cerrada"); 
+                throw new Exception("Solo se permite eliminar una mesa cuando está cerrada");
             }
 
             //desactivar partidas
@@ -88,7 +88,7 @@ class MesaService extends MesaRepository
             }
 
             $this->eliminarSillas($itemMesa);
-           
+
             //elimina la mesa
             $this->delete($itemMesa);
 
@@ -103,7 +103,7 @@ class MesaService extends MesaRepository
         foreach ($partidas as $partida) {
             $this->eliminarPartidaCompleta($partida);
             $this->partidaRepository->eliminar($partida);
-        }       
+        }
     }
     public function eliminarPartidaCompleta($partida)
     {
@@ -111,10 +111,10 @@ class MesaService extends MesaRepository
             if (!$partida) {
                 return;
             }
-                
+
             //Eliminar rondas y sus cartas comunitarias
             $this->eliminarRonda($partida);
-            
+
             $this->eliminarCartaPrivada($partida);
 
             //eliminar pozos, pozo jugador y pozo ganador
@@ -122,7 +122,7 @@ class MesaService extends MesaRepository
 
             $this->eliminarJugadoresPartida($partida);
 
-            
+
         } catch (\Throwable $th) {
             Log::error('Error al eliminar la partida: ' . $th->getMessage());
             throw $th;
@@ -147,8 +147,8 @@ class MesaService extends MesaRepository
         $idsPozoGanadores = $pozos->flatMap(fn($r) => $r->ganadores->pluck('id'))->unique();
 
         $idsCartasFinales = $pozos
-        ->flatMap(fn($pozo) => 
-            $pozo->ganadores->flatMap(fn($g) => 
+        ->flatMap(fn($pozo) =>
+            $pozo->ganadores->flatMap(fn($g) =>
                 $g->cartas_finales->pluck('id')
             )
         )
@@ -168,19 +168,19 @@ class MesaService extends MesaRepository
         foreach ($pozos as $pozo) {
             $this->pozoService->eliminar($pozo);
         }
-        
-        
+
+
     }
     public function eliminarRonda($partida):void{
         $rondas = $partida->rondas()
         ->with('carta_comunitarias:id,ronda_id','apuestas_en_rondas:id,ronda_id','acciones_permitidas:id,ronda_id')
         ->get(['id']);
-    
+
         $idsCartasComunitarias = $rondas
         ->flatMap(fn($r) => $r->carta_comunitarias->pluck('id'))
         ->unique();
 
-        
+
 
         $idsApuestasEnRonda = $rondas
         ->flatMap(fn($r) => $r->apuestas_en_rondas->pluck('id'))
@@ -202,7 +202,7 @@ class MesaService extends MesaRepository
 
         foreach ($rondas as $ronda) {
           $this->rondaRepository->eliminar($ronda);
-        }        
+        }
     }
     public function eliminarCartasComunitarias($idsCartasComunitarias){
        return $this->cartaService->eliminarCartaComunitariaDeRonda($idsCartasComunitarias);
@@ -470,6 +470,7 @@ class MesaService extends MesaRepository
             ->leftJoin('user_dispositivo', 'dispositivos.id', '=', 'user_dispositivo.dispositivo_id')
             ->join('sillas as s', 'mesas.id', '=', 's.mesa_id')
             ->where('mesas.estado', '=', 'activo')
+            ->where('dispositivos.estado', '=', 'activo')
             ->select(
                 'mesas.id',
                 'mesas.descripcion',

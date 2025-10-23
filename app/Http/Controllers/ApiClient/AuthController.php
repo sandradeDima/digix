@@ -148,7 +148,7 @@ class AuthController extends Controller
                 $this->partidaService->emitir_evento(
                     'channel-mesa-' . $mesa->id,
                     "usuario_logueado",
-                    json_encode($usuariosLogueados),
+                    $usuariosLogueados,
                 );
 
 
