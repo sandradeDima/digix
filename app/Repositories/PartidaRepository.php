@@ -462,7 +462,8 @@ class PartidaRepository extends BaseRepository
 
     public function obtenerTodos()
     {
-        return $this->model->active()->with(['ganador', 'mesa'])
+        return $this->model->active()->with(['ganador', 'mesa','jugadores_partidas'])
+            ->withCount('jugadores_partidas')
             ->orderBy('created_at', 'desc');
     }
 

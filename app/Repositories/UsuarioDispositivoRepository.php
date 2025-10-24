@@ -54,6 +54,14 @@ class UsuarioDispositivoRepository extends BaseRepository
             ->whereNull('fecha_hr_desconectado')
             ->first();
     }
+    public function jugadorConectadoEnDispositivo($dispositivoId)
+    {
+         return $this->model
+        ->where('dispositivo_id', $dispositivoId)
+        ->whereNull('fecha_hr_desconectado')
+        ->first();
+    }
+
     public function getUsuarioConectado($userId){
         $datoUD = $this->model
             ->where('user_id',$userId)

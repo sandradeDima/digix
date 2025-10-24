@@ -57,7 +57,6 @@ class DispositivoService extends DispositivoRepository
             throw new Exception($e->getMessage());
         }
     }
-
     function desvincular($dispositivoId)
     {
         $item = $this->first_key($dispositivoId);

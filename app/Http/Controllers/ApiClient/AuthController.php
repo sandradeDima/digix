@@ -38,9 +38,7 @@ class AuthController extends Controller
         try {
             DB::beginTransaction();
 
-            error_log("login");
             $user = User::active()->where('username', '=', $request->usuario)->first();
-            error_log($user);
             $codDevice = null;
             $codigo_dispositivo = $request->codigo_dispositivo;
             if (!$codigo_dispositivo) {
@@ -53,10 +51,8 @@ class AuthController extends Controller
                 ], 200);
             }
             $codDevice = $request->codigo_dispositivo;
-            error_log($codDevice);
             $dispositivo = $this->dispositivoRepository->obtenerDispositivoPorCodigo($codDevice);
             if (!$dispositivo) {
-                error_log("no existe");
                 DB::rollBack();
                 return response()->json([
                     'status' => 'error',
@@ -76,31 +72,32 @@ class AuthController extends Controller
             //     ], 200);
             // }
 
-            if($this->ususarioDispositivoRepository->usuarioConectadoEnDispositivo($user->id, $dispositivo->id) === null){
+        $usuarioConectado = $this->ususarioDispositivoRepository->jugadorConectadoEnDispositivo(
+            $dispositivo->id
+        );
+
+        if ($usuarioConectado !== null) {
+            if ($usuarioConectado->user_id !== $user->id) {
                 return response()->json([
                     'status' => 'error',
                     'code' => 200,
-                    'message' => 'Existe usuario conectado a este dispositivo ya está en uso por otro jugador.',
-                    'data' => null,
+                    'message' => 'Este dispositivo ya está en uso por otro jugador.',
+                    'data'=>null
                 ], 200);
             }
-
+        }
 
             if ($user !== null && Hash::check($request->password, $user->password) && $user->estado == "activo") {
-                error_log("Entra al login despues de password");
                 Token::where('user_id', $user->id)
                     ->update(['revoked' => true]);
-                error_log("llega antes de token");
                 $token = $user->createToken('app_digix')->accessToken;
                 if ($codDevice !== null && $dispositivo) {
-                    error_log($codDevice);
                     $userDispo = $this->ususarioDispositivoRepository->conectarUsurioDispositivo($user->id, $dispositivo->id);
                     if (!$userDispo) {
                         throw new \Exception('No se pudo conectar el usuario al dispositivo.');
                     }
                     $this->sillaRepository->cambiarEstadoSilla($dispositivo->id, Estado::OCUPADO->value);
                 }
-                error_log("llega despues de user_informacion");
                 $user_informacion = User::where('id', $user->id)
                     ->select('id', 'name', 'username', 'email', 'profile_photo_path')
                     ->withSum('saldo as saldo', 'saldo')->first();
@@ -114,8 +111,6 @@ class AuthController extends Controller
                     'profile_photo_path' => $user_informacion->profile_photo_path,
 
                 ];
-                error_log("llega antes del return");
-
                 //emitir evento logueado
                 $mesa = $dispositivo->mesa;
                 $dispositivos = $this->dispositivoRepository->listarPorAtributos(
@@ -169,7 +164,6 @@ class AuthController extends Controller
                     'message' => 'Inicio de sesión exitoso- Bienvenido de nuevo, ' . $user->name . '!',
                 ], 200);
             }
-            error_log("no existe");
 
 
             DB::rollBack();
