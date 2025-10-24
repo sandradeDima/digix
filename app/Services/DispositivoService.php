@@ -16,7 +16,7 @@ class DispositivoService extends DispositivoRepository
         protected  Dispositivo $dispositivo,
         protected SillaRepository $sillaRepository,
         protected UsuarioDispositivoRepository $usuarioDispositivoRepository
-        
+
     ) {
         parent::__construct($dispositivo);
     }
@@ -32,7 +32,6 @@ class DispositivoService extends DispositivoRepository
             $item_silla->dispositivo_id = null;
             $item_silla->estado_silla = Estado::DISPONIBLE->value;
             $this->sillaRepository->update($item_silla);
-            $this->sillaRepository->eliminar($item_silla);
 
             $userDisp = $this->usuarioDispositivoRepository->first_codigo('dispositivo_id', $item->id);
             //verifica si esta conectado

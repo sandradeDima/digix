@@ -470,7 +470,7 @@ class MesaService extends MesaRepository
             ->leftJoin('user_dispositivo', 'dispositivos.id', '=', 'user_dispositivo.dispositivo_id')
             ->join('sillas as s', 'mesas.id', '=', 's.mesa_id')
             ->where('mesas.estado', '=', 'activo')
-            ->where('dispositivos.estado', '=', 'activo')
+            // ->where('dispositivos.estado', '=', 'activo')
             ->select(
                 'mesas.id',
                 'mesas.descripcion',
@@ -480,7 +480,7 @@ class MesaService extends MesaRepository
                 'mesas.max_jugadores',
                 'mesas.min_apuesta',
                 'mesas.estado_mesa',
-                DB::raw('COUNT(DISTINCT dispositivos.id ) as total_user_dispositivos'),
+                DB::raw('COUNT(DISTINCT CASE WHEN dispositivos.estado = "activo" THEN dispositivos.id END  ) as total_user_dispositivos'),
                 DB::raw("COUNT(DISTINCT CASE WHEN user_dispositivo.estado_conectado != 0 THEN user_dispositivo.dispositivo_id END) as total_user_dispositivos_conectados"),
 
                  DB::raw("

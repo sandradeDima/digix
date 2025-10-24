@@ -66,12 +66,21 @@ class AuthController extends Controller
                 ], 200);
             }
 
-            if ($this->dispositivoRepository->dispositivoEnEstado($dispositivo->id, Estado::OCUPADO->value)) {
-                DB::rollBack();
+            // if ($this->dispositivoRepository->dispositivoEnEstado($dispositivo->id, Estado::OCUPADO->value)) {
+            //     DB::rollBack();
+            //     return response()->json([
+            //         'status' => 'error',
+            //         'code' => 200,
+            //         'message' => 'El dispositivo ya está en uso por otro jugador.',
+            //         'data' => null,
+            //     ], 200);
+            // }
+
+            if($this->ususarioDispositivoRepository->usuarioConectadoEnDispositivo($user->id, $dispositivo->id) === null){
                 return response()->json([
                     'status' => 'error',
                     'code' => 200,
-                    'message' => 'El dispositivo ya está en uso por otro jugador.',
+                    'message' => 'Existe usuario conectado a este dispositivo ya está en uso por otro jugador.',
                     'data' => null,
                 ], 200);
             }
