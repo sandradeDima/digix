@@ -70,7 +70,13 @@ class UsuarioDispositivoRepository extends BaseRepository
             ->first();
         return $datoUD;
     }
-
+    public function obtenerTodaConexionActivaDispositivo($dispositivoId){
+        return $this->model->active()
+        ->where('dispositivo_id', $dispositivoId)
+        ->where('estado_conectado', true)
+        ->whereNull('fecha_hr_desconectado')
+        ->get();
+    } 
 
 
 

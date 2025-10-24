@@ -9,6 +9,7 @@ use App\Repositories\UsuarioDispositivoRepository;
 use Exception;
 use Illuminate\Support\Facades\DB;
 use App\Enums\Estado;
+use Carbon\Carbon;
 
 class DispositivoService extends DispositivoRepository
 {
@@ -33,16 +34,15 @@ class DispositivoService extends DispositivoRepository
             $item_silla->estado_silla = Estado::DISPONIBLE->value;
             $this->sillaRepository->update($item_silla);
 
-            $userDisp = $this->usuarioDispositivoRepository->first_codigo('dispositivo_id', $item->id);
+            $userDispositivos = $this->usuarioDispositivoRepository->obtenerTodaConexionActivaDispositivo( $item->id);
             //verifica si esta conectado
-            if($userDisp){
+            $date = Carbon::now('America/La_Paz');
+            foreach ($userDispositivos as  $userDisp) {
                 $userDisp->estado_conectado = 0;
-                //$userDisp->estado = 'inactivo';
+                $userDisp->fecha_hr_desconectado = $date;
                 $this->usuarioDispositivoRepository->update($userDisp);
                 $this->usuarioDispositivoRepository->eliminar($userDisp);
-
             }
-
 
             $item->vinculado = 0;
             $item->estado_dispositivo = Estado::DISPONIBLE->value;
