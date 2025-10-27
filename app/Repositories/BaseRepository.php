@@ -137,7 +137,6 @@ class BaseRepository
     {
         try {
             $bitacora = new Bitacora();
-            //$bitacora->objeto = explode("\\", get_class($this->model))[2];
             $bitacora->objeto = class_basename($this->model);
             $bitacora->accion = $accion;
             $bitacora->login = Auth::user()->name;

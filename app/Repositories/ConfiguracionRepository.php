@@ -31,14 +31,7 @@ class ConfiguracionRepository  extends BaseRepository
     }
     
 
-
- public function listar()
-    {
-        return $this->model->active() 
-            ->orderBy('created_at', 'desc')->get();
-    }
-
-
+ 
 
 
 

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\ApiClient;
 
 use App\Http\Controllers\Controller;
-use App\Repositories\HistorialPartidaRepository;
 use App\Services\HistorialPartidaService;
 use Illuminate\Http\Request;
 

@@ -24,14 +24,7 @@ class RondaRepository extends BaseRepository
         ->where('estado_ronda',Estado::EN_CURSO->value)
         ->first();
     }
-    public function find_apuestas_ronda_user($partidaId, $userId)
-    {
-        return $this->model->where('partida_id', $partidaId)->with('apuestas_en_rondas')
-            ->withSum(['apuestas_en_rondas as monto_apuestas' => function ($query) use ($userId) {
-                $query->where('user_id', $userId);
-            }], 'monto')
-            ->get();
-    }
+   
 
 
     public function getSumaTotalApuestasEnRondas($partidaId)
@@ -44,37 +37,9 @@ class RondaRepository extends BaseRepository
                 return $apuesta;
             });
     }
-    public function getApuestasMaximaEnRondas($partidaId)
-    {
-        //return $this->model->where('partida_id', $partidaId)
-        return $this->model->where('partida_id', $partidaId)
-            ->withSum(['apuestas_en_rondas as monto_apuestas' => function ($query) {
-                $query->groupBy('user_id');
-            }], 'monto')
-            ->get();
-
-        return $this->model->where('ronda_id', $rondaId)
-            ->where('user_id', $userId)->select(DB::raw('SUM(monto) as monto'))->get()
-            ->map(function ($apuesta) {
-                $apuesta->monto = $apuesta->monto ?? 0;
-                return $apuesta;
-            })
-            ->first();
-    }
-
-    public function getSumaTotalRondas($partidaId)
-    {
-        return $this->model->where('partida_id', $partidaId)
-            ->withSum('apuestas_en_rondas', 'monto')
-            ->select('partida_id', DB::raw('SUM(monto_bote) as total_bote'))
-            ->groupBy('partida_id')
-            ->get();
-    }
-    public function totalBoteRonda($partidaId)
-    {
-        $dato = $this->getSumaTotalApuestasEnRondas($partidaId);
-        return  $dato->sum('monto_apuesta_ronda');
-    }
+   
+  
+   
     public function actualizarApuestasRonda($partidaId)
     {
         $datos = self::getSumaTotalApuestasEnRondas($partidaId);
