@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\MesaController;
 use App\Http\Controllers\ApiClient\AuthController;
 use App\Http\Controllers\ApiClient\CartasController;
 use App\Http\Controllers\ApiClient\FichaController;
@@ -44,6 +45,7 @@ Route::group([
     Route::post('/get_winner', [PartidaController::class, 'get_winner']);
 
     Route::post('/emitir_evento', [PartidaController::class, 'emitir_evento'])->withoutMiddleware(['auth:api']);
+    Route::post('/emitir_evento_mesa_agente', [MesaController::class, 'emitir_evento_mesa_agente'])->withoutMiddleware(['auth:api']);
     Route::post('/actualizar_informacion_partida', [PartidaController::class, 'actualizar_informacion_partida'])->withoutMiddleware(['auth:api']);
     Route::post('/registrar_historial_partida', [HistorialPartidaController::class, 'registrar_historial_partida'])->withoutMiddleware(['auth:api']);
     Route::post("/obtener_informacion_partida", [PartidaController::class, 'obtener_informacion_partida'])->withoutMiddleware(['auth:api']);
