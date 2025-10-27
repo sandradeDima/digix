@@ -29,37 +29,7 @@ class LinkCodeController extends Controller
             ], 500);
         }
     }
-
-    public function get_mesa_vinculado(Request $request)
-    {
-        try {
-            $code_device = $request->input('codigo_dispositivo');
-            return $this->linkCodeService->obtenerMesaVinculado($code_device);
-        } catch (\Throwable $th) {
-            return response()->json([
-                'estatus' => 'error',
-                'code' => 500,
-                'error' => 'Ocurrió un error',
-                'message' => $th->getMessage()
-            ], 500);
-        }
-    }
-    public function desvincular_dispositivo(Request $request)
-    {
-        try {
-            $code_device = $request->input('codigo_dispositivo');
-            return $this->linkCodeService->desvincularDispositivo($code_device);
-        } catch (\Throwable $th) {
-            return response()->json([
-                'estatus' => 'error',
-                'code' => 500,
-                'error' => 'Ocurrió un error',
-                'message' => $th->getMessage()
-            ], 500);
-        }
-    }
-
-    public function verify_is_vinculado(Request $request)
+ public function verify_is_vinculado(Request $request)
     {
         try {
             $code_device = $request->input('codigo_dispositivo');
@@ -73,4 +43,7 @@ class LinkCodeController extends Controller
             ], 500);
         }
     }
+ 
+  
+ 
 }

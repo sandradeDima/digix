@@ -13,12 +13,10 @@ use App\Services\SaldoService;
 use App\Services\TransaccionService;
 use App\Services\UsuarioService;
 use App\Utils\RespuestaMensaje;
-use Exception;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Throwable;
 
-use function PHPUnit\Framework\isNull;
 
 class SaldoController extends Controller
 {

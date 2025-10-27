@@ -30,9 +30,7 @@ class Cartas extends Model
     public function obtener_valor() {}
     public function obtener_palo() {}
 
-    //  public function scopeActive($query){
-    //     return $query->where('estado','activo');
-    // }
+  
 
     public static function barajar()
     {

@@ -45,8 +45,6 @@ class DispositivoControlller extends Controller
             );
             $listaExcel =  $resultados->getCollection()->toArray();
 
-            /*$resultados = $this->mesaRepository->allp();
-            $listaExcel =  $resultados->items();*/
             return response()->json(
                 [
                     'data' =>  $resultados,

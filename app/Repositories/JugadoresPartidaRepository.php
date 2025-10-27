@@ -62,31 +62,11 @@ class JugadoresPartidaRepository extends BaseRepository
             ->orderBy('posicion_jugador_en_silla', 'asc')
             ->count();
     }
-    public function find_jugador_partida($partida_id, $silla_orden)
-    {
-        return $this->model->active()
-            ->where('partida_id', $partida_id)
-            ->where('posicion_jugador_silla', $silla_orden)
-            ->whereNotNull('mesa_id')
-            ->where('vinculado', 1)
-            ->first();
-    }
-    public function find_jugador_dealer($partida_id)
-    {
-        return $this->model->active()
-            ->where('partida_id', $partida_id)
-            ->where('is_dealer', true)
-            ->first();
-    }
-
+   
+    
 
     // api
-    public function getCount($mesa_id)
-    {
-        return $this->model->active()
-            ->where('mesa_id', $mesa_id)
-            ->get();
-    }
+   
     public function get_is_small_blind($partida_id, $user_id)
     {
         return $this->model->active()
@@ -187,20 +167,8 @@ class JugadoresPartidaRepository extends BaseRepository
             ->where('es_turno', true)
             ->first();
     }
-    public function actualizarJugadorGanador($partidaId, $userId)
-    {
-        $modeljp =  $this->first_jugador_partida($partidaId, $userId);
-        $modeljp->es_ganador = true;
-        $modeljp->update();
-    }
-    public function verify_ganador($partidaId)
-    {
-        error_log("$partidaId");
-        return $this->model->active()
-            ->where('partida_id', $partidaId)
-            ->where('es_ganador', true)
-            ->first();
-    }
+   
+   
 
     public function obtener_time_banks_restantes($user_id, $partidaId)
     {
@@ -254,12 +222,7 @@ class JugadoresPartidaRepository extends BaseRepository
             ->toArray();
     }
 
-    public function obtenerCantidadJugadores($partidaId)
-    {
-        return $this->model->active()
-            ->where('partida_id', $partidaId)
-            ->count();
-    }
+    
     public function retirarJugadorDePartida($jugadorPartida)
     {
         return $this->actualizar($jugadorPartida, [
@@ -267,6 +230,7 @@ class JugadoresPartidaRepository extends BaseRepository
         ]);
     }
 
+ 
     public function actualizarTurnoJugador($jugadorPartida)
     {
         return $this->actualizar($jugadorPartida, [
@@ -283,4 +247,5 @@ class JugadoresPartidaRepository extends BaseRepository
             ->orderBy('posicion_jugador_en_silla', 'asc')
             ->first();
     }
+ 
 }
