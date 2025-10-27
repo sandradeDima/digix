@@ -165,6 +165,7 @@ const copyToClipboard = async () => {
                     <th class="text-center"></th>
                     <th class="text-start">Código</th>
                     <th class="text-start">Nombre</th>
+                    <th class="text-start">Estado</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -182,6 +183,7 @@ const copyToClipboard = async () => {
                       </td>
                       <td class="text-start">{{ item.codigo_dispositivo }}</td>
                       <td class="text-start">{{ item.nombre }}</td>
+                      <td class="text-start">{{ item.estado_dispositivo }}</td>
                     </tr>
                   </template>
                 </tbody>

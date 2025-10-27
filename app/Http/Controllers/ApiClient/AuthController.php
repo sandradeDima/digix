@@ -70,7 +70,7 @@ class AuthController extends Controller
             //         'message' => 'El dispositivo ya está en uso por otro jugador.',
             //         'data' => null,
             //     ], 200);
-            // }
+            // } 
 
         $usuarioConectado = $this->ususarioDispositivoRepository->jugadorConectadoEnDispositivo(
             $dispositivo->id
@@ -149,16 +149,18 @@ class AuthController extends Controller
                     "estado_mesa" => $mesa->estado_mesa,
                     "jugadores_en_mesa" => $jugadores
                 ];
+                /*
                 $this->partidaService->emitir_evento(
                     'channel-mesa-' . $mesa->id,
                     "usuario_logueado",
                     $usuariosLogueados,
                 );
-
+                */
 
                 DB::commit();
                 return response()->json([
                     'status' => 'success',
+                    "mesa_id" => $mesa->id,
                     'jugador' => $informacion,
                     'token' => $token,
                     'message' => 'Inicio de sesión exitoso- Bienvenido de nuevo, ' . $user->name . '!',
@@ -266,12 +268,11 @@ class AuthController extends Controller
                 $this->mesaRepository->cambiarEstadoMesa($silla_mesa->mesa_id, Estado::DISPONIBLE->value);
                 $this->partidaRepository->cambiarEstadoDePartida(
                     $partida->id,
-                    Estado::CANCELADO->value,
-                    Estado::CERRADO->value
+                    Estado::FINALIZADA->value,
+                    Estado::FINALIZADA->value
                 );
             }
             $request->user()->token()->revoke();
-            error_log("exitoso jugador en partida");
 
 
             DB::commit();

@@ -468,6 +468,8 @@ class MesaService extends MesaRepository
         return  DB::table('mesas')
             ->leftJoin('dispositivos', 'mesas.id', '=', 'dispositivos.mesa_id')
             ->leftJoin('user_dispositivo', 'dispositivos.id', '=', 'user_dispositivo.dispositivo_id')
+            // ->leftJoin('partidas', 'mesas.id', '=', 'partidas.mesa_id')
+            // ->leftJoin('jugadores_partidas', 'mesas.id', '=', 'jugadores_partidas.mesa_id')
             ->join('sillas as s', 'mesas.id', '=', 's.mesa_id')
             ->where('mesas.estado', '=', 'activo')
             // ->where('dispositivos.estado', '=', 'activo')
