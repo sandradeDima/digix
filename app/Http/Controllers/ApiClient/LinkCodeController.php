@@ -29,7 +29,20 @@ class LinkCodeController extends Controller
             ], 500);
         }
     }
-
+ public function verify_is_vinculado(Request $request)
+    {
+        try {
+            $code_device = $request->input('codigo_dispositivo');
+            return $this->linkCodeService->verificarCodigoDispositivo($code_device);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
+    }
  
   
  

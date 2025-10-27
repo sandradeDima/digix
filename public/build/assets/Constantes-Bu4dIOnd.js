@@ -1,0 +1,1 @@
+const a={COLOR_GLOBAL:{principal:"#FF0000",nuevo:"#28a745",editar:"#007bff",info:"#007bff",eliminar:"#dc3545",cancelar:"#dc3545",guardar:"#28a745",actualizar:"#007bff",blanco:"#ffffff"},MENSAJE_VALIDACION:{REQUERIDO:"El campo es requerido"}};export{a as C};
