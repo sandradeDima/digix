@@ -6,16 +6,21 @@ use App\Models\Dispositivo;
 use App\Repositories\DispositivoRepository;
 use App\Repositories\SillaRepository;
 use App\Repositories\UsuarioDispositivoRepository;
+use App\Repositories\JugadoresPartidaRepository;
+use App\Services\PartidaService;
 use Exception;
 use Illuminate\Support\Facades\DB;
 use App\Enums\Estado;
+use Carbon\Carbon;
 
 class DispositivoService extends DispositivoRepository
 {
     public function __construct(
         protected  Dispositivo $dispositivo,
         protected SillaRepository $sillaRepository,
-        protected UsuarioDispositivoRepository $usuarioDispositivoRepository
+        protected UsuarioDispositivoRepository $usuarioDispositivoRepository,
+        protected JugadoresPartidaRepository $jugadoresPartidaRepository,
+        protected PartidaService $partidaService
 
     ) {
         parent::__construct($dispositivo);
@@ -31,17 +36,34 @@ class DispositivoService extends DispositivoRepository
 
             $item_silla->dispositivo_id = null;
             $item_silla->estado_silla = Estado::DISPONIBLE->value;
+
+            $mesaId= $item_silla->mesa_id;
             $this->sillaRepository->update($item_silla);
 
-            $userDisp = $this->usuarioDispositivoRepository->first_codigo('dispositivo_id', $item->id);
+            $userDispositivos = $this->usuarioDispositivoRepository->obtenerTodaConexionActivaDispositivo( $item->id);
             //verifica si esta conectado
-            if($userDisp){
+            $date = Carbon::now('America/La_Paz');
+            foreach ($userDispositivos as  $userDisp) {
                 $userDisp->estado_conectado = 0;
-                //$userDisp->estado = 'inactivo';
+                $userDisp->fecha_hr_desconectado = $date;
+                $userId= $userDisp->user_id;
+                
+
+                $partida= $this->partidaService->obtenerJugadorConectadoEnDispositivo($mesaId,$userId);
+                if ($partida && $partida->jugadores_partidas->isNotEmpty()) {
+                    foreach ($partida->jugadores_partidas as $jugador) {
+                        $this->jugadoresPartidaRepository->eliminar($jugador);
+                    }
+                }
                 $this->usuarioDispositivoRepository->update($userDisp);
                 $this->usuarioDispositivoRepository->eliminar($userDisp);
 
             }
+
+            
+
+            //eliminar de jugadores partida
+
 
 
             $item->vinculado = 0;

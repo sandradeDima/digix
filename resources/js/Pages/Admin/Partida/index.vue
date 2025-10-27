@@ -187,6 +187,10 @@ onMounted(async () => {
           :ref="compTablaFiltro"
           :headers="[
             {
+              key: 'mesa:descripcion',
+              label: 'Mesa',
+            },
+            {
               key: 'modalidad',
               label: 'Modalidad',
             },
@@ -223,10 +227,7 @@ onMounted(async () => {
               key: 'ganador:name',
               label: 'Ganador',
             },
-            {
-              key: 'mesa:descripcion',
-              label: 'Mesa',
-            },
+           
           ]"
           fetch-url="/admin/partida-paginar"
           model-key="data"

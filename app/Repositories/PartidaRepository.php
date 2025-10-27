@@ -463,15 +463,19 @@ class PartidaRepository extends BaseRepository
     public function obtenerTodos()
     {
         return $this->model->active()->with(['ganador', 'mesa','jugadores_partidas'])
-            ->withCount('jugadores_partidas')
+             ->withCount([
+                'jugadores_partidas as jugadores_partidas_count' => function ($query) {
+                    $query->where('estado', 'activo');
+                }
+            ])
             ->orderBy('created_at', 'desc');
     }
 
 
 
-
     public function filtrado_partidas($modalidad, $fecha_inicio, $fecha_fin)
     {
+
         return $this->model->active()->with(['ganador', 'mesa'])
             ->where('modalidad', '=', $modalidad)
             // ->whereBetween('fecha_hora_iniciado', [$fecha_inicio, $fecha_fin])
@@ -482,5 +486,16 @@ class PartidaRepository extends BaseRepository
 
             ->orderByDesc('created_at')
             ->get();
+    }
+
+    public function obtenerJugadorConectadoEnDispositivo($mesaId,$userId){
+        return $this->model->active()->activas()
+            ->with(['jugadores_partidas' => function ($query) use ($userId) {
+                $query->where('estado', '=', 'activo')->where('user_id',$userId);
+            }])
+            ->where('mesa_id', $mesaId)
+            ->first();
+    
+
     }
 }

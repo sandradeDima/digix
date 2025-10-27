@@ -262,7 +262,9 @@ class JugadoresPartidaRepository extends BaseRepository
     }
     public function retirarJugadorDePartida($jugadorPartida)
     {
-        return $this->actualizar($jugadorPartida, []);
+        return $this->actualizar($jugadorPartida, [
+            'estado_jugador'=>Estado::RETIRADO->value
+        ]);
     }
 
     public function actualizarTurnoJugador($jugadorPartida)
@@ -270,5 +272,15 @@ class JugadoresPartidaRepository extends BaseRepository
         return $this->actualizar($jugadorPartida, [
             'es_turno' => Estado::SI->value,
         ]);
+    }
+
+    public function obtenerJugadoresEnPartidas($userId){
+        
+        return $this->model->active()
+            ->where('user_d', $userId)
+            //  ->where('user_retirado',Estado::NO->value)
+            ->where('estado_jugador', Estado::ACTIVO->value)
+            ->orderBy('posicion_jugador_en_silla', 'asc')
+            ->first();
     }
 }

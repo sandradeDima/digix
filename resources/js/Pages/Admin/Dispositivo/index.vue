@@ -99,6 +99,10 @@ const showSweetMessage = (estado) => {
               <span v-if="item.vinculado">{{ item.mesa.descripcion }}</span>
               <span v-else><i>Ninguno</i> </span>
             </span>
+             <span v-else-if="key === 'estado_dispositivo'">
+              <span v-if="item.estado_dispositivo === 'ocupado'" class="bg-danger text-white p-1 fs-6 badge ">{{ item.estado_dispositivo }}</span>
+              <span v-else>{{ value }} </span>
+            </span>
             <span v-else>
               {{ value }}
             </span>

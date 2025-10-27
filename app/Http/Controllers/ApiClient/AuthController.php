@@ -7,7 +7,6 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Repositories\DispositivoRepository;
 use App\Repositories\JugadoresPartidaRepository;
-use App\Repositories\MesaRepository;
 use App\Repositories\PartidaRepository;
 use App\Repositories\SaldoRepository;
 use App\Repositories\SillaRepository;
@@ -140,7 +139,6 @@ class AuthController extends Controller
         }
     }
 
-
     public function register(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -228,12 +226,11 @@ class AuthController extends Controller
                 $this->mesaService->cambiarEstadoMesa($silla_mesa->mesa_id, Estado::DISPONIBLE->value);
                 $this->partidaRepository->cambiarEstadoDePartida(
                     $partida->id,
-                    Estado::CANCELADO->value,
-                    Estado::CERRADO->value
+                    Estado::FINALIZADA->value,
+                    Estado::FINALIZADA->value
                 );
             }
             $request->user()->token()->revoke();
-            error_log("exitoso jugador en partida");
 
 
             DB::commit();
