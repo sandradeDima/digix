@@ -119,6 +119,7 @@
           <span class="sidebar-text">Saldo</span>
         </inertia-link>
       </li>
+ 
 
 
       <li
@@ -191,7 +192,7 @@
 
 
 
-      <li class="nav-item" :class="{ active: route().current('bitacora.index') }">
+        <li class="nav-item" :class="{ active: route().current('bitacora.index') }">
         <inertia-link
           :href="route('bitacora.index')"
           :active="route().current('bitacora.index')"
