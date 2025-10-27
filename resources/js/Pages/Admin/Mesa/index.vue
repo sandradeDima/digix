@@ -382,6 +382,10 @@ onMounted(() => {
               label: 'Disp. Contectados',
             },
             {
+              key: 'jugadores_activos',
+              label: 'Jugadores Activos',
+            },
+            {
               key: 'estado_mesa',
               label: 'Estado Mesa',
             },
@@ -415,6 +419,18 @@ onMounted(() => {
                 item.total_user_dispositivos_conectados
               }}</span>
             </span>
+            <span v-else-if="key === 'jugadores_activos'">
+              <span
+                class="badge text-dark fs-6"
+                style="background: green"
+                v-if="item.jugadores_activos >= 1"
+                >{{ item.jugadores_activos }}</span
+              >
+              <span class="badge text-dark fs-6" style="background: gray" v-else>{{
+                item.jugadores_activos
+              }}</span>
+            </span>
+            
             <span v-else-if="key === 'estado_mesa'">
               <strong
                 class="fw-bold badge text-dark fs-6 text-capitalize"
@@ -431,6 +447,8 @@ onMounted(() => {
             <span v-else>
               {{ value }}
             </span>
+
+            
           </template>
           <template #actions="{ item }">
             <div class="d-flex gap-2">

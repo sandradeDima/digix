@@ -468,8 +468,6 @@ class MesaService extends MesaRepository
         return  DB::table('mesas')
             ->leftJoin('dispositivos', 'mesas.id', '=', 'dispositivos.mesa_id')
             ->leftJoin('user_dispositivo', 'dispositivos.id', '=', 'user_dispositivo.dispositivo_id')
-            // ->leftJoin('partidas', 'mesas.id', '=', 'partidas.mesa_id')
-            // ->leftJoin('jugadores_partidas', 'mesas.id', '=', 'jugadores_partidas.mesa_id')
             ->join('sillas as s', 'mesas.id', '=', 's.mesa_id')
             ->where('mesas.estado', '=', 'activo')
             // ->where('dispositivos.estado', '=', 'activo')
@@ -506,11 +504,20 @@ class MesaService extends MesaRepository
                 DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = '". Estado::CERRADA->value ."') as partidas_cerrada"),
                 DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = '". Estado::PAUSADA->value ."') as partidas_pausada"),
                 DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_juego = '". Estado::INICIADO->value ."') as estado_juego_participados"),
-                DB::raw("(SELECT COUNT(*) FROM sillas WHERE sillas.mesa_id = mesas.id AND sillas.estado_silla = '". Estado::OCUPADO->value ."') as cant_silla_ocupado")
+                DB::raw("(SELECT COUNT(*) FROM sillas WHERE sillas.mesa_id = mesas.id AND sillas.estado_silla = '". Estado::OCUPADO->value ."') as cant_silla_ocupado"),
+
+                DB::raw("(SELECT COUNT(*) 
+                    FROM jugadores_partida 
+                    INNER JOIN partidas ON partidas.id = jugadores_partida.partida_id
+                    WHERE partidas.mesa_id = mesas.id
+                    AND jugadores_partida.estado = 'activo'
+                ) as jugadores_activos")
 
 
             )
             ->groupBy('mesas.id', 'mesas.descripcion', 'mesas.slug', 'mesas.min_jugadores', 'mesas.max_jugadores', 'mesas.min_apuesta', 'mesas.estado_mesa');
+    
+    
     }
 
 
