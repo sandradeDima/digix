@@ -410,6 +410,7 @@ const validarPartida = computed(() => {
         </div>
       </div>
       <div class="card-body" style="padding: 0px !important">
+
         <div class="poker-room">
           <!-- Panel izquierdo - Información de Mesa -->
           <div class="left-panel">

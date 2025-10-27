@@ -2,22 +2,25 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Estado;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MesaRequest;
 use App\Models\Mesa;
 use App\Services\MesaService;
+use App\Services\PartidaService;
 use App\Services\SillaService;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class MesaController extends Controller
 {
     public function __construct(
         protected MesaService $mesaService,
+        protected PartidaService $partidaService,
         protected SillaService $sillaService,
-    ) {
-    }
+    ) {}
     public function index()
     {
         try {
@@ -38,8 +41,8 @@ class MesaController extends Controller
     }
     public function get_modalidades()
     {
-       try {
-           $query = $this->mesaService->get_modalidades();
+        try {
+            $query = $this->mesaService->get_modalidades();
 
             return response()->json(
                 [
@@ -157,6 +160,55 @@ class MesaController extends Controller
         } catch (Exception $e) {
             return response()->json([
                 'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+    public function emitir_evento_mesa_agente(Request $request)
+    {
+        try {
+            DB::beginTransaction();
+
+            $mesa = $this->mesaService->obtenerPorId($request->mesa_id);
+            if (!$mesa) {
+                throw new Exception("El id de la mesa no es válido.");
+            }
+
+            if ($mesa->estado_mesa == Estado::ACTIVA->value) {
+                $partida = $this->partidaService->obtener_info_partida_mesa($mesa->id);
+                $this->partidaService->emitir_evento(
+                    'channel-mesa-' . $mesa->id,
+                    "actualizar_juego",
+                    $partida,
+                );
+            } else {
+                if ($mesa->estado_mesa == Estado::DISPONIBLE->value) {
+
+                    $jugadores = $this->mesaService->obtenerJugadoresLogeados($mesa->id);
+                    $usuariosLogueados = [
+                        "evento" => "usuario_logueado",
+                        "mesa_id" => $mesa->id,
+                        "estado_mesa" => $mesa->estado_mesa,
+                        "jugadores_en_mesa" => $jugadores
+                    ];
+                    $this->partidaService->emitir_evento(
+                        'channel-mesa-' . $mesa->id,
+                        "usuario_logueado",
+                        $usuariosLogueados,
+                    );
+                }
+            }
+            DB::commit();
+            return response()->json([
+                'status' => 'success',
+                'code' => 200,
+                'message' => 'Información enviada correctamente!',
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
                 'code' => 500,
                 'error' => 'Ocurrió un error',
                 'message' => $e->getMessage()
@@ -298,5 +350,4 @@ class MesaController extends Controller
             ], 500);
         }
     }
-
 }

@@ -308,7 +308,7 @@ function get_estado(item) {
 }
 function validate_partida(item) {
   if (
-    item.total_usuario_conectado >= 2
+    item.jugadores_activos >= 2
   ) {
     return true;
   }
@@ -383,7 +383,7 @@ onMounted(() => {
             },
             {
               key: 'jugadores_activos',
-              label: 'Jugadores Activos',
+              label: 'Usuarios Activos',
             },
             {
               key: 'estado_mesa',

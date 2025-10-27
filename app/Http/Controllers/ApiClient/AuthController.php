@@ -7,11 +7,11 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Repositories\DispositivoRepository;
 use App\Repositories\JugadoresPartidaRepository;
-use App\Repositories\MesaRepository;
 use App\Repositories\PartidaRepository;
 use App\Repositories\SaldoRepository;
 use App\Repositories\SillaRepository;
 use App\Repositories\UsuarioDispositivoRepository;
+use App\Services\MesaService;
 use App\Services\PartidaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +27,7 @@ class AuthController extends Controller
         protected SillaRepository $sillaRepository,
         protected UsuarioDispositivoRepository $ususarioDispositivoRepository,
         protected  DispositivoRepository $dispositivoRepository,
-        protected  MesaRepository $mesaRepository,
+        protected  MesaService $mesaService,
         protected  SaldoRepository $saldoRepository,
         protected PartidaService $partidaService,
     ) {
@@ -70,22 +70,22 @@ class AuthController extends Controller
             //         'message' => 'El dispositivo ya está en uso por otro jugador.',
             //         'data' => null,
             //     ], 200);
-            // } 
+            // }
 
-        $usuarioConectado = $this->ususarioDispositivoRepository->jugadorConectadoEnDispositivo(
-            $dispositivo->id
-        );
+            $usuarioConectado = $this->ususarioDispositivoRepository->jugadorConectadoEnDispositivo(
+                $dispositivo->id
+            );
 
-        if ($usuarioConectado !== null) {
-            if ($usuarioConectado->user_id !== $user->id) {
-                return response()->json([
-                    'status' => 'error',
-                    'code' => 200,
-                    'message' => 'Este dispositivo ya está en uso por otro jugador.',
-                    'data'=>null
-                ], 200);
+            if ($usuarioConectado !== null) {
+                if ($usuarioConectado->user_id !== $user->id) {
+                    return response()->json([
+                        'status' => 'error',
+                        'code' => 200,
+                        'message' => 'Este dispositivo ya está en uso por otro jugador.',
+                        'data' => null
+                    ], 200);
+                }
             }
-        }
 
             if ($user !== null && Hash::check($request->password, $user->password) && $user->estado == "activo") {
                 Token::where('user_id', $user->id)
@@ -113,49 +113,6 @@ class AuthController extends Controller
                 ];
                 //emitir evento logueado
                 $mesa = $dispositivo->mesa;
-                $dispositivos = $this->dispositivoRepository->listarPorAtributos(
-                    [
-                        ["mesa_id", "=", $mesa->id],
-                        ["estado_dispositivo", "=", "ocupado"],
-                    ]
-                );
-                $jugadores = array();
-                foreach ($dispositivos as $dispositivo) {
-                    $userDisp = $this->ususarioDispositivoRepository->obtenerPorAtributos([
-                        ["dispositivo_id", "=", $dispositivo->id],
-                        ["estado_conectado", "=", 1]
-                    ]);
-                    $saldo = $this->saldoRepository->obtenerPorAtributos([
-                        ["user_id", "=", $userDisp->user_id],
-                    ]);
-                    $silla = $this->sillaRepository->obtenerPorAtributos([
-                        ["dispositivo_id", "=", $dispositivo->id],
-                        ["mesa_id", "=", $mesa->id]
-                    ]);
-                    $elemento = [
-                        "id" => $userDisp->user->id,
-                        "username" => $userDisp->user->username,
-                        "avatar" => $userDisp->user->profile_photo_path,
-                        "posicion_silla" => $silla->nro_silla,
-                        "estado_jugador" => "logueado",
-                        "saldo" => $saldo->saldo
-                    ];
-                    array_push($jugadores, $elemento);
-                }
-
-                $usuariosLogueados = [
-                    "evento" => "usuario_logueado",
-                    "mesa_id" => $mesa->id,
-                    "estado_mesa" => $mesa->estado_mesa,
-                    "jugadores_en_mesa" => $jugadores
-                ];
-                /*
-                $this->partidaService->emitir_evento(
-                    'channel-mesa-' . $mesa->id,
-                    "usuario_logueado",
-                    $usuariosLogueados,
-                );
-                */
 
                 DB::commit();
                 return response()->json([
@@ -181,6 +138,7 @@ class AuthController extends Controller
             ], 500);
         }
     }
+
     public function register(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -265,7 +223,7 @@ class AuthController extends Controller
 
             if ($cant_jugadores == 0) {
 
-                $this->mesaRepository->cambiarEstadoMesa($silla_mesa->mesa_id, Estado::DISPONIBLE->value);
+                $this->mesaService->cambiarEstadoMesa($silla_mesa->mesa_id, Estado::DISPONIBLE->value);
                 $this->partidaRepository->cambiarEstadoDePartida(
                     $partida->id,
                     Estado::FINALIZADA->value,

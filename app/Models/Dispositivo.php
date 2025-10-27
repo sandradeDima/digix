@@ -50,6 +50,7 @@ class Dispositivo extends Model
     {
         $device = self::active()->where('codigo_dispositivo', $code)
             ->where('mesa_id', '!=', Null)
+            ->where('vinculado',  true)
             ->first();
         return $device ? true : false;
     }
