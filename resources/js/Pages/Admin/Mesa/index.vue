@@ -12,6 +12,7 @@ defineProps({
 });
 const title = "Mesas";
 const url_page = {
+  listar:"mesa.listar",
   index: "mesa.index",
   create: "mesa.create",
   edit: "mesa.edit",
@@ -338,13 +339,20 @@ onMounted(() => {
         </div>
       </div>
       <div class="card-body">
-        <div>
+        <div class="d-flex gap-2" style="gap:1rem;">
           <inertia-link
             :href="route(url_page.create)"
             class="btn btn-success btn-sm float-right text-white"
             type="button"
           >
             <i class="fas fa-plus"></i> &nbsp;Crear
+          </inertia-link>
+          <inertia-link
+            :href="route(url_page.listar)"
+            class="btn btn-info btn-sm float-right text-white"
+            type="button"
+          >
+            <i class="fas fa-sync-alt"></i>
           </inertia-link>
         </div>
 

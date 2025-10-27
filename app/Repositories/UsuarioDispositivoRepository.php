@@ -21,7 +21,7 @@ class UsuarioDispositivoRepository extends BaseRepository
 
     public function conectarUsurioDispositivo($userId, $dispositivoId){
         $date = Carbon::now('America/La_Paz');
-                
+
         $existe = $this->usuarioConectadoEnDispositivo($userId,$dispositivoId);
         if ($existe) {
             return $existe;
@@ -34,18 +34,18 @@ class UsuarioDispositivoRepository extends BaseRepository
         $this->dispositivoRepo->cambiarEstadoDispositivo($dispositivoId ,Estado::OCUPADO->value);
 
         return $modelo;
-        
+
     }
     public function desconectarUsurioDispositivo($userDispositivo){
         $date = Carbon::now('America/La_Paz');
-                
+
         $modelo= $this->actualizar($userDispositivo,[
             'fecha_hr_desconectado' => $date,
             'estado_conectado' => false,
         ]);
         $this->dispositivoRepo->cambiarEstadoDispositivo($userDispositivo->dispositivo_id ,Estado::DISPONIBLE->value);
         return $modelo;
-        
+
     }
     public function usuarioConectadoEnDispositivo($userId,$dispositivoId){
         return $this->model
@@ -54,6 +54,14 @@ class UsuarioDispositivoRepository extends BaseRepository
             ->whereNull('fecha_hr_desconectado')
             ->first();
     }
+    public function jugadorConectadoEnDispositivo($dispositivoId)
+    {
+         return $this->model
+        ->where('dispositivo_id', $dispositivoId)
+        ->whereNull('fecha_hr_desconectado')
+        ->first();
+    }
+
     public function getUsuarioConectado($userId){
         $datoUD = $this->model
             ->where('user_id',$userId)
@@ -62,7 +70,13 @@ class UsuarioDispositivoRepository extends BaseRepository
             ->first();
         return $datoUD;
     }
-    
+    public function obtenerTodaConexionActivaDispositivo($dispositivoId){
+        return $this->model->active()
+        ->where('dispositivo_id', $dispositivoId)
+        ->where('estado_conectado', true)
+        ->whereNull('fecha_hr_desconectado')
+        ->get();
+    } 
 
 
 
