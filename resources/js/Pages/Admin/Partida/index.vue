@@ -2,6 +2,7 @@
 import TableFilter from "@/Components/TableComponent.vue";
 import { onMounted, ref } from "vue";
 import AppLayout from "@/Layouts/AppLayout.vue";
+import ButtonGeneral from "@/Components/ButtonGeneral.vue"
 import axios from "axios";
 
 defineProps({
@@ -9,6 +10,9 @@ defineProps({
   title: String,
 });
 const title = "Partidas";
+
+const loading = ref(false);
+
 
 const url = {
   get_modalidades: "/admin/get-modalidades",
@@ -28,7 +32,11 @@ async function getModalidades() {
   try {
     const response = await axios.get(url.get_modalidades);
     console.log("Modalidades:", response.data);
-    return response.data.data; // aquí están los valores
+    
+    const modalidades = response.data.data || [];
+    modalidades.push("Todas");
+    return modalidades;
+
   } catch (error) {
     console.error("Error al obtener modalidades:", error);
     return [];
@@ -37,14 +45,19 @@ async function getModalidades() {
 
 async function cargar_filtrado(modalidad, fecha_inicio, fecha_fin) {
   try {
+    loading.value = true;
+
     const response = await axios.get(
       url.filtrado_partida + "/" + modalidad + "/" + fecha_inicio + "/" + fecha_fin
     );
     console.log("response:", response.data);
-    return response.data.data; // aquí están los valores
+    return response.data.data; 
+
   } catch (error) {
     console.error("Error al obtener modalidades:", error);
     return [];
+  }finally{
+    loading.value = false;
   }
 }
 async function filtrar_datos() {
@@ -132,6 +145,7 @@ onMounted(async () => {
               <div className="row g-3 mb-3">
                 <div className="col-sm-3 col-md-3 ">
                   <label htmlFor="opcion" className="form-label">Modalidad</label>
+                  
                   <select
                     id="opcion"
                     className="form-select"
@@ -144,7 +158,7 @@ onMounted(async () => {
                 </div>
                 <div className="col-sm-3 col-md-2">
                   <label htmlFor="fechaInicio" className="form-label"
-                    >Rango de Fecha</label
+                    >Fecha inicio</label
                   >
                   <input
                     type="date"
@@ -155,7 +169,7 @@ onMounted(async () => {
                 </div>
 
                 <div className="col-sm-6 col-md-2">
-                  <label htmlFor="fechaFin" className="form-label"> &nbsp;</label>
+                  <label htmlFor="fechaFin" className="form-label"> &nbsp; Fecha fin</label>
                   <input
                     type="date"
                     id="fechaFin"
@@ -167,16 +181,25 @@ onMounted(async () => {
                 <div
                   className="colsm-3 col-md-3 text-end mt-4 d-flex justify-content-start align-items-end"
                 >
-                  <button
+                  <ButtonGeneral
+                    className="btn btn-primary mx-1"
+                    @click="filtrar_datos()"
+                    :disabled="!validar_busqueda()"
+                    :loading="loading"
+                    >
+                    <i class="fas fa-search" v-if="!loading"></i> 
+                  </ButtonGeneral>
+
+                  <!-- <button
                     className="btn btn-primary mx-1"
                     @click="filtrar_datos()"
                     :disabled="!validar_busqueda()"
                   >
                     Buscar
-                  </button>
-                  <button className="btn btn-primary mx-1" @click="vertodo()">
+                  </button> -->
+                  <!-- <button className="btn btn-primary mx-1" @click="vertodo()">
                     Ver Todos
-                  </button>
+                  </button> -->
                 </div>
               </div>
             </div>
@@ -184,7 +207,7 @@ onMounted(async () => {
         </div>
 
         <TableFilter
-          :ref="compTablaFiltro"
+          :ref="compTablaFiltro" 
           :headers="[
             {
               key: 'mesa:descripcion',
@@ -202,10 +225,13 @@ onMounted(async () => {
               key:'jugadores_partidas_count',
               label:'Cantidad jugadores',
             },
-
             {
-              key: 'estado_juego',
-              label: 'Estado Juego',
+              key:'jugador_small_blind',
+              label:'Ciega menor',
+            },
+            {
+              key:'jugador_big_blind',
+              label:'Ciega mayor',
             },
             {
               key: 'monto_total_bote',

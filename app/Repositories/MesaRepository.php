@@ -14,7 +14,7 @@ class MesaRepository extends BaseRepository
 
 
     public function get_modalidades(){
-     return  Mesa::active()->pluck('modalidad')->unique();
+     return  Mesa::active()->pluck('modalidad')->unique()->values()->toArray();;
     }
     
 

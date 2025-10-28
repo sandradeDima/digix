@@ -41,7 +41,7 @@ class JugadoresPartida extends Model
     }
 
     public function user(){
-        return $this->belongsTo(User::class );
+        return $this->belongsTo(User::class,'user_id','id' );
     }
     public function partida(){
         return $this->belongsTo(Partida::class, 'partida_id','id');

@@ -383,7 +383,7 @@ onMounted(() => {
             },
             {
               key: 'jugadores_activos',
-              label: 'Usuarios Activos',
+              label: 'Jugadores Activos',
             },
             {
               key: 'estado_mesa',

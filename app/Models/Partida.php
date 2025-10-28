@@ -58,6 +58,15 @@ class Partida extends Model
             Estado::PAUSADA->value
         ]);
     }
+    public function scopeConEstados($query)
+    {
+        return $query->whereIn('estado_partida', [
+            Estado::ESPERANDO_INICIO->value,
+            Estado::ACTIVA->value,
+            Estado::PAUSADA->value,
+            Estado::FINALIZADA->value
+        ]);
+    }
 
     public function mesa(){
         return $this->belongsTo(Mesa::class );

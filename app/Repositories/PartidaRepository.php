@@ -8,6 +8,7 @@ use App\Models\Ronda;
 use App\Models\Partida;
 use App\Models\CartaPrivada;
 use App\Models\ApuestaEnRonda;
+use App\Models\JugadoresPartida;
 use Illuminate\Support\Facades\DB;
 use App\Repositories\MesaRepository;
 use App\Repositories\RondaRepository;
@@ -434,13 +435,28 @@ class PartidaRepository extends BaseRepository
 
     public function obtenerTodos()
     {
-        return $this->model->active()->with(['ganador', 'mesa','jugadores_partidas'])
-             ->withCount([
-                'jugadores_partidas as jugadores_partidas_count' => function ($query) {
-                    $query->where('estado', 'activo');
-                }
-            ])
-            ->orderBy('created_at', 'desc');
+        return $this->model->active()->conEstados()
+        ->with(['ganador', 'mesa', 'jugadores_partidas'])
+        ->withCount([
+            'jugadores_partidas as jugadores_partidas_count' => function ($query) {
+                $query->where('estado', 'activo');
+            }
+        ])
+        ->addSelect([
+            'jugador_small_blind' => JugadoresPartida::select('users.name')
+                ->join('users', 'users.id', '=', 'jugadores_partida.user_id')
+                ->whereColumn('jugadores_partida.partida_id', 'partidas.id')
+                ->where('jugadores_partida.is_small_blind', true)
+                ->limit(1),
+
+            'jugador_big_blind' => JugadoresPartida::select('users.name')
+                ->join('users', 'users.id', '=', 'jugadores_partida.user_id')
+                ->whereColumn('jugadores_partida.partida_id', 'partidas.id')
+                ->where('jugadores_partida.is_big_blind', true)
+                ->limit(1),
+        ])
+        ->orderByDesc('created_at');
+            
     }
 
 
@@ -448,16 +464,37 @@ class PartidaRepository extends BaseRepository
     public function filtrado_partidas($modalidad, $fecha_inicio, $fecha_fin)
     {
 
-        return $this->model->active()->with(['ganador', 'mesa'])
-            ->where('modalidad', '=', $modalidad)
-            // ->whereBetween('fecha_hora_iniciado', [$fecha_inicio, $fecha_fin])
-            ->whereBetween('fecha_hora_iniciado', [
-                Carbon::parse($fecha_inicio)->startOfDay(),
-                Carbon::parse($fecha_fin)->endOfDay()
-            ])
+        $query = $this->model->active()->conEstados()
+        ->with(['ganador', 'mesa'])
+        ->withCount([
+            'jugadores_partidas as jugadores_partidas_count' => function ($query) {
+                $query->where('estado', 'activo');
+            }
+        ])
+        ->addSelect([
+            'jugador_small_blind' => JugadoresPartida::select('users.name')
+                ->join('users', 'users.id', '=', 'jugadores_partida.user_id')
+                ->whereColumn('jugadores_partida.partida_id', 'partidas.id')
+                ->where('jugadores_partida.is_small_blind', true)
+                ->limit(1),
 
-            ->orderByDesc('created_at')
-            ->get();
+            'jugador_big_blind' => JugadoresPartida::select('users.name')
+                ->join('users', 'users.id', '=', 'jugadores_partida.user_id')
+                ->whereColumn('jugadores_partida.partida_id', 'partidas.id')
+                ->where('jugadores_partida.is_big_blind', true)
+                ->limit(1),
+        ])
+        ->whereBetween('fecha_hora_iniciado', [
+            Carbon::parse($fecha_inicio)->startOfDay(),
+            Carbon::parse($fecha_fin)->endOfDay(),
+        ]);
+
+        if ($modalidad !== 'Todas') {
+            $query->where('modalidad', $modalidad);
+        }
+
+        return $query->orderByDesc('created_at')->get();
+
     }
 
     public function obtenerJugadorConectadoEnDispositivo($mesaId,$userId){
