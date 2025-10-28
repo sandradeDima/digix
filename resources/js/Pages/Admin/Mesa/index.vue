@@ -308,7 +308,7 @@ function get_estado(item) {
 }
 function validate_partida(item) {
   if (
-    item.jugadores_activos >= 2
+    item.total_usuario_conectado >= 2
   ) {
     return true;
   }

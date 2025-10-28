@@ -49,7 +49,6 @@ class Dispositivo extends Model
     public static function isVinculado($code)
     {
         $device = self::active()->where('codigo_dispositivo', $code)
-            ->where('mesa_id', '!=', Null)
             ->where('vinculado',  true)
             ->first();
         return $device ? true : false;
