@@ -312,13 +312,13 @@ const communityCardsForStreet = computed(() => {
         <section class="hand-summary">
           <h4>Detalles de la Mano {{ selectedHand.id }}</h4>
           <p>
-            Ganador: **{{ selectedHand.winner }}** | Bote: **{{ selectedHand.pot }}** | Duración:
+            Ganador: {{ selectedHand.winner }} | Bote: {{ selectedHand.pot }} | Duración:
             {{ selectedHand.duration }}
           </p>
         </section>
 
         <section class="player-positions">
-          <h4>Jugadores en la Mano</h4>
+          <h4>Jugadores en la Partida</h4>
           <div class="jugadores-grid">
             <div
               v-for="player in selectedHand.players"
@@ -354,7 +354,7 @@ const communityCardsForStreet = computed(() => {
                     <span class="palo" v-html="paloSymbol(carta.palo)"></span>
                   </div>
                 </div>
-                <p class="bets">Apuesta total: **{{ player.apuesta_partida }}**</p>
+                <p class="bets">Apuesta total: {{ player.apuesta_partida }}</p>
               </div>
             </div>
           </div>
@@ -420,10 +420,10 @@ const communityCardsForStreet = computed(() => {
                   class="action-avatar"
                   v-if="getPlayerInfo(action.player)"
                 />
-                **{{ action.player }}**
+                {{ action.player }}
               </span>
               <span :class="['action-type', action.type.toLowerCase()]"
-                >**{{ action.type.toUpperCase() }}**</span
+                >{{ action.type.toUpperCase() }}</span
               >
               <span class="action-amount" v-if="action.amount">{{ action.amount }}</span>
               <span class="action-info">{{ action.info }}</span>
@@ -457,9 +457,9 @@ const communityCardsForStreet = computed(() => {
                     alt="avatar"
                     class="action-avatar"
                   />
-                  **{{ partidaData.partida.jugadores.find(j => j.id === ganador.user_id)?.name }}**
+                  {{ partidaData.partida.jugadores.find(j => j.id === ganador.user_id)?.name }}
                 </span>
-                <span class="winner-amount">Gana: **{{ ganador.monto_ganado }}**</span>
+                <span class="winner-amount">Gana: {{ ganador.monto_ganado }}</span>
                 <div class="winning-hand">
                   <span class="hand-description">{{ ganador.jugada }}</span>
                   <div class="cartas-finales">
