@@ -20,6 +20,9 @@ class PartidaController extends Controller
     {
         return Inertia::render('Admin/Partida/index', []);
     }
+    public function historial(){
+        return Inertia::render('Admin/Partida/HistorialPartida', []);
+    }
     public function iniciar_partida(Request $request)
     {
         try {

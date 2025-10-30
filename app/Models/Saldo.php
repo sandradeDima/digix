@@ -31,9 +31,13 @@ class Saldo extends Model
 
    
     public function transacciones(){
-        return $this->hasMany(Transaccion::class);
+        return $this->hasMany(Transaccion::class, 'saldo_id','id');
     }
-  
+ 
+    public function motivos()
+    {
+        return $this->belongsToMany(Motivo::class, 'detalle_motivo', 'saldo_id', 'motivo_id');
+    }
 
  
 }

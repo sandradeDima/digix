@@ -50,6 +50,19 @@
           <span class="sidebar-text">Partidas </span>
         </inertia-link>
       </li>
+       <li class="nav-item" :class="{ active: route().current('partida.historial') }">
+        <inertia-link
+          :href="route('partida.historial')"
+          :active="route().current('partida.historial')"
+          class="nav-link"
+          @click="handleClick"
+        >
+          <span class="sidebar-icon">
+              <i class="fas fa-history"></i>
+          </span>
+          <span class="sidebar-text">Historial Partida </span>
+        </inertia-link>
+      </li>
 
       <li class="nav-item" :class="{ active: route().current('user.vista_360') }">
         <inertia-link

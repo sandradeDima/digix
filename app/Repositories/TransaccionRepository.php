@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Models\Transaccion;
 use Carbon\Carbon;
 
+
 class TransaccionRepository extends BaseRepository
 {
     public function __construct(Transaccion $transaccion)
@@ -73,6 +74,20 @@ class TransaccionRepository extends BaseRepository
             ], 500);
         }
     }
+    public function registrar_transaccion_saldo($saldo, $accion, $user_id)
+    {
+        $date = Carbon::now('America/La_Paz');
+        $itemTransac = new Transaccion();
+        $itemTransac->monto = $saldo;
+        $itemTransac->tipo_transaccion = $accion;
+        $itemTransac->fecha_transaccion = $date;
+        $itemTransac->user_id = $user_id;
+        $itemTransac->registrado_por_id = auth()->id();
+        $this->save($itemTransac);
+
+        return $itemTransac;
+
+    }
 
     // api
     public function get_saldo_user($user_id)
@@ -84,6 +99,6 @@ class TransaccionRepository extends BaseRepository
 
     public function  listarPorUsuario($usuarioId)
     {
-        return Transaccion::where('user_id', $usuarioId)->orderBy('fecha_transaccion', 'desc');
+        return Transaccion::where('user_id', $usuarioId)->with('motivo')->orderBy('fecha_transaccion', 'desc');
     }
 }

@@ -16,7 +16,9 @@ return new class extends Migration
             $table->integer('monto')->default(0);
             $table->string('tipo_transaccion'); //'ingreso','salida';
             $table->timestamp('fecha_transaccion');
+            $table->string('estado')->default('activo');
             $table->foreignId('user_id')->constrained('users')->onUpdate('cascade')->onDelete('cascade');
+            $table->foreignId('registrado_por_id')->nullable()->constrained('users');
             $table->timestamps();
         });
     }

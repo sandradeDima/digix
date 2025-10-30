@@ -453,7 +453,7 @@ class PartidaRepository extends BaseRepository
                 ->join('users', 'users.id', '=', 'jugadores_partida.user_id')
                 ->whereColumn('jugadores_partida.partida_id', 'partidas.id')
                 ->where('jugadores_partida.is_big_blind', true)
-                ->limit(1),
+                ->limit(1)
         ])
         ->orderByDesc('created_at');
             
@@ -482,7 +482,7 @@ class PartidaRepository extends BaseRepository
                 ->join('users', 'users.id', '=', 'jugadores_partida.user_id')
                 ->whereColumn('jugadores_partida.partida_id', 'partidas.id')
                 ->where('jugadores_partida.is_big_blind', true)
-                ->limit(1),
+                ->limit(1)
         ])
         ->whereBetween('fecha_hora_iniciado', [
             Carbon::parse($fecha_inicio)->startOfDay(),

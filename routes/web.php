@@ -95,6 +95,9 @@ Route::group(
         Route::post("/get_cartas_comunitarias",[PartidaController::class, 'get_cartas_comunitarias'])->name('partida.get_cartas_comunitarias'); //si se usa
         Route::post("/asignar_ganador_bote",[PartidaController::class, 'asignar_ganador_bote'])->name('partida.asignar_ganador_bote');   //conservar para el manejo manual
       //   Route::get('/test', [PartidaController::class, 'test'])->name('partida.test');
+        
+        Route::get('/partida-historial', [PartidaController::class, 'historial'])->name('partida.historial');
+      
 
 
       ///mantener

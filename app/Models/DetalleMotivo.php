@@ -11,8 +11,9 @@ class DetalleMotivo extends Model
 
      protected $table="detalle_motivo";
     protected $fillable = [
-        'saldos_id',
+        'saldo_id',
         'motivo_id',
+        'transaccion_id',
         'estado',
         'slug'
     ];
@@ -21,7 +22,7 @@ class DetalleMotivo extends Model
         return $query->where('estado','activo');
     }
 
-     protected static function booted()
+    protected static function booted()
     {
    
         static::creating(function ($detalle) {
@@ -34,12 +35,24 @@ class DetalleMotivo extends Model
             $detalle->saveQuietly();
         });
 
- 
+
         static::updating(function ($detalle) {
-            if ($detalle->isDirty('motivo_id') || $detalle->isDirty('saldos_id')) {
+            if ($detalle->isDirty('motivo_id') || $detalle->isDirty('saldo_id')) {
                 $detalle->slug = Str::slug('detalle-motivo') . '-' . $detalle->id;
             }
         });
+    }
+    
+    public function saldo(){
+        return $this->belongsTo(DetalleMotivo::class , 'saldo_id','id');
+    }
+
+    public function motivo(){
+        return $this->belongsTo(Motivo::class , 'motivo_id','id');
+    }
+    public function transaccion()
+    {
+        return $this->belongsTo(Transaccion::class);
     }
 
 }

@@ -52,11 +52,21 @@ class UsuarioRepository extends BaseRepository
                 $query->orderBy('fecha_transaccion', 'desc');
             }]);
     }
+
     public function obtenerTransaccion($usuarioId)
     {
-        return  User::where('id', '=', $usuarioId)->withSum('saldo', 'saldo')
-            ->with(['transacciones' => function ($query) {
-                $query->orderBy('fecha_transaccion', 'desc');
-            }])->first();;
+        $user = User::where('id', $usuarioId)
+            ->withSum('saldo', 'saldo')
+            ->with([
+                'transacciones' => function ($query) {
+                    $query->orderBy('fecha_transaccion', 'desc')
+                        ->with('motivo'); 
+                },
+            ])
+            ->first();
+        return $user;
     }
+
+
+    
 }

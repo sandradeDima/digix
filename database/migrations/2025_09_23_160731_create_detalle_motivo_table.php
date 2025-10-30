@@ -13,10 +13,11 @@ return new class extends Migration
     {
         Schema::create('detalle_motivo', function (Blueprint $table) {
             $table->id();
-              $table->string('slug')->unique();
+            $table->string('slug')->unique();
             $table->string('estado')->default('activo');
             $table->foreignId('motivo_id')->constrained('motivo');
-            $table->foreignId('saldos_id')->constrained('saldos');
+            $table->foreignId('saldo_id')->constrained('saldos');
+            $table->foreignId('transaccion_id')->constrained('transacciones');
             $table->timestamps();
         });
     }
