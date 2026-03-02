@@ -13,12 +13,10 @@ use App\Services\SaldoService;
 use App\Services\TransaccionService;
 use App\Services\UsuarioService;
 use App\Utils\RespuestaMensaje;
-use Exception;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Throwable;
 
-use function PHPUnit\Framework\isNull;
 
 class SaldoController extends Controller
 {
@@ -124,9 +122,10 @@ class SaldoController extends Controller
     public function show($usuarioId)
     {
         try {
-            $transaciones =  $this->usuarioService->obtenerTransaccion($usuarioId);
+            $transacciones =  $this->usuarioService->obtenerTransaccion($usuarioId);
+            
             return Inertia::render('Admin/Saldo/show', [
-                'lista' => $transaciones
+                'lista' => $transacciones
             ]);
         } catch (Throwable $e) {
             dd($e->getMessage());
@@ -205,7 +204,6 @@ class SaldoController extends Controller
 
             return to_route('saldo.listar', ['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO, 'status' => 'success']);
         } catch (Throwable $e) {
-            dd($e->getMessage());
             return response()->json([
                 'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
                 'dato' => "",

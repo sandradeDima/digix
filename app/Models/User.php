@@ -116,7 +116,7 @@ class User extends Authenticatable
         
     }
     public function jugadores_partidas(){
-        return $this->hasMany(JugadoresPartida::class);
+        return $this->hasMany(JugadoresPartida::class ,'user_id','id');
     }
 
     public function partidas()

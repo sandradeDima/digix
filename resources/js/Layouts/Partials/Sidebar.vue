@@ -50,6 +50,33 @@
           <span class="sidebar-text">Partidas </span>
         </inertia-link>
       </li>
+       <li class="nav-item" :class="{ active: route().current('partida.historial') }">
+        <inertia-link
+          :href="route('partida.historial')"
+          :active="route().current('partida.historial')"
+          class="nav-link"
+          @click="handleClick"
+        >
+          <span class="sidebar-icon">
+              <i class="fas fa-history"></i>
+          </span>
+          <span class="sidebar-text">Historial Partida </span>
+        </inertia-link>
+      </li>
+
+      <li class="nav-item" :class="{ active: route().current('user.vista_360') }">
+        <inertia-link
+          :href="route('user.vista_360')"
+          :active="route().current('user.vista_360')"
+          class="nav-link"
+          @click="handleClick"
+        >
+          <span class="sidebar-icon">
+               <i class="fas fa-coins text-yellow-500"></i>
+          </span>
+          <span class="sidebar-text">Vista 360</span>
+        </inertia-link>
+      </li>
 
       <li class="nav-item" :class="{ active: route().current('dispositivo.listar') }">
         <inertia-link
@@ -105,6 +132,7 @@
           <span class="sidebar-text">Saldo</span>
         </inertia-link>
       </li>
+ 
 
 
       <li
@@ -177,7 +205,7 @@
 
 
 
-      <li class="nav-item" :class="{ active: route().current('bitacora.index') }">
+        <li class="nav-item" :class="{ active: route().current('bitacora.index') }">
         <inertia-link
           :href="route('bitacora.index')"
           :active="route().current('bitacora.index')"

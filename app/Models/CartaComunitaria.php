@@ -29,8 +29,10 @@ class CartaComunitaria extends Model
         return $this->belongsTo(Cartas::class);
     }
     public function ronda(){
-        return $this->belongsTo(Ronda::class);
+        return $this->belongsTo(Ronda::class ,'ronda_id','id');
     }
+
+   
 
 
 }

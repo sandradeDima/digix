@@ -45,8 +45,6 @@ class DispositivoControlller extends Controller
             );
             $listaExcel =  $resultados->getCollection()->toArray();
 
-            /*$resultados = $this->mesaRepository->allp();
-            $listaExcel =  $resultados->items();*/
             return response()->json(
                 [
                     'data' =>  $resultados,
@@ -119,6 +117,7 @@ class DispositivoControlller extends Controller
     public function delete(Request $request)
     {
         try {
+
             $this->dispositivoService->eliminar($request->id);
 
             return to_route('dispositivo.listar');

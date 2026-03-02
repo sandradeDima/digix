@@ -410,6 +410,7 @@ const validarPartida = computed(() => {
         </div>
       </div>
       <div class="card-body" style="padding: 0px !important">
+
         <div class="poker-room">
           <!-- Panel izquierdo - Información de Mesa -->
           <div class="left-panel">
@@ -439,6 +440,8 @@ const validarPartida = computed(() => {
                     class="form-check-input"
                     type="checkbox"
                     id="flexSwitchCheckDefault"
+                    checked
+                    disabled
                   />
                 </div>
 
@@ -542,7 +545,7 @@ const validarPartida = computed(() => {
                         Finalizar ronda
                       </button>
                     </div>
-                    <div v-else>
+                    <div class="d-flex flex-column gap-2" v-else>
                       <PrimaryButton
                         class="btn btn-info"
                         type="buttom"

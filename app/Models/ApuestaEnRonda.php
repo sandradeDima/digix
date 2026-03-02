@@ -118,16 +118,7 @@ class ApuestaEnRonda extends Model
         $this->save();
     }
 
-    // public function reiniciarTiempo($segundos = 60)
-    // {
-    //     $this->tiempo_restante = $segundos;
-    //     $this->save();
-    // }
 
-    // public function tiempoAgotado()
-    // {
-    //     return $this->tiempo_restante <= 0;
-    // }
 
 
 

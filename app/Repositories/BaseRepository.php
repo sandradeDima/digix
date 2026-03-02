@@ -8,6 +8,7 @@ use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
+
 class BaseRepository
 {
     protected $model;
@@ -60,7 +61,7 @@ class BaseRepository
     {
         $model->estado = 'inactivo';
         $model->update();
-             $this->registrarBitacora($model,self::ACCION_ELIMINAR);
+        $this->registrarBitacora($model,self::ACCION_ELIMINAR);
        // $this->registrarBitacora($model, Constantes::BITACORA_ACCION_ELIMINAR);
         return $model;
     }
@@ -89,7 +90,7 @@ class BaseRepository
     }
     public function update(Model $model)
     {
-        $model->save();
+        $model->update();
         $this->registrarBitacora($model,self::ACCION_ACTUALIZAR );
         return $model;
     }
@@ -107,6 +108,14 @@ class BaseRepository
         $this->registrarBitacora($model, self::ACCION_ACTUALIZAR);
 
         return $model;
+    }
+
+
+    public function eliminarArrayId(Array $ids)
+    {
+        $this->model->whereIn('id', $ids)->update(['estado' => 'inactivo']);
+        $this->registrarBitacora($ids, self::ACCION_ELIMINAR);
+        return true;
     }
 
 
@@ -128,7 +137,6 @@ class BaseRepository
     {
         try {
             $bitacora = new Bitacora();
-            //$bitacora->objeto = explode("\\", get_class($this->model))[2];
             $bitacora->objeto = class_basename($this->model);
             $bitacora->accion = $accion;
             $bitacora->login = Auth::user()->name;

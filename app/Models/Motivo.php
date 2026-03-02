@@ -41,4 +41,17 @@ class Motivo extends Model
             }
         });
     }
+    // public function detalle_motivos(){
+    //     return $this->hasMany(DetalleMotivo::class, 'motivo_id','id');
+    // }
+
+    public function saldos()
+    {
+        return $this->belongsToMany(Saldo::class, 'detalle_motivo', 'motivo_id', 'saldo_id');
+    }
+    public function transacciones()
+    {
+        return $this->hasMany(Transaccion::class);
+    }
+
 }

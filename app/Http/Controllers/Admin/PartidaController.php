@@ -20,6 +20,9 @@ class PartidaController extends Controller
     {
         return Inertia::render('Admin/Partida/index', []);
     }
+    public function historial(){
+        return Inertia::render('Admin/Partida/HistorialPartida', []);
+    }
     public function iniciar_partida(Request $request)
     {
         try {
@@ -156,19 +159,7 @@ class PartidaController extends Controller
             ], 500);
         }
     }
-    public function get_ganador2(Request $request)
-    {
-        try {
-            $datos = $this->partidaService->obtenerGanador2($request->partida_id, $request->mesa_id);
-            return response()->json($datos, 200);
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => 'success',
-                'code' => 500,
-                'message' => 'Ganador del juego, revisado y no seleccionado correctamente.!',
-            ], 200);
-        }
-    }
+   
     public function get_cartas_comunitarias_finalizadas(Request $request)
     {
         try {
@@ -183,20 +174,7 @@ class PartidaController extends Controller
             ], 500);
         }
     }
-    public function designarGanador(Request $request)
-    {
-        try {
-            $datos = $this->partidaService->designarGanador($request->partidaId, $request->userId);
-            return response()->json($datos, 200);
-        } catch (\Throwable $th) {
-            return response()->json([
-                'estatus' => 'error',
-                'code' => 500,
-                'error' => 'Ocurrió un error',
-                'message' => $th->getMessage()
-            ], 500);
-        }
-    }
+    
 
     public function get_botes_partida(Request $request)
     {

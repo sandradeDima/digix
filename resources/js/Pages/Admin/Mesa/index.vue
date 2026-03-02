@@ -12,6 +12,7 @@ defineProps({
 });
 const title = "Mesas";
 const url_page = {
+  listar:"mesa.listar",
   index: "mesa.index",
   create: "mesa.create",
   edit: "mesa.edit",
@@ -338,13 +339,20 @@ onMounted(() => {
         </div>
       </div>
       <div class="card-body">
-        <div>
+        <div class="d-flex gap-2" style="gap:1rem;">
           <inertia-link
             :href="route(url_page.create)"
             class="btn btn-success btn-sm float-right text-white"
             type="button"
           >
             <i class="fas fa-plus"></i> &nbsp;Crear
+          </inertia-link>
+          <inertia-link
+            :href="route(url_page.listar)"
+            class="btn btn-info btn-sm float-right text-white"
+            type="button"
+          >
+            <i class="fas fa-sync-alt"></i>
           </inertia-link>
         </div>
 
@@ -372,6 +380,10 @@ onMounted(() => {
             {
               key: 'total_user_dispositivos_conectados',
               label: 'Disp. Contectados',
+            },
+            {
+              key: 'jugadores_activos',
+              label: 'Jugadores Activos',
             },
             {
               key: 'estado_mesa',
@@ -407,6 +419,18 @@ onMounted(() => {
                 item.total_user_dispositivos_conectados
               }}</span>
             </span>
+            <span v-else-if="key === 'jugadores_activos'">
+              <span
+                class="badge text-dark fs-6"
+                style="background: green"
+                v-if="item.jugadores_activos >= 1"
+                >{{ item.jugadores_activos }}</span
+              >
+              <span class="badge text-dark fs-6" style="background: gray" v-else>{{
+                item.jugadores_activos
+              }}</span>
+            </span>
+            
             <span v-else-if="key === 'estado_mesa'">
               <strong
                 class="fw-bold badge text-dark fs-6 text-capitalize"
@@ -423,6 +447,8 @@ onMounted(() => {
             <span v-else>
               {{ value }}
             </span>
+
+            
           </template>
           <template #actions="{ item }">
             <div class="d-flex gap-2">
@@ -486,7 +512,7 @@ onMounted(() => {
                 <i class="fas fa-play"></i>
               </button>
               <button
-               v-if="item.partidas_cerrada >= 1"
+                v-if="item.partidas_cerrada >= 1"
                 class="btn btn-danger btn-sm ms-1"
                 @click="delete_Registro(item.id)"
                 title="Eliminar"

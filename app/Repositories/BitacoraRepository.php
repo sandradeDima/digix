@@ -25,7 +25,7 @@ class BitacoraRepository  extends BaseRepository
             ->orderBy('created_at', 'desc');
     }
 
-
+//verificar_no_uso
  public function listar()
     {
         return $this->model->active() 

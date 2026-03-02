@@ -69,6 +69,23 @@
 
         <!-- Volt JS -->
         <script src="/admin-dashboard/assets/js/volt.js"></script>
+        <script>
+  (function(d,t) {
+    var BASE_URL="https://digix-chatwoot.qvbn52.easypanel.host";
+    var g=d.createElement(t),s=d.getElementsByTagName(t)[0];
+    g.src=BASE_URL+"/packs/js/sdk.js";
+    g.defer = true;
+    g.async = true;
+    s.parentNode.insertBefore(g,s);
+    g.onload=function(){
+      window.chatwootSDK.run({
+        websiteToken: 'CPYpxG266YGzbCqU1shDuqJG',
+        baseUrl: BASE_URL
+      })
+    }
+  })(document,"script");
+</script>
+
         
     </head>
     <body class="font-sans antialiased">

@@ -17,6 +17,7 @@ class Transaccion extends Model
         'tipo_transaccion',
         'fecha_transaccion',
         'user_id',
+        'registrado_por_id'
     ];
 
     protected $hidden = [
@@ -30,7 +31,22 @@ class Transaccion extends Model
     public function saldo(){
         return $this->belongsTo(Saldo::class );
     }
-    
+     public function motivo()
+    {
+        return $this->hasOneThrough(
+            Motivo::class,         
+            DetalleMotivo::class,   
+            'transaccion_id',       
+            'id',                   
+            'id',                   
+            'motivo_id'           
+        );
+    }
+    public function registradoPor() {
+        return $this->belongsTo(User::class, 'registrado_por_id','id');
+    }
+
+ 
 
 
 }

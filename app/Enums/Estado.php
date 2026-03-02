@@ -62,6 +62,10 @@ enum Estado: string
     case SIDE ="side";
 
 
+
+    //ESTADO TRANSACCION
+    case INGRESO ="ingreso";
+    case RETIRO ="retiro";
     
     public static function toArray(): array {
         $a = [];

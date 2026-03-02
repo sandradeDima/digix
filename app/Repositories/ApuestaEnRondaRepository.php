@@ -41,18 +41,14 @@ class ApuestaEnRondaRepository extends BaseRepository
     }
 
     public function get_ultimas_apuestas_en_ronda($nro_apuestas, $rondaId){
-        //return the latest $nro_apuestas rows where ronda_id = $rondaId
+      
         return $this->model
             ->where('ronda_id', $rondaId)
             ->latest()
             ->take($nro_apuestas)
             ->get();
     }
-    public function getAccionesDeLaRonda(int $rondaId)
-    {
-        return $this->model->where('ronda_id', $rondaId)->orderBy('id', 'asc')->get();
-    }
-
+   
 
 
 

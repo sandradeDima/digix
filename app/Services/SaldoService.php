@@ -2,18 +2,24 @@
 
 namespace App\Services;
 
-use App\Models\DetalleMotivo;
+use App\Models\User;
 use App\Models\Saldo;
 use App\Models\Transaccion;
-use App\Models\User;
-use App\Repositories\DetalleMotivoRepository;
-use App\Repositories\SaldoRepository;
+use App\Models\DetalleMotivo;
 use Illuminate\Support\Facades\DB;
+use App\Repositories\SaldoRepository;
+use App\Repositories\UsuarioRepository;
+use App\Repositories\TransaccionRepository;
+use App\Repositories\DetalleMotivoRepository;
+use App\Enums\Estado;
 
 class SaldoService extends SaldoRepository
 {
     public function __construct(
-        protected  Saldo $saldo, protected DetalleMotivoRepository $detalleMotivoRepository
+        protected  Saldo $saldo, 
+        protected DetalleMotivoRepository $detalleMotivoRepository,
+        protected TransaccionRepository $transaccionRepository,
+        protected UsuarioRepository $usuarioRepository
     ) {
         parent::__construct($saldo);
     }
@@ -52,13 +58,11 @@ class SaldoService extends SaldoRepository
                 $this->save($item);
             }
 
-            $itemTransac = new Transaccion();
-            $itemTransac->monto = $saldo;
-            $itemTransac->tipo_transaccion = 'ingreso';
-            $itemTransac->fecha_transaccion = $item->fecha_actualizacion;
-            $itemTransac->user_id = $usuarioId;
-            //$itemTransac->save();
-            $this->save($itemTransac);
+            $itemTransac = $this->transaccionRepository->registrar_transaccion_saldo(
+                $saldo,
+                Estado::INGRESO->value,
+                $usuarioId
+            );
 
 
             DB::commit();
@@ -92,20 +96,22 @@ class SaldoService extends SaldoRepository
                 //$item->save();
             }
 
-              if(!is_null($motivoId)){
-                  $this->detalleMotivoRepository->crear([
-                    'saldos_id'  => $item->id,
-                    'motivo_id' => $motivoId,
-                ]);
-              }
-            
+   
+            $itemTransac = $this->transaccionRepository->registrar_transaccion_saldo(
+                $saldo,
+                Estado::INGRESO->value,
+                $usuarioId
+            );
 
-            $itemTransac = new Transaccion();
-            $itemTransac->monto = $saldo;
-            $itemTransac->tipo_transaccion = 'ingreso';
-            $itemTransac->fecha_transaccion = $item->fecha_actualizacion;
-            $itemTransac->user_id = $usuarioId;
-            $itemTransac->save();
+            
+            if ($motivoId !== null) {
+                $this->detalleMotivoRepository->crear([
+                    'saldo_id'        => $item->id,
+                    'motivo_id'       => $motivoId,
+                    'transaccion_id'  => $itemTransac->id,
+                ]);
+            }
+
 
             DB::commit();
         } catch (\Exception $e) {
@@ -129,17 +135,7 @@ class SaldoService extends SaldoRepository
                     $item->fecha_actualizacion = $this->get_current_date();
                     $item->user_id = $usuarioId;
                     $motivo = $this->first_key($motivoId);
-                    //  return $motivo;
-                    //$item->motivo_retiro="listado retiro";
                     $item->update();
-
-                  
-                  $this->detalleMotivoRepository->crear([
-                    'saldos_id'  => $item->id,
-                    'motivo_id' => $motivoId,
-
-               
-                ]);
                 
 
                     $this->saveBitacora($item, $motivo);
@@ -149,12 +145,21 @@ class SaldoService extends SaldoRepository
                     return to_route('saldo.listar', ['mensaje' => 'Saldo insuficiente para realizar el retiro.', 'status' => 'error']);
                 }
             }
-            $itemTransac = new Transaccion();
-            $itemTransac->monto = $saldo;
-            $itemTransac->tipo_transaccion = 'retiro';
-            $itemTransac->fecha_transaccion = $item->fecha_actualizacion;
-            $itemTransac->user_id = $usuarioId;
-            $itemTransac->save();
+
+            $itemTransac = $this->transaccionRepository->registrar_transaccion_saldo(
+                $saldo,
+                Estado::RETIRO->value,
+                $usuarioId
+            );
+
+            if (!is_null($motivoId)) {
+                $this->detalleMotivoRepository->crear([
+                    'saldo_id'        => $item->id,
+                    'motivo_id'       => $motivoId,
+                    'transaccion_id'  => $itemTransac->id,
+                ]);
+            }
+
 
 
             DB::commit();
@@ -167,7 +172,27 @@ class SaldoService extends SaldoRepository
 
     public function eliminar($saldoId)
     {
-        $item = $this->first_key($saldoId);
-        $this->delete($item);
+        try {
+            DB::beginTransaction();
+
+            $item =         $this->first_key($saldoId);
+            $user = $this->usuarioRepository->first_key($item->user_id);
+            if($user){
+                $idsTransacciones= $user->transacciones->pluck('id')->unique();
+            }
+            if ($idsTransacciones->isNotEmpty()) {
+                $this->transaccionRepository->eliminarArrayId($idsTransacciones->toArray());
+            }
+           
+
+            $this->delete($item);
+
+            DB::commit();
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            throw new \Exception($e->getMessage(), $e->getCode());
+        }
+        
     }
 }

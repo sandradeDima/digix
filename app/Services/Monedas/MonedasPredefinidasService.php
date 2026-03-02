@@ -15,11 +15,7 @@ class MonedasPredefinidasService
     ) {}
 
 
-    /*public function buscarTodos(string $buscar = null, string $filtro = null, string $orden = null, int $porPagina = 15) {
-
-        return $this->marcaRepository->buscarTodos($buscar,$filtro,$orden,$porPagina);
-    }
-    */
+   
 
     public function guardar(array $data): Model
     {

@@ -58,6 +58,15 @@ class Partida extends Model
             Estado::PAUSADA->value
         ]);
     }
+    public function scopeConEstados($query)
+    {
+        return $query->whereIn('estado_partida', [
+            Estado::ESPERANDO_INICIO->value,
+            Estado::ACTIVA->value,
+            Estado::PAUSADA->value,
+            Estado::FINALIZADA->value
+        ]);
+    }
 
     public function mesa(){
         return $this->belongsTo(Mesa::class );
@@ -67,11 +76,18 @@ class Partida extends Model
     }
 
     public function jugadores_partidas(){
-        return $this->hasMany(JugadoresPartida::class);
+        return $this->hasMany(JugadoresPartida::class,'partida_id','id');
     }
 
     public function rondas(){
-        return $this->hasMany(Ronda::class);
+        return $this->hasMany(Ronda::class,'partida_id','id');
     }
+    public function pozos(){
+        return $this->hasMany(Pozo::class, 'partida_id', 'id');
+    }
+    public function cartas_privadas(){
+        return $this->hasMany(CartaPrivada::class, 'partida_id', 'id');
+    }
+   
 
 }

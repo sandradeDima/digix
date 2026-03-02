@@ -62,6 +62,10 @@ const url_page = {
               label: 'Tipo transacción',
             },
             {
+              key: 'motivo:descripcion',
+              label: 'Motivo',
+            },
+            {
               key: 'fecha_transaccion',
               label: 'Fecha Transacción',
             },

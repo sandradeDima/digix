@@ -38,7 +38,7 @@ class EmitirEvento implements ShouldBroadcast
     public function broadcastOn(): Channel
     {
         return new Channel($this->canalId );
-        ;
+        
     }
 
     public function broadcastAs(): string
