@@ -350,4 +350,19 @@ class MesaController extends Controller
             ], 500);
         }
     }
+    public function vista_grafica($slug)
+    {
+        try {
+            $mesa = $this->mesaService->first_slug($slug);
+            $juegoDetalle = $this->mesaService->controlarJuego($mesa->id);
+            return Inertia::render('Admin/Mesa/Partials/Mesa_vista_control_partida', $juegoDetalle);
+        } catch (Exception $e) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
 }
