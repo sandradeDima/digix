@@ -473,6 +473,7 @@ const validarPartida = computed(() => {
               <div class="panel-content">
                 <div class="action-buttons">
                   <PrimaryButton
+                  
                     type="buttom"
                     @click="show_pregunta_iniciar_partida(props.mesa.id)"
                     
@@ -502,7 +503,7 @@ const validarPartida = computed(() => {
                       >Continuar Partida</span
                     >
                   </PrimaryButton>
-                  <div class="d-flex flex-column gap-2" v-if="validarPartida && props.partida.estado_partida != 'esperando_inicio'">
+                  <div class="d-flex flex-column gap-2" v-if="validarPartida && props.partida?.estado_partida != 'esperando_inicio'">
                     <PrimaryButton
                       type="buttom"
                       class="btn btn-info"
@@ -885,6 +886,7 @@ const validarPartida = computed(() => {
   margin-bottom: 12px;
   padding-bottom: 12px;
   border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+  flex-wrap:wrap;
 }
 
 .label {

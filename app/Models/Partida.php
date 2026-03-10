@@ -11,7 +11,7 @@ class Partida extends Model
 {
     use HasFactory;
 
-
+    protected $table = 'partidas';
     protected $fillable = [
         'id',
         'estado',
@@ -21,29 +21,34 @@ class Partida extends Model
         'fecha_hora_iniciado',
         'fecha_hora_finalizado',
         'estado_partida',
-        // 'tipo_poker',
         'estado_juego',
         'ganador_id',
         'mesa_id'
     ];
-    public function scopeActive($query){
-        return $query->where('estado','activo');
+    public function scopeActive($query)
+    {
+        return $query->where('estado', 'activo');
     }
 
-    public function scopeEnespera($query){
-        return $query->where('estado_partida','en_espera');
+    public function scopeEnespera($query)
+    {
+        return $query->where('estado_partida', 'en_espera');
     }
-    public function scopeEnpausa($query){
-        return $query->where('estado_partida','en_pausa');
+    public function scopeEnpausa($query)
+    {
+        return $query->where('estado_partida', 'en_pausa');
     }
-    public function scopeEnCurso($query){
-        return $query->where('estado_partida','es_curso');
+    public function scopeEnCurso($query)
+    {
+        return $query->where('estado_partida', 'es_curso');
     }
-    public function scopeFinalizado($query){
-        return $query->where('estado_partida','finalizado');
+    public function scopeFinalizado($query)
+    {
+        return $query->where('estado_partida', 'finalizado');
     }
-    public function scopeCancelada($query){
-        return $query->where('estado_partida','cancelada');
+    public function scopeCancelada($query)
+    {
+        return $query->where('estado_partida', 'cancelada');
     }
     protected $hidden = [
         'created_at',
@@ -68,26 +73,32 @@ class Partida extends Model
         ]);
     }
 
-    public function mesa(){
-        return $this->belongsTo(Mesa::class );
+    public function mesa()
+    {
+        return $this->belongsTo(Mesa::class);
     }
-    public function ganador(){
-        return $this->belongsTo(User::class,'ganador_id', 'id');
-    }
-
-    public function jugadores_partidas(){
-        return $this->hasMany(JugadoresPartida::class,'partida_id','id');
+    public function ganador()
+    {
+        return $this->belongsTo(User::class, 'ganador_id', 'id');
     }
 
-    public function rondas(){
-        return $this->hasMany(Ronda::class,'partida_id','id');
+    public function jugadores_partidas()
+    {
+        return $this->hasMany(JugadoresPartida::class, 'partida_id', 'id');
     }
-    public function pozos(){
+
+    public function rondas()
+    {
+        return $this->hasMany(Ronda::class, 'partida_id', 'id');
+    }
+    public function pozos()
+    {
         return $this->hasMany(Pozo::class, 'partida_id', 'id');
     }
-    public function cartas_privadas(){
+    public function cartas_privadas()
+    {
         return $this->hasMany(CartaPrivada::class, 'partida_id', 'id');
     }
-   
+
 
 }

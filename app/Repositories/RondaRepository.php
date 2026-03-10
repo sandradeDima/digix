@@ -21,25 +21,25 @@ class RondaRepository extends BaseRepository
     public function first_ronda_en_curso($partidaId)
     {
         return Ronda::where('partida_id', $partidaId)
-        ->where('estado_ronda',Estado::EN_CURSO->value)
-        ->first();
+            ->where('estado_ronda', Estado::EN_CURSO->value)
+            ->first();
     }
-   
+
 
 
     public function getSumaTotalApuestasEnRondas($partidaId)
     {
         return $this->model->where('partida_id', $partidaId)
-            ->withSum('apuestas_en_rondas as monto_apuesta_ronda',  DB::raw('COALESCE(monto, 0)'))
+            ->withSum('apuestas_en_rondas as monto_apuesta_ronda', DB::raw('COALESCE(monto, 0)'))
             ->get()
             ->map(function ($apuesta) {
                 $apuesta->monto_apuesta_ronda = $apuesta->monto_apuesta_ronda ?? 0;
                 return $apuesta;
             });
     }
-   
-  
-   
+
+
+
     public function actualizarApuestasRonda($partidaId)
     {
         $datos = self::getSumaTotalApuestasEnRondas($partidaId);
@@ -71,24 +71,25 @@ class RondaRepository extends BaseRepository
     public function actualizar_estado($partidaId, $nombre)
     {
 
-        $rondaActual = $this->model->where('partida_id', '=', $partidaId)
+        $nuevaRonda = $this->model->where('partida_id', '=', $partidaId)
             ->where('nombre', "=", $nombre)
             ->first();
-        if ($rondaActual) {
-            $rondaActual->estado_ronda = 'en_curso';
-            $rondaActual->update();
-            $model = $this->model->where('partida_id', '=', $partidaId)
-                ->where('estado_ronda', "=", 'en_curso')
-                ->first();
-            if ($rondaActual->id != $model->id) {
-                $model->estado_ronda = 'pendiente';
-                $model->update();
-            }
-        } else {
-            throw new \Exception("La ronda actual no es válida.");
+
+        if (!$nuevaRonda) {
+            throw new \Exception("La ronda '$nombre' no existe para esta partida.");
         }
 
-        return $rondaActual;
+        $rondaAnterior = $this->model->where('partida_id', $partidaId)
+            ->where('estado_ronda', Estado::EN_CURSO->value)
+            ->first();
+
+        if ($rondaAnterior && $rondaAnterior->id !== $nuevaRonda->id) {
+            $this->actualizar($rondaAnterior, ['estado_ronda' => Estado::FINALIZADA->value]);
+        }
+
+        $this->actualizar($nuevaRonda, ['estado_ronda' => Estado::EN_CURSO->value]);
+
+        return $nuevaRonda;
     }
     public function finalizar_ultima_ronda($partidaId, $nroRonda)
     {

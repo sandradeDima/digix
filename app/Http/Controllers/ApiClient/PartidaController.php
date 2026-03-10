@@ -17,15 +17,15 @@ class PartidaController extends Controller
     ) {
         $this->middleware('auth:api')->except(['get_partida_mesa_local', 'test_pusher', 'get_winner', 'emitir_evento']);
     }
-   
 
-  
 
- 
+
+
+
     public function emitir_evento(Request $request)
     {
         try {
-             $this->partidaService->emitir_evento(
+            $this->partidaService->emitir_evento(
                 $request->canal_id,
                 $request->evento_nombre,
                 $request->evento_datos,
@@ -44,7 +44,7 @@ class PartidaController extends Controller
             ], 500);
         }
     }
-    
+
     public function obtener_informacion_partida_actual(Request $request)
     {
         try {
@@ -80,8 +80,10 @@ class PartidaController extends Controller
 
     public function actualizar_informacion_partida(Request $request)
     {
+
         try {
             $data = json_decode($request->getContent());
+
             return $this->partidaService->actualizarInformacionPartida($data);
         } catch (\Exception $e) {
             return response()->json([
@@ -92,7 +94,21 @@ class PartidaController extends Controller
             ], 500);
         }
     }
-     public function obtener_informacion_partida(Request $request)
+    public function actualizar_apuesta_jugador(Request $request)
+    {
+        try {
+            // return $request->all();
+            return $this->partidaService->actualizarApuestaJugador($request->all());
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+    public function obtener_informacion_partida(Request $request)
     {
         try {
             return $this->partidaService->obtener_info_partida_mesa($request->mesa_id);
@@ -118,8 +134,8 @@ class PartidaController extends Controller
             ], 500);
         }
     }
- 
- 
+
+
     public function get_cartas_preflop_user($partidaId, $userId)
     {
         try {
@@ -134,14 +150,14 @@ class PartidaController extends Controller
         }
     }
 
- 
-
- 
 
 
- 
-  
- 
 
-    
+
+
+
+
+
+
+
 }

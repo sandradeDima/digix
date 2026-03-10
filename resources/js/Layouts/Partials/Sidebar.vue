@@ -132,6 +132,19 @@
           <span class="sidebar-text">Saldo</span>
         </inertia-link>
       </li>
+      <!-- <li class="nav-item" :class="{ active: route().current('monitoreo.listar') }">
+        <inertia-link
+          :href="route('monitoreo.listar')"
+          :active="route().current('monitoreo.listar')"
+          class="nav-link"
+          @click="handleClick"
+        >
+          <span class="sidebar-icon">
+            <i class="fas fa-table"></i>
+          </span>
+          <span class="sidebar-text">Monitoreo</span>
+        </inertia-link>
+      </li> -->
  
 
 

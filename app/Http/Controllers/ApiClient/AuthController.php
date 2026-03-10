@@ -26,9 +26,9 @@ class AuthController extends Controller
         protected JugadoresPartidaRepository $jugadoresPartidaRepository,
         protected SillaRepository $sillaRepository,
         protected UsuarioDispositivoRepository $ususarioDispositivoRepository,
-        protected  DispositivoRepository $dispositivoRepository,
-        protected  MesaService $mesaService,
-        protected  SaldoRepository $saldoRepository,
+        protected DispositivoRepository $dispositivoRepository,
+        protected MesaService $mesaService,
+        protected SaldoRepository $saldoRepository,
         protected PartidaService $partidaService,
     ) {
         $this->middleware('auth:api', ['except' => ['login', 'register']]);
@@ -133,12 +133,12 @@ class AuthController extends Controller
             //throw $th;
             DB::rollBack();
             return response()->json([
-                // 'msg'=>$th->getMessage(),
+                //'msg' => $th->getMessage(),
                 'mensaje' => "Ha ocurrido un error inesperado"
             ], 500);
         }
     }
- 
+
 
 
     public function logout(Request $request)
