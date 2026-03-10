@@ -8,17 +8,21 @@ use App\Models\Saldo;
 use App\Models\User;
 use App\Repositories\SaldoRepository;
 use App\Repositories\UsuarioRepository;
+use App\Services\UsuarioService;
+use App\Utils\RespuestaMensaje;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use Throwable;
 
 class UsuarioController extends Controller
 {
-    private $usuarioRepository, $saldoRepository;
-    public function __construct(UsuarioRepository $usuarioRepository, SaldoRepository $saldoRepository)
+    private $usuarioRepository, $saldoRepository, $usuarioService;
+    public function __construct(UsuarioRepository $usuarioRepository, SaldoRepository $saldoRepository, UsuarioService $usuarioService)
     {
         $this->usuarioRepository = $usuarioRepository;
         $this->saldoRepository = $saldoRepository;
+        $this->usuarioService = $usuarioService;
     }
     public function index()
     {
@@ -74,21 +78,21 @@ class UsuarioController extends Controller
             $item->username = $request->username;
             $item->email = $request->email;
             $item->password = bcrypt($request->password);
-        
+
             $this->usuarioRepository->save($item);
 
             $item_s = new Saldo();
             $item_s->saldo = 0;
             $item_s->fecha_actualizacion = $this->saldoRepository->get_current_date();
             $item_s->user_id = $item->id;
-          
+
 
             $this->saldoRepository->save($item_s);
             DB::commit();
 
             return to_route('user.listar');
         } catch (\Throwable $th) {
-          
+
             DB::rollBack();
         }
     }
@@ -107,7 +111,7 @@ class UsuarioController extends Controller
             $item->password =  bcrypt($request->password);
         }
 
- 
+
         $this->usuarioRepository->update($item);
         return to_route('user.listar');
     }
@@ -120,6 +124,27 @@ class UsuarioController extends Controller
 
     public function vista_360()
     {
-        return Inertia::render('Admin/Usuario/vista_360', []);
+        return Inertia::render('Admin/Usuario/perfil', []);
+    }
+
+    public function listadoJugadores()
+    {
+        try {
+
+
+            return response()->json(
+                [
+                    'listado_jugadores' =>  $this->usuarioService->listadoJugadores(),
+
+                ]
+            );
+        } catch (Throwable $e) {
+            return response()->json([
+                'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
+                'dato' => "",
+                'error' => $e->getMessage(),
+                'estado' => 'error'
+            ], $e->getCode() ?: 500);
+        }
     }
 }

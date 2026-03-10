@@ -19,6 +19,7 @@ class UsuarioService extends UsuarioRepository
 {
     public function __construct(
         protected  User $usuario,
+        protected UsuarioRepository $usuarioRepository
     ) {
         parent::__construct($usuario);
     }
@@ -66,7 +67,7 @@ class UsuarioService extends UsuarioRepository
         return RespuestaHelper::message('success', 200, '', ['sala' => $sala]);
     }
 
-    public function ingresarSala($usuarioId,$salaId)
+    public function ingresarSala($usuarioId, $salaId)
     {
 
         $usuario = User::find($usuarioId);
@@ -102,7 +103,7 @@ class UsuarioService extends UsuarioRepository
     }
 
 
-    public function declararGanadorRival($pozo,$jugadorId)
+    public function declararGanadorRival($pozo, $jugadorId)
     {
 
         ////disparar evento declarar ganador
@@ -115,7 +116,7 @@ class UsuarioService extends UsuarioRepository
         event(new PasarTurnoJugador($sala));
     }
 
-    public function igualarApuesta($codigoMesa,$pozo,$apuestaGeneral,$cantidadCartasMesa )
+    public function igualarApuesta($codigoMesa, $pozo, $apuestaGeneral, $cantidadCartasMesa)
     {
         $sala = Mesa::where("codigo", $codigoMesa)->first();
         //$sala = Sala::where("id", "1")->first();
@@ -164,7 +165,7 @@ class UsuarioService extends UsuarioRepository
     {
         $cartas = Cartas::all();
 
-        return RespuestaHelper::message('success', 200,'', ['cartas' => $cartas]);
+        return RespuestaHelper::message('success', 200, '', ['cartas' => $cartas]);
     }
 
     public function iniciarJuego($codigoMesa)
@@ -211,5 +212,10 @@ class UsuarioService extends UsuarioRepository
 
         //return response()->json(['jugadores' => $jugadoresMax]);
         event(new PartidaStart($sala, $partida));
+    }
+
+    public function listadoJugadores()
+    {
+        return $this->usuarioRepository->listadoJugadores();
     }
 }

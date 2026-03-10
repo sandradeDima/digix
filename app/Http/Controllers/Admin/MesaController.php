@@ -16,17 +16,20 @@ use Inertia\Inertia;
 
 class MesaController extends Controller
 {
-    public function __construct(
-        protected MesaService $mesaService,
-        protected PartidaService $partidaService,
-        protected SillaService $sillaService,
-    ) {}
+    public function __construct(protected
+        MesaService $mesaService, protected
+        PartidaService $partidaService, protected
+        SillaService $sillaService,
+        )
+    {
+    }
     public function index()
     {
         try {
             $todos = $this->mesaService->allp();
-            return Inertia::render('Admin/Mesa/index', ['lista' =>  $todos]);
-        } catch (\Throwable $th) {
+            return Inertia::render('Admin/Mesa/index', ['lista' => $todos]);
+        }
+        catch (\Throwable $th) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
@@ -45,11 +48,12 @@ class MesaController extends Controller
             $query = $this->mesaService->get_modalidades();
 
             return response()->json(
-                [
-                    'data' =>  $query,
-                ]
+            [
+                'data' => $query,
+            ]
             );
-        } catch (\Throwable $th) {
+        }
+        catch (\Throwable $th) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
@@ -66,15 +70,16 @@ class MesaController extends Controller
                 $request,
                 $query
             );
-            $listaExcel =  $resultados->getCollection()->toArray();
+            $listaExcel = $resultados->getCollection()->toArray();
 
             return response()->json(
-                [
-                    'data' =>  $resultados,
-                    'listaExcel' => $listaExcel
-                ]
+            [
+                'data' => $resultados,
+                'listaExcel' => $listaExcel
+            ]
             );
-        } catch (\Throwable $th) {
+        }
+        catch (\Throwable $th) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
@@ -100,7 +105,8 @@ class MesaController extends Controller
             $item->big_blind = $request->big_blind;
             $item->straddle = $request->straddle;
             $this->mesaService->guardar($item);
-        } catch (\Throwable $th) {
+        }
+        catch (\Throwable $th) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
@@ -116,7 +122,8 @@ class MesaController extends Controller
             $mesa = $this->mesaService->first_slug($slug);
 
             return Inertia::render('Admin/Mesa/editar', ['mesa' => $mesa]);
-        } catch (\Throwable $th) {
+        }
+        catch (\Throwable $th) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
@@ -143,7 +150,8 @@ class MesaController extends Controller
 
             $this->mesaService->update($item);
             return to_route('mesa.listar');
-        } catch (\Throwable $th) {
+        }
+        catch (\Throwable $th) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
@@ -157,7 +165,8 @@ class MesaController extends Controller
         try {
             $this->mesaService->eliminar($request->id);
             return to_route('mesa.listar');
-        } catch (Exception $e) {
+        }
+        catch (Exception $e) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
@@ -183,7 +192,8 @@ class MesaController extends Controller
                     "actualizar_juego",
                     $partida,
                 );
-            } else {
+            }
+            else {
                 if ($mesa->estado_mesa == Estado::DISPONIBLE->value) {
 
                     $jugadores = $this->mesaService->obtenerJugadoresLogeados($mesa->id);
@@ -206,7 +216,8 @@ class MesaController extends Controller
                 'code' => 200,
                 'message' => 'Información enviada correctamente!',
             ], 200);
-        } catch (\Exception $e) {
+        }
+        catch (\Exception $e) {
             return response()->json([
                 'status' => 'error',
                 'code' => 500,
@@ -222,7 +233,8 @@ class MesaController extends Controller
             $dispositivos = $this->mesaService->obtenerDispositivos($mesa->id);
 
             return Inertia::render('Admin/Mesa/Partials/Mesa_dispositivo', $dispositivos);
-        } catch (Exception $e) {
+        }
+        catch (Exception $e) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
@@ -239,7 +251,8 @@ class MesaController extends Controller
             $this->mesaService->vincularDispositivo($mesa_id, $dispositivos);
 
             return to_route('mesa.listar');
-        } catch (Exception $e) {
+        }
+        catch (Exception $e) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
@@ -255,7 +268,8 @@ class MesaController extends Controller
             $sillas = $this->mesaService->obtenerSillas($mesa->id);
 
             return Inertia::render('Admin/Mesa/Partials/Mesa_silla', $sillas);
-        } catch (Exception $e) {
+        }
+        catch (Exception $e) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
@@ -275,16 +289,17 @@ class MesaController extends Controller
                 $request,
                 $sillas
             );
-            $listaExcel =  $resultados->getCollection()->toArray();
+            $listaExcel = $resultados->getCollection()->toArray();
 
             return response()->json(
-                [
-                    'data' =>  $resultados,
-                    'mesa' => $mesa,
-                    'listaExcel' => $listaExcel
-                ]
+            [
+                'data' => $resultados,
+                'mesa' => $mesa,
+                'listaExcel' => $listaExcel
+            ]
             );
-        } catch (Exception $e) {
+        }
+        catch (Exception $e) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
@@ -298,7 +313,8 @@ class MesaController extends Controller
         try {
             $this->mesaService->finalizarGrupo($request->id);
             return to_route('mesa.listar');
-        } catch (Exception $e) {
+        }
+        catch (Exception $e) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
@@ -312,7 +328,8 @@ class MesaController extends Controller
         try {
             $this->mesaService->abrirMesa($request->id);
             return to_route('mesa.listar');
-        } catch (Exception $e) {
+        }
+        catch (Exception $e) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
@@ -326,7 +343,8 @@ class MesaController extends Controller
         try {
             $this->mesaService->cerrarMesa($request->id);
             return to_route('mesa.listar');
-        } catch (Exception $e) {
+        }
+        catch (Exception $e) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
@@ -341,7 +359,24 @@ class MesaController extends Controller
             $mesa = $this->mesaService->first_slug($slug);
             $juegoDetalle = $this->mesaService->controlarJuego($mesa->id);
             return Inertia::render('Admin/Mesa/Partials/Mesa_controlJuego', $juegoDetalle);
-        } catch (Exception $e) {
+        }
+        catch (Exception $e) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+    public function vista_grafica($slug)
+    {
+        try {
+            $mesa = $this->mesaService->first_slug($slug);
+            $data = $this->partidaService->obtener_info_partida_mesa($mesa->id);
+            return Inertia::render('Admin/Mesa/Partials/Mesa_vista_control_partida', ['data' => $data, 'mesa' => $mesa]);
+        }
+        catch (Exception $e) {
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,

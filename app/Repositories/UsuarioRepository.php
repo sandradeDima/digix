@@ -60,7 +60,7 @@ class UsuarioRepository extends BaseRepository
             ->with([
                 'transacciones' => function ($query) {
                     $query->orderBy('fecha_transaccion', 'desc')
-                        ->with('motivo'); 
+                        ->with('motivo');
                 },
             ])
             ->first();
@@ -68,5 +68,11 @@ class UsuarioRepository extends BaseRepository
     }
 
 
-    
+    public function listadoJugadores()
+    {
+        return $this->model->jugador()
+            ->whereHas('jugadores_partidas')
+            ->orderBy('created_at', 'desc')
+            ->get();
+    }
 }
