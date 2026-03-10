@@ -2,8 +2,8 @@
 
 use App\Http\Controllers\Admin\MesaController;
 use App\Http\Controllers\ApiClient\AuthController;
- 
- 
+
+
 use App\Http\Controllers\ApiClient\HistorialPartidaController;
 use App\Http\Controllers\ApiClient\LinkCodeController;
 use App\Http\Controllers\ApiClient\PartidaController;
@@ -23,36 +23,40 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
- 
+
 Route::group([
     'prefix' => 'auth',
     'namespace' => 'ApiClient',
 ], function () {
-   
- 
-    Route::post('/login', [AuthController::class, 'login']);
-     Route::post('logout', [AuthController::class, 'logout']);
 
-     Route::get('/verificarToken', [AuthController::class, 'verificarToken']);
+
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('logout', [AuthController::class, 'logout']);
+
+    Route::get('/verificarToken', [AuthController::class, 'verificarToken']);
 
     Route::post('/vincular_dispositivo', [LinkCodeController::class, 'verify'])->name('link_code.verify');
     Route::post('/verificar_vinculacion', [LinkCodeController::class, 'verify_is_vinculado']);
- 
+
 
     Route::post('/emitir_evento', [PartidaController::class, 'emitir_evento'])->withoutMiddleware(['auth:api']);
     Route::post('/emitir_evento_mesa_agente', [MesaController::class, 'emitir_evento_mesa_agente'])->withoutMiddleware(['auth:api']);
+
     Route::post('/actualizar_informacion_partida', [PartidaController::class, 'actualizar_informacion_partida'])->withoutMiddleware(['auth:api']);
     Route::post('/registrar_historial_partida', [HistorialPartidaController::class, 'registrar_historial_partida'])->withoutMiddleware(['auth:api']);
     Route::post("/obtener_informacion_partida", [PartidaController::class, 'obtener_informacion_partida'])->withoutMiddleware(['auth:api']);
     Route::post("/enviar_informacion_partida", [PartidaController::class, 'enviar_informacion_partida'])->withoutMiddleware(['auth:api']);
- 
- 
 
- 
-   
+    Route::post('/actualizar_apuesta_jugador', [PartidaController::class, 'actualizar_apuesta_jugador'])->withoutMiddleware(['auth:api']);
+
+
+
+
+
+
 });
 
 
 
 
- 
+

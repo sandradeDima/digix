@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use App\Models\Mesa;
+class MonitoreoController extends Controller
+{
+    //  public function __construct(
+    //     protected MesaService $mesaService,
+    // ) {} 
+    public function index()
+    {
+        $lista = Mesa::active()->orderBy("created_at", "desc")->paginate(10);
+        return Inertia::render('Admin/Monitoreo/index', ['lista' => $lista]);
+
+    }
+    public function listar()
+    {
+        $lista = Mesa::active()
+            ->with(['partidas.jugadores_partidas', 'partidas.rondas.carta_comunitarias'])
+            // ->with(['partidas.jugadores_partidas', 'partidas.cartas_comunitarias']) 
+            ->orderBy("created_at", "desc")
+            ->paginate(12);
+
+        // $lista = Mesa::active()->orderBy("created_at", "desc")->paginate(10);
+        return Inertia::render('Admin/Monitoreo/index', ['lista' => $lista]);
+
+    }
+}

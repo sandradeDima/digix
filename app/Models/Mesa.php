@@ -9,6 +9,7 @@ use Illuminate\Support\Str;
 class Mesa extends Model
 {
     use HasFactory;
+    protected $table = 'mesas';
     protected $fillable = [
         'id',
         'codigo',
@@ -28,12 +29,6 @@ class Mesa extends Model
         'max_time_bank',
         'tiempo_turno',
 
-
-
-        // 'dealer',
-        // 'small_blind',
-        // 'big_blind',
-        // 'jugadores_listos',
     ];
 
     protected $hidden = [
@@ -52,21 +47,29 @@ class Mesa extends Model
         });
     }
 
-    public function agregar_jugador() {}
-    public function eliminar_jugador() {}
-    public function actualiza_bote() {}
-    public function finalizar_ronda() {}
+    public function agregar_jugador()
+    {
+    }
+    public function eliminar_jugador()
+    {
+    }
+    public function actualiza_bote()
+    {
+    }
+    public function finalizar_ronda()
+    {
+    }
 
 
     public function sillas()
     {
-        return $this->hasMany(Silla::class,'mesa_id','id');
+        return $this->hasMany(Silla::class, 'mesa_id', 'id');
     }
 
 
     public function partidas()
     {
-        return $this->hasMany(Partida::class, 'mesa_id','id');
+        return $this->hasMany(Partida::class, 'mesa_id', 'id');
     }
 
     public function dispositivos()

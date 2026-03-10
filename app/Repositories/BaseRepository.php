@@ -17,7 +17,7 @@ class BaseRepository
     const ACCION_ACTUALIZAR = 'Actualizar';
     public function __construct(Model $model)
     {
-        $this->model =  $model;
+        $this->model = $model;
     }
 
     public function all()
@@ -36,24 +36,24 @@ class BaseRepository
     }
     public function first_key($id)
     {
-        return $this->model->active()->where('id',$id)->first();
+        return $this->model->active()->where('id', $id)->first();
     }
     public function first_slug($slug)
     {
-        return $this->model->active()->where('slug',$slug)->first();
+        return $this->model->active()->where('slug', $slug)->first();
     }
-    public function get_relation_id($column_id,$id)
+    public function get_relation_id($column_id, $id)
     {
-        return $this->model->active()->where($column_id,$id)->get();
+        return $this->model->active()->where($column_id, $id)->get();
     }
-    public function first_codigo($campo,$code)
+    public function first_codigo($campo, $code)
     {
-        return $this->model->active()->where($campo,$code)->first();
+        return $this->model->active()->where($campo, $code)->first();
     }
 
     public function obtenerPorId($id)
     {
-        return $this->model->active()->where('id',$id)->first();
+        return $this->model->active()->where('id', $id)->first();
     }
 
 
@@ -61,8 +61,8 @@ class BaseRepository
     {
         $model->estado = 'inactivo';
         $model->update();
-        $this->registrarBitacora($model,self::ACCION_ELIMINAR);
-       // $this->registrarBitacora($model, Constantes::BITACORA_ACCION_ELIMINAR);
+        $this->registrarBitacora($model, self::ACCION_ELIMINAR);
+        // $this->registrarBitacora($model, Constantes::BITACORA_ACCION_ELIMINAR);
         return $model;
     }
 
@@ -76,7 +76,7 @@ class BaseRepository
 
     public function eliminarPorAtributos($condicion)
     {
-        $this2=$this->listarPorAtributos($condicion);
+        $this2 = $this->listarPorAtributos($condicion);
         foreach ($this2 as $model) {
             $this->eliminar($model);
         }
@@ -85,13 +85,19 @@ class BaseRepository
     public function save(Model $model)
     {
         $model->save();
-        $this->registrarBitacora($model,self::ACCION_GUARDAR );
+        $this->registrarBitacora($model, self::ACCION_GUARDAR);
+        return $model;
+    }
+    public function guardarTodo(array $data)
+    {
+        $model = $this->model->create($data);
+        $this->registrarBitacora($model, self::ACCION_GUARDAR);
         return $model;
     }
     public function update(Model $model)
     {
         $model->update();
-        $this->registrarBitacora($model,self::ACCION_ACTUALIZAR );
+        $this->registrarBitacora($model, self::ACCION_ACTUALIZAR);
         return $model;
     }
     public function crear(array $datos)
@@ -105,13 +111,14 @@ class BaseRepository
     public function actualizar(Model $model, array $datos)
     {
         $model->update($datos);
+        $model->refresh();
         $this->registrarBitacora($model, self::ACCION_ACTUALIZAR);
 
         return $model;
     }
 
 
-    public function eliminarArrayId(Array $ids)
+    public function eliminarArrayId(array $ids)
     {
         $this->model->whereIn('id', $ids)->update(['estado' => 'inactivo']);
         $this->registrarBitacora($ids, self::ACCION_ELIMINAR);
@@ -122,14 +129,15 @@ class BaseRepository
 
     public function delete(Model $model)
     {
-        $model->estado='inactivo';
+        $model->estado = 'inactivo';
         $model->update();
         $this->registrarBitacora($model, self::ACCION_ELIMINAR);
         return $model;
     }
 
-    public function get_current_date(){
-        return  Carbon::now('America/La_Paz');
+    public function get_current_date()
+    {
+        return Carbon::now('America/La_Paz');
     }
 
 
@@ -157,6 +165,7 @@ class BaseRepository
         $this2 = $this->model->active()->where($condicion)->first();
         return $this2;
     }
+
 
     public function listarPorAtributo($campo, $textBusqueda)
     {
