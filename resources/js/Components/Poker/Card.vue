@@ -2,11 +2,11 @@
 import { computed } from 'vue';
 
 const props = defineProps({
-  rank: {
+  valor: {
     type: String,
     required: true
   },
-  suit: {
+  palo: {
     type: String,
     required: true
   },
@@ -33,10 +33,10 @@ const suitSymbols = {
 
 const isRedSuit = computed(() => {
   const redSuits = ['hearts', 'diamonds', 'corazones', 'diamantes'];
-  return redSuits.includes(props.suit.toLowerCase());
+  return redSuits.includes(props.palo.toLowerCase());
 });
 
-const symbol = computed(() => suitSymbols[props.suit.toLowerCase()] || props.suit);
+const symbol = computed(() => suitSymbols[props.palo.toLowerCase()] || props.palo);
 </script>
 
 <template>
@@ -47,7 +47,7 @@ const symbol = computed(() => suitSymbols[props.suit.toLowerCase()] || props.sui
     <!-- Card Face -->
     <div v-if="!faceDown" class="card-inner card-front">
       <div class="card-corner top-left" :class="{ 'red': isRedSuit }">
-        <span class="rank">{{ rank }}</span>
+        <span class="rank">{{ valor }}</span>
         <span class="suit-mini">{{ symbol }}</span>
       </div>
       
@@ -55,10 +55,10 @@ const symbol = computed(() => suitSymbols[props.suit.toLowerCase()] || props.sui
         {{ symbol }}
       </div>
       
-      <div class="card-corner bottom-right" :class="{ 'red': isRedSuit }">
-        <span class="rank">{{ rank }}</span>
+      <!-----<div class="card-corner bottom-right" :class="{ 'red': isRedSuit }">
+        <span class="rank">{{ valor }}</span>
         <span class="suit-mini">{{ symbol }}</span>
-      </div>
+      </div> -->
     </div>
 
     <!-- Card Back -->

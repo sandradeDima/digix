@@ -1,26 +1,31 @@
 <script setup>
 import Card from './Card.vue';
-import ChipStack from './ChipStack.vue';
+import PokerChip from './PokerChip.vue';
 import { computed } from 'vue';
 
 const props = defineProps({
-  player: {
+  jugador: {
     type: Object,
     required: true
   },
   isCurrentTurn: {
     type: Boolean,
     default: false
+  },
+  /** Índice del asiento (0-5) para posicionar la ficha hacia el centro */
+  seatIndex: {
+    type: Number,
+    default: 0
   }
 });
 
 const avatarColor = computed(() => {
   const colors = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
-  return colors[props.player.id % colors.length];
+  return colors[props.jugador.id % colors.length];
 });
 
 const initials = computed(() => {
-  return props.player.name
+  return props.jugador.nombre
     .split(' ')
     .map(n => n[0])
     .join('')
@@ -43,44 +48,54 @@ const initials = computed(() => {
         class="avatar"
         :style="{ backgroundColor: avatarColor }"
       >
-        <span v-if="!player.avatar">{{ initials }}</span>
-        <img v-else :src="player.avatar" class="avatar-img" />
+        <span v-if="!jugador.avatar">{{ initials }}</span>
+        <img v-else :src="jugador.avatar" class="avatar-img" />
       </div>
 
       <!-- Info -->
       <div class="player-info">
-        <p class="player-name">{{ player.name }}</p>
-        <p class="player-balance">${{ player.balance }}</p>
+        <p class="player-name">{{ jugador.nombre }}</p>
+        <p class="player-balance">${{ jugador.saldo }}</p>
       </div>
 
       <!-- Dealer Button -->
-      <div v-if="player.isDealer" class="dealer-btn">
+      <!----<div v-if="jugador.isDealer" class="dealer-btn">
         <span>D</span>
+      </div>  -->
+      <div v-if="jugador.es_turno" class="dealer-btn">
+        <span>T</span>
       </div>
 
       <!-- Status -->
-      <div v-if="player.status" class="status-badge">
-        {{ player.status }}
+      <div v-if="jugador.estado" class="status-badge">
+        {{ jugador.estado }}
       </div>
     </div>
 
-    <!-- Cards Layout -->
+    <!-- Cards Layout :face-down="true"   para ocultar las cartas    -->
     <div class="player-cards">
       <Card 
-        v-for="(card, idx) in player.cards" 
+        v-for="(carta, idx) in jugador.cartas" 
         :key="idx"
-        :rank="card.rank"
-        :suit="card.suit"
-        :face-down="player.isFolded"
+        :valor="carta.valor"
+        :palo="carta.palo"
+        :face-down="true"   
         size="sm"
         class="hole-card"
         :class="idx === 0 ? 'card-left' : 'card-right'"
       />
     </div>
 
-    <!-- Current Bet -->
-    <div v-if="player.currentBet > 0" class="bet-marker">
-      <ChipStack :amount="player.currentBet" color="#ef4444" size="sm" />
+    <!-- Current Bet — Ficha de poker sobre la mesa -->
+    <div
+      class="bet-marker"
+      :class="`bet-seat-${seatIndex}`"
+    >
+      <PokerChip
+        :amount="jugador.apuesta_actual"
+        :is-folded="jugador.isFolded"
+        size="sm"
+      />
     </div>
   </div>
 </template>
@@ -267,16 +282,41 @@ const initials = computed(() => {
 .card-left { transform: rotate(-5deg); }
 .card-right { transform: rotate(5deg); }
 
+/* ── Bet marker: posición relativa al asiento ── */
 .bet-marker {
   position: absolute;
-  top: -48px;
+  z-index: 15;
+  transition: all 0.3s ease;
 }
 
+/* Seat 0: bottom center → ficha arriba */
+.bet-seat-0 { top: -46px; left: 50%; transform: translateX(-50%); }
+/* Seat 1: left-bottom → ficha arriba-derecha */
+.bet-seat-1 { top: -16px; right: -40px; }
+/* Seat 2: left-top → ficha abajo-derecha */
+.bet-seat-2 { bottom: -16px; right: -40px; }
+/* Seat 3: top center → ficha abajo */
+.bet-seat-3 { bottom: -46px; left: 50%; transform: translateX(-50%); }
+/* Seat 4: right-top → ficha abajo-izquierda */
+.bet-seat-4 { bottom: -16px; left: -40px; }
+/* Seat 5: right-bottom → ficha arriba-izquierda */
+.bet-seat-5 { top: -16px; left: -40px; }
+
 @media (max-width: 768px) {
-  .bet-marker { top: -36px; transform: scale(0.8); }
+  .bet-seat-0 { top: -36px; }
+  .bet-seat-1 { right: -30px; top: -12px; }
+  .bet-seat-2 { right: -30px; bottom: -12px; }
+  .bet-seat-3 { bottom: -36px; }
+  .bet-seat-4 { left: -30px; bottom: -12px; }
+  .bet-seat-5 { left: -30px; top: -12px; }
 }
 
 @media (max-width: 480px) {
-  .bet-marker { top: -28px; transform: scale(0.65); }
+  .bet-seat-0 { top: -28px; }
+  .bet-seat-1 { right: -22px; top: -8px; }
+  .bet-seat-2 { right: -22px; bottom: -8px; }
+  .bet-seat-3 { bottom: -28px; }
+  .bet-seat-4 { left: -22px; bottom: -8px; }
+  .bet-seat-5 { left: -22px; top: -8px; }
 }
 </style>

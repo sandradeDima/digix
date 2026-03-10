@@ -5,11 +5,11 @@ import Card from './Card.vue';
 import ChipStack from './ChipStack.vue';
 
 const props = defineProps({
-  players: {
+  jugadores: {
     type: Array,
     default: () => []
   },
-  communityCards: {
+  cartasComunitarias: {
     type: Array,
     default: () => []
   },
@@ -23,8 +23,8 @@ const props = defineProps({
   }
 });
 
-const positionedPlayers = computed(() => {
-  return props.players.slice(0, 6).map((p, i) => ({
+const jugadoresPosicionados = computed(() => {
+  return props.jugadores.slice(0, 6).map((p, i) => ({
     ...p,
     seatClass: `seat-${i}`
   }));
@@ -52,16 +52,16 @@ const positionedPlayers = computed(() => {
         <!-- Community Cards -->
         <div class="community-cards-row">
           <Card 
-            v-for="(card, idx) in communityCards" 
+            v-for="(carta, idx) in cartasComunitarias" 
             :key="idx"
-            :rank="card.rank"
-            :suit="card.suit"
+            :valor="carta.valor"
+            :palo="carta.palo"
             size="md"
             class="community-card-anim"
           />
           <!-- Placeholders -->
           <div 
-            v-for="i in Math.max(0, 5 - communityCards.length)" 
+            v-for="i in Math.max(0, 5 - cartasComunitarias.length)" 
             :key="'empty-'+i"
             class="card-placeholder"
           ></div>
@@ -71,14 +71,15 @@ const positionedPlayers = computed(() => {
       <!-- Players Positioning -->
       <div class="players-container">
         <div 
-          v-for="player in positionedPlayers" 
-          :key="player.id"
+          v-for="(jugador, idx) in jugadoresPosicionados" 
+          :key="jugador.id"
           class="seat-position"
-          :class="player.seatClass"
+          :class="jugador.seatClass"
         >
           <PlayerSeat 
-            :player="player" 
-            :is-current-turn="activePlayerId === player.id"
+            :jugador="jugador" 
+            :is-current-turn="activePlayerId === jugador.id"
+            :seat-index="idx"
           />
         </div>
       </div>
