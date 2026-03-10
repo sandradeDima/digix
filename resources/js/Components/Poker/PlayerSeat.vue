@@ -1,7 +1,7 @@
 <script setup>
 import Card from './Card.vue';
 import PokerChip from './PokerChip.vue';
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 const props = defineProps({
   jugador: {
@@ -31,6 +31,28 @@ const initials = computed(() => {
     .join('')
     .toUpperCase();
 });
+
+// ─── Lógica de Acción y Animación ───
+const showActionAnim = ref(false);
+const actionBadgeClass = computed(() => {
+  const action = props.jugador.accion_jugador?.toLowerCase();
+  switch (action) {
+    case 'call': return 'bg-blue-600 text-white border-blue-400';
+    case 'raise': return 'bg-red-600 text-white border-red-400';
+    case 'check': return 'bg-yellow-500 text-black border-yellow-300';
+    case 'fold': return 'bg-gray-500 text-white border-gray-400';
+    default: return 'bg-slate-700 text-slate-300 border-slate-600';
+  }
+});
+
+watch(() => props.jugador.accion_jugador, (newVal, oldVal) => {
+  if (newVal && newVal !== oldVal) {
+    showActionAnim.value = true;
+    setTimeout(() => {
+      showActionAnim.value = false;
+    }, 2000);
+  }
+});
 </script>
 
 <template>
@@ -56,6 +78,12 @@ const initials = computed(() => {
       <div class="player-info">
         <p class="player-name">{{ jugador.nombre }}</p>
         <p class="player-balance">${{ jugador.saldo }}</p>
+        
+        <!-- Apuesta Mano -->
+        <div v-if="jugador.apuesta_partida > 0" class="hand-bet-container">
+          <span class="hand-bet-label">Apuesta ronda</span>
+          <span class="hand-bet-value">${{ jugador.apuesta_partida }}</span>
+        </div>
       </div>
 
       <!-- Turn Marker -->
@@ -63,9 +91,13 @@ const initials = computed(() => {
         <span>T</span>
       </div>
 
-      <!-- Status -->
-      <div v-if="jugador.estado_jugador" class="status-badge">
-        {{ jugador.estado_jugador }}
+      <!-- Action Badge -->
+      <div 
+        v-if="jugador.accion_jugador" 
+        class="action-badge-premium"
+        :class="[actionBadgeClass, { 'animate-action': showActionAnim }]"
+      >
+        {{ jugador.accion_jugador }}
       </div>
     </div>
 
@@ -132,6 +164,16 @@ const initials = computed(() => {
 .player-box.active {
   border-color: #f59e0b;
   transform: scale(1.05);
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
+}
+
+.player-box.has-action-anim {
+  animation: boxGlow 2s ease-out;
+}
+
+@keyframes boxGlow {
+  0%, 100% { box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5); }
+  50% { box-shadow: 0 0 30px rgba(59, 130, 246, 0.6); border-color: #60a5fa; }
 }
 
 .turn-glow {
@@ -203,10 +245,33 @@ const initials = computed(() => {
   font-size: 10px;
   font-family: monospace;
   margin: 0;
+  font-weight: bold;
+}
+
+.hand-bet-container {
+  margin-top: 2px;
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.hand-bet-label {
+  font-size: 7px;
+  text-transform: uppercase;
+  color: #9ca3af;
+  letter-spacing: 0.05em;
+}
+
+.hand-bet-value {
+  font-size: 9px;
+  color: #fbbf24; /* Dorado casino */
+  font-weight: 800;
 }
 
 @media (max-width: 480px) {
   .player-balance { font-size: 8px; }
+  .hand-bet-label { font-size: 6px; }
+  .hand-bet-value { font-size: 7px; }
 }
 
 .turn-marker {
@@ -236,19 +301,32 @@ const initials = computed(() => {
   color: #1f2937;
 }
 
-.status-badge {
-  margin-top: 4px;
-  padding: 2px 6px;
-  background-color: #1f2937;
-  border-radius: 4px;
-  font-size: 8px;
-  font-weight: 800;
-  color: #9ca3af;
+.action-badge-premium {
+  position: absolute;
+  bottom: -12px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 900;
   text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border: 1.5px solid;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+  z-index: 30;
+  white-space: nowrap;
+}
+
+.animate-action {
+  animation: actionBounce 0.5s cubic-bezier(0.36, 0, 0.66, -0.56) alternate 4;
+}
+
+@keyframes actionBounce {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-5px); scale: 1.1; }
 }
 
 @media (max-width: 480px) {
-  .status-badge { font-size: 6px; padding: 1px 4px; }
+  .action-badge-premium { font-size: 7px; padding: 1px 6px; bottom: -8px; }
 }
 
 .player-cards {

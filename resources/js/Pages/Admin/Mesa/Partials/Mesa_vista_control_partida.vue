@@ -58,6 +58,8 @@ const jugadoresMapeados = computed(() => {
     nombre: j.name,
     saldo: j.saldo,
     apuesta_actual: j.apuesta_ronda,
+    apuesta_partida: j.apuesta_partida,
+    accion_jugador: j.accion_jugador,
     estado_jugador: j.estado_jugador,
     isDealer: j.is_dealer,
     es_turno: j.es_turno,
