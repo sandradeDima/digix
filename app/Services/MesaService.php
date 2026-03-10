@@ -518,6 +518,7 @@ class MesaService extends MesaRepository
                         "apuesta_partida" => 900,
                         "es_turno" => 0,
                         "time_banks_restantes" => 3,
+                        "accion_jugador" => "call",
                         "cartas_privadas" => [
                             ["valor" => "10", "palo" => "corazones"],
                             ["valor" => "10", "palo" => "picas"]
@@ -537,6 +538,7 @@ class MesaService extends MesaRepository
                         "is_big_blind" => 1,
                         "apuesta_ronda" => 0,
                         "apuesta_partida" => 300,
+                        "accion_jugador" => "raise",
                         "es_turno" => 1,
                         "time_banks_restantes" => 2,
                         "cartas_privadas" => [

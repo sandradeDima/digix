@@ -373,7 +373,8 @@ class MesaController extends Controller
     {
         try {
             $mesa = $this->mesaService->first_slug($slug);
-            $data = $this->partidaService->obtener_info_partida_mesa($mesa->id);
+            //$data = $this->partidaService->obtener_info_partida_mesa($mesa->id);
+            $data = $this->mesaService->vista_test(1);
             return Inertia::render('Admin/Mesa/Partials/Mesa_vista_control_partida', ['data' => $data, 'mesa' => $mesa]);
         }
         catch (Exception $e) {
