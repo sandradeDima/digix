@@ -1,13 +1,14 @@
 <script setup>
 import { computed } from 'vue';
 import PlayerSeat from './PlayerSeat.vue';
+import EmptySeat from './EmptySeat.vue';
 import Card from './Card.vue';
 import ChipStack from './ChipStack.vue';
 
 const props = defineProps({
-  jugadores: {
+  asientos: {
     type: Array,
-    default: () => []
+    required: true
   },
   cartasComunitarias: {
     type: Array,
@@ -20,14 +21,11 @@ const props = defineProps({
   activePlayerId: {
     type: Number,
     default: null
+  },
+  maxJugadores: {
+    type: Number,
+    default: 10
   }
-});
-
-const jugadoresPosicionados = computed(() => {
-  return props.jugadores.slice(0, 6).map((p, i) => ({
-    ...p,
-    seatClass: `seat-${i}`
-  }));
 });
 </script>
 
@@ -71,15 +69,20 @@ const jugadoresPosicionados = computed(() => {
       <!-- Players Positioning -->
       <div class="players-container">
         <div 
-          v-for="(jugador, idx) in jugadoresPosicionados" 
-          :key="jugador.id"
+          v-for="seat in asientos" 
+          :key="seat.posicion"
           class="seat-position"
-          :class="jugador.seatClass"
+          :class="`seat-${seat.posicion}-of-${maxJugadores}`"
         >
           <PlayerSeat 
-            :jugador="jugador" 
-            :is-current-turn="activePlayerId === jugador.id"
-            :seat-index="idx"
+            v-if="seat.jugador"
+            :jugador="seat.jugador" 
+            :is-current-turn="activePlayerId === seat.jugador.id"
+            :seat-index="seat.posicion"
+          />
+          <EmptySeat 
+            v-else 
+            :posicion="seat.posicion" 
           />
         </div>
       </div>
@@ -222,34 +225,40 @@ const jugadoresPosicionados = computed(() => {
 .seat-position {
   position: absolute;
   pointer-events: auto;
-  transition: all 0.7s ease;
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Base Positioning (Desktop) */
-.seat-0 { bottom: 0; left: 50%; transform: translate(-50%, 50%); }
-.seat-1 { left: 0; top: 66%; transform: translate(-50%, -50%); }
-.seat-2 { left: 0; top: 33%; transform: translate(-50%, -50%); }
-.seat-3 { top: 0; left: 50%; transform: translate(-50%, -50%); }
-.seat-4 { right: 0; top: 33%; transform: translate(50%, -50%); }
-.seat-5 { right: 0; top: 66%; transform: translate(50%, -50%); }
+/* 
+   Layout Ovalado Premium
+   Se definen posiciones específicas para diferentes configuraciones de mesa (2, 3, 5, 6, 9)
+*/
+
+/* --- Mesa de 5 o 6 (Mesa Corta) --- */
+.seat-1-of-6, .seat-1-of-5 { bottom: 0; left: 50%; transform: translate(-50%, 40%); }
+.seat-2-of-6, .seat-2-of-5 { left: 0; top: 70%; transform: translate(-45%, -50%); }
+.seat-3-of-6, .seat-3-of-5 { left: 0; top: 30%; transform: translate(-45%, -50%); }
+.seat-4-of-6, .seat-4-of-5 { top: 0; left: 50%; transform: translate(-50%, -60%); }
+.seat-5-of-6, .seat-5-of-5 { right: 0; top: 30%; transform: translate(45%, -50%); }
+.seat-6-of-6 { right: 0; top: 70%; transform: translate(45%, -50%); }
+
+/* --- Mesa de 2 o 3 (Heads up / Short Handed) --- */
+.seat-1-of-3, .seat-1-of-2 { bottom: 0; left: 50%; transform: translate(-50%, 40%); }
+.seat-2-of-3 { left: 0; top: 40%; transform: translate(-45%, -50%); }
+.seat-3-of-3, .seat-2-of-2 { right: 0; top: 40%; transform: translate(45%, -50%); }
+
+/* --- Mesa de 9 (Full Ring) --- */
+.seat-1-of-9 { bottom: 0; left: 50%; transform: translate(-50%, 40%); }
+.seat-2-of-9 { bottom: 15%; left: 10%; transform: translate(-50%, 50%); }
+.seat-3-of-9 { left: 0; top: 50%; transform: translate(-45%, -50%); }
+.seat-4-of-9 { top: 15%; left: 10%; transform: translate(-50%, -50%); }
+.seat-5-of-9 { top: 0; left: 50%; transform: translate(-50%, -60%); }
+.seat-6-of-9 { top: 15%; right: 10%; transform: translate(50%, -50%); }
+.seat-7-of-9 { right: 0; top: 50%; transform: translate(45%, -50%); }
+.seat-8-of-9 { bottom: 15%; right: 10%; transform: translate(50%, 50%); }
+.seat-9-of-9 { bottom: 0; right: 25%; transform: translate(50%, 40%); }
 
 /* Tablet Positioning Adjustments */
 @media (max-width: 768px) {
-  .seat-0 { bottom: 5%; }
-  .seat-1 { left: 5%; top: 70%; }
-  .seat-2 { left: 5%; top: 30%; }
-  .seat-3 { top: 5%; }
-  .seat-4 { right: 5%; top: 30%; }
-  .seat-5 { right: 5%; top: 70%; }
-}
-
-/* Mobile Positioning Adjustments (more vertical layout) */
-@media (max-width: 480px) {
-  .seat-0 { bottom: 2%; }
-  .seat-1 { left: 10%; top: 75%; }
-  .seat-2 { left: 10%; top: 25%; }
-  .seat-3 { top: 2%; }
-  .seat-4 { right: 10%; top: 25%; }
-  .seat-5 { right: 10%; top: 75%; }
+  .seat-1-of-6, .seat-1-of-3, .seat-1-of-9 { bottom: 5%; }
 }
 </style>

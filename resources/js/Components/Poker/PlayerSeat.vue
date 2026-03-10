@@ -58,21 +58,18 @@ const initials = computed(() => {
         <p class="player-balance">${{ jugador.saldo }}</p>
       </div>
 
-      <!-- Dealer Button -->
-      <!----<div v-if="jugador.isDealer" class="dealer-btn">
-        <span>D</span>
-      </div>  -->
-      <div v-if="jugador.es_turno" class="dealer-btn">
+      <!-- Turn Marker -->
+      <div v-if="jugador.es_turno" class="turn-marker">
         <span>T</span>
       </div>
 
       <!-- Status -->
-      <div v-if="jugador.estado" class="status-badge">
-        {{ jugador.estado }}
+      <div v-if="jugador.estado_jugador" class="status-badge">
+        {{ jugador.estado_jugador }}
       </div>
     </div>
 
-    <!-- Cards Layout :face-down="true"   para ocultar las cartas    -->
+    <!-- Cards Layout -->
     <div class="player-cards">
       <Card 
         v-for="(carta, idx) in jugador.cartas" 
@@ -86,8 +83,9 @@ const initials = computed(() => {
       />
     </div>
 
-    <!-- Current Bet — Ficha de poker sobre la mesa -->
+    <!-- Current Bet -->
     <div
+      v-if="jugador.apuesta_actual > 0"
       class="bet-marker"
       :class="`bet-seat-${seatIndex}`"
     >
@@ -211,7 +209,7 @@ const initials = computed(() => {
   .player-balance { font-size: 8px; }
 }
 
-.dealer-btn {
+.turn-marker {
   position: absolute;
   top: -8px;
   right: -8px;
@@ -228,11 +226,11 @@ const initials = computed(() => {
 }
 
 @media (max-width: 768px) {
-  .dealer-btn { width: 18px; height: 18px; top: -6px; right: -6px; }
-  .dealer-btn span { font-size: 8px; }
+  .turn-marker { width: 18px; height: 18px; top: -6px; right: -6px; }
+  .turn-marker span { font-size: 8px; }
 }
 
-.dealer-btn span {
+.turn-marker span {
   font-size: 10px;
   font-weight: 900;
   color: #1f2937;
@@ -289,34 +287,29 @@ const initials = computed(() => {
   transition: all 0.3s ease;
 }
 
-/* Seat 0: bottom center → ficha arriba */
-.bet-seat-0 { top: -46px; left: 50%; transform: translateX(-50%); }
-/* Seat 1: left-bottom → ficha arriba-derecha */
-.bet-seat-1 { top: -16px; right: -40px; }
-/* Seat 2: left-top → ficha abajo-derecha */
-.bet-seat-2 { bottom: -16px; right: -40px; }
-/* Seat 3: top center → ficha abajo */
-.bet-seat-3 { bottom: -46px; left: 50%; transform: translateX(-50%); }
-/* Seat 4: right-top → ficha abajo-izquierda */
-.bet-seat-4 { bottom: -16px; left: -40px; }
-/* Seat 5: right-bottom → ficha arriba-izquierda */
-.bet-seat-5 { top: -16px; left: -40px; }
+/* Seat 1: Bottom center → Ficha arriba */
+.bet-seat-1 { top: -46px; left: 50%; transform: translateX(-50%); }
+
+/* Seat 2, 3: Left side → Ficha derecha */
+.bet-seat-2, .bet-seat-3 { top: -10px; right: -45px; }
+
+/* Seat 4, 5, 6: Top side → Ficha abajo */
+.bet-seat-4, .bet-seat-5, .bet-seat-6 { bottom: -46px; left: 50%; transform: translateX(-50%); }
+
+/* Seat 7, 8, 9: Right side → Ficha izquierda */
+.bet-seat-7, .bet-seat-8, .bet-seat-9 { top: -10px; left: -45px; }
 
 @media (max-width: 768px) {
-  .bet-seat-0 { top: -36px; }
-  .bet-seat-1 { right: -30px; top: -12px; }
-  .bet-seat-2 { right: -30px; bottom: -12px; }
-  .bet-seat-3 { bottom: -36px; }
-  .bet-seat-4 { left: -30px; bottom: -12px; }
-  .bet-seat-5 { left: -30px; top: -12px; }
+  .bet-seat-1 { top: -36px; }
+  .bet-seat-2, .bet-seat-3 { right: -30px; }
+  .bet-seat-4, .bet-seat-5, .bet-seat-6 { bottom: -36px; }
+  .bet-seat-7, .bet-seat-8, .bet-seat-9 { left: -30px; }
 }
 
 @media (max-width: 480px) {
-  .bet-seat-0 { top: -28px; }
-  .bet-seat-1 { right: -22px; top: -8px; }
-  .bet-seat-2 { right: -22px; bottom: -8px; }
-  .bet-seat-3 { bottom: -28px; }
-  .bet-seat-4 { left: -22px; bottom: -8px; }
-  .bet-seat-5 { left: -22px; top: -8px; }
+  .bet-seat-1 { top: -28px; }
+  .bet-seat-2, .bet-seat-3 { right: -22px; }
+  .bet-seat-4, .bet-seat-5, .bet-seat-6 { bottom: -28px; }
+  .bet-seat-7, .bet-seat-8, .bet-seat-9 { left: -22px; }
 }
 </style>

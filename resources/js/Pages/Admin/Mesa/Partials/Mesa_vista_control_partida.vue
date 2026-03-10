@@ -16,11 +16,11 @@ onMounted(() => {
 })
 
 // ─── Acceso directo a las entidades principales ───
-const partida = computed(() => props.data.original.data.partida ?? null);
-const mesa = computed(() => props.data?.mesa ?? null);
+const partida = computed(() => props.data?.partida || props.data?.original?.data?.partida || null);
+const mesa = computed(() => props.mesa || props.data?.mesa || null);
 
 // ─── Jugadores: mapeo backend → UI ───
-const jugadores = computed(() => {
+const jugadoresMapeados = computed(() => {
   if (!partida.value?.jugadores) return [];
 
   return partida.value.jugadores.map(j => ({
@@ -28,15 +28,32 @@ const jugadores = computed(() => {
     nombre: j.name,
     saldo: j.saldo,
     apuesta_actual: j.apuesta_ronda,
-    estado: j.estado_jugador,
+    estado_jugador: j.estado_jugador,
     isDealer: j.is_dealer,
-    es_turno:j.es_turno,
-    isFolded: j.estado_jugador === 'Folded',
+    es_turno: j.es_turno,
+    posicion_silla: parseInt(j.posicion_silla),
+    isFolded: j.estado_jugador === 'Folded' || j.estado_jugador === 'finalizada',
     cartas: (j.cartas_privadas ?? []).map(c => ({
       valor: c.valor,
       palo: c.palo
     }))
   }));
+});
+
+// ─── Lógica de Asientos (mesaSeats): El núcleo del requerimiento ───
+const mesaSeats = computed(() => {
+  const max = mesa.value?.max_jugadores ?? 10;
+  const seats = [];
+
+  for (let i = 1; i <= max; i++) {
+    const jugadorEnSilla = jugadoresMapeados.value.find(p => p.posicion_silla === i);
+    
+    seats.push({
+      posicion: i,
+      jugador: jugadorEnSilla || null // null representa silla vacía
+    });
+  }
+  return seats;
 });
 
 // ─── Cartas comunitarias: mostrar según ronda actual ───
@@ -63,9 +80,14 @@ const boteTotal = computed(() => mesa.value?.bote_total ?? 0);
 const smallBlind = computed(() => mesa.value?.small_blind ?? 0);
 const bigBlind = computed(() => mesa.value?.big_blind ?? 0);
 const rondaActual = computed(() => mesa.value?.ronda_actual ?? '');
+const maxJugadores = computed(() => mesa.value?.max_jugadores ?? 10);
 
 // ─── Turno activo ───
 const jugadorActivoId = computed(() => partida.value?.turno_actual ?? null);
+const activePlayerPos = computed(() => {
+  const activo = jugadoresMapeados.value.find(j => j.es_turno);
+  return activo ? activo.posicion_silla : null;
+});
 
 
 
@@ -101,10 +123,11 @@ const jugadorActivoId = computed(() => partida.value?.turno_actual ?? null);
       <div class="py-6 mt-1 px-2 md:px-0 mb-8 overflow-visible flex justify-center items-center">
         <div class="w-full max-w-4xl relative">
           <PokerTable 
-            :jugadores="jugadores"
+            :asientos="mesaSeats"
             :cartas-comunitarias="cartas_comunitarias"
             :pot="boteTotal"
             :active-player-id="jugadorActivoId"
+            :max-jugadores="maxJugadores"
           />
         </div>
       </div>
