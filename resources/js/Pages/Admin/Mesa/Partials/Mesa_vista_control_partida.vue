@@ -1,23 +1,53 @@
 <script setup>
 import AppLayout from "@/Layouts/AppLayout.vue";
-import { computed } from "vue";
+import { ref, computed, onMounted, onUnmounted } from "vue";
 import PokerTable from "@/Components/Poker/PokerTable.vue";
 import CancelButton from "@/Components/CancelButton.vue";
-import { onMounted } from 'vue'
+
 const props = defineProps({
   data: Object,
-  mesa:Object
+  mesa: Object
 });
 
+// ─── Estado Reactivo Local para Tiempo Real ───
+const localPartida = ref(props.data?.partida || props.data?.original?.data?.partida || null);
+const localMesa = ref(props.mesa || props.data?.mesa || null);
 
 onMounted(() => {
-  console.log("mounted");
-    console.log("llegaron datos",props.mesa)
-})
+  if (localMesa.value?.id) {
+    // Suscribirse al canal de la mesa
+    console.log(`channel-mesa-${localMesa.value.id}`);
+    window.Echo.channel(`channel-mesa-${localMesa.value.id}`)
+      .listen('.actualizar-juego', (e) => {
+        console.log("Real-time update received:", e);
+        
+        // Actualizamos los datos de la partida
+        if (e.partida) {
+          localPartida.value = {
+            ...e.partida,
+            // Priorizamos los arrays que vienen sueltos en el evento si existen
+            jugadores: e.jugadores || e.partida.jugadores,
+            cartas_comunitarias: e.cartas_comunitarias || e.partida.cartas_comunitarias
+          };
+        }
 
-// ─── Acceso directo a las entidades principales ───
-const partida = computed(() => props.data?.partida || props.data?.original?.data?.partida || null);
-const mesa = computed(() => props.mesa || props.data?.mesa || null);
+        // Si el evento actualiza la mesa (ej. el bote)
+        if (e.mesa) {
+          localMesa.value = e.mesa;
+        }
+      });
+  }
+});
+
+onUnmounted(() => {
+  if (localMesa.value?.id) {
+    window.Echo.leave(`channel-mesa-${localMesa.value.id}`);
+  }
+});
+
+// ─── Acceso directo a las entidades principales (usando refs ahora) ───
+const partida = computed(() => localPartida.value);
+const mesa = computed(() => localMesa.value);
 
 // ─── Jugadores: mapeo backend → UI ───
 const jugadoresMapeados = computed(() => {
