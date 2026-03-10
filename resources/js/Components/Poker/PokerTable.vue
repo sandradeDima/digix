@@ -27,6 +27,39 @@ const props = defineProps({
     default: 10
   }
 });
+
+/**
+ * Lógica de Posicionamiento Oval Matemático
+ * Calcula las coordenadas (x, y) para cada asiento basándose en el total de jugadores.
+ */
+const asientosConEstilo = computed(() => {
+  const n = props.maxJugadores;
+  return props.asientos.map((seat, index) => {
+    // Ajuste de ángulo: 
+    // - Las matemáticas (sin/cos) empiezan en 3 o'clock.
+    // - Queremos que la posición 1 esté en 6 o'clock (centro inferior).
+    // - El ángulo se calcula en radianes. PI/2 es 90 grados (abajo).
+    const angle = ((index / n) * 2 * Math.PI) + (Math.PI / 2);
+    
+    // Radios de la elipse (en porcentaje del contenedor)
+    // rx: radio horizontal, ry: radio vertical
+    // Los valores 42 y 40 dejan margen para que los asientos no se salgan.
+    const rx = 42; 
+    const ry = 40;
+
+    const x = 50 + rx * Math.cos(angle);
+    const y = 50 + ry * Math.sin(angle);
+
+    return {
+      ...seat,
+      estilo: {
+        left: `${x}%`,
+        top: `${y}%`,
+        transform: 'translate(-50%, -50%)'
+      }
+    };
+  });
+});
 </script>
 
 <template>
@@ -69,10 +102,10 @@ const props = defineProps({
       <!-- Players Positioning -->
       <div class="players-container">
         <div 
-          v-for="seat in asientos" 
+          v-for="seat in asientosConEstilo" 
           :key="seat.posicion"
           class="seat-position"
-          :class="`seat-${seat.posicion}-of-${maxJugadores}`"
+          :style="seat.estilo"
         >
           <PlayerSeat 
             v-if="seat.jugador"
@@ -225,40 +258,20 @@ const props = defineProps({
 .seat-position {
   position: absolute;
   pointer-events: auto;
-  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 10;
 }
 
-/* 
-   Layout Ovalado Premium
-   Se definen posiciones específicas para diferentes configuraciones de mesa (2, 3, 5, 6, 9)
-*/
-
-/* --- Mesa de 5 o 6 (Mesa Corta) --- */
-.seat-1-of-6, .seat-1-of-5 { bottom: 0; left: 50%; transform: translate(-50%, 40%); }
-.seat-2-of-6, .seat-2-of-5 { left: 0; top: 70%; transform: translate(-45%, -50%); }
-.seat-3-of-6, .seat-3-of-5 { left: 0; top: 30%; transform: translate(-45%, -50%); }
-.seat-4-of-6, .seat-4-of-5 { top: 0; left: 50%; transform: translate(-50%, -60%); }
-.seat-5-of-6, .seat-5-of-5 { right: 0; top: 30%; transform: translate(45%, -50%); }
-.seat-6-of-6 { right: 0; top: 70%; transform: translate(45%, -50%); }
-
-/* --- Mesa de 2 o 3 (Heads up / Short Handed) --- */
-.seat-1-of-3, .seat-1-of-2 { bottom: 0; left: 50%; transform: translate(-50%, 40%); }
-.seat-2-of-3 { left: 0; top: 40%; transform: translate(-45%, -50%); }
-.seat-3-of-3, .seat-2-of-2 { right: 0; top: 40%; transform: translate(45%, -50%); }
-
-/* --- Mesa de 9 (Full Ring) --- */
-.seat-1-of-9 { bottom: 0; left: 50%; transform: translate(-50%, 40%); }
-.seat-2-of-9 { bottom: 15%; left: 10%; transform: translate(-50%, 50%); }
-.seat-3-of-9 { left: 0; top: 50%; transform: translate(-45%, -50%); }
-.seat-4-of-9 { top: 15%; left: 10%; transform: translate(-50%, -50%); }
-.seat-5-of-9 { top: 0; left: 50%; transform: translate(-50%, -60%); }
-.seat-6-of-9 { top: 15%; right: 10%; transform: translate(50%, -50%); }
-.seat-7-of-9 { right: 0; top: 50%; transform: translate(45%, -50%); }
-.seat-8-of-9 { bottom: 15%; right: 10%; transform: translate(50%, 50%); }
-.seat-9-of-9 { bottom: 0; right: 25%; transform: translate(50%, 40%); }
-
-/* Tablet Positioning Adjustments */
+/* Tablet & Mobile Adjustments for the whole table if needed */
 @media (max-width: 768px) {
-  .seat-1-of-6, .seat-1-of-3, .seat-1-of-9 { bottom: 5%; }
+  .seat-position {
+    transform: translate(-50%, -50%) scale(0.9) !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .seat-position {
+    transform: translate(-50%, -50%) scale(0.75) !important;
+  }
 }
 </style>

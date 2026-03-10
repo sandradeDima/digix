@@ -104,19 +104,9 @@ const activePlayerPos = computed(() => {
    <div class="max-w-5xl mx-auto mb-2 md:mb-8 flex flex-col sm:flex-row justify-between items-center gap-4">
         <div class="text-center sm:text-left">
           <h1 class="text-2xl md:text-3xl font-black tracking-tighter m-0  text-black">CASINO <span class="text-black">DIGIX</span></h1>
-          <!----<p class="text-xs md:text-sm text-slate-400 m-0  text-black">Texas Hold'em - No Limit</p>  -->
+          
         </div>
-          <!---- 
-        <div class="flex gap-3 md:gap-4">
-          <div class="bg-slate-800 border border-slate-700 rounded-lg py-2 px-4 min-w-[100px] text-center">
-            <p class="text-[10px] uppercase text-slate-500 font-bold m-0 text-black">Ciegas</p>
-            <p class="text-lg md:text-xl font-mono m-0 text-black">$5 / $10</p>
-          </div>
-          <div class="bg-slate-800 border border-slate-700 rounded-lg py-2 px-4 min-w-[100px] text-center">
-            <p class="text-[10px] uppercase text-slate-500 font-bold m-0 text-black">Mano #</p>
-            <p class="text-lg md:text-xl font-mono m-0 text-black">1,248</p>
-          </div>
-        </div>--->  
+          
       </div> 
 
       <!-- The Poker Table Area -->
@@ -134,40 +124,8 @@ const activePlayerPos = computed(() => {
 
       <!-- Controls & Actions -->
       <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Game Log -->
-      <!----  <div class="bg-black backdrop-blur-xl rounded-2xl border border-white/10 p-4 h-40">
-          <h3 class="text-[10px] font-black text-slate-400 uppercase mb-3 px-2">Historial de Turnos</h3>
-          <ul class="list-none p-0 m-0 h-[calc(100%-30px)] overflow-y-auto custom-scrollbar">
-            <li class="flex justify-between py-1 px-2 text-xs text-slate-300">
-              <span class="font-bold">Player 4</span> 
-              <span>All-in $25</span>
-            </li>
-            <li class="flex justify-between py-1 px-2 text-xs text-slate-300">
-              <span class="font-bold">Player 3</span> 
-              <span>Folded</span>
-            </li>
-            <li class="flex justify-between py-1 px-2 text-xs text-slate-300">
-              <span class="font-bold">Player 2</span> 
-              <span>Bet $10</span>
-            </li>
-            <li class="flex justify-between py-1 px-2 text-xs text-indigo-400">
-              <span class="font-bold uppercase">SISTEMA</span> 
-              <span>Flop repartido</span>
-            </li>
-          </ul>
-        </div>
-      -->
-
-        <!-- Player Actions -->
-      <!----  <div class="bg-black backdrop-blur-xl rounded-2xl border border-white/10 p-4 flex flex-col justify-between">
-          <h3 class="text-[10px] font-black text-slate-400 uppercase mb-3 px-2">Acciones Rápidas</h3>
-          <div class="grid grid-cols-2 gap-2">
-            <button class="border border-red-600/30 bg-red-600/10 hover:bg-red-600/20 text-red-500 py-3 rounded-lg text-xs font-bold transition-colors">RETIRARSE</button>
-            <button class="border border-white/10 bg-slate-700/20 hover:bg-slate-700/40 text-slate-300 py-3 rounded-lg text-xs font-bold transition-colors">PASAR</button>
-            <button class="col-span-2 bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-lg text-xs font-bold shadow-lg shadow-indigo-600/20 transition-colors">IGUALAR $10</button>
-          </div>
-        </div> --->
-
+     
+   
         <!-- Exit Action -->
         <div class="flex items-center justify-center">
           <CancelButton :href="route('mesa.listar')" class="w-full flex items-center justify-center gap-2 py-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl font-bold transition-all">
