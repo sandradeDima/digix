@@ -20,12 +20,13 @@ class MesaController extends Controller
         protected MesaService $mesaService,
         protected PartidaService $partidaService,
         protected SillaService $sillaService,
-    ) {}
+    ) {
+    }
     public function index()
     {
         try {
             $todos = $this->mesaService->allp();
-            return Inertia::render('Admin/Mesa/index', ['lista' =>  $todos]);
+            return Inertia::render('Admin/Mesa/index', ['lista' => $todos]);
         } catch (\Throwable $th) {
             return response()->json([
                 'estatus' => 'error',
@@ -46,7 +47,7 @@ class MesaController extends Controller
 
             return response()->json(
                 [
-                    'data' =>  $query,
+                    'data' => $query,
                 ]
             );
         } catch (\Throwable $th) {
@@ -66,11 +67,11 @@ class MesaController extends Controller
                 $request,
                 $query
             );
-            $listaExcel =  $resultados->getCollection()->toArray();
+            $listaExcel = $resultados->getCollection()->toArray();
 
             return response()->json(
                 [
-                    'data' =>  $resultados,
+                    'data' => $resultados,
                     'listaExcel' => $listaExcel
                 ]
             );
@@ -275,11 +276,11 @@ class MesaController extends Controller
                 $request,
                 $sillas
             );
-            $listaExcel =  $resultados->getCollection()->toArray();
+            $listaExcel = $resultados->getCollection()->toArray();
 
             return response()->json(
                 [
-                    'data' =>  $resultados,
+                    'data' => $resultados,
                     'mesa' => $mesa,
                     'listaExcel' => $listaExcel
                 ]
@@ -337,9 +338,11 @@ class MesaController extends Controller
     }
     public function controlar_juego($slug)
     {
+
         try {
             $mesa = $this->mesaService->first_slug($slug);
             $juegoDetalle = $this->mesaService->controlarJuego($mesa->id);
+
             return Inertia::render('Admin/Mesa/Partials/Mesa_controlJuego', $juegoDetalle);
         } catch (Exception $e) {
             return response()->json([

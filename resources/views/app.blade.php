@@ -70,7 +70,7 @@
 
   <!-- Volt JS -->
   <script src="/admin-dashboard/assets/js/volt.js"></script>
-  <script>
+  <!-- <script>
     (function (d, t) {
       var BASE_URL = "https://digix-chatwoot.qvbn52.easypanel.host";
       var g = d.createElement(t), s = d.getElementsByTagName(t)[0];
@@ -85,7 +85,7 @@
         })
       }
     })(document, "script");
-  </script>
+  </script> -->
 
 
 </head>

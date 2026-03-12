@@ -22,6 +22,7 @@ const props = defineProps({
   cartas_comunitarias: Array,
   lista: Array,
   ronda_disponible: Number,
+  estado_ronda_finalizada: Boolean
 });
 
 const ronda = ref(null);
@@ -504,13 +505,13 @@ const validarPartida = computed(() => {
                     >
                   </PrimaryButton>
                   <div class="d-flex flex-column gap-2" v-if="validarPartida && props.partida?.estado_partida != 'esperando_inicio'">
-                    <PrimaryButton
+                    <!-- <PrimaryButton
                       type="buttom"
                       class="btn btn-info"
                       @click="submitPreflop()"
                     >
                       Cartas Preflop
-                    </PrimaryButton>
+                    </PrimaryButton> -->
 
                     <div class="d-flex flex-column gap-2" v-if="props.ronda_disponible > 1">
                       <PrimaryButton
@@ -547,13 +548,13 @@ const validarPartida = computed(() => {
                       </button>
                     </div>
                     <div class="d-flex flex-column gap-2" v-else>
-                      <PrimaryButton
+                      <!-- <PrimaryButton
                         class="btn btn-info"
                         type="buttom"
                         @click="getGanador(props.partida.id)"
                       >
                         Ver Ganador
-                      </PrimaryButton>
+                      </PrimaryButton> -->
                       <PrimaryButton
                         class="btn btn-info mx-1"
                         type="buttom"
@@ -562,7 +563,7 @@ const validarPartida = computed(() => {
                         Ver cartas comunitarias
                       </PrimaryButton>
                       <PrimaryButton type="buttom" @click="rondaNueva()">
-                        Iniciar Ronda Nueva
+                        Iniciar Nueva Partida
                       </PrimaryButton>
                     </div>
                   </div>
@@ -570,8 +571,16 @@ const validarPartida = computed(() => {
               </div>
             </div>
           </div>
-           
-
+           <!-- <div style="background-color: #1f2937;">
+              <pre class="text-white">
+              {{jugadores_partida}}
+              <br>
+              Ronda Disponible: {{ ronda_disponible }}
+              <br>
+              {{ cartas_comunitarias }}
+            </pre>
+           </div> -->
+          
           <!-- Mesa central ovalada con jugadores -->
           <div class="table-container">
             <div class="oval-table">
@@ -659,7 +668,7 @@ const validarPartida = computed(() => {
                   </div>
                   <div
                     class="d-flex justify-content-center mt-1"
-                    v-if="props.ronda_disponible == 1"
+                    v-if="props.estado_ronda_finalizada"
                   >
                     <button
                       class="btn btn-sm btn-success py-1 text-white"
@@ -689,6 +698,8 @@ const validarPartida = computed(() => {
                   </div>
                 </div>
               </div>
+
+              
               <div
                 v-if="botesPartida && botesPartida.length && props.ronda_disponible <= 1"
               >

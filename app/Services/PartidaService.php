@@ -281,14 +281,18 @@ class PartidaService extends PartidaRepository
 
             // Finalize current active partida
             $partida_activa = Partida::where('mesa_id', $mesa->id)
-                ->whereIn('estado_partida', ['en_curso', 'en_pausa'])
+                // ->whereIn('estado_partida', ['en_curso', 'en_pausa'])
+                ->whereIn('estado_partida', [
+                    Estado::ACTIVA->value,
+                    Estado::PAUSADA->value
+                ])
                 ->latest()
                 ->first();
 
             if ($partida_activa) {
                 error_log("Finalizando partida activa: ID {$partida_activa->id}");
-                $partida_activa->estado_partida = 'finalizada';
-                $partida_activa->estado = "finalizada";
+                $partida_activa->estado_partida = Estado::FINALIZADA->value;
+                // $partida_activa->estado = Estado::FINALIZADA->value;
                 $partida_activa->fecha_hora_finalizado = now();
                 $partida_activa->update();
                 $this->registrarBitacora($partida_activa, BaseRepository::ACCION_ACTUALIZAR); //bitacora
@@ -321,83 +325,101 @@ class PartidaService extends PartidaRepository
                 }
             }
 
-            // Check player balances
-            $jugadores = $this->jugadoresPartidaRepository->get_jugadores_partida($nueva_partida->id);
-            error_log("Verificando saldos de jugadores...");
-            foreach ($jugadores as $jugador) {
-                $hasSaldo = $this->saldoRepository->verifySaldoAceptado($jugador->user_id, $mesa->big_blind);
-                error_log(" - user_id={$jugador->user_id} -> " . ($hasSaldo ? "✅ OK" : "❌ Insuficiente"));
-                if (!$hasSaldo) {
-                    throw new \Exception('Jugador ' . $jugador->user_id . ' no tiene saldo suficiente');
-                }
-            }
+            // Check player balances comentar
+            // $jugadores = $this->jugadoresPartidaRepository->get_jugadores_partida($nueva_partida->id);
+            // foreach ($jugadores as $jugador) {
+            //     $hasSaldo = $this->saldoRepository->verifySaldoAceptado($jugador->user_id, $mesa->big_blind);
+            //     error_log(" - user_id={$jugador->user_id} -> " . ($hasSaldo ? "✅ OK" : "❌ Insuficiente"));
+            //     if (!$hasSaldo) {
+            //         throw new \Exception('Jugador ' . $jugador->user_id . ' no tiene saldo suficiente');
+            //     }
+            // }
+
+            //end comentario
 
             // Start the new partida
-            $nueva_partida->estado_partida = 'en_curso';
+            $nueva_partida->estado_partida = Estado::ACTIVA->value;// 'en_curso';
             $nueva_partida->update();
 
             error_log("Partida actualizada a 'en_curso'");
 
-            // Card distribution
-            $cartas_repartidas = Cartas::repartirCartasAJugadores(count($jugadores));
-            $cartas_comunitarias = Cartas::repartirCartasComunitarias($cartas_repartidas['cartasRestantes']);
-            error_log("Cartas repartidas a jugadores y comunitarias generadas");
+            // Card distribution comentar
+            // $cartas_repartidas = Cartas::repartirCartasAJugadores(count($jugadores));
+            // $cartas_comunitarias = Cartas::repartirCartasComunitarias($cartas_repartidas['cartasRestantes']);
+            // error_log("Cartas repartidas a jugadores y comunitarias generadas");
 
-            // Save player cards
-            foreach ($cartas_repartidas['jugadorManos'] as $index => $mano) {
-                $userId = $jugadores[$index]->user_id;
-                error_log("Cartas para user_id={$userId}: " . json_encode($mano));
-                foreach ($mano as $carta) {
-                    $partida_carta = new CartaPrivada();
-                    $partida_carta->carta_id = $carta['id'];
-                    $partida_carta->user_id = $userId;
-                    $partida_carta->partida_id = $nueva_partida->id;
-                    $partida_carta->save();
-                }
-            }
+            // foreach ($cartas_repartidas['jugadorManos'] as $index => $mano) {
 
-            // Create rounds
-            $this->crearRondas($nueva_partida->id, 'preflop', 1, $this->cargarCartas($cartas_comunitarias['flop']));
-            $this->rondaRepository->cambiar_estado_ronda($nueva_partida->id, 'en_curso', 2);
-            $this->crearRondas($nueva_partida->id, 'flop', 3, $this->cargarCartas($cartas_comunitarias['turn']));
-            $this->crearRondas($nueva_partida->id, 'turn', 4, $this->cargarCartas($cartas_comunitarias['river']));
-            error_log("Rondas creadas y preflop activado");
+            //     $jugador = $jugadores->get($index);
+            //     $userId = $jugador->user_id;
 
-            // 🚨 Assign blinds here if not automatically handled
-            //            $this->jugadoresPartidaRepository->asignarBlinds($nueva_partida->id); // ⚠️ Required!
-            //            error_log("Blinds asignados a jugadores");
+            //     foreach ($mano as $carta) {
 
-            // Apply blinds
+            //         $partida_carta = new CartaPrivada();
+            //         $partida_carta->carta_id = $carta->id;
+            //         $partida_carta->user_id = $userId;
+            //         $partida_carta->partida_id = $nueva_partida->id;
+            //         $partida_carta->save();
+            //     }
+            // }
+            //end comentario
+
+            // Create rounds 
+            // $this->crearRondas($nueva_partida->id, 'preflop', 1, $this->cargarCartas([]));
+
+            // $this->crearRondas($nueva_partida->id, 'flop', 2, $this->cargarCartas($cartas_comunitarias['flop']));
+            // $this->crearRondas($nueva_partida->id, 'turn', 3, $this->cargarCartas($cartas_comunitarias['turn']));
+            // $this->crearRondas($nueva_partida->id, 'river', 4, $this->cargarCartas($cartas_comunitarias['river']));
+            // error_log("Rondas creadas y preflop activado");
+
+            $cartas_preflop = [];
+            $cartas_flop = [];
+            $cartas_turn = [];
+            $cartas_river = [];
+
+            $this->crearRondas($nueva_partida->id, Estado::PRE_FLOP->value, 1, []);
+            $this->crearRondas($nueva_partida->id, Estado::FLOP->value, 2, $cartas_flop);
+            $this->crearRondas($nueva_partida->id, Estado::TURN->value, 3, $cartas_turn);
+            $this->crearRondas($nueva_partida->id, Estado::RIVER->value, 4, $cartas_river);
+
             $ronda = $this->rondaRepository->first_ronda_partida($nueva_partida->id);
-            foreach ($jugadores as $jugador) {
-                error_log("Jugador: {$jugador->user_id}");
+            // foreach ($jugadores as $jugador) {
+            //     error_log("Jugador: {$jugador->user_id}");
 
-                if ($this->jugadoresPartidaRepository->get_is_small_blind($nueva_partida->id, $jugador->user_id)) {
-                    error_log(" -> Small Blind aplicado");
-                    $this->aplicarBlind($jugador, $mesa->small_blind, 'small_blind', $ronda, $nueva_partida->id);
-                }
+            //     if ($this->jugadoresPartidaRepository->get_is_small_blind($nueva_partida->id, $jugador->user_id)) {
+            //         error_log(" -> Small Blind aplicado");
+            //         $this->aplicarBlind($jugador, $mesa->small_blind, 'small_blind', $ronda, $nueva_partida->id);
+            //     }
 
-                if ($this->jugadoresPartidaRepository->get_is_big_blind($nueva_partida->id, $jugador->user_id)) {
-                    error_log(" -> Big Blind aplicado");
-                    $this->aplicarBlind($jugador, $mesa->big_blind, 'big_blind', $ronda, $nueva_partida->id);
-                }
-            }
+            //     if ($this->jugadoresPartidaRepository->get_is_big_blind($nueva_partida->id, $jugador->user_id)) {
+            //         error_log(" -> Big Blind aplicado");
+            //         $this->aplicarBlind($jugador, $mesa->big_blind, 'big_blind', $ronda, $nueva_partida->id);
+            //     }
+            // }
 
             // Initialize game state
-            $this->asignarPrimerTurno($nueva_partida->id);
+            // $this->asignarPrimerTurno($nueva_partida->id);
             $this->jugadoresPartidaRepository->inicializar_time_banks_partida(
                 $nueva_partida->id,
                 $mesa->time_bank
             );
+
+            //  $this->pozoService->crearPozoInicial($partidaId, $ronda->id);
+            $this->pozoService->crearPozoInicial($nueva_partida->id, $ronda->id);
             error_log("Primer turno asignado y time banks inicializados");
 
 
             $this->registrarBitacora($nueva_partida, BaseRepository::ACCION_GUARDAR); //bitacora
 
+
+
             DB::commit();
 
-            JugadorRetirado::dispatch($mesa->id, $nueva_partida->id, "-1");
-            $this->emitir_evento_get_partida_mesa($mesa->codigo);
+            //enviar informacion inicial de partida al agente - json
+            // $this->enviarInformacionPartida($mesaId);
+
+            // JugadorRetirado::dispatch($mesa->id, $nueva_partida->id, "-1");
+            // $this->emitir_evento_get_partida_mesa($mesa->codigo);
             error_log("🎉 Partida reiniciada exitosamente");
 
             return [
@@ -522,7 +544,7 @@ class PartidaService extends PartidaRepository
                 ];
             }
 
-            if ($ronda_eje->estado_ronda === 'finalizado' || $ronda_eje->estado_ronda === 'en_curso') {
+            if ($ronda_eje->estado_ronda === Estado::FINALIZADA->value || $ronda_eje->estado_ronda === Estado::EN_CURSO->value) {
 
 
                 return [
@@ -545,7 +567,7 @@ class PartidaService extends PartidaRepository
 
                 if ($nroRonda == $ronda->nro_ronda) {
 
-                    $this->actualizarRonda($ronda->id, 'pendiente');
+                    $this->actualizarRonda($ronda->id, Estado::PENDIENTE->value);
                     $comunitarias = null;
                     if ($key == 1) {
                         $comunitarias = $this->rondaService->obtenerCartasComunitariasDeRonda($partidaId, $nroRonda);
@@ -780,7 +802,21 @@ class PartidaService extends PartidaRepository
 
         $this->rondaService->save($ronda);
 
+        //solo para prueba de cargtas comunitarias
+        $this->cargarCartasComunitarias($ronda->id, $cartas_comunitarias);
 
+
+    }
+    private function cargarCartasComunitarias($rondaId, $cartas_comunitarias)
+    {
+
+        foreach ($cartas_comunitarias as $carta) {
+            $valor = [
+                'carta_id' => $carta->id,
+                'ronda_id' => $rondaId,
+            ];
+            $this->cartaComunitariaRepository->guardarTodo($valor);
+        }
     }
 
 

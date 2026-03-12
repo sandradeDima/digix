@@ -30,12 +30,12 @@ use Illuminate\Validation\ValidationException;
 class MesaService extends MesaRepository
 {
     public function __construct(
-        protected  Mesa $mesa,
-        protected  SaldoRepository $saldoRepository,
-        protected  SillaRepository $sillaRepository,
-        protected  DispositivoService $dispositivoService,
-        protected  PartidaRepository $partidaRepository,
-        protected  RondaRepository $rondaRepository,
+        protected Mesa $mesa,
+        protected SaldoRepository $saldoRepository,
+        protected SillaRepository $sillaRepository,
+        protected DispositivoService $dispositivoService,
+        protected PartidaRepository $partidaRepository,
+        protected RondaRepository $rondaRepository,
         protected AccionPermitidaRepository $accionPermitidaRepository,
         protected JugadoresPartidaService $jugadoresPartidaService,
         protected PozoService $pozoService,
@@ -385,7 +385,7 @@ class MesaService extends MesaRepository
             $resultado = [];
             $ronda_en_curso = $this->rondaRepository->first_ronda_en_curso($partida->id);
 
-            $cartas_cumunitarias = [];
+
 
             $cartas_cumunitarias = [];
             if ($partida->estado_partida != Estado::ESPERANDO_INICIO->value) {
@@ -393,7 +393,7 @@ class MesaService extends MesaRepository
                     $cartas_cumunitarias = $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
                     // $cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id,4);
                 } else {
-                    //$cartas_cumunitarias= $this->partidaRepository->get_cartas_comunitarias_ronda_en_curso($partida->id, $ronda_en_curso->nro_ronda);
+                    $cartas_cumunitarias = $this->partidaRepository->get_cartas_comunitarias_finalizadas($partida->id);
                 }
             }
 
@@ -419,7 +419,7 @@ class MesaService extends MesaRepository
                 if ($partida->estado_partida != Estado::ESPERANDO_INICIO->value) {
                     $cartas_user = $this->obtenerCartasPreFlop($partida->id, $jugador->id);
                 }
-                $resultado[$jugadorId]['detalle'] = (object)[
+                $resultado[$jugadorId]['detalle'] = (object) [
                     'id' => $jugador->jp_id,
                     'partida_id' => $jugador->partida_id,
                     'user_id' => $jugador->user_id,
@@ -435,11 +435,14 @@ class MesaService extends MesaRepository
 
                 ];
             }
+
+            $estado_ronda_finalizada = $this->rondaRepository->verificarFinalizado($partida->id);
             $jugadoresConDetalles = collect($resultado)->values();
 
             return [
                 'jugadoresConDetalles' => $jugadoresConDetalles,
                 'cartas_cumunitarias' => $cartas_cumunitarias,
+                'estado_ronda_finalizada' => $estado_ronda_finalizada,
             ];
         } catch (\Throwable $th) {
             //throw $th;
@@ -456,14 +459,16 @@ class MesaService extends MesaRepository
         $datos = $partida ? $this->informacionPartida($partida) : [
             'jugadoresConDetalles' => [],
             'cartas_cumunitarias' => [],
+            'estado_ronda_finalizada' => false,
         ];
 
 
-        return  [
+        return [
             'mesa' => $mesa,
             'partida' => $partida,
             'jugadores_partida' => $datos['jugadoresConDetalles'],
             'cartas_comunitarias' => $datos['cartas_cumunitarias'],
+            'estado_ronda_finalizada' => $datos['estado_ronda_finalizada'],
             //'ronda_disponible' => $ronda_en_curso ? $ronda_en_curso->nro_ronda + 1 : 1,
         ];
     }
@@ -478,7 +483,7 @@ class MesaService extends MesaRepository
 
     public function obtenerTodos()
     {
-        return  DB::table('mesas')
+        return DB::table('mesas')
             ->leftJoin('dispositivos', 'mesas.id', '=', 'dispositivos.mesa_id')
             ->leftJoin('user_dispositivo', 'dispositivos.id', '=', 'user_dispositivo.dispositivo_id')
             ->join('sillas as s', 'mesas.id', '=', 's.mesa_id')
@@ -512,12 +517,12 @@ class MesaService extends MesaRepository
                     AND partidas.estado_partida = '" . Estado::FINALIZADA->value . "'
                     ) as partidas_finalizada
                 "),
-                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = '". Estado::ESPERANDO_INICIO->value ."') as partidas_esperando_inicio"),
-                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = '". Estado::ACTIVA->value ."') as partidas_activa"),
-                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = '". Estado::CERRADA->value ."') as partidas_cerrada"),
-                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = '". Estado::PAUSADA->value ."') as partidas_pausada"),
-                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_juego = '". Estado::INICIADO->value ."') as estado_juego_participados"),
-                DB::raw("(SELECT COUNT(*) FROM sillas WHERE sillas.mesa_id = mesas.id AND sillas.estado_silla = '". Estado::OCUPADO->value ."') as cant_silla_ocupado"),
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = '" . Estado::ESPERANDO_INICIO->value . "') as partidas_esperando_inicio"),
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = '" . Estado::ACTIVA->value . "') as partidas_activa"),
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = '" . Estado::CERRADA->value . "') as partidas_cerrada"),
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_partida = '" . Estado::PAUSADA->value . "') as partidas_pausada"),
+                DB::raw("(SELECT COUNT(*) FROM partidas WHERE partidas.mesa_id = mesas.id AND partidas.estado_juego = '" . Estado::INICIADO->value . "') as estado_juego_participados"),
+                DB::raw("(SELECT COUNT(*) FROM sillas WHERE sillas.mesa_id = mesas.id AND sillas.estado_silla = '" . Estado::OCUPADO->value . "') as cant_silla_ocupado"),
 
                 DB::raw("(SELECT COUNT(*) 
                     FROM jugadores_partida 
@@ -529,8 +534,8 @@ class MesaService extends MesaRepository
 
             )
             ->groupBy('mesas.id', 'mesas.descripcion', 'mesas.slug', 'mesas.min_jugadores', 'mesas.max_jugadores', 'mesas.min_apuesta', 'mesas.estado_mesa');
-    
-    
+
+
     }
 
 

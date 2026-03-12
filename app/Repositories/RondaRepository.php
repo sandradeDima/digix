@@ -25,6 +25,24 @@ class RondaRepository extends BaseRepository
             ->first();
     }
 
+    public function get_cartas_comunitarias_finalizadas($partidaId)
+    {
+        return $this->model->where('partida_id', $partidaId)
+            ->where('nombre', '!=', Estado::PRE_FLOP->value)
+            ->where('estado_ronda', Estado::FINALIZADA->value)
+            ->with('carta_comunitarias.carta')
+            ->get();
+    }
+
+    public function verificarFinalizado($partidaId): bool
+    {
+        $existePendiente = $this->model->where('partida_id', $partidaId)
+            ->where('nombre', '!=', Estado::PRE_FLOP->value)
+            ->where('estado_ronda', '!=', Estado::FINALIZADA->value)
+            ->exists();
+
+        return !$existePendiente;
+    }
 
 
     public function getSumaTotalApuestasEnRondas($partidaId)
