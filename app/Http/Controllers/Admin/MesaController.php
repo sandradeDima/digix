@@ -16,11 +16,13 @@ use Inertia\Inertia;
 
 class MesaController extends Controller
 {
+
     public function __construct(
         protected MesaService $mesaService,
         protected PartidaService $partidaService,
         protected SillaService $sillaService,
     ) {
+
     }
     public function index()
     {
@@ -344,6 +346,22 @@ class MesaController extends Controller
             $juegoDetalle = $this->mesaService->controlarJuego($mesa->id);
 
             return Inertia::render('Admin/Mesa/Partials/Mesa_controlJuego', $juegoDetalle);
+        } catch (Exception $e) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+    public function vista_grafica($slug)
+    {
+        try {
+            $mesa = $this->mesaService->first_slug($slug);
+            $data = $this->partidaService->obtener_info_partida_mesa($mesa->id);
+            //$data = $this->mesaService->vista_test(1);
+            return Inertia::render('Admin/Mesa/Partials/Mesa_vista_control_partida', ['data' => $data, 'mesa' => $mesa]);
         } catch (Exception $e) {
             return response()->json([
                 'estatus' => 'error',

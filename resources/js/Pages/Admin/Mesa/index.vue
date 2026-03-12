@@ -24,6 +24,7 @@ const url_page = {
   abrir_mesa: "mesa.abrir_mesa",
   cerrar_mesa: "mesa.cerrar_mesa",
   controlar_juego: "mesa.controlar_juego",
+  vista_control_juego: "mesa.vista_grafica",
 };
 var mesa_selec = null;
 
@@ -519,6 +520,20 @@ onMounted(() => {
               >
                 <i class="fas fa-trash-alt"></i>
               </button>
+
+              <inertia-link
+                       :href="route(url_page.vista_control_juego, item.slug)"
+                  class="btn btn-sm text-white ms-1"
+                  style="background:#6366f1"
+                  as="button"
+                  type="button"
+                  title="Vista gráfica de la mesa"
+              >
+                    <i class="fas fa-table"></i>
+              </inertia-link>
+
+
+
             </div>
           </template>
         </TableFilter>
