@@ -416,7 +416,7 @@ class PartidaService extends PartidaRepository
             DB::commit();
 
             //enviar informacion inicial de partida al agente - json
-            // $this->enviarInformacionPartida($mesaId);
+            $this->enviarInformacionPartida($mesaId);
 
             // JugadorRetirado::dispatch($mesa->id, $nueva_partida->id, "-1");
             // $this->emitir_evento_get_partida_mesa($mesa->codigo);
