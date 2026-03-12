@@ -47,10 +47,10 @@ class UsuarioRepository extends BaseRepository
 
     public function listarTransacciones($usuarioId)
     {
-        return  User::where('id', '=', $usuarioId)->withSum('saldo', 'saldo')
+        return User::where('id', '=', $usuarioId)->withSum('saldo', 'saldo')
             ->with(['transacciones' => function ($query) {
-                $query->orderBy('fecha_transaccion', 'desc');
-            }]);
+            $query->orderBy('fecha_transaccion', 'desc');
+        }]);
     }
 
     public function obtenerTransaccion($usuarioId)
@@ -58,11 +58,11 @@ class UsuarioRepository extends BaseRepository
         $user = User::where('id', $usuarioId)
             ->withSum('saldo', 'saldo')
             ->with([
-                'transacciones' => function ($query) {
-                    $query->orderBy('fecha_transaccion', 'desc')
-                        ->with('motivo');
-                },
-            ])
+            'transacciones' => function ($query) {
+            $query->orderBy('fecha_transaccion', 'desc')
+                ->with('motivo');
+        },
+        ])
             ->first();
         return $user;
     }
@@ -71,8 +71,20 @@ class UsuarioRepository extends BaseRepository
     public function listadoJugadores()
     {
         return $this->model->jugador()
+            ->with('saldo')
             ->whereHas('jugadores_partidas')
             ->orderBy('created_at', 'desc')
             ->get();
+    }
+
+    /**
+     * Actualiza la foto de perfil del usuario y registra en bitácora.
+     * Delega en BaseRepository::update() para garantizar el log.
+     */
+    public function actualizarFoto(\App\Models\User $user): \App\Models\User
+    {
+        /** @var \App\Models\User $updated */
+        $updated = $this->update($user);
+        return $updated;
     }
 }

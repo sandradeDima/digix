@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DeletePhotoRequest;
+use App\Http\Requests\UpdatePhotoRequest;
 use App\Http\Requests\UsuarioRequest;
 use App\Models\Saldo;
 use App\Models\User;
@@ -17,12 +19,13 @@ use Throwable;
 
 class UsuarioController extends Controller
 {
-    private $usuarioRepository, $saldoRepository, $usuarioService;
-    public function __construct(UsuarioRepository $usuarioRepository, SaldoRepository $saldoRepository, UsuarioService $usuarioService)
+    private $usuarioRepository, $saldoRepository, $usuarioService, $transaccionService;
+    public function __construct(UsuarioRepository $usuarioRepository, SaldoRepository $saldoRepository, UsuarioService $usuarioService, TransaccionService $transaccionService)
     {
         $this->usuarioRepository = $usuarioRepository;
         $this->saldoRepository = $saldoRepository;
         $this->usuarioService = $usuarioService;
+        $this->transaccionService = $transaccionService;
     }
     public function index()
     {
@@ -39,13 +42,13 @@ class UsuarioController extends Controller
             $request,
             $query
         );
-        $listaExcel =  $resultados->getCollection()->toArray();
+        $listaExcel = $resultados->getCollection()->toArray();
 
         return response()->json(
-            [
-                'data' =>  $resultados,
-                'listaExcel' => $listaExcel
-            ]
+        [
+            'data' => $resultados,
+            'listaExcel' => $listaExcel
+        ]
         );
     }
     public function delete(Request $request)
@@ -91,7 +94,8 @@ class UsuarioController extends Controller
             DB::commit();
 
             return to_route('user.listar');
-        } catch (\Throwable $th) {
+        }
+        catch (\Throwable $th) {
 
             DB::rollBack();
         }
@@ -108,7 +112,7 @@ class UsuarioController extends Controller
         $item->username = $request->username;
         $item->email = $request->email;
         if ($request->password) {
-            $item->password =  bcrypt($request->password);
+            $item->password = bcrypt($request->password);
         }
 
 
@@ -124,27 +128,105 @@ class UsuarioController extends Controller
 
     public function vista_360()
     {
-        return Inertia::render('Admin/Usuario/perfil', []);
+        $jugadores = $this->usuarioService->listadoJugadores();
+        // return $jugadores;
+
+        return Inertia::render('Admin/Usuario/perfil', ['listado_jugadores' => $jugadores]);
     }
 
     public function listadoJugadores()
     {
         try {
-
-
             return response()->json(
-                [
-                    'listado_jugadores' =>  $this->usuarioService->listadoJugadores(),
+            [
+                'listado_jugadores' => $this->usuarioService->listadoJugadores(),
 
-                ]
+            ]
             );
-        } catch (Throwable $e) {
+        }
+        catch (Throwable $e) {
             return response()->json([
                 'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
                 'dato' => "",
                 'error' => $e->getMessage(),
                 'estado' => 'error'
             ], $e->getCode() ?: 500);
+        }
+    }
+
+    // =========================================================
+    // Foto de perfil
+    // =========================================================
+
+    /**
+     * Sube / reemplaza la foto de perfil del jugador.
+     * POST /admin/user-update-photo
+     */
+    public function updatePhoto(UpdatePhotoRequest $request)
+    {
+        try {
+            $user = User::findOrFail($request->user_id);
+            $result = $this->usuarioService->subirFoto($user, $request->file('photo'));
+
+            return response()->json([
+                'estado' => 'success',
+                'mensaje' => 'Foto actualizada correctamente.',
+                'foto_url' => $result['foto_url'],
+            ]);
+        }
+        catch (Throwable $e) {
+            return response()->json([
+                'estado' => 'error',
+                'mensaje' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Elimina la foto de perfil del jugador.
+     * POST /admin/user-delete-photo
+     */
+    public function deletePhoto(DeletePhotoRequest $request)
+    {
+        try {
+            $user = User::findOrFail($request->user_id);
+            $this->usuarioService->eliminarFoto($user);
+
+            return response()->json([
+                'estado' => 'success',
+                'mensaje' => 'Foto eliminada correctamente.',
+            ]);
+        }
+        catch (Throwable $e) {
+            return response()->json([
+                'estado' => 'error',
+                'mensaje' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+
+    public function obtenerSaldos($usuarioId)
+    {
+        try {
+            $data = $this->saldoService->mostrar($usuarioId);
+            $movimientos = $this->transaccionService->obtenerTransacciones($usuarioId);
+
+
+            return response()->json([
+                'mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO,
+                'dato' => $data,
+                'movimientos' => $movimientos,
+                'estado' => 'success'
+            ]);
+        }
+        catch (Throwable $e) {
+            return response()->json([
+                'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
+                'dato' => "",
+                'error' => $e->getMessage(),
+                'estado' => 'error'
+            ], 500);
         }
     }
 }

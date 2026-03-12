@@ -102,6 +102,10 @@ Route::group(
             Route::get('/users-edit/{id}', [UsuarioController::class , 'edit'])->name('user.edit');
             Route::post('/users-update', [UsuarioController::class , 'update'])->name('user.update');
             Route::post('/user-delete', [UsuarioController::class , 'eliminar'])->name('user.delete');
+            Route::post('/user-update-photo', [UsuarioController::class , 'updatePhoto'])->name('user.update_photo'); // sube/reemplaza foto de perfil
+            Route::post('/user-delete-photo', [UsuarioController::class , 'deletePhoto'])->name('user.delete_photo'); // elimina foto de perfil
+            Route::get('/saldo-obtener/{id}', [UsuarioController::class , 'obtenerSaldos'])->name('saldo.obtener');
+
 
             Route::get('/cartas', [CartaController::class , 'index'])->name('carta.index');
             Route::get('/carta-listar', [CartaController::class , 'listar'])->name('carta.listar');
@@ -129,6 +133,7 @@ Route::group(
             Route::get('/saldo-show/{id}', [SaldoController::class , 'show'])->name('saldo.show'); // ok
             Route::get('/saldo-show-paginar/{id}', [SaldoController::class , 'saldo_show_paginar'])->name('saldo.show.paginar'); // ok
     
+
             Route::post('/ingresar-saldo', [SaldoController::class , 'ingresar'])->name('saldo.ingresar'); // ok
             Route::post('/retirar-saldo', [SaldoController::class , 'retirar'])->name('saldo.retirar'); // ok
             Route::get('/monitoreo', [MonitoreoController::class , 'index'])->name('monitoreo.index');
