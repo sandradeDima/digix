@@ -3204,7 +3204,7 @@ class PartidaService extends PartidaRepository
     }
 
 
-      public function obtener_partidas_usuario_f($userId)
+    public function obtener_partidas_usuario_f($userId)
     {
         // Obtener IDs de partidas donde participó el usuario
         $partidaIds = JugadoresPartida::where('user_id', $userId)
@@ -3213,27 +3213,22 @@ class PartidaService extends PartidaRepository
         // Cargar partidas con sus relaciones necesarias para evitar N+1
         $partidas = Partida::whereIn('id', $partidaIds)
             ->with([
-            'mesa',
-            'jugadores_partidas.user.saldo',
-            'rondas' => function ($query) {
-            $query->orderBy('nro_ronda', 'asc');
-        }
-        ])
-            ->orderBy('created_at', 'desc')
+                'mesa',
+                'jugadores_partidas.user.saldo',
+                'rondas' => function ($query) {
+                    $query->orderBy('nro_ronda', 'asc');
+                }
+            ])
+            ->orderBy('id', 'desc')
             ->paginate(10);
 
         // Transformar cada partida en la colección del paginador
+        // Usamos formatearEstructuraPartida para asegurar la misma estructura completa
         $partidas->getCollection()->transform(function ($partida) {
-            return [
-                'id' => $partida->id,
-                'mesa_id' => $partida->mesa_id,
-                'estado' => $partida->estado_partida,
-                'fecha_inicio' => $partida->fecha_hora_iniciado,
-                'fecha_fin' => $partida->fecha_hora_finalizado,
-                'codigo' => $partida->codigo,
-                'monto_total_bote' => $partida->monto_total_bote,
-                'modalidad' => $partida->modalidad,
-            ];
+            $estructurada = $this->formatearEstructuraPartida($partida);
+            return $estructurada['partida']; // Retornamos solo la parte de 'partida' para aplanarlo un poco si es necesario, 
+                                             // pero el usuario pidió estructura completa de partida.
+                                             // Según el requerimiento: { "data": [ { ...estructura completa de partida... } ] }
         });
 
         return $partidas;
