@@ -32,6 +32,8 @@ const title = "Perfil de Jugador";
 
 // Control de montaje para evitar problemas de hidratación SSR
 const isMounted = ref(false);
+const movimientos = ref([]);
+const partidas = ref([]);
 onMounted(() => (isMounted.value = true));
 
 // =============================================================
@@ -83,8 +85,12 @@ const fetchSaldos = async (userId) => {
   loadingSaldos.value = true;
   try {
     const response = await axios.get(route("saldo.obtener", userId));
+        console.log("datos perfil ",response.data);
     if (response.data.estado === "success") {
+  
       saldosData.value = response.data.dato;
+      movimientos.value = response.data.movimientos;
+      partidas.value = response.data.partidas;
     }
   } catch (error) {
     console.error("Error al obtener saldos:", error);
@@ -150,6 +156,8 @@ const onFotoUrlActualizada = (url) => {
               placeholder="Buscar por nombre o usuario..."
               @change="cambioJugador"
               class="w-full"
+              :canClear="false"
+              
             />
           </div>
         </div>
@@ -196,7 +204,7 @@ const onFotoUrlActualizada = (url) => {
 
               <!-- Tab 3: Movimientos -->
               <template #tab-content-3>
-                <PerfilMovimientos :jugador="jugador_seleccionado" />
+                <PerfilMovimientos :movimientos="movimientos" />
               </template>
 
               <!-- Tab 4: Saldos -->

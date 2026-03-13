@@ -10,22 +10,29 @@ use App\Models\Saldo;
 use App\Models\User;
 use App\Repositories\SaldoRepository;
 use App\Repositories\UsuarioRepository;
+use App\Repositories\TransaccionRepository;
 use App\Services\UsuarioService;
+use App\Services\TransaccionService;
 use App\Utils\RespuestaMensaje;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Throwable;
+use App\Services\PartidaService;
+use App\Services\SaldoService;
 
 class UsuarioController extends Controller
 {
-    private $usuarioRepository, $saldoRepository, $usuarioService, $transaccionService;
-    public function __construct(UsuarioRepository $usuarioRepository, SaldoRepository $saldoRepository, UsuarioService $usuarioService, TransaccionService $transaccionService)
+    private $usuarioRepository, $saldoService, $saldoRepository, $usuarioService, $transaccionService, $partidaService, $transacionRepository;
+    public function __construct(UsuarioRepository $usuarioRepository, SaldoRepository $saldoRepository, UsuarioService $usuarioService, TransaccionService $transaccionService, PartidaService $partidaService, TransaccionRepository $transaccionRepository, SaldoService $saldoService)
     {
         $this->usuarioRepository = $usuarioRepository;
         $this->saldoRepository = $saldoRepository;
         $this->usuarioService = $usuarioService;
         $this->transaccionService = $transaccionService;
+        $this->partidaService = $partidaService;
+        $this->saldoService = $saldoService;
+        $this->transaccionRepository = $transaccionRepository;
     }
     public function index()
     {
@@ -210,13 +217,17 @@ class UsuarioController extends Controller
     {
         try {
             $data = $this->saldoService->mostrar($usuarioId);
-            $movimientos = $this->transaccionService->obtenerTransacciones($usuarioId);
+            $movimientos = $this->transaccionRepository->listarPorUsuario_sp($usuarioId);
+            $partidas = $this->partidaService->obtener_partidas_usuario($usuarioId);
+
 
 
             return response()->json([
                 'mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO,
                 'dato' => $data,
                 'movimientos' => $movimientos,
+                'partidas' => $partidas,
+                'usuario_id' => $usuarioId,
                 'estado' => 'success'
             ]);
         }
