@@ -347,15 +347,21 @@ const rondaNueva = async () => {
     }
   });
 };
-const designarGanador = async (userId) => {
-  let title_sw = "Estas seguro de designarle como ganador?";
+const asignarGanador = async (item) => {
+  let title_sw = item.detalle.es_ganador 
+    ? "¿Estás seguro de quitarle el trofeo a este jugador?" 
+    : "¿Estás seguro de designarle como ganador?";
+
   let resp = await Sweetpage_message.accion_message_confirmation(title_sw);
   if (resp) {
-    // router.post(route('partida.designarGanador'), {
-    let resp = await axios.post("/admin/designarGanador", {
-      partidaId: props.partida.id,
-      userId: userId,
+
+    let resp = await axios.post("/admin/asignar_ganador", {
+      partida_id: props.partida.id,
+      jugador_id: item.detalle.user_id,
+      accion: item.detalle.es_ganador ? 'quitar' : 'asignar'
     });
+    console.log("resp asig",resp);
+    console.log(resp.data.code);
     if (resp.data.code == 200) {
       showSweetMessage(true);
       reloadPage();
@@ -671,10 +677,14 @@ const validarPartida = computed(() => {
                     v-if="props.estado_ronda_finalizada"
                   >
                     <button
-                      class="btn btn-sm btn-success py-1 text-white"
-                      @click="designarGanador(item.id)"
+                    :class="[
+                        'btn btn-sm py-1 text-white', 
+                        item.detalle.es_ganador ? 'btn-danger' : 'btn-success'
+                      ]"
+                      @click="asignarGanador(item)"
                     >
-                      <i class="fas fa-trophy"></i> Winner
+                    <i :class="['fas', item.detalle.es_ganador ? 'fa-times' : 'fa-trophy']"></i>
+                    {{ item.detalle.es_ganador ? 'Quitar Ganador' : 'Winner' }}
                     </button>
                   </div>
                 </div>

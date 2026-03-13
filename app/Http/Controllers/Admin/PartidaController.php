@@ -16,11 +16,12 @@ class PartidaController extends Controller
         $this->middleware('auth:sanctum');
         $this->middleware('admin');
     }
-   public function listar()
+    public function listar()
     {
         return Inertia::render('Admin/Partida/index', []);
     }
-    public function historial(){
+    public function historial()
+    {
         return Inertia::render('Admin/Partida/HistorialPartida', []);
     }
     public function iniciar_partida(Request $request)
@@ -37,16 +38,16 @@ class PartidaController extends Controller
             ], 500);
         }
     }
-    public function filtrado_partidas($modalidad,$fecha_inicio,$fecha_fin)
+    public function filtrado_partidas($modalidad, $fecha_inicio, $fecha_fin)
     {
         try {
-            $datos = $this->partidaService->filtrado_partidas($modalidad,$fecha_inicio,$fecha_fin);
+            $datos = $this->partidaService->filtrado_partidas($modalidad, $fecha_inicio, $fecha_fin);
             return response()->json([
                 'estatus' => 'success',
                 'code' => 200,
                 'data' => $datos,
                 'error' => null,
-                'message' =>  ""
+                'message' => ""
             ], 200);
         } catch (\Throwable $th) {
             return response()->json([
@@ -58,7 +59,7 @@ class PartidaController extends Controller
         }
     }
 
-      public function paginar(Request $request)
+    public function paginar(Request $request)
     {
         try {
             $query = $this->partidaService->obtenerTodos();
@@ -66,11 +67,11 @@ class PartidaController extends Controller
                 $request,
                 $query
             );
-            $listaExcel =  $resultados->getCollection()->toArray();
+            $listaExcel = $resultados->getCollection()->toArray();
 
             return response()->json(
                 [
-                    'data' =>  $resultados,
+                    'data' => $resultados,
                     'listaExcel' => $listaExcel
                 ]
             );
@@ -159,7 +160,7 @@ class PartidaController extends Controller
             ], 500);
         }
     }
-   
+
     public function get_cartas_comunitarias_finalizadas(Request $request)
     {
         try {
@@ -174,7 +175,7 @@ class PartidaController extends Controller
             ], 500);
         }
     }
-    
+
 
     public function get_botes_partida(Request $request)
     {
@@ -198,6 +199,23 @@ class PartidaController extends Controller
         try {
             $datos = $this->partidaService->determinarGanadorBote($request->partida_id, $request->pot_id);
             return response()->json($datos, 200);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
+    }
+    public function asignar_ganador(Request $request)
+    {
+        try {
+            $partida_id = $request->partida_id;
+            $jugador_id = $request->jugador_id;
+            $accion = $request->accion;
+
+            return $this->partidaService->asignarGanadorOQuitarGanador($partida_id, $jugador_id, $accion);
         } catch (\Throwable $th) {
             return response()->json([
                 'estatus' => 'error',

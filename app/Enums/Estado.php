@@ -28,7 +28,9 @@ enum Estado: string
     //ESTADO RONDA
     case PENDIENTE = "pendiente";
     // case EN_CURSO ="en_curso";
-    // case FINALIZADO = "finalizado";
+
+    //jugador partida
+    case FINALIZADO = "finalizado";
 
 
 
@@ -80,6 +82,9 @@ enum Estado: string
 
 
 
+    // Estado jugador partida
+    case ASIGNAR = 'asignar';
+    case QUITAR = 'quitar';
 
 
 

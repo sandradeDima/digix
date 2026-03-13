@@ -675,7 +675,8 @@ class MesaService extends MesaRepository
                     FROM jugadores_partida 
                     INNER JOIN partidas ON partidas.id = jugadores_partida.partida_id
                     WHERE partidas.mesa_id = mesas.id
-                    AND jugadores_partida.estado = 'activo'
+                    AND jugadores_partida.estado = '" . Estado::ACTIVO->value . "'
+                    AND jugadores_partida.estado_jugador = '" . Estado::ACTIVO->value . "'
                 ) as jugadores_activos")
 
 

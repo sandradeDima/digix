@@ -62,11 +62,11 @@ class JugadoresPartidaRepository extends BaseRepository
             ->orderBy('posicion_jugador_en_silla', 'asc')
             ->count();
     }
-   
-    
+
+
 
     // api
-   
+
     public function get_is_small_blind($partida_id, $user_id)
     {
         return $this->model->active()
@@ -101,7 +101,7 @@ class JugadoresPartidaRepository extends BaseRepository
     }
     public function verify_apuesta_small_blind($partida_id)
     {
-        $mod_jp =  $this->model->active()
+        $mod_jp = $this->model->active()
             ->where('partida_id', $partida_id)
             ->where('is_small_blind', true)
             ->where('monto_apuesta', '>', 0)
@@ -112,7 +112,7 @@ class JugadoresPartidaRepository extends BaseRepository
     {
         $mod_jp_sm = $this->first_is_small_blind($partida_id);
         $apuesta = $mod_jp_sm->monto_apuesta * 2;
-        $mod_jp =  $this->model->active()
+        $mod_jp = $this->model->active()
             ->where('partida_id', $partida_id)
             ->where('is_big_blind', true)
             ->where('monto_apuesta', '>', 0)
@@ -122,7 +122,7 @@ class JugadoresPartidaRepository extends BaseRepository
     }
     public function verify_jugador_partida($partidaId, $userId)
     {
-        $mod_jp =  $this->model->active()
+        $mod_jp = $this->model->active()
             ->where('partida_id', $partidaId)
             ->where('user_id', $userId)
             ->first();
@@ -130,7 +130,7 @@ class JugadoresPartidaRepository extends BaseRepository
     }
     public function verify_jugador_partida_sala_espera($partidaId, $userId)
     {
-        $mod_jp =  $this->model->active()
+        $mod_jp = $this->model->active()
             ->where('partida_id', $partidaId)
             ->where('user_id', $userId)
             ->where('estado_jugador', Estado::SALA_ESPERA->value)
@@ -167,8 +167,8 @@ class JugadoresPartidaRepository extends BaseRepository
             ->where('es_turno', true)
             ->first();
     }
-   
-   
+
+
 
     public function obtener_time_banks_restantes($user_id, $partidaId)
     {
@@ -182,7 +182,7 @@ class JugadoresPartidaRepository extends BaseRepository
     {
         //disminuir timebank del jugador
         error_log("llega antes de todo");
-        $modeljp =  $this->first_jugador_partida($partidaId, $user_id);
+        $modeljp = $this->first_jugador_partida($partidaId, $user_id);
         $time_banks_restantes = $this->obtener_time_banks_restantes($user_id, $partidaId);
         error_log("llega despues de time banks restantes");
         $modeljp->time_banks_restantes_jugador = $time_banks_restantes - 1;
@@ -222,15 +222,15 @@ class JugadoresPartidaRepository extends BaseRepository
             ->toArray();
     }
 
-    
+
     public function retirarJugadorDePartida($jugadorPartida)
     {
         return $this->actualizar($jugadorPartida, [
-            'estado_jugador'=>Estado::RETIRADO->value
+            'estado_jugador' => Estado::RETIRADO->value
         ]);
     }
 
- 
+
     public function actualizarTurnoJugador($jugadorPartida)
     {
         return $this->actualizar($jugadorPartida, [
@@ -238,8 +238,16 @@ class JugadoresPartidaRepository extends BaseRepository
         ]);
     }
 
-    public function obtenerJugadoresEnPartidas($userId){
-        
+    public function finalizarJugadorPartida($jugadorPartida)
+    {
+        return $this->actualizar($jugadorPartida, [
+            'estado_jugador' => Estado::FINALIZADO->value,
+        ]);
+    }
+
+    public function obtenerJugadoresEnPartidas($userId)
+    {
+
         return $this->model->active()
             ->where('user_d', $userId)
             //  ->where('user_retirado',Estado::NO->value)
@@ -247,5 +255,16 @@ class JugadoresPartidaRepository extends BaseRepository
             ->orderBy('posicion_jugador_en_silla', 'asc')
             ->first();
     }
- 
+    public function asignarOQuitarGanador($partida_id, $jugador_id, $accion)
+    {
+        $jugador = $this->first_jugador_partida($partida_id, $jugador_id);
+
+        $jugador = $this->actualizar($jugador, [
+            'es_ganador' => $accion == 'asignar' ? true : false,
+        ]);
+        return $jugador;
+
+    }
+
+
 }
