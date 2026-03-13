@@ -3224,7 +3224,16 @@ class PartidaService extends PartidaRepository
 
         // Transformar cada partida en la colección del paginador
         $partidas->getCollection()->transform(function ($partida) {
-            return $this->formatearEstructuraPartida($partida);
+            return [
+                'id' => $partida->id,
+                'mesa_id' => $partida->mesa_id,
+                'estado' => $partida->estado_partida,
+                'fecha_inicio' => $partida->fecha_hora_iniciado,
+                'fecha_fin' => $partida->fecha_hora_finalizado,
+                'codigo' => $partida->codigo,
+                'monto_total_bote' => $partida->monto_total_bote,
+                'modalidad' => $partida->modalidad,
+            ];
         });
 
         return $partidas;
