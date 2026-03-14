@@ -3223,12 +3223,33 @@ class PartidaService extends PartidaRepository
             ->paginate(10);
 
         // Transformar cada partida en la colección del paginador
-        // Usamos formatearEstructuraPartida para asegurar la misma estructura completa
+        // Separamos datos básicos del modelo y el detalle completo del estado del juego
         $partidas->getCollection()->transform(function ($partida) {
             $estructurada = $this->formatearEstructuraPartida($partida);
-            return $estructurada['partida']; // Retornamos solo la parte de 'partida' para aplanarlo un poco si es necesario, 
-                                             // pero el usuario pidió estructura completa de partida.
-                                             // Según el requerimiento: { "data": [ { ...estructura completa de partida... } ] }
+            $fullPartida = $estructurada['partida'];
+
+            return [
+                // Datos del modelo Partida
+                'id' => $partida->id,
+                'mesa_id' => $partida->mesa_id,
+                'estado_partida' => $partida->estado_partida,
+                'ronda_actual' => $fullPartida['ronda_actual'],
+                'codigo' => $partida->codigo,
+                'monto_total_bote' => $partida->monto_total_bote,
+                'modalidad' => $partida->modalidad,
+                'estado_juego' => $partida->estado_juego,
+                'fecha_hora_iniciado' => $partida->fecha_hora_iniciado,
+                'fecha_hora_finalizado' => $partida->fecha_hora_finalizado,
+
+                // Detalle completo del estado de la partida
+                'detalle_partida' => [
+                    'jugadores' => $fullPartida['jugadores'],
+                    'cartas_comunitarias' => $fullPartida['cartas_comunitarias'],
+                    'pozos' => $fullPartida['pozos'],
+                    'ganadores' => $fullPartida['ganadores'],
+                    'turno_actual' => $fullPartida['turno_actual'],
+                ]
+            ];
         });
 
         return $partidas;

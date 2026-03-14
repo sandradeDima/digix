@@ -1,8 +1,8 @@
 <script setup>
 defineProps({
   partidas: {
-    type: Object,
-    default: () => ({}),
+    type: Array,
+    default: () => ([]),
   },
 });
 </script>
