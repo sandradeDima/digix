@@ -7,8 +7,29 @@
 import axios from 'axios';
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
-
+import { useLoading } from "@/composables/useLoading";
 window.axios = axios;
+
+
+const { show, hide } = useLoading();
+
+axios.interceptors.request.use(config => {
+    show();
+    return config;
+});
+
+axios.interceptors.response.use(
+    response => {
+        hide();
+        return response;
+    },
+    error => {
+        hide();
+        return Promise.reject(error);
+    }
+);
+
+
 
 window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 window.Pusher = Pusher;

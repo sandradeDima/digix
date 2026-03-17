@@ -92,6 +92,7 @@ Route::group(
             Route::post("/asignar_ganador_bote", [PartidaController::class, 'asignar_ganador_bote'])->name('partida.asignar_ganador_bote'); //conservar para el manejo manual
             Route::get('/partida-historial', [PartidaController::class, 'historial'])->name('partida.historial');
             Route::post('/asignar_ganador', [PartidaController::class, 'asignar_ganador'])->name('partida.asignar_ganador');
+            Route::post('/finalizar_partida', [PartidaController::class, 'finalizar_partida'])->name('partida.finalizar');
 
             ///mantener
             Route::get('/users', [UsuarioController::class, 'index'])->name('user.index');

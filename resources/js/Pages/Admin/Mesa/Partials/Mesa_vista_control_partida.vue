@@ -160,8 +160,8 @@ const activePlayerPos = computed(() => {
    
         <!-- Exit Action -->
         <div class="flex items-center justify-center">
-          <CancelButton :href="route('mesa.listar')" class="w-full flex items-center justify-center gap-2 py-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl font-bold transition-all">
-            <i class="fas fa-arrow-left"></i> VOLVER AL MENÚ
+          <CancelButton :href="route('mesa.listar')" class="w-full flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl font-bold transition-all">
+            <i class="fas fa-arrow-left"></i> Volver al listado
           </CancelButton>
         </div>
       </div>

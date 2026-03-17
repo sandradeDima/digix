@@ -63,25 +63,30 @@ const finalizar_grupo = async (id) => {
 };
 
 const cerrar_mesa = async (id) => {
-  let title_sw = "Estas seguro que quieres finalizar grupos jugados";
-  let resp = await Sweetpage_message.accion_con_confirmation(title_sw);
-  if (resp) {
-    router.post(
-      route(url_page.cerrar_mesa),
-      {
-        id: id,
-      },
-      {
-        preserveState: false,
-        onSuccess: () => showSweetMessage(true),
-        onError: () => showSweetMessage(false),
-      }
-    );
+  try {
+    let title_sw = "Estas seguro que quieres finalizar grupos jugados";
+    let resp = await Sweetpage_message.accion_con_confirmation(title_sw);
+    if (resp) {
+      router.post(
+        route(url_page.cerrar_mesa),
+        {
+          id: id,
+        },
+        {
+          preserveState: false,
+          onSuccess: () => showSweetMessage(true),
+          onError: () => showSweetMessage(false),
+        }
+      );
+    }
+  } catch (error) {
+    showSweetMessage(false);
+    console.log(error);
   }
 };
 
 const abrir_mesa = async (id) => {
-  let title_sw = "Estas seguro que quieres finalizar grupos jugados";
+  let title_sw = "Estas seguro que quieres abrir la mesa";
   let resp = await Sweetpage_message.accion_con_confirmation(title_sw);
   if (resp) {
     router.post(
@@ -376,15 +381,15 @@ onMounted(() => {
             },
             {
               key: 'total_user_dispositivos',
-              label: 'Cantidad Disp.',
+              label: 'Cant. Disp.',
             },
             {
               key: 'total_user_dispositivos_conectados',
-              label: 'Disp. Contectados',
+              label: 'Disp. Conect.',
             },
             {
               key: 'jugadores_activos',
-              label: 'Jugadores Activos',
+              label: 'Jug. Activos',
             },
             {
               key: 'estado_mesa',

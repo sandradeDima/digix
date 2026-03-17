@@ -120,7 +120,7 @@ class AuthController extends Controller
                     "mesa_id" => $mesa->id,
                     'jugador' => $informacion,
                     'token' => $token,
-                    'message' => 'Inicio de sesión exitoso- Bienvenido de nuevo, ' . $user->name . '!',
+                    'message' => 'Inicio de sesión exitoso - Bienvenido de nuevo, ' . $user->name . '!',
                 ], 200);
             }
 

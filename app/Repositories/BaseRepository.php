@@ -178,6 +178,13 @@ class BaseRepository
         $this2 = $this->model->active()->where($condicion)->get();
         return $this2;
     }
+
+    public function actualizarMultiplesIds(array $ids, array $datos)
+    {
+        $this->model->whereIn('id', $ids)->update($datos);
+        $this->registrarBitacora($ids, self::ACCION_ACTUALIZAR);
+        return true;
+    }
 }
 
 ?>

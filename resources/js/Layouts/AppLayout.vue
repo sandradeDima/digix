@@ -2,6 +2,10 @@
 import { ref, onMounted } from "vue";
 import { Head } from "@inertiajs/vue3";
 import Sidebar from "./Partials/Sidebar.vue";
+import LoadingOverlay from "@/Components/Poker/LoadingOverlay.vue";
+import { useLoading } from "@/composables/useLoading";
+
+const { loading } = useLoading();
 
 defineProps({
   title: String,
@@ -37,6 +41,7 @@ onMounted(() => {
 
 <template>
   <div id="app">
+    <LoadingOverlay :show="loading" />
     <!-- Header fijo -->
     <header class="app-header">
       <button class="sidebar-toggle" @click="toggleSidebar" aria-label="Toggle navigation">

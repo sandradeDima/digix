@@ -14,6 +14,7 @@ import "@vueform/multiselect/themes/default.css";
 import DialogModal from "@/Components/DialogModal.vue";
 import DialogModalB from "@/Components/DialogModalB.vue";
 
+
 const props = defineProps({
   errors: Object,
   mesa: Object,
@@ -35,6 +36,7 @@ var ronda_finalizada = ref(false);
 const copied = ref(false);
 const showCartasJugador = ref(true);
 const botesPartida = ref([]);
+
 
 const form = useForm({
   codigo_dispositivo: 0,
@@ -110,20 +112,13 @@ const showSweetMessage = (estado, mensaje = null) => {
 const reloadPage = () => {
   router.get(route("mesa.controlar_juego", props.mesa.slug));
 };
-function show_pregunta_iniciar_partida(mesaId) {
-  Swal.fire({
-    title: "¿Está seguro de iniciar la partida?",
-    text: "",
-    icon: "question",
-    showCancelButton: true,
-    confirmButtonColor: "#3085d6",
-    cancelButtonColor: "#d33",
-    confirmButtonText: "Si",
-  }).then((result) => {
-    if (result.isConfirmed) {
-      action_post_inciar_partida(mesaId);
-    }
-  });
+async function show_pregunta_iniciar_partida(mesaId) {
+
+  let title_sw = "¿Está seguro de iniciar la partida?";
+  let resp = await Sweetpage_message.accion_message_confirmation(title_sw);
+  if (resp) {
+    action_post_inciar_partida(mesaId);
+  }
 }
 async function verGanadorBote(potID, partidaID) {
   const { data } = await axios.post("/admin/determinar_ganador_bote", {
@@ -167,33 +162,52 @@ async function verGanadorBote(potID, partidaID) {
 }
 
 
-function show_pregunta_pausar_partida(mesaId) {
-  Swal.fire({
-    title: "¿Está seguro de pausar la partida?",
-    text: "",
-    icon: "question",
-    showCancelButton: true,
-    confirmButtonColor: "#3085d6",
-    cancelButtonColor: "#d33",
-    confirmButtonText: "Si",
-  }).then((result) => {
-    if (result.isConfirmed) {
-      action_post_pausar_partida(mesaId);
-    }
-  });
+async function show_pregunta_pausar_partida(mesaId) {
+
+  let title_sw = "¿Está seguro de pausar la partida?";
+  let text_sw = "Podras reanudar la partida cuando quieras.";
+  let resp = await Sweetpage_message.accion_message_confirmation(title_sw,text_sw);
+  if (resp) {
+    action_post_pausar_partida(mesaId);
+  }
+
 }
 
 async function accion_post_iniciar_ronda_nueva(mesaId) {
   let data = {
     mesa_id: mesaId,
   };
-  let resp = await axios.post("/admin/iniciar_partida_nueva", data, null);
+  try {
+    let resp = await axios.post("/admin/iniciar_partida_nueva", data, null);
 
-  if (validar_respuesta(resp.data)) {
-    mostrar_mensaje("Partida", resp.data.message);
-    reloadPage();
-  } else {
-    mostrar_mensaje("Partida", resp.data.message);
+    if (validar_respuesta(resp.data)) {
+      mostrar_mensaje("Partida", resp.data.message);
+      reloadPage();
+    } else {
+      mostrar_mensaje("Partida", resp.data.message);
+    }
+  } catch (error) {
+    console.log('er',error);
+    showSweetMessage(false,error.response.data.message);
+  }
+}
+
+async function accion_post_finalizar_partida() {
+  let data = {
+    mesa_id: props.mesa.id,
+  };
+  try {
+    let resp = await axios.post("/admin/finalizar_partida", data);
+
+    if (validar_respuesta(resp.data)) {
+      mostrar_mensaje("Partida", resp.data.message);
+      reloadPage();
+    } else {
+      mostrar_mensaje("Partida", resp.data.message);
+    }
+  } catch (error) {
+    console.log('er',error);
+    showSweetMessage(false,error.response.data.message);
   }
 }
 
@@ -201,18 +215,22 @@ async function action_post_inciar_partida(mesaId) {
   let data = {
     mesa_id: mesaId,
   };
+  console.log("iniciando partida");
+  try {
+    let resp = await axios.post("/admin/iniciar_partida", data, null);
 
-  let resp = await axios.post("/admin/iniciar_partida", data, null);
+    console.log("res",resp);
 
-  console.log("res",resp);
-
-  if (validar_respuesta(resp.data)) {
-    mostrar_mensaje("Partida", resp.data.message);
-    reloadPage();
-  } else {
-    mostrar_mensaje("Partida", resp.data.message);
+    if (validar_respuesta(resp.data)) {
+      mostrar_mensaje("Partida", resp.data.message);
+      reloadPage();
+    } else {
+      mostrar_mensaje("Partida", resp.data.message);
+    }
+  } catch (error) {
+    console.log('er',error);
+    showSweetMessage(false,error.response.data.message);
   }
-  //location.reload();
 }
 
 async function action_post_pausar_partida(mesaId) {
@@ -296,11 +314,22 @@ const getCartasComunitarias = async (partidaId) => {
         partidaId: partidaId,
       };
       let resp = await axios.post("/admin/get_cartas_comunitarias_finalizadas", data);
-      console.log("res",resp);
-      cartasComunitarias.value = resp.data.cartas_comunitarias;
-      if (!(props.ronda_disponible == 1 && props.partida.estado_partida != "esperando_inicio")) {
-        mostrar_mensaje("Partida", resp.data.message);
-      }  
+      console.log("res comu",resp);
+      let conDato= resp.data.cartas_comunitarias.length;
+      if(resp.data.code == 200){
+        console.log("conDato",conDato);
+        cartasComunitarias.value = resp.data.cartas_comunitarias;
+        if(conDato == 0){
+          console.log("conDatoingresa",conDato);
+          Sweetpage_message.show_message_alert(true, "No hay cartas comunitarias,aun no se ha finalizado la ronda");
+        }
+        else{
+          Sweetpage_message.show_message_alert(true, resp.data.message);
+        }
+      }
+      // if (!(props.ronda_disponible == 1 && props.partida.estado_partida != "esperando_inicio")) {
+      //   mostrar_mensaje("Partida", resp.data.message);
+      // }  
   } catch (error) {
     console.log(error);
   }
@@ -332,27 +361,30 @@ const asignarGanadorBote = async (potId, userId) => {
 };
 
 const rondaNueva = async () => {
-  Swal.fire({
-    title: "¿Está seguro que deseas iniciar una ronda nueva?",
-    text: "",
-    icon: "question",
-    showCancelButton: true,
-    confirmButtonColor: "#3085d6",
-    cancelButtonColor: "#d33",
-    confirmButtonText: "Si",
-    cancelButtonText: "No",
-  }).then((result) => {
-    if (result.isConfirmed) {
-      accion_post_iniciar_ronda_nueva(props.mesa.id);
-    }
-  });
+
+  let title_sw = "¿Está seguro que deseas iniciar una nueva partida?";
+  let resp = await Sweetpage_message.accion_message_confirmation(title_sw);
+  if (resp) {
+     accion_post_iniciar_ronda_nueva(props.mesa.id);
+  }
+
+};
+const finalizarPartida = async () => {
+
+  let title_sw = "¿Está seguro que deseas finalizar la partida?";
+  let resp = await Sweetpage_message.accion_message_confirmation(title_sw);
+  if (resp) {
+    accion_post_finalizar_partida(props.mesa.id);
+  }
+
+
 };
 const asignarGanador = async (item) => {
   let title_sw = item.detalle.es_ganador 
     ? "¿Estás seguro de quitarle el trofeo a este jugador?" 
     : "¿Estás seguro de designarle como ganador?";
 
-  let resp = await Sweetpage_message.accion_message_confirmation(title_sw);
+  let resp = await Sweetpage_message.accion_message_confirmation(title_sw,'Podrás revertir esto!');
   if (resp) {
 
     let resp = await axios.post("/admin/asignar_ganador", {
@@ -400,6 +432,7 @@ const validarPartida = computed(() => {
     <template #header>
       <h2 class="font-semibold text-xl text-gray-800 leading-tight">Control del Juego</h2>
     </template>
+
     <div class="card">
       <div
         class="card-header bg-default pl-1 pb-0 text-white"
@@ -571,6 +604,9 @@ const validarPartida = computed(() => {
                       <PrimaryButton type="buttom" @click="rondaNueva()">
                         Iniciar Nueva Partida
                       </PrimaryButton>
+                      <PrimaryButton type="buttom" @click="finalizarPartida()">
+                        Finalizar Partida
+                      </PrimaryButton>
                     </div>
                   </div>
                 </div>
@@ -607,8 +643,13 @@ const validarPartida = computed(() => {
                       </div>
                     </div>
                     <div class="col align-content-center">
-                      <div>
+                      <div class="d-flex align-items-center">
                         {{ item.name }}
+                        <i
+                          v-if="item.detalle.es_ganador"
+                          class="fas fa-crown text-warning ms-2"
+                          title="Ganador"
+                        ></i>
                       </div>
                     </div>
                   </div>

@@ -333,17 +333,20 @@ class MesaService extends MesaRepository
         try {
             DB::beginTransaction();
             $mesa = $this->obtenerPorId($mesaId);
-            $mesa->estado_mesa = Estado::CERRADA->value;
-            $mesa->update();
+            $this->actualizar($mesa, [
+                'estado_mesa' => Estado::CERRADA->value,
+            ]);
 
-            $partidas = $this->partidaRepository->get_partidas_mesa($mesaId, 'activa');
+            $partidas = $this->partidaRepository->get_partidas_mesa($mesaId, Estado::FINALIZADA->value);
             foreach ($partidas as $key => $value) {
-                $value->estado_partida = Estado::CERRADA->value;
-                $value->update();
-
-                $this->partidaRepository->registrarBitacora($value, BaseRepository::ACCION_ACTUALIZAR);
+                $this->partidaRepository->actualizar($value, [
+                    'estado_partida' => Estado::CERRADA->value,
+                ]);
             }
             DB::commit();
+
+            return $mesa;
+
         } catch (Exception $e) {
             DB::rollback();
             throw new Exception($e->getMessage());
@@ -681,7 +684,9 @@ class MesaService extends MesaRepository
 
 
             )
-            ->groupBy('mesas.id', 'mesas.descripcion', 'mesas.slug', 'mesas.min_jugadores', 'mesas.max_jugadores', 'mesas.min_apuesta', 'mesas.estado_mesa');
+            ->groupBy('mesas.id', 'mesas.descripcion', 'mesas.slug', 'mesas.min_jugadores', 'mesas.max_jugadores', 'mesas.min_apuesta', 'mesas.estado_mesa')
+            ->orderBy('mesas.id', 'asc');
+
 
 
     }

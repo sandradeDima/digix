@@ -525,4 +525,14 @@ class PartidaRepository extends BaseRepository
 
 
     }
+    public function finalizarPartidaCompleta($partida)
+    {
+        return $this->actualizar(
+            $partida,
+            [
+                'estado_partida' => Estado::FINALIZADA->value,
+                'fecha_hora_finalizada' => now()
+            ]
+        );
+    }
 }

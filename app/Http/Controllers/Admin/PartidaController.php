@@ -7,6 +7,7 @@ use App\Services\PartidaService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use mysql_xdevapi\Exception;
+use App\Utils\RespuestaMensaje;
 
 class PartidaController extends Controller
 {
@@ -34,7 +35,8 @@ class PartidaController extends Controller
                 'estatus' => 'error',
                 'code' => 500,
                 'error' => 'Ocurrió un error',
-                'message' => $th->getMessage()
+                'message' => RespuestaMensaje::MENSAJE_ERROR,
+                // 'message' => $th->getMessage()
             ], 500);
         }
     }
@@ -216,6 +218,19 @@ class PartidaController extends Controller
             $accion = $request->accion;
 
             return $this->partidaService->asignarGanadorOQuitarGanador($partida_id, $jugador_id, $accion);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
+    }
+    public function finalizar_partida(Request $request)
+    {
+        try {
+            return $this->partidaService->finalizarPartidaCompleta($request->mesa_id);
         } catch (\Throwable $th) {
             return response()->json([
                 'estatus' => 'error',

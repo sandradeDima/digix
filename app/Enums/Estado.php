@@ -88,6 +88,8 @@ enum Estado: string
 
 
 
+
+
     public static function toArray(): array
     {
         $a = [];

@@ -3,9 +3,9 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use App\Enums\Estado;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      */
@@ -23,7 +23,17 @@ return new class extends Migration
             $table->integer('monto_apuesta')->default(0);
             $table->foreignId('partida_id')->constrained('partidas');
             $table->foreignId('user_id')->constrained('users');
-            $table->enum('estado_jugador',['sala_espera', 'activo', 'finalizado','retirado'])->default('sala_espera'); //sala_espera , activo , finalizado
+            // $table->enum('estado_jugador',['sala_espera', 'activo', 'finalizado','retirado'])->default('sala_espera'); //sala_espera , activo , finalizado
+            $table->enum(
+                'estado_jugador',
+                [
+                    Estado::SALA_ESPERA->value,
+                    Estado::ACTIVO->value,
+                    Estado::FINALIZADO->value,
+                    Estado::RETIRADO->value,
+                ]
+            )->default(Estado::SALA_ESPERA->value);
+
             $table->string('estado')->default('activo');
             $table->integer('time_banks_restantes_jugador')->default(0);
             $table->timestamps();
