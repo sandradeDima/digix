@@ -1,10 +1,10 @@
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed,onMounted } from "vue";
 import axios from "axios";
 import InputLabel from "@/Components/InputLabel.vue";
 import TextInput from "@/Components/TextInput.vue";
 import CustomSwitch from "@/Components/Switch.vue";
-
+ 
 // =============================================================
 // Props
 // =============================================================
@@ -195,6 +195,10 @@ function cancelarSeleccion() {
   emit("update:photoPreview", null);
   if (photoInputRef.value) photoInputRef.value.value = null;
 }
+
+
+
+
 </script>
 
 <template>
@@ -208,7 +212,7 @@ function cancelarSeleccion() {
            @dragover="onDragOver"
            @dragleave="onDragLeave"
            @drop="onDrop"
-           @click="selectNewPhoto">
+           @click="selectNewPhoto"  v-if="jugador!=null">
         
         <div class="flex flex-col items-center text-center">
           <!-- Avatar Preview -->
@@ -276,7 +280,7 @@ function cancelarSeleccion() {
            
 
         </template>
-        <template v-else>
+        <template v-else-if="jugador!=null">
           <button @click="selectNewPhoto" class="flex items-center justify-center gap-1.5 py-1.5 px-3 bg-white border border-gray-200 text-slate-700 rounded-lg text-[11px] font-semibold hover:border-indigo-300 hover:text-indigo-600 transition-all shadow-sm">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" /></svg>
             Cambiar

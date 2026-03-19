@@ -3220,7 +3220,7 @@ class PartidaService extends PartidaRepository
                 }
             ])
             ->orderBy('id', 'desc')
-            ->paginate(10);
+            ->paginate(1);
 
         // Transformar cada partida en la colección del paginador
         // Separamos datos básicos del modelo y el detalle completo del estado del juego
