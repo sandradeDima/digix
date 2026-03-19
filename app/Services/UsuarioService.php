@@ -14,6 +14,9 @@ use App\Models\Partida;
 use App\Models\CartaPrivada;
 use App\Models\User;
 use App\Repositories\UsuarioRepository;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Exception;
 
 class UsuarioService extends UsuarioRepository
 {
@@ -217,5 +220,59 @@ class UsuarioService extends UsuarioRepository
     public function listadoJugadores()
     {
         return $this->usuarioRepository->listadoJugadores();
+    }
+
+    // =========================================================
+    // Foto de perfil
+    // =========================================================
+
+    /**
+     * Almacena la nueva foto en storage, elimina la anterior si existe
+     * y actualiza profile_photo_path en el modelo User.
+     *
+     * @return array{foto_url: string}
+     * @throws Exception
+     */
+    public function subirFoto(User $user, UploadedFile $photo): array
+    {
+        // Eliminar foto anterior si existe
+        if ($user->profile_photo_path) {
+            Storage::disk('public')->delete($user->profile_photo_path);
+        }
+
+        // Guardar nueva foto en storage/app/public/profile-photos/
+        $path = $photo->store('profile-photos', 'public');
+
+        if (!$path) {
+            throw new Exception('No se pudo almacenar la imagen.');
+        }
+
+        $user->profile_photo_path = $path;
+
+        // BaseRepository::update() persiste y registra en bitácora
+        $this->usuarioRepository->actualizarFoto($user);
+
+        return [
+            'foto_url' => Storage::disk('public')->url($path),
+        ];
+    }
+
+    /**
+     * Elimina la foto del storage y limpia profile_photo_path del usuario.
+     *
+     * @throws Exception
+     */
+    public function eliminarFoto(User $user): void
+    {
+        if (!$user->profile_photo_path) {
+            throw new Exception('El usuario no tiene foto de perfil.');
+        }
+
+        Storage::disk('public')->delete($user->profile_photo_path);
+
+        $user->profile_photo_path = null;
+
+        // BaseRepository::update() persiste y registra en bitácora
+        $this->usuarioRepository->actualizarFoto($user);
     }
 }
