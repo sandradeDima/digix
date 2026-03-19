@@ -23,7 +23,38 @@ class PartidaController extends Controller
     }
     public function historial()
     {
-        return Inertia::render('Admin/Partida/HistorialPartida', []);
+        try {
+            return Inertia::render('Admin/Partida/HistorialPartida', []);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => RespuestaMensaje::MENSAJE_ERROR,
+                // 'message' => $th->getMessage()
+            ], 500);
+        }
+    }
+    public function partida_detalle($slug)
+    {
+        try {
+
+            $partida = $this->partidaService->first_slug($slug);
+            $data = $this->partidaService->obtener_info_partida_mesa($partida->mesa_id);
+
+            return Inertia::render('Admin/Partida/PartidaDetalle', [
+                'partida' => $partida,
+                'data' => $data
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => RespuestaMensaje::MENSAJE_ERROR,
+                // 'message' => $th->getMessage()
+            ], 500);
+        }
     }
     public function iniciar_partida(Request $request)
     {
