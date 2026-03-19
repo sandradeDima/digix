@@ -80,6 +80,7 @@ Route::group(
     
 
 
+
             Route::post('/create_partida', [PartidaController::class , 'crear_partida'])->name('partida.create'); // se crea la partida
             Route::get('/partida-listar', [PartidaController::class , 'listar'])->name('partida.listar'); //Muestra la vista Partida/index sin datos 
             Route::get('/filtrado-partida/{modalidad}/{fecha_inicio}/{fecha_fin}', [PartidaController::class , 'filtrado_partidas'])->name('partida.filtrado_partidas');
@@ -92,6 +93,8 @@ Route::group(
             Route::post("/asignar_ganador_bote", [PartidaController::class , 'asignar_ganador_bote'])->name('partida.asignar_ganador_bote'); //conservar para el manejo manual
             Route::get('/partida-historial', [PartidaController::class , 'historial'])->name('partida.historial');
             Route::post('/asignar_ganador', [PartidaController::class , 'asignar_ganador'])->name('partida.asignar_ganador');
+            Route::post('/finalizar_partida', [PartidaController::class , 'finalizar_partida'])->name('partida.finalizar');
+
 
             ///mantener
     

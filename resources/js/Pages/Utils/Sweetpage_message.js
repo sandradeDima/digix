@@ -46,15 +46,15 @@ export default {
         });
         return resp;
     },
-    async accion_message_confirmation(title) {
+    async accion_message_confirmation(title, text = 'No podras revertir esto!') {
         let resp = false;
         await Swal.fire({
             title: title,
-            text: "No podras revertir esto!",
+            text: text,
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: 'green',
-            cancelButtonColor: 'darkgray',
+            cancelButtonColor: '#d33',
             confirmButtonText: 'Sí, ejecutar',
             cancelButtonText: 'Cancelar'
         }).then((result) => {
