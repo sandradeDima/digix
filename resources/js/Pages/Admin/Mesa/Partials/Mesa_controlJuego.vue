@@ -321,7 +321,7 @@ const getCartasComunitarias = async (partidaId) => {
         cartasComunitarias.value = resp.data.cartas_comunitarias;
         if(conDato == 0){
           console.log("conDatoingresa",conDato);
-          Sweetpage_message.show_message_alert(true, "No hay cartas comunitarias,aun no se ha finalizado la ronda");
+          Sweetpage_message.show_message_alert(true, "No existen cartas comunitarias, aún no se ha finalizado la ronda");
         }
         else{
           Sweetpage_message.show_message_alert(true, resp.data.message);
