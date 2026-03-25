@@ -3435,6 +3435,17 @@ class PartidaService extends PartidaRepository
 
   
 
+    public function obtener_partidas_usuario($userId)
+    {
+        $partidas = $this->partidaRepository->obtener_partidas_usuario($userId);
+
+        $partidas->getCollection()->transform(function ($partida) {
+            return $this->formatearEstructuraPartida($partida);
+        });
+
+        return $partidas;
+    }
+
     public function obtener_partidas_usuario_f($userId)
     {
         // Obtener IDs de partidas donde participó el usuario

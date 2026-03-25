@@ -1,8 +1,10 @@
 <script setup>
-import { ref, computed } from 'vue';
-import { Link } from '@inertiajs/vue3';
-import moment from 'moment';
- 
+import { computed, ref, watch } from "vue";
+import { Link } from "@inertiajs/vue3";
+import axios from "axios";
+import moment from "moment";
+import ModalBitacora from "@/Pages/Admin/Bitacora/Partials/ModalBitacora.vue";
+
 const props = defineProps({
     partidas: {
         type: [Object, Array],
@@ -11,164 +13,239 @@ const props = defineProps({
             current_page: 1,
             last_page: 1,
             total: 0,
-            links: []
+            links: [],
         }),
     },
 });
 
- 
- const rows = ref([
-  { id: 1, codigo: "P-1001", modalidad: "Texas Holdem", bote: 1500, estado: "Activa" },
-  { id: 2, codigo: "P-1002", modalidad: "Omaha", bote: 2200, estado: "Finalizada" },
-  { id: 3, codigo: "P-1003", modalidad: "Texas Holdem", bote: 900, estado: "Pausada" },
-  { id: 4, codigo: "P-1004", modalidad: "Omaha", bote: 1800, estado: "Activa" },
-  { id: 5, codigo: "P-1005", modalidad: "Texas Holdem", bote: 750, estado: "Activa" },
-  { id: 6, codigo: "P-1006", modalidad: "Omaha", bote: 1300, estado: "Finalizada" },
-  { id: 7, codigo: "P-1007", modalidad: "Texas Holdem", bote: 2000, estado: "Activa" },
-  { id: 8, codigo: "P-1008", modalidad: "Omaha", bote: 900, estado: "Pausada" }
-]);
+const partidasPaginadas = ref(normalizePartidas(props.partidas));
+const mostrarModal = ref(false);
+const partidaSeleccionada = ref(null);
+const cargandoPagina = ref(false);
 
-const perPage = ref(4);
-const page = ref(1);
-
-const totalPages = computed(() =>
-  Math.ceil(rows.value.length / perPage.value)
+watch(
+    () => props.partidas,
+    (value) => {
+        partidasPaginadas.value = normalizePartidas(value);
+    },
+    { deep: true, immediate: true }
 );
 
-const paginatedRows = computed(() => {
-  const start = (page.value - 1) * perPage.value;
-  return rows.value.slice(start, start + perPage.value);
+const linksPaginacion = computed(() => partidasPaginadas.value.links ?? []);
+const tituloModal = computed(() => {
+    if (!partidaSeleccionada.value) {
+        return "Detalle de partida";
+    }
+
+    return `Partida ${partidaSeleccionada.value.codigo ?? `#${partidaSeleccionada.value.id}`}`;
 });
 
-const changePage = (p) => {
-  if (p >= 1 && p <= totalPages.value) {
-    page.value = p;
-  }
-};
+function normalizePartidas(value) {
+    if (Array.isArray(value)) {
+        return {
+            data: value,
+            current_page: 1,
+            last_page: 1,
+            total: value.length,
+            links: [],
+        };
+    }
 
-const statusColor = (estado) => {
-  switch (estado) {
-    case "Activa":
-      return "bg-green-100 text-green-700";
-    case "Finalizada":
-      return "bg-gray-100 text-gray-600";
-    case "Pausada":
-      return "bg-yellow-100 text-yellow-700";
-    default:
-      return "bg-blue-100 text-blue-700";
-  }
-};
+    return {
+        data: value?.data ?? [],
+        current_page: value?.current_page ?? 1,
+        last_page: value?.last_page ?? 1,
+        total: value?.total ?? 0,
+        links: value?.links ?? [],
+    };
+}
+
+function abrirDetalle(item) {
+    partidaSeleccionada.value = item;
+    mostrarModal.value = true;
+}
+
+function cancelarModal() {
+    mostrarModal.value = false;
+}
+
+function validarModal() {
+    return partidaSeleccionada.value !== null;
+}
+
+async function cambiarPagina(url) {
+    if (!url || cargandoPagina.value) {
+        return;
+    }
+
+    cargandoPagina.value = true;
+
+    try {
+        const response = await axios.get(url);
+        partidasPaginadas.value = normalizePartidas(response.data?.partidas);
+    } catch (error) {
+        console.error("Error al paginar partidas:", error);
+    } finally {
+        cargandoPagina.value = false;
+    }
+}
+
+function formatFecha(fecha) {
+    if (!fecha) {
+        return "---";
+    }
+
+    return moment(fecha).format("YYYY-MM-DD HH:mm:ss");
+}
+
+function formatMonto(monto) {
+    return new Intl.NumberFormat("es-BO", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+    }).format(Number(monto ?? 0));
+}
+
+function estadoBadgeClass(estado) {
+    switch ((estado ?? "").toLowerCase()) {
+        case "activa":
+            return "badge bg-success !text-dark";
+        case "pausada":
+            return "badge bg-warning text-dark";
+        case "finalizada":
+            return "badge bg-secondary";
+        case "esperando_inicio":
+        case "en_espera":
+            return "badge bg-info text-dark";
+        default:
+            return "badge bg-light text-dark border";
+    }
+}
 </script>
 
 <template>
-    <div class="p-6">
+    <div class="card border-0 shadow-sm">
+        <div
+            class="card-header bg-default pl-1 pb-0 text-white"
+            style="
+                background: #1f2937;
+                background: linear-gradient(
+                    90deg,
+                    rgba(31, 41, 55, 1) 0%,
+                    rgba(0, 0, 0, 0.57) 100%
+                );
+            "
+        >
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3 class="card-title">Partidas</h3>
+                </div>
+                <div class="pe-3 pb-2 small text-white-50">
+                    Total: {{ partidasPaginadas.total }}
+                </div>
+            </div>
+        </div>
 
-  <div class="bg-white rounded-xl shadow border border-gray-200">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Codigo</th>
+                            <th>Mesa</th>
+                            <th>Modalidad</th>
+                            <th>Estado</th>
+                            <th>Bote Total</th>
+                            <th>Ronda Actual</th>
+                          
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-if="!partidasPaginadas.data.length">
+                            <td colspan="8" class="text-center text-muted py-4">
+                                No se encontraron partidas asociadas a este perfil.
+                            </td>
+                        </tr>
 
-    <!-- Header -->
-    <div class="flex justify-between items-center px-6 py-4 border-b">
-      <h2 class="text-lg font-semibold text-gray-800">
-        Partidas
-      </h2>
+                        <tr
+                            v-for="item in partidasPaginadas.data"
+                            :key="item.id"
+                        >
+                            <td class="fw-semibold">
+                                {{ item.mesa.id ?? "" }}
+                            </td>
+                            <td>
+                                  {{ item.mesa.mesa_id ?? "" }}
+                            </td>
+                            <td>
+                                {{ item.mesa.modalidad ?? "" }}
+                            </td>
+                            <td>
+                                {{ item.mesa.estado_mesa ?? "" }}
+                           
+                            </td>
+                            <td>
+                                {{ formatMonto(item.mesa.bote_total??0) }}
+                            </td>
+                            <td>
+                                {{ item.mesa.ronda_actual || "" }}
+                            </td>
+                             
+                            <td class="text-center">
+                                <button
+                                    type="button"
+                                    class="btn btn-info btn-sm text-white"
+                                    @click="abrirDetalle(item)"
+                                    title="Ver detalle"
+                                >
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
-      <span class="text-sm text-gray-500">
-        Total: {{ rows.length }}
-      </span>
+            <div
+                v-if="partidasPaginadas.last_page > 1"
+                class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2"
+            >
+                <div class="small text-muted">
+                    Pagina {{ partidasPaginadas.current_page }} de {{ partidasPaginadas.last_page }}
+                </div>
+
+                <div class="d-flex align-items-center gap-1 flex-wrap">
+                    <Link
+                        v-for="(link, index) in linksPaginacion"
+                        :key="`${index}-${link.label}`"
+                        :href="link.url || '#'"
+                        as="button"
+                        type="button"
+                        class="btn btn-sm"
+                        :class="link.active ? 'btn-dark' : 'btn-outline-secondary'"
+                        :disabled="!link.url || cargandoPagina"
+                        preserve-scroll
+                        @click.prevent="cambiarPagina(link.url)"
+                    >
+                        <span v-html="link.label"></span>
+                    </Link>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <!-- Tabla -->
-    <div class="overflow-x-auto">
-
-      <table class="w-full">
-
-        <thead class="bg-gray-50 text-xs uppercase text-gray-500">
-          <tr>
-            <th class="px-6 py-3 text-left">Código</th>
-            <th class="px-6 py-3 text-left">Modalidad</th>
-            <th class="px-6 py-3 text-left">Bote</th>
-            <th class="px-6 py-3 text-left">Estado</th>
-          </tr>
-        </thead>
-
-        <tbody class="divide-y">
-
-          <tr
-            v-for="row in paginatedRows"
-            :key="row.id"
-            class="hover:bg-gray-50 transition"
-          >
-            <td class="px-6 py-4 font-medium text-gray-800">
-              {{ row.codigo }}
-            </td>
-
-            <td class="px-6 py-4 text-gray-600">
-              {{ row.modalidad }}
-            </td>
-
-            <td class="px-6 py-4 font-semibold text-indigo-600">
-              ${{ row.bote }}
-            </td>
-
-            <td class="px-6 py-4">
-              <span
-                class="px-3 py-1 text-xs rounded-full font-medium"
-                :class="statusColor(row.estado)"
-              >
-                {{ row.estado }}
-              </span>
-            </td>
-          </tr>
-
-        </tbody>
-
-      </table>
-
-    </div>
-
-    <!-- Footer paginación -->
-    <div class="flex items-center justify-between px-6 py-4 border-t bg-gray-50">
-
-      <span class="text-sm text-gray-500">
-        Página {{ page }} de {{ totalPages }}
-      </span>
-
-      <div class="flex items-center gap-1">
-
-        <button
-          @click="changePage(page - 1)"
-          class="px-3 py-1 text-sm border rounded-md hover:bg-gray-100"
-        >
-          Anterior
-        </button>
-
-        <button
-          v-for="p in totalPages"
-          :key="p"
-          @click="changePage(p)"
-          class="px-3 py-1 text-sm rounded-md"
-          :class="p === page
-            ? 'bg-indigo-600 text-white'
-            : 'border hover:bg-gray-100'"
-        >
-          {{ p }}
-        </button>
-
-        <button
-          @click="changePage(page + 1)"
-          class="px-3 py-1 text-sm border rounded-md hover:bg-gray-100"
-        >
-          Siguiente
-        </button>
-
-      </div>
-
-    </div>
-
-  </div>
-
-</div>
+    <template v-if="validarModal()">
+        <ModalBitacora
+            v-model="mostrarModal"
+            :title="tituloModal"
+            :data="partidaSeleccionada"
+            @close="cancelarModal"
+        />
+    </template>
 </template>
 
-<style>
- 
+<style scoped>
+.card .table {
+    margin-bottom: 2px !important;
+}
 </style>
