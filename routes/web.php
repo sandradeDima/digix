@@ -79,7 +79,6 @@ Route::group(
             Route::get('/get-modalidades', [MesaController::class, 'get_modalidades'])->name('mesa.get_modalidades'); // obtiene un listado de las modalidades
     
 
-
             Route::post('/create_partida', [PartidaController::class, 'crear_partida'])->name('partida.create'); // se crea la partida
             Route::get('/partida-listar', [PartidaController::class, 'listar'])->name('partida.listar'); //Muestra la vista Partida/index sin datos 
             Route::get('/filtrado-partida/{modalidad}/{fecha_inicio}/{fecha_fin}', [PartidaController::class, 'filtrado_partidas'])->name('partida.filtrado_partidas');
@@ -91,11 +90,13 @@ Route::group(
             Route::post("/get_cartas_comunitarias", [PartidaController::class, 'get_cartas_comunitarias'])->name('partida.get_cartas_comunitarias'); //si se usa
             Route::post("/asignar_ganador_bote", [PartidaController::class, 'asignar_ganador_bote'])->name('partida.asignar_ganador_bote'); //conservar para el manejo manual
             Route::get('/partida-historial', [PartidaController::class, 'historial'])->name('partida.historial');
-            Route::get('/partida-detalle/{slug}', [PartidaController::class, 'partida_detalle'])->name('partida.partida_detalle');
+            Route::get('/partida-detalle/{codigo}', [PartidaController::class, 'partida_detalle'])->name('partida.detalle');
             Route::post('/asignar_ganador', [PartidaController::class, 'asignar_ganador'])->name('partida.asignar_ganador');
             Route::post('/finalizar_partida', [PartidaController::class, 'finalizar_partida'])->name('partida.finalizar');
 
+
             ///mantener
+    
             Route::get('/users', [UsuarioController::class, 'index'])->name('user.index');
             Route::get('/user-listar', [UsuarioController::class, 'listar'])->name('user.listar');
             Route::get('/user-paginar', [UsuarioController::class, 'paginar'])->name('user.paginar');
@@ -105,6 +106,10 @@ Route::group(
             Route::get('/users-edit/{id}', [UsuarioController::class, 'edit'])->name('user.edit');
             Route::post('/users-update', [UsuarioController::class, 'update'])->name('user.update');
             Route::post('/user-delete', [UsuarioController::class, 'eliminar'])->name('user.delete');
+            Route::post('/user-update-photo', [UsuarioController::class, 'updatePhoto'])->name('user.update_photo'); // sube/reemplaza foto de perfil
+            Route::post('/user-delete-photo', [UsuarioController::class, 'deletePhoto'])->name('user.delete_photo'); // elimina foto de perfil
+            Route::get('/saldo-obtener/{id}', [UsuarioController::class, 'obtenerSaldos'])->name('saldo.obtener');
+
 
             Route::get('/cartas', [CartaController::class, 'index'])->name('carta.index');
             Route::get('/carta-listar', [CartaController::class, 'listar'])->name('carta.listar');
@@ -132,6 +137,7 @@ Route::group(
             Route::get('/saldo-show/{id}', [SaldoController::class, 'show'])->name('saldo.show'); // ok
             Route::get('/saldo-show-paginar/{id}', [SaldoController::class, 'saldo_show_paginar'])->name('saldo.show.paginar'); // ok
     
+
             Route::post('/ingresar-saldo', [SaldoController::class, 'ingresar'])->name('saldo.ingresar'); // ok
             Route::post('/retirar-saldo', [SaldoController::class, 'retirar'])->name('saldo.retirar'); // ok
             Route::get('/monitoreo', [MonitoreoController::class, 'index'])->name('monitoreo.index');

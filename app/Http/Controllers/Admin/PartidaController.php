@@ -35,15 +35,17 @@ class PartidaController extends Controller
             ], 500);
         }
     }
-    public function partida_detalle($slug)
+    public function partida_detalle($codigo)
     {
         try {
 
-            $partida = $this->partidaService->first_slug($slug);
-            $data = $this->partidaService->obtener_info_partida_mesa($partida->mesa_id);
+            $partida = $this->partidaService->first_codigo('codigo', $codigo);
+            $mesa = $this->partidaService->obtener_info_mesa($partida->mesa_id);
+            $data = $this->partidaService->obtener_info_partida_mesa_detalle($partida->mesa_id);
 
             return Inertia::render('Admin/Partida/PartidaDetalle', [
                 'partida' => $partida,
+                'mesa' => $mesa,
                 'data' => $data
             ]);
         } catch (\Throwable $th) {

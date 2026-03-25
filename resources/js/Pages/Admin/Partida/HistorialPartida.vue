@@ -4,7 +4,7 @@ import { ref, computed } from "vue";
 import AppLayout from "@/Layouts/AppLayout.vue";
 import ButtonGeneral from "@/Components/ButtonGeneral.vue";
 import axios from "axios";
-import PokerTableCompleto from "@/Components/Poker/PokerTableCompleto.vue";
+
 const title = "Vista general de partida";
 
 
@@ -296,12 +296,21 @@ const communityCardsForStreet = computed(() => {
 
     <div class="card poker-history-container">
       <section class="hand-selector">
-        <h3>Detalle Partida</h3>
+        <h3>Seleccionar Mano:</h3>
+        <div class="hand-buttons">
+          <ButtonGeneral
+            v-for="hand in manos"
+            :key="hand.id"
+            :text="`Mano ${hand.id}`"
+            :class="{ 'active-hand': hand.id === selectedHandId }"
+            @click="selectHand(hand.id)"
+          />
+        </div>
       </section>
 
       <div class="hand-details-grid">
         <section class="hand-summary">
-          <h4>Codigo de Partida: {{ selectedHand.id }}</h4>
+          <h4>Detalles de la Mano {{ selectedHand.id }}</h4>
           <p>
             Ganador: {{ selectedHand.winner }} | Bote: {{ selectedHand.pot }} | Duración:
             {{ selectedHand.duration }}
@@ -310,22 +319,7 @@ const communityCardsForStreet = computed(() => {
 
         <section class="player-positions">
           <h4>Jugadores en la Partida</h4>
-
-          <div class="mesa-poker">
-
-            <PokerTableCompleto 
-              :asientos="selectedHand.players"
-              :cartas-comunitarias="selectedHand.board"
-              :pot="selectedHand.pot"
-              :active-player-id="selectedHand.hero"
-              :max-jugadores="selectedHand.players.length"
-            />
-            
-
-          </div>
-
-
-
+          
           <div class="jugadores-grid">
             <div
               v-for="player in selectedHand.players"

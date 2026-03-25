@@ -32,6 +32,10 @@ class ApuestaEnRonda extends Model
     {
         return $this->belongsTo(User::class);
     }
+    public function ronda()
+    {
+        return $this->belongsTo(Ronda::class);
+    }
     public static function find_apuesta_mayor($ronda_id)
     {
         $model_ra = self::where('ronda_id', $ronda_id)
@@ -80,10 +84,6 @@ class ApuestaEnRonda extends Model
             ->groupBy('user_id')
             ->first();
 
-    }
-    public function ronda()
-    {
-        return $this->belongsTo(Ronda::class);
     }
 
 

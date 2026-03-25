@@ -1,27 +1,47 @@
 <script setup>
 import TableFilter from "@/Components/TableComponent.vue";
-import { ref, computed } from "vue";
+import { ref, computed, onMounted } from "vue";
 import AppLayout from "@/Layouts/AppLayout.vue";
 import ButtonGeneral from "@/Components/ButtonGeneral.vue";
 import axios from "axios";
 import PokerTableCompleto from "@/Components/Poker/PokerTableCompleto.vue";
+import { formatearMoneda } from '@/Pages/Utils/formatNumber';
+import ModalCartas from './Partials/ModalCartas.vue';
 const title = "Vista general de partida";
 
 const props = defineProps({
   data: Object,
-  mesa: Object
+  mesa: Object,
+  partida:Object
 });
 
 
 const localPartida = ref(props.data?.partida || props.data?.original?.data?.partida || null);
+const localPartidaMesa = ref(props.data?.mesa || null);
 const localMesa = ref(props.mesa || props.data?.mesa || null);
+
 
 
 const partida = computed(() => localPartida.value);
 const mesa = computed(() => localMesa.value);
+const partidaMesa = computed(() => localPartidaMesa.value);
+
+const boteTotal = computed(() => partidaMesa.value?.bote_total ?? 0);
+const smallBlind = computed(() => mesa.value?.small_blind ?? 0);
+const bigBlind = computed(() => mesa.value?.big_blind ?? 0);
+const rondaActual = computed(() => mesa.value?.ronda_actual ?? '');
+const maxJugadores = computed(() => mesa.value?.cantidad_sillas ?? 10);
+
+const showShowdown = ref(false);
+
+const jugadorActivoId = computed(() => partida.value?.turno_actual ?? null);
+const activePlayerPos = computed(() => {
+  const activo = jugadoresMapeados.value.find(j => j.es_turno);
+  return activo ? activo.posicion_silla : null;
+});
 
 const mesaSeats = computed(() => {
-  const max = mesa.value?.max_jugadores ?? 10;
+  const max = mesa.value?.cantidad_sillas ?? 10;
   const seats = [];
 
   for (let i = 1; i <= max; i++) {
@@ -35,233 +55,167 @@ const mesaSeats = computed(() => {
   return seats;
 });
 
+const cartas_comunitarias = computed(() => {
+  const cc = partida.value?.cartas_comunitarias;
+  if (!cc?.ronda_actual) return [];
 
+  // 1. Definimos el orden lógico de las fases del juego
+  const fases = ['flop', 'turn', 'river'];
 
-const partidaData = ref({
-  mesa: {
-    id: 12,
-    mesa_id: "mesa_12",
-    estado: "activa",
-    modalidad: "texas_holdem",
-    small_blind: 10,
-    big_blind: 20,
-    ronda_actual: "river",
-    bote_total: 1200,
-  },
-  partida: {
-    id: 101,
-    mesa_id: 12,
-    ronda_actual: "river",
-    jugadores: [
-      {
-        id: 1,
-        name: "diego",
-        username: "curie_master",
-        email: "diego@curie.com",
-        saldo: 0,
-        avatar: "https://tse3.mm.bing.net/th/id/OIP.WyMp4X4bFKCw2Ns3M1DrXQHaJH?rs=1&pid=ImgDetMain&o=7&rm=3",
-        estado_jugador: "eliminado",
-        posicion_silla: 0,
-        is_dealer: false,
-        is_small_blind: false,
-        is_big_blind: true,
-        apuesta_ronda: 0,
-        apuesta_partida: 600,
-        cartas_privadas: [
-          { valor: "A", palo: "diamantes" },
-          { valor: "A", palo: "trébol" },
-        ],
-        es_turno: true,
-        time_banks_restantes: 0,
-      },
-      {
-        id: 2,
-        name: "ana",
-        username: "ana_poker",
-        email: "ana@curie.com",
-        saldo: 1800,
-        avatar: "https://img.freepik.com/premium-vector/faceless-business-woman-vector_844724-14469.jpg",
-        estado_jugador: "activo",
-        posicion_silla: 1,
-        is_dealer: true,
-        is_small_blind: true,
-        is_big_blind: false,
-        apuesta_ronda: 300,
-        apuesta_partida: 900,
-        cartas_privadas: [
-          { valor: "K", palo: "corazones" },
-          { valor: "K", palo: "picas" },
-        ],
-        es_turno: false,
-        time_banks_restantes: 2,
-      },
-      {
-        id: 3,
-        name: "omar",
-        username: "omar_bluff",
-        email: "omar@curie.com",
-        saldo: 0,
-        avatar: "https://tse3.mm.bing.net/th/id/OIP.WyMp4X4bFKCw2Ns3M1DrXQHaJH?rs=1&pid=ImgDetMain&o=7&rm=3",
-        estado_jugador: "all_in",
-        posicion_silla: 2,
-        is_dealer: false,
-        is_small_blind: false,
-        is_big_blind: false,
-        apuesta_ronda: 0,
-        apuesta_partida: 300,
-        cartas_privadas: [
-          { valor: "Q", palo: "corazones" },
-          { valor: "J", palo: "corazones" },
-        ],
-        es_turno: false,
-        time_banks_restantes: 0,
-      },
-    ],
-    cartas_comunitarias: {
-      ronda_actual: "river",
-      flop: [
-        { valor: "2", palo: "corazones" },
-        { valor: "K", palo: "picas" },
-        { valor: "A", palo: "diamantes" },
-      ],
-      turn: [{ valor: "Q", palo: "trébol" }],
-      river: [{ valor: "J", palo: "diamantes" }],
-    },
-    pozos: [
-      {
-        pot_id: 1,
-        tipo: "main",
-        monto: 900,
-        estado: "cerrado",
-      },
-      {
-        pot_id: 2,
-        tipo: "side",
-        monto: 300,
-        estado: "cerrado",
-      },
-    ],
-    ganadores: [
-      {
-        pot_id: 1,
-        user_id: 2,
-        monto_ganado: 900,
-        jugada: "trio_de_reyes",
-        cartas_finales: [
-          { valor: "K", palo: "corazones" },
-          { valor: "K", palo: "picas" },
-          { valor: "K", palo: "trébol" },
-          { valor: "2", palo: "corazones" },
-          { valor: "J", palo: "diamantes" },
-        ],
-      },
-      {
-        pot_id: 2,
-        user_id: 2,
-        monto_ganado: 300,
-        jugada: "trio_de_reyes",
-        cartas_finales: [
-          { valor: "K", palo: "corazones" },
-          { valor: "K", palo: "picas" },
-          { valor: "K", palo: "trébol" },
-          { valor: "Q", palo: "trébol" },
-          { valor: "J", palo: "diamantes" },
-        ],
-      },
-    ],
-    turno_actual: {
-      jugador_id: null,
-      fase: "finalizada",
-      acciones_permitidas: [],
-    },
-  },
+  // 2. Encontramos hasta qué punto debemos "cortar" el array de fases
+  const indiceRonda = fases.indexOf(cc.ronda_actual);
+
+  // Si la ronda no existe en nuestro esquema, devolvemos vacío o solo el flop por seguridad
+  if (indiceRonda === -1) return [];
+
+  // 3. Construimos el array final de forma funcional
+  return fases
+    .slice(0, indiceRonda + 1)      // Tomamos solo las fases hasta la actual
+    .flatMap(fase => cc[fase] ?? []) // Extraemos las cartas y aplanamos el array
+    .filter(Boolean);               // Limpiamos posibles valores nulos
+});
+
+const jugadoresMapeados = computed(() => {
+  if (!partida.value?.jugadores) return [];
+
+  return partida.value.jugadores.map(j => ({
+    id: j.id,
+    nombre: j.name,
+    username: j.username,
+    saldo: j.saldo,
+    email: j.email,
+    apuesta_actual: j.apuesta_ronda,
+    apuesta_partida: j.apuesta_partida,
+    accion_jugador: j.accion_jugador,
+    estado_jugador: j.estado_jugador,
+    es_turno: j.es_turno,
+    is_dealer: j.is_dealer,
+    is_small_blind: j.is_small_blind,
+    is_big_blind: j.is_big_blind,
+    posicion_silla: parseInt(j.posicion_silla),
+    isFolded: j.estado_jugador === 'Folded' || j.estado_jugador === 'finalizada',
+    cartas: (j.cartas_privadas ?? []).map(c => ({
+      valor: c.valor,
+      palo: c.palo
+    }))
+  }));
+});
+
+const jugadoresParaShowdown = computed(() => {
+  const jList = partida.value?.jugadores || partidaData.value.partida.jugadores || [];
+  const gList = partida.value?.ganadores || partidaData.value.partida.ganadores || [];
+  
+  const showdownPlayers = jList.filter(j => j.cartas_privadas && j.cartas_privadas.length > 0 && j.estado_jugador !== 'retirado');
+  
+  return showdownPlayers.map(j => {
+    const wins = gList.filter(g => g.user_id === j.id);
+    const es_ganador = wins.length > 0;
+    const premio_total = wins.reduce((acc, curr) => acc + curr.monto_ganado, 0);
+    const descripciones = [...new Set(wins.map(w => w.jugada.replace(/_/g, ' ').toUpperCase()))].join(', ');
+    
+    return {
+      ...j,
+      es_ganador,
+      premio_total,
+      descripcion_jugada: es_ganador ? descripciones : 'Perdedor / Muck',
+    };
+  });
+});
+
+const pozosTotales = computed(() => {
+  return partida.value?.pozos || [];
+});
+
+const ganadoresFinales = computed(() => {
+  const ganadores = partida.value?.ganadores || [];
+  const jugadores = partida.value?.jugadores || [];
+  
+  return ganadores.map(g => {
+    const j = jugadores.find(jug => jug.id === g.user_id);
+    return {
+      ...g,
+      jugador_nombre: j ? (j.username || j.name) : 'Jugador desconocido',
+      jugador_avatar: j && j.avatar ? j.avatar : '/images/default_user.jpg',
+      cartas_finales: g.cartas_finales || [],
+      jugada_formateada: g.jugada ? g.jugada.replace(/_/g, ' ').toUpperCase() : 'Ninguna'
+    };
+  });
+});
+
+onMounted(() => {
+
+  console.log("data",props.data);
+  console.log("mesa",props.mesa);
 });
 
 
-const manos = ref([
-  {
-    id: 101,
-    hero: "diego",
-    winner: "ana",
-    pot: 1200,
-    duration: "2m 31s",
-    board: [
-      // usamos la info de cartas comunitarias de partidaData por compatibilidad visual
-      ...partidaData.value.partida.cartas_comunitarias.flop,
-      ...partidaData.value.partida.cartas_comunitarias.turn,
-      ...partidaData.value.partida.cartas_comunitarias.river,
-    ],
-    players: partidaData.value.partida.jugadores.map((j) => ({
-      id: j.id,
-      name: j.name,
-      username: j.username, // agregado para mostrar username
-      avatar: j.avatar,
-      seat: j.posicion_silla,
-      state: j.estado_jugador,
-      hole: j.cartas_privadas,
-      is_dealer: j.is_dealer,
-      is_sb: j.is_small_blind,
-      is_bb: j.is_big_blind,
-      apuesta_ronda: j.apuesta_ronda,
-      apuesta_partida: j.apuesta_partida,
-      es_turno: j.es_turno,
-    })),
-    // acciones por calle
-    actions: {
-      Preflop: [
-        { time: "00:05", player: "diego", seat: "S0", type: "raise", amount: 300, info: "Raise a 300" },
-        { time: "00:07", player: "ana", seat: "S1", type: "call", amount: 300, info: "Call" },
-        { time: "00:09", player: "omar", seat: "S2", type: "call", amount: 300, info: "Call" },
-      ],
-      Flop: [
-        { time: "00:35", player: "diego", seat: "S0", type: "check", info: "Checked" },
-        { time: "00:38", player: "ana", seat: "S1", type: "bet", amount: 500, info: "Bet 500" },
-        { time: "00:40", player: "omar", seat: "S2", type: "fold", info: "Fold" },
-      ],
-      Turn: [
-        { time: "01:02", player: "diego", seat: "S0", type: "call", amount: 500, info: "Call" },
-        { time: "01:05", player: "ana", seat: "S1", type: "bet", amount: 800, info: "Bet 800" },
-      ],
-      River: [
-        { time: "01:45", player: "ana", seat: "S1", type: "bet", amount: 150, info: "Small bet" },
-        { time: "01:48", player: "diego", seat: "S0", type: "fold", info: "Fold" },
-        { time: "01:50", player: "ana", seat: "S1", type: "show", info: "Muestra K K" },
-      ],
-    },
-  },
-  // Mano ejemplo adicional
-  {
-    id: 100,
-    hero: "sofia",
-    winner: "sofia",
-    pot: 650,
-    duration: "1m 10s",
-    board: [{ valor: "A", palo: "corazones" }, { valor: "Q", palo: "diamantes" }, { valor: "7", palo: "espadas" }],
-    players: [
-      { id: 10, name: "marcos", username: "marcos_joker", avatar: "/avatars/marcos.png", seat: 1, state: "activo", hole: [{ valor: "K", palo: "diamantes" }, { valor: "J", palo: "diamantes" }] },
-      { id: 11, name: "sofia", username: "sofia_ace", avatar: "/avatars/sofia.png", seat: 2, state: "activo", hole: [{ valor: "A", palo: "picas" }, { valor: "Q", palo: "picas" }] },
-    ],
-    actions: {
-      Preflop: [{ time: "00:03", player: "marcos", seat: "S1", type: "call", amount: 100, info: "Call 100" }],
-      Flop: [{ time: "00:25", player: "sofia", seat: "S2", type: "bet", amount: 300, info: "Bet 300" }],
-      Turn: [],
-      River: [],
-    },
-  },
-]);
+// Procesa el array rondas_apuestas del JSON dinámico
+const accionesPorRonda = computed(() => {
+  const rondas = partida.value?.rondas_apuestas || [];
+  const mapa = { Preflop: [], Flop: [], Turn: [], River: [] };
+
+  rondas.forEach(ronda => {
+    const calle = ronda.nombre.charAt(0).toUpperCase() + ronda.nombre.slice(1).toLowerCase();
+    
+    if (mapa[calle]) {
+      mapa[calle] = (ronda.jugadores || []).map(j => {
+        // Formatear el texto visual
+        const accionTexto = j.accion_jugador 
+          ? j.accion_jugador.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
+          : 'Check';
+
+        return {
+          player: j.username,
+          amount: j.monto,
+          // IMPORTANTE: El type debe ser el nombre de la clase CSS (ej: "small_blind")
+          type: j.accion_jugador ? j.accion_jugador.toLowerCase() : 'check',
+          label: accionTexto,
+          time: '--:--',
+          avatar: j.avatar,
+        };
+      });
+    }
+  });
+  return mapa;
+});
+
+// Reemplaza tu función helper para usar la data real
+function actionsForStreet(streetName) {
+  return accionesPorRonda.value[streetName] || [];
+}
+
+const communityCardsForStreet = computed(() => {
+  const cc = partida.value?.cartas_comunitarias;
+  if (!cc) return [];
+
+  const currentStreet = activeStreet.value.toLowerCase(); // 'preflop', 'flop', etc.
+  let cards = [];
+
+  // Acumulamos las cartas según la calle seleccionada en la navegación
+  if (currentStreet === 'preflop') return [];
+  
+  if (['flop', 'turn', 'river'].includes(currentStreet)) {
+    cards = [...(cc.flop || [])];
+  }
+  
+  if (['turn', 'river'].includes(currentStreet)) {
+    cards = [...cards, ...(cc.turn || [])];
+  }
+  
+  if (currentStreet === 'river') {
+    cards = [...cards, ...(cc.river || [])];
+  }
+
+  return cards;
+});
+
+
 
 // CAMBIO: variables para seleccionar mano y calle activa (navegación paso a paso)
-const selectedHandId = ref(manos.value[0].id);
 const streets = ["Preflop", "Flop", "Turn", "River"];
 const activeStreetIndex = ref(0);
 const activeStreet = computed(() => streets[activeStreetIndex.value]);
 
-const selectedHand = computed(() => manos.value.find((m) => m.id === selectedHandId.value) || manos.value[0]);
-
-function selectHand(id) {
-  selectedHandId.value = id;
-  activeStreetIndex.value = 0; // volver a inicio (Preflop) al seleccionar mano
-}
 
 // CAMBIO: funciones para navegar por calles
 function nextStreet() {
@@ -271,46 +225,12 @@ function prevStreet() {
   if (activeStreetIndex.value > 0) activeStreetIndex.value--;
 }
 
-// helper para obtener acciones por calle
-function actionsForStreet(streetName) {
-  return selectedHand.value.actions?.[streetName] || [];
-}
-
-// helper para obtener la información completa de un jugador de la mano seleccionada
-function getPlayerInfo(playerName) {
-  return selectedHand.value.players.find(p => p.name === playerName);
-}
 
 // helper para el color de la carta según el palo
 function getCardSuitColor(palo) {
   return palo === 'diamantes' || palo === 'corazones' ? 'red' : 'black';
 }
 
-// helper para mostrar las cartas comunitarias hasta la calle activa
-const communityCardsForStreet = computed(() => {
-  const cards = [];
-  const allCards = selectedHand.value.board;
-  const currentStreet = activeStreet.value;
-  
-  if (currentStreet === 'Preflop') {
-    return [];
-  }
-  
-  // Asumiendo que las cartas del board están en orden Flop (3) -> Turn (1) -> River (1)
-  if (currentStreet === 'Flop') {
-    return allCards.slice(0, 3);
-  }
-  
-  if (currentStreet === 'Turn') {
-    return allCards.slice(0, 4);
-  }
-  
-  if (currentStreet === 'River') {
-    return allCards.slice(0, 5);
-  }
-  
-  return [];
-});
 
 </script>
 
@@ -329,192 +249,171 @@ const communityCardsForStreet = computed(() => {
       </section>
 
       <div class="hand-details-grid">
-        <section class="hand-summary">
-          <h4>Codigo de Partida: {{ selectedHand.id }}</h4>
-          <p>
-            Ganador: {{ selectedHand.winner }} | Bote: {{ selectedHand.pot }} | Duración:
-            {{ selectedHand.duration }}
+
+        <section class="hand-summary w-full bg-red-200">
+          <p class="mb-2">
+            <strong class="dato-label">Mesa:</strong> {{mesa.descripcion }} | 
+            <strong class="dato-label">Codigo partida:</strong> {{ props.partida.codigo }} | 
+            <strong class="dato-label">Modalidad:</strong> {{ props.mesa.modalidad }} | 
+            <strong class="dato-label">Duración:</strong> {{ mesa.duracion ?? 0 }}
+          </p>
+
+          <p class="mb-2">
+            <strong class="dato-label">Bote:</strong>$ {{ formatearMoneda(partidaMesa.bote_total ?? 0) }} 
+            <!-- <strong class="dato-label">Ganador:</strong>  -->
+            <!-- <ul>
+              <li v-for="ganador in partida.ganadores" :key="ganador.id">
+                {{ ganador.nombre }} - {{ formatearMoneda(ganador.apuesta_partida) }}
+              </li>
+            </ul> -->
           </p>
         </section>
 
-        <section class="player-positions">
-          <h4>Jugadores en la Partida</h4>
+        <section class="player-positions mb-6">
 
           <div class="mesa-poker">
-
             <PokerTableCompleto 
-              :asientos="selectedHand.players"
-              :cartas-comunitarias="selectedHand.board"
-              :pot="selectedHand.pot"
-              :active-player-id="selectedHand.hero"
-              :max-jugadores="selectedHand.players.length"
+              :asientos="mesaSeats"
+              :cartas-comunitarias="cartas_comunitarias"
+              :pot="boteTotal"
+              :active-player-id="jugadorActivoId"
+              :max-jugadores="maxJugadores"
             />
             
 
           </div>
 
-
-
-          <div class="jugadores-grid">
-            <div
-              v-for="player in selectedHand.players"
-              :key="player.id"
-              class="jugador-card"
-              :class="{
-                hero: player.name === selectedHand.hero,
-                dealer: player.is_dealer,
-                folded: player.state === 'fold',
-                allin: player.state === 'all_in',
-              }"
-            >
-              <img :src="player.avatar" alt="avatar" class="avatar" />
-              <div class="player-info">
-                <h5>{{ player.name }}</h5>
-                <p class="username">@{{ player.username }}</p>
-                <p class="state">{{ player.state }}</p>
-
-                <div class="roles">
-                  <span v-if="player.is_dealer" class="role-chip dealer-chip">D</span>
-                  <span v-if="player.is_small_blind" class="role-chip sb-chip">SB</span>
-                  <span v-if="player.is_big_blind" class="role-chip bb-chip">BB</span>
-                </div>
-
-                <div class="cartas">
-                  <div
-                    v-for="(carta, index) in player.hole"
-                    :key="index"
-                    class="carta"
-                    :class="getCardSuitColor(carta.palo)"
-                  >
-                    {{ carta.valor }}
-                    <span class="palo" v-html="paloSymbol(carta.palo)"></span>
-                  </div>
-                </div>
-                <p class="bets">Apuesta total: {{ player.apuesta_partida }}</p>
-              </div>
-            </div>
-          </div>
         </section>
 
         <section class="street-navigation">
-          <h4>Ronda de Apuestas: {{ activeStreet }}</h4>
+          <h4>Ronda: {{ activeStreet }}</h4>
           <div class="street-control">
-            <ButtonGeneral text="&lt; Anterior" :disabled="activeStreetIndex === 0" @click="prevStreet" >&lt;</ButtonGeneral>
+            <ButtonGeneral :disabled="activeStreetIndex === 0" @click="prevStreet"><i class="fa fa-arrow-left"></i> </ButtonGeneral>
+            
             <div class="street-indicator">
-              <span
-                v-for="(street, index) in streets"
-                :key="street"
-                :class="{ 'active-street': index <= activeStreetIndex }"
-              >
+              <span v-for="(street, index) in streets" :key="street"
+                :class="{ 'active-street': index <= activeStreetIndex }">
                 {{ street }}
               </span>
             </div>
-            <ButtonGeneral
-              text="Siguiente &gt;"
-              :disabled="activeStreetIndex === streets.length - 1 || actionsForStreet(streets[activeStreetIndex + 1]).length === 0"
-              @click="nextStreet"
-              
-            >&gt;</ButtonGeneral>
+            <ButtonGeneral :disabled="activeStreetIndex === streets.length - 1" @click="nextStreet"><i class="fa fa-arrow-right"></i> </ButtonGeneral>
           </div>
 
-          <div class="comunitarias-board">
-            <h5> Board</h5>
-            <div class="cartas">
-              <div
-                v-for="carta in communityCardsForStreet"
-                :key="carta.valor + carta.palo"
-                class="carta large"
-                :class="getCardSuitColor(carta.palo)"
-              >
-                {{ carta.valor }}
-                <span class="palo" v-html="paloSymbol(carta.palo)"></span>
-              </div>
-              <template v-if="communityCardsForStreet.length < 5" >
-                <div
-                  v-for="n in 5 - communityCardsForStreet.length"
-                  :key="n"
-                  class="carta large back"
-                >
-                  ?
-                </div>
+        <div class="comunitarias-board">
+        <h5>Visualización del tablero</h5>
+        <div class="cartas">
+          <div v-for="carta in communityCardsForStreet" :key="carta.valor + carta.palo"
+            class="carta large" :class="getCardSuitColor(carta.palo)">
+            {{ carta.valor }} <span class="palo" v-html="paloSymbol(carta.palo)"></span>
+          </div>
 
-              </template>
-              
+          <template v-if="communityCardsForStreet.length < 5">
+            <div v-for="n in (5 - communityCardsForStreet.length)" :key="'hidden-'+n" class="carta large back">
+              ?
             </div>
-          </div>
+          </template>
+        </div>
+      </div>
         </section>
 
         <section class="actions-timeline">
           <h4>Acciones en {{ activeStreet }}</h4>
           <ol class="timeline-list">
             <li v-for="(action, index) in actionsForStreet(activeStreet)" :key="index" class="timeline-item">
-              <span class="time">{{ action.time }}</span>
               <span class="action-player">
-                <img
-                  :src="getPlayerInfo(action.player)?.avatar"
-                  alt="avatar"
-                  class="action-avatar"
-                  v-if="getPlayerInfo(action.player)"
-                />
+              <img :src="action.avatar || '/images/default_user.jpg'" class="action-avatar" />
                 {{ action.player }}
               </span>
-              <span :class="['action-type', action.type.toLowerCase()]"
-                >{{ action.type.toUpperCase() }}</span
-              >
-              <span class="action-amount" v-if="action.amount">{{ action.amount }}</span>
-              <span class="action-info">{{ action.info }}</span>
+              
+              
+              <span :class="['action-type', action.type.toLowerCase()]">
+                {{ action.label }}
+              </span>
+
+              <span class="action-amount" v-if="action.amount >= 0">
+                ${{ formatearMoneda(action.amount) }}
+              </span>
             </li>
+
             <li v-if="actionsForStreet(activeStreet).length === 0" class="no-actions">
-              No hubo acciones en esta calle.
+              No hay registros para esta calle.
             </li>
           </ol>
         </section>
 
-        <section class="final-results">
-          <h4>Resultados Finales (Mano {{ selectedHand.id }})</h4>
+
+        <section class="street-pozos">
+
+          <h4>Resultados Finales</h4>
+
+          <div>
+            <ButtonGeneral 
+              @click="showShowdown = true" 
+              class="flex items-center font-bold text-sm shadow-md"
+            >
+              <i class="fa fa-eye"></i>
+              VER SHOWDOWN FINAL
+          </ButtonGeneral>
+          </div>
           <div class="pozos-info">
+      
+
             <h5>Pozos Totales</h5>
             <ul>
-              <li v-for="pozo in partidaData.partida.pozos" :key="pozo.pot_id">
+              <li v-for="pozo in pozosTotales" :key="pozo.pot_id">
                 <span class="chip-icon">💰</span>
-                <strong>{{ pozo.tipo.toUpperCase() }}</strong>: {{ pozo.monto }} fichas
+                <strong>{{ (pozo.tipo || 'main').toUpperCase() }}</strong>: {{ pozo.monto }} fichas
               </li>
+              <li v-if="pozosTotales.length === 0" class="text-gray-500 text-sm">No hay pozos registrados.</li>
             </ul>
           </div>
+ 
+        </section>
 
-          <div class="ganadores-info">
-            <h5>Distribución de Ganancias</h5>
-            <ul class="winners-list">
-              <li v-for="ganador in partidaData.partida.ganadores" :key="ganador.pot_id">
-                <span class="winner-pot">Pot {{ ganador.pot_id }}</span>
-                <span class="winner-name">
-                  <img
-                    :src="getPlayerInfo(partidaData.partida.jugadores.find(j => j.id === ganador.user_id).name)?.avatar"
-                    alt="avatar"
-                    class="action-avatar"
-                  />
-                  {{ partidaData.partida.jugadores.find(j => j.id === ganador.user_id)?.name }}
-                </span>
-                <span class="winner-amount">Gana: {{ ganador.monto_ganado }}</span>
-                <div class="winning-hand">
-                  <span class="hand-description">{{ ganador.jugada }}</span>
-                  <div class="cartas-finales">
-                    <div
-                      v-for="(carta, index) in ganador.cartas_finales"
-                      :key="index"
-                      class="carta small"
-                      :class="getCardSuitColor(carta.palo)"
-                    >
-                      {{ carta.valor }}
-                      <span class="palo" v-html="paloSymbol(carta.palo)"></span>
+        <section class="street-results">
+        <div class="ganadores-info">
+              <h5>Distribución de Ganancias</h5>
+              <ul class="winners-list" v-if="ganadoresFinales.length > 0">
+                <li v-for="ganador in ganadoresFinales" :key="ganador.pot_id + '-' + ganador.user_id">
+                  <span class="winner-pot">Pot {{ ganador.pot_id }}</span>
+                  <span class="winner-name">
+                    <img
+                      :src="ganador.jugador_avatar"
+                      alt="avatar"
+                      class="action-avatar"
+                    />
+                    {{ ganador.jugador_nombre }}
+                  </span>
+                  <span class="winner-amount">Ganancia: $ {{ formatearMoneda(ganador.monto_ganado) }}</span>
+                  <div class="winning-hand">
+                    <span class="hand-description">{{ ganador.jugada_formateada }}</span>
+                    <div class="cartas-finales" v-if="ganador.cartas_finales && ganador.cartas_finales.length">
+                      <div
+                        v-for="(carta, index) in ganador.cartas_finales"
+                        :key="index"
+                        class="carta small"
+                        :class="getCardSuitColor(carta.palo)"
+                      >
+                        {{ carta.valor }}
+                        <span class="palo" v-html="paloSymbol(carta.palo)"></span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </li>
-            </ul>
-          </div>
+                </li>
+              </ul>
+              <div v-else class="text-gray-500 text-sm">Aún no hay ganadores o la información no está disponible.</div>
+            </div>
+
         </section>
+
       </div>
+
+      <ModalCartas 
+        :show="showShowdown"
+        :cartas-comunitarias="cartas_comunitarias"
+        :jugadores-finales="jugadoresParaShowdown"
+        @close="showShowdown = false"
+      />
       
       </div>
   </AppLayout>
@@ -572,13 +471,19 @@ function paloSymbol(palo) {
 }
 
 /* --- Diseño de Detalle de Mano --- */
+.dato-label {
+  font-weight: 900;    /* El máximo grosor */
+  color: #111827;      /* Un gris casi negro (gray-900) */
+  margin-right: 2px;
+}
+
 .hand-details-grid {
   display: grid;
   grid-template-areas:
     "summary summary"
     "players players"
     "navigation timeline"
-    "results results";
+    "pozos results";
   gap: 2rem;
 }
 
@@ -595,7 +500,7 @@ function paloSymbol(palo) {
 
 .hand-summary {
   grid-area: summary;
-  padding-bottom: 1rem;
+  /* padding-bottom: 1rem; */
   border-bottom: 1px solid #f3f4f6;
 }
 
@@ -781,6 +686,7 @@ function paloSymbol(palo) {
   padding: 0.2rem 0.5rem;
   border-radius: 4px;
   transition: all 0.2s ease;
+  font-size: 0.8rem;
 }
 
 .street-indicator span.active-street {
@@ -822,6 +728,7 @@ function paloSymbol(palo) {
   align-items: center;
   padding: 0.5rem;
   border-left: 3px solid #d1d5db;
+  justify-content: space-between;
 }
 
 .timeline-item:hover {
@@ -848,14 +755,46 @@ function paloSymbol(palo) {
   border-radius: 50%;
 }
 
+/* 1. Modifica la clase base para que tenga un fondo por defecto */
 .action-type {
-  font-size: 0.8rem;
-  font-weight: 700;
-  padding: 2px 6px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 3px 8px;
   border-radius: 4px;
-  color: white;
-  min-width: 60px;
+  color: white; /* Texto siempre blanco */
+  background-color: #9ca3af; /* Gris claro por defecto para acciones desconocidas */
+  min-width: 75px;
   text-align: center;
+  text-transform: uppercase;
+  display: inline-block;
+}
+
+/* 2. Colores específicos (Asegúrate de que coincidan con los nombres del JSON) */
+.action-type.bet,
+.action-type.raise {
+  background-color: #f97316; /* Naranja */
+}
+
+.action-type.call {
+  background-color: #10b981; /* Verde */
+}
+
+.action-type.check {
+  background-color: #6b7280; /* Gris oscuro */
+}
+
+.action-type.fold {
+  background-color: #ef4444; /* Rojo */
+}
+
+.action-type.small_blind,
+.action-type.big_blind {
+  background-color: #8b5cf6; /* Morado para las ciegas */
+}
+
+.action-type.show,
+.action-type.win {
+  background-color: #3b82f6; /* Azul */
 }
 
 /* Colores de Acciones */
@@ -880,6 +819,7 @@ function paloSymbol(palo) {
   font-weight: 700;
   color: #1f2937;
   min-width: 40px;
+  align-items: right;
 }
 
 .action-info {

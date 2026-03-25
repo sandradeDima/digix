@@ -4,17 +4,19 @@
  * Representa un espacio disponible en la mesa con un diseño sutil y premium.
  */
 defineProps({
-  posicion: Number
+  posicion: Number,
+  con_jugador: Boolean
 });
 </script>
 
 <template>
-  <div class="empty-seat-container">
-    <div class="seat-outline">
+  <div class="empty-seat-container ">
+    <div class="seat-outline ">
       <div class="plus-icon">
         <i class="fas fa-plus"></i>
       </div>
-      <span class="label">VACÍO</span>
+      <span class="text-white text-small" style="font-size: 12px;">{{ posicion }}</span>
+      <span class="label">{{ con_jugador?'OCUPADO':'VACÍO' }}</span>
     </div>
   </div>
 </template>
@@ -28,6 +30,7 @@ defineProps({
   opacity: 0.4;
   transition: all 0.3s ease;
   cursor: pointer;
+  z-index: 2;
 }
 
 .empty-seat-container:hover {
@@ -37,7 +40,7 @@ defineProps({
 
 .seat-outline {
   width: 100px;
-  height: 60px;
+  height: 70px;
   border: 2px dashed rgba(255, 255, 255, 0.2);
   border-radius: 12px;
   background-color: rgba(0, 0, 0, 0.2);
@@ -45,7 +48,7 @@ defineProps({
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 1px;
 }
 
 .plus-icon {

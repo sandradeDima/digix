@@ -115,7 +115,8 @@ const asientosConEstilo = computed(() => {
           />
           <EmptySeat 
             v-else 
-            :posicion="seat.posicion" 
+            :posicion="seat.posicion"
+           
           />
         </div>
       </div>

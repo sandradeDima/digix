@@ -16,6 +16,10 @@ const props = defineProps({
   seatIndex: {
     type: Number,
     default: 0
+  },
+  showCards: {
+    type: Boolean,
+    default: false
   }
 });
 
@@ -77,7 +81,7 @@ watch(() => props.jugador.accion_jugador, (newVal, oldVal) => {
       <!-- Info -->
       <div class="player-info">
         <p class="player-name">{{ jugador.nombre }}</p>
-        <p class="player-balance">${{ jugador.saldo }}</p>
+        <p class="player-balance ">${{ jugador.saldo }}</p>
         
         <!-- Apuesta Mano -->
         <div v-if="jugador.apuesta_partida > 0" class="hand-bet-container">
@@ -108,7 +112,7 @@ watch(() => props.jugador.accion_jugador, (newVal, oldVal) => {
         :key="idx"
         :valor="carta.valor"
         :palo="carta.palo"
-        :face-down="true"   
+        :face-down="!showCards"   
         size="sm"
         class="hole-card"
         :class="idx === 0 ? 'card-left' : 'card-right'"

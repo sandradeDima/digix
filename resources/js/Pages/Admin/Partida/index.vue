@@ -12,7 +12,12 @@ defineProps({
 const title = "Partidas";
 
 const loading = ref(false);
+const url_page = {
+  listar:"partida.listar",
+  index: "partida.index",
+  detalle: "partida.detalle",
 
+};
 
 const url = {
   get_modalidades: "/admin/get-modalidades",
@@ -259,28 +264,20 @@ onMounted(async () => {
           model-key="data"
           :data-prop="listado_filtro"
         >
-          <template >
+          <template #actions="{ item }">
             <div class="d-flex gap-2">
               
-              <!---- <div>
+              <div>
                 <inertia-link
-                  :href="route(url_page.edit, item.slug)"
+                  :href="route(url_page.detalle, item.codigo)"
                   class="btn btn-success btn-sm text-white ms-1"
                   as="button"
                   type="button"
-                  title="Editar"
+                  title="Detalle"
                 >
-                  <i class="fas fa-edit"></i>
+                  <i class="fas fa-eye"></i>
                 </inertia-link>
-
-                <button
-                  class="btn btn-danger btn-sm text-white ms-1"
-                  @click="delete_Registro(item.id)"
-                  title="Eliminar"
-                >
-                  <i class="fas fa-trash-alt"></i>
-                </button>
-              </div> -->
+              </div>
             </div>
           </template>
         </TableFilter>

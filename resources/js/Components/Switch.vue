@@ -1,8 +1,9 @@
 <template>
   <div
     class="switch"
-    :class="{ 'switch--active': modelValue }"
-    @click="$emit('update:modelValue', !modelValue)"
+    :class="{ 'switch--active': modelValue,    'switch--disabled': disabled }"
+    disabled="true"
+    @click="$emit('update:modelValue', !modelValue)"  
   >
     <div class="switch__slider"></div>
   </div>
@@ -14,6 +15,10 @@ export default {
     modelValue: {
       type: Boolean,
       default: false,
+    },
+       disabled: {
+      type: Boolean,
+      default: true, // siempre deshabilitado
     },
   },
   emits: ["update:modelValue"],
@@ -45,7 +50,10 @@ export default {
   left: 2px;
   transition: transform 0.3s;
 }
-
+.switch--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .switch--active .switch__slider {
   transform: translateX(30px);
 }

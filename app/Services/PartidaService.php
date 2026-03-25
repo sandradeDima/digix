@@ -81,7 +81,7 @@ class PartidaService extends PartidaRepository
         protected TransaccionRepository $transaccionRepository,
 
     ) {
-        parent::__construct($partida, $mesaRepository, $rondaRepository);
+        parent::__construct($partida, $mesaRepository, $rondaRepository, $cartaService);
     }
 
     public function crearPartidaConJugadores($mesa)
@@ -225,7 +225,7 @@ class PartidaService extends PartidaRepository
 
 
                 //enviar informacion inicial de partida al agente - json
-                // $this->enviarInformacionPartida($mesaId);
+                $this->enviarInformacionPartida($mesaId);
 
                 DB::commit();
 
@@ -348,42 +348,42 @@ class PartidaService extends PartidaRepository
             error_log("Partida actualizada a 'en_curso'");
 
             // Card distribution comentar
-            $cartas_repartidas = Cartas::repartirCartasAJugadores(count($jugadores));
-            $cartas_comunitarias = Cartas::repartirCartasComunitarias($cartas_repartidas['cartasRestantes']);
-            error_log("Cartas repartidas a jugadores y comunitarias generadas");
+            // $cartas_repartidas = Cartas::repartirCartasAJugadores(count($jugadores));
+            // $cartas_comunitarias = Cartas::repartirCartasComunitarias($cartas_repartidas['cartasRestantes']);
+            // error_log("Cartas repartidas a jugadores y comunitarias generadas");
 
-            foreach ($cartas_repartidas['jugadorManos'] as $index => $mano) {
+            // foreach ($cartas_repartidas['jugadorManos'] as $index => $mano) {
 
-                $jugador = $jugadores->get($index);
-                $userId = $jugador->user_id;
+            //     $jugador = $jugadores->get($index);
+            //     $userId = $jugador->user_id;
 
-                foreach ($mano as $carta) {
+            //     foreach ($mano as $carta) {
 
-                    $partida_carta = new CartaPrivada();
-                    $partida_carta->carta_id = $carta->id;
-                    $partida_carta->user_id = $userId;
-                    $partida_carta->partida_id = $nueva_partida->id;
-                    $partida_carta->save();
-                }
-            }
+            //         $partida_carta = new CartaPrivada();
+            //         $partida_carta->carta_id = $carta->id;
+            //         $partida_carta->user_id = $userId;
+            //         $partida_carta->partida_id = $nueva_partida->id;
+            //         $partida_carta->save();
+            //     }
+            // }
             //end comentario
 
             // Create rounds 
-            $this->crearRondas($nueva_partida->id, 'preflop', 1, $this->cargarCartas([]));
-            $this->crearRondas($nueva_partida->id, 'flop', 2, $this->cargarCartas($cartas_comunitarias['flop']));
-            $this->crearRondas($nueva_partida->id, 'turn', 3, $this->cargarCartas($cartas_comunitarias['turn']));
-            $this->crearRondas($nueva_partida->id, 'river', 4, $this->cargarCartas($cartas_comunitarias['river']));
+            // $this->crearRondas($nueva_partida->id, 'preflop', 1, $this->cargarCartas([]));
+            // $this->crearRondas($nueva_partida->id, 'flop', 2, $this->cargarCartas($cartas_comunitarias['flop']));
+            // $this->crearRondas($nueva_partida->id, 'turn', 3, $this->cargarCartas($cartas_comunitarias['turn']));
+            // $this->crearRondas($nueva_partida->id, 'river', 4, $this->cargarCartas($cartas_comunitarias['river']));
             // error_log("Rondas creadas y preflop activado");
 
-            // $cartas_preflop = [];
-            // $cartas_flop = [];
-            // $cartas_turn = [];
-            // $cartas_river = [];
+            $cartas_preflop = [];
+            $cartas_flop = [];
+            $cartas_turn = [];
+            $cartas_river = [];
 
-            // $this->crearRondas($nueva_partida->id, Estado::PRE_FLOP->value, 1, []);
-            // $this->crearRondas($nueva_partida->id, Estado::FLOP->value, 2, $cartas_flop);
-            // $this->crearRondas($nueva_partida->id, Estado::TURN->value, 3, $cartas_turn);
-            // $this->crearRondas($nueva_partida->id, Estado::RIVER->value, 4, $cartas_river);
+            $this->crearRondas($nueva_partida->id, Estado::PRE_FLOP->value, 1, []);
+            $this->crearRondas($nueva_partida->id, Estado::FLOP->value, 2, $cartas_flop);
+            $this->crearRondas($nueva_partida->id, Estado::TURN->value, 3, $cartas_turn);
+            $this->crearRondas($nueva_partida->id, Estado::RIVER->value, 4, $cartas_river);
 
             $ronda = $this->rondaRepository->first_ronda_partida($nueva_partida->id);
             // foreach ($jugadores as $jugador) {
@@ -419,7 +419,7 @@ class PartidaService extends PartidaRepository
             DB::commit();
 
             //enviar informacion inicial de partida al agente - json
-            // $this->enviarInformacionPartida($mesaId);
+            $this->enviarInformacionPartida($mesaId);
 
             // JugadorRetirado::dispatch($mesa->id, $nueva_partida->id, "-1");
             // $this->emitir_evento_get_partida_mesa($mesa->codigo);
@@ -1909,6 +1909,11 @@ class PartidaService extends PartidaRepository
     {
         return $this->pozoService->obtenerPozos($partidaId);
     }
+    public function obtenerBoteTotal($pozos)
+    {
+        return $this->pozoService->obtenerBoteTotal($pozos);
+    }
+
     public function obtenerGanadores($partidaId)
     {
         return $this->pozoService->obtenerGanadores($partidaId);
@@ -1916,6 +1921,10 @@ class PartidaService extends PartidaRepository
     public function obtenerTurnoActual($partidaId)
     {
         return $this->rondaService->obtenerTurnoRondaActiva($partidaId);
+    }
+    public function obtener_info_mesa($mesaId)
+    {
+        return $this->mesaRepository->first_codigo('id', $mesaId);
     }
 
     public function obtener_info_partida_mesa($mesaId)
@@ -1975,7 +1984,7 @@ class PartidaService extends PartidaRepository
                     ->get();
 
                 $resultado = [];
-                $ronda_en_curso = $this->rondaRepository->first_ronda_en_curso($partida->id);
+                $ronda_en_curso = $this->rondaRepository->ultima_ronda_valida($partida->id);
                 $rondaActual = $ronda_en_curso?->nombre ?? "";
 
                 foreach ($users as $jugador) {
@@ -1983,7 +1992,12 @@ class PartidaService extends PartidaRepository
 
                     $apuesta = null;
                     if ($ronda_en_curso) {
-                        $apuesta = ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id, $jugador->id);
+                        // $apuesta = ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id, $jugador->id);
+                        $apuesta = $this->apuestaEnRondaRepository->first_apuesta_ronda_user($ronda_en_curso->id, $jugador->id);
+
+                        $apuesta_total = $this->apuestaEnRondaRepository->total_apostado_en_partida($partida->id, $jugador->id);
+                        $montoApuestaTotal = $apuesta_total ?? 0;
+
                     }
 
                     $cartas_privadas = $this->cartaService->obtenerCartaPrivadaUsuarioPartida($partida->id, $jugador->id);
@@ -1994,6 +2008,7 @@ class PartidaService extends PartidaRepository
                         'username' => $jugador->username,
                         'email' => $jugador->email,
                         'saldo' => $jugador->saldo,
+                        // 'apuesta_monto_total' => $montoApuestaTotal, //nuevo
                         'avatar' => $jugador->profile_photo_path,
                         'estado_jugador' => $jugador->estado_jugador,
                         'posicion_silla' => $jugador->posicion_jugador_en_silla,
@@ -2001,7 +2016,7 @@ class PartidaService extends PartidaRepository
                         'is_small_blind' => $jugador->is_small_blind,
                         'is_big_blind' => $jugador->is_big_blind,
                         'apuesta_ronda' => $apuesta ? $apuesta->monto : 0,
-                        'apuesta_partida' => $jugador->monto_apuesta,
+                        'apuesta_partida' => $montoApuestaTotal ?? 0, //$jugador->monto_apuesta,
                         "es_turno" => $jugador->es_turno,
                         "time_banks_restantes" => $timeBanksRestantes ?: 0,
                         'cartas_privadas' => $cartas_privadas,
@@ -2016,6 +2031,8 @@ class PartidaService extends PartidaRepository
                 $ganadores = $this->obtenerGanadores($partida->id);
                 $turno_actual = $this->obtenerTurnoActual($partida->id);
                 $bote_total = $partida->monto_total_bote ?? 0;
+
+                $bote_total = $this->obtenerBoteTotal($pozos);
 
                 $informacionPartida = [
                     "id" => $partida->id,
@@ -2052,123 +2069,127 @@ class PartidaService extends PartidaRepository
             throw new \Exception("Error en obtener_info_partida_mesa: " . $th->getMessage());
         }
     }
-    public function obtener_info_partida_mesa1($mesaId)
+    public function obtener_info_partida_mesa_detalle($mesaId)
     {
-
         try {
+            // 1. Validar existencia de la mesa
             $mesa = $this->mesaRepository->first_codigo('id', $mesaId);
-
 
             if (!$mesa) {
                 return RespuestaHelper::message(
                     'error',
                     200,
                     'La mesa a la cual desea obtener información no existe.',
-                    [
-                        'data' => null
-                    ]
+                    ['data' => null]
                 );
-
             }
 
+            // 2. Intentar obtener la partida activa
             $partida = $this->first_partida($mesa->id);
 
-            $users = DB::table('users')
-                ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
-                ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
-                ->join('saldos as s', 'users.id', '=', 's.user_id')
-                ->where('partidas.id', '=', $partida->id)
-                ->where('jp.estado_jugador', '=', Estado::ACTIVO->value)
-                ->select(
-                    'users.id',
-                    'users.name',
-                    'users.username',
-                    'users.email',
-                    'users.profile_photo_path',
-                    's.saldo',
-                    'jp.id as jp_id',
-                    'jp.is_dealer',
-                    'jp.is_small_blind',
-                    'jp.is_big_blind',
-                    'jp.es_turno',
-                    'jp.es_ganador',
-                    'jp.user_id',
-                    'jp.partida_id',
-                    'jp.monto_apuesta',
-                    'jp.posicion_jugador_en_silla',
-                    'jp.estado_jugador'
-                )
-                ->get();
-            dd($users);
+            // Inicializamos variables por defecto por si no hay partida
+            $jugadores = [];
+            $cartas_comunitarias = ["ronda_actual" => ""];
+            $pozos = [];
+            $ganadores = [];
+            $turno_actual = null;
+            $rondaActual = "";
+            $bote_total = 0;
+            $informacionPartida = null;
 
+            if ($partida) {
+                $users = DB::table('users')
+                    ->join('jugadores_partida as jp', 'users.id', '=', 'jp.user_id')
+                    ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
+                    ->join('saldos as s', 'users.id', '=', 's.user_id')
+                    ->where('partidas.id', '=', $partida->id)
+                    ->where('jp.estado_jugador', '=', Estado::ACTIVO->value)
+                    ->select(
+                        'users.id',
+                        'users.name',
+                        'users.username',
+                        'users.email',
+                        'users.profile_photo_path',
+                        's.saldo',
+                        'jp.id as jp_id',
+                        'jp.is_dealer',
+                        'jp.is_small_blind',
+                        'jp.is_big_blind',
+                        'jp.es_turno',
+                        'jp.es_ganador',
+                        'jp.user_id',
+                        'jp.partida_id',
+                        'jp.monto_apuesta',
+                        'jp.posicion_jugador_en_silla',
+                        'jp.estado_jugador'
+                    )
+                    ->get();
 
-            $resultado = [];
-            $ronda_en_curso = $this->rondaRepository->first_ronda_en_curso($partida->id);
+                $resultado = [];
+                $ronda_en_curso = $this->rondaRepository->ultima_ronda_valida($partida->id);
+                $rondaActual = $ronda_en_curso?->nombre ?? "";
 
-            $cartas_cumunitarias = [];
+                foreach ($users as $jugador) {
+                    $timeBanksRestantes = $this->jugadoresPartidaRepository->obtener_time_banks_restantes($jugador->id, $partida->id);
 
+                    $apuesta = null;
+                    if ($ronda_en_curso) {
+                        $apuesta = $this->apuestaEnRondaRepository->first_apuesta_ronda_user($ronda_en_curso->id, $jugador->id);
+                        $apuesta_total = $this->apuestaEnRondaRepository->total_apostado_en_partida($partida->id, $jugador->id);
+                        $montoApuestaTotal = $apuesta_total ?? 0;
+                    }
 
-            foreach ($users as $jugador) {
-                $jugadorId = $jugador->id;
-                $partidaId = $partida->id;
-                $timeBanksRestantes = $this->jugadoresPartidaRepository->obtener_time_banks_restantes($jugadorId, $partidaId);
-                if (!empty($ronda_en_curso?->id)) {
-                    $ultimaApuestaJugador = $this->apuestaEnRondaRepository->get_ultima_apuesta($ronda_en_curso->id, $jugadorId);
-                } else {
-                    $ultimaApuestaJugador = "";
-                }
+                    $cartas_privadas = $this->cartaService->obtenerCartaPrivadaUsuarioPartida($partida->id, $jugador->id);
 
-                $apuesta = null;
-                if ($ronda_en_curso !== null) {
-                    $apuesta = ApuestaEnRonda::first_apuesta_ronda_user($ronda_en_curso->id, $jugador->id);
-                }
-
-                $cartas_privadas = $this->cartaService->obtenerCartaPrivadaUsuarioPartida($partidaId, $jugador->id);
-
-                if (!isset($resultado[$jugadorId])) {
-                    $resultado[$jugadorId] = [
+                    $resultado[$jugador->id] = [
                         'id' => $jugador->id,
                         'name' => $jugador->name,
                         'username' => $jugador->username,
                         'email' => $jugador->email,
                         'saldo' => $jugador->saldo,
+                        // 'apuesta_monto_total' => $montoApuestaTotal,
                         'avatar' => $jugador->profile_photo_path,
-
                         'estado_jugador' => $jugador->estado_jugador,
                         'posicion_silla' => $jugador->posicion_jugador_en_silla,
                         'is_dealer' => $jugador->is_dealer,
                         'is_small_blind' => $jugador->is_small_blind,
                         'is_big_blind' => $jugador->is_big_blind,
                         'apuesta_ronda' => $apuesta ? $apuesta->monto : 0,
-                        'apuesta_partida' => $jugador->monto_apuesta,
+                        'apuesta_partida' => $montoApuestaTotal,// $jugador->monto_apuesta,
                         "es_turno" => $jugador->es_turno,
                         "time_banks_restantes" => $timeBanksRestantes ?: 0,
                         'cartas_privadas' => $cartas_privadas,
                     ];
                 }
 
+                $jugadores = collect($resultado)->values();
+                $cartas_com = $this->obtenerCartasComunitarias($partida->id);
+                $cartas_comunitarias = array_merge(["ronda_actual" => $rondaActual], $cartas_com);
+
+                $pozos = $this->obtenerPozos($partida->id);
+                $ganadores = $this->obtenerGanadores($partida->id);
+                $turno_actual = $this->obtenerTurnoActual($partida->id);
+                $bote_total = $partida->monto_total_bote ?? 0;
+                $rondas_apuestas = $this->apuestaEnRondaRepository->apuestas_por_ronda_partida($partida->id);
+
+                $bote_total = $this->obtenerBoteTotal($pozos);
+
+
+                $informacionPartida = [
+                    "id" => $partida->id,
+                    "mesa_id" => $partida->mesa_id,
+                    "estado_partida" => $partida->estado_partida,
+                    "ronda_actual" => $rondaActual,
+                    "jugadores" => $jugadores,
+                    "cartas_comunitarias" => $cartas_comunitarias,
+                    "pozos" => $pozos,
+                    "ganadores" => $ganadores,
+                    "turno_actual" => $turno_actual,
+                    "rondas_apuestas" => $rondas_apuestas,
+                ];
             }
 
 
-            $pozo = [];
-            $partidaId = $partida->id;
-            $jugadores = collect($resultado)->values();
-
-            $mesa = $this->mesaRepository->first_codigo('id', $mesaId); //llamare nuevamente
-            $partidaM = $mesa->partidas?->first();
-            $rondaActual = $partidaM?->rondas?->first()?->nombre ?? "";
-
-
-            $cartas_com = $this->obtenerCartasComunitarias($partidaId);
-            $cartas_comunitarias = array_merge(
-                ["ronda_actual" => $rondaActual],
-                $cartas_com
-            );
-
-            $pozos = $this->obtenerPozos($partidaId);
-            $ganadores = $this->obtenerGanadores($partidaId);
-            $turno_actual = $this->obtenerTurnoActual($partidaId);
-            //parametros entrada
             $informacionMesa = [
                 "id" => $mesa->id,
                 "mesa_id" => $mesa->codigo,
@@ -2177,33 +2198,17 @@ class PartidaService extends PartidaRepository
                 "small_blind" => $mesa->small_blind,
                 "big_blind" => $mesa->big_blind,
                 "ronda_actual" => $rondaActual,
-                "bote_total" => $partidaM->monto_total_bote,
+                "bote_total" => $bote_total,
                 "tiempo_turno" => $mesa->tiempo_turno,
             ];
-            $informacionPartida = [
-                "id" => $partida->id,
-                "mesa_id" => $partida->mesa_id,
-                "estado_partida" => $partida->estado_partida,
-                "ronda_actual" => $rondaActual,
-                "jugadores" => $jugadores,
-                "cartas_comunitarias" => $cartas_comunitarias,
-                "pozos" => $pozos,
-                "ganadores" => $ganadores,
-                "turno_actual" => $turno_actual
+
+            return [
+                'mesa' => $informacionMesa,
+                'partida' => $informacionPartida,
             ];
 
-
-
-
-            return
-                [
-                    'mesa' => $informacionMesa,
-                    'partida' => $informacionPartida,
-
-                ];
         } catch (\Throwable $th) {
-
-            throw new \Exception($th->getMessage());
+            throw new \Exception("Error en obtener_info_partida_mesa: " . $th->getMessage());
         }
     }
 
@@ -3370,6 +3375,7 @@ class PartidaService extends PartidaRepository
         return $this->partidaRepository->filtrado_partidas($modalidad, $fecha_inicio, $fecha_fin);
     }
 
+
     public function asignarGanadorOQuitarGanador($partida_id, $jugador_id, $accion)
     {
         try {
@@ -3425,5 +3431,157 @@ class PartidaService extends PartidaRepository
             ], 500);
         }
     }
+
+    /**
+     * Obtiene todas las partidas donde el usuario haya participado.
+     * Retorna un resultado paginado con la misma estructura que obtener_info_partida_mesa.
+     */
+
+
+
+
+    public function obtener_partidas_usuario_f($userId)
+    {
+        // Obtener IDs de partidas donde participó el usuario
+        $partidaIds = JugadoresPartida::where('user_id', $userId)
+            ->pluck('partida_id');
+
+        // Cargar partidas con sus relaciones necesarias para evitar N+1
+        $partidas = Partida::whereIn('id', $partidaIds)
+            ->with([
+                'mesa',
+                'jugadores_partidas.user.saldo',
+                'rondas' => function ($query) {
+                    $query->orderBy('nro_ronda', 'asc');
+                }
+            ])
+            ->orderBy('id', 'desc')
+            ->paginate(1);
+
+        // Transformar cada partida en la colección del paginador
+        // Separamos datos básicos del modelo y el detalle completo del estado del juego
+        $partidas->getCollection()->transform(function ($partida) {
+            $estructurada = $this->formatearEstructuraPartida($partida);
+            $fullPartida = $estructurada['partida'];
+
+            return [
+                // Datos del modelo Partida
+                'id' => $partida->id,
+                'mesa_id' => $partida->mesa_id,
+                'estado_partida' => $partida->estado_partida,
+                'ronda_actual' => $fullPartida['ronda_actual'],
+                'codigo' => $partida->codigo,
+                'monto_total_bote' => $partida->monto_total_bote,
+                'modalidad' => $partida->modalidad,
+                'estado_juego' => $partida->estado_juego,
+                'fecha_hora_iniciado' => $partida->fecha_hora_iniciado,
+                'fecha_hora_finalizado' => $partida->fecha_hora_finalizado,
+
+                // Detalle completo del estado de la partida
+                'detalle_partida' => [
+                    'jugadores' => $fullPartida['jugadores'],
+                    'cartas_comunitarias' => $fullPartida['cartas_comunitarias'],
+                    'pozos' => $fullPartida['pozos'],
+                    'ganadores' => $fullPartida['ganadores'],
+                    'turno_actual' => $fullPartida['turno_actual'],
+                ]
+            ];
+        });
+
+        return $partidas;
+    }
+
+
+    private function formatearEstructuraPartida(Partida $partida)
+    {
+        // Encontrar la ronda actual o la última ronda ejecutada
+        $ronda_en_curso = $partida->rondas->where('estado_ronda', Estado::EN_CURSO->value)->first();
+        if (!$ronda_en_curso) {
+            $ronda_en_curso = $partida->rondas->sortByDesc('nro_ronda')->first();
+        }
+
+        $rondaActualNombre = $ronda_en_curso ? $ronda_en_curso->nombre : "";
+
+        $jugadores = $partida->jugadores_partidas->map(function ($jugador) use ($partida, $ronda_en_curso) {
+            $user = $jugador->user;
+
+            // Obtener datos de apuesta en la ronda
+            $apuesta = null;
+            if ($ronda_en_curso) {
+                // Usamos el método estático del modelo para consistencia
+                $apuesta = ApuestaEnRonda::where('ronda_id', $ronda_en_curso->id)
+                    ->where('user_id', $user->id)
+                    ->select(DB::raw('SUM(monto) as monto'), 'accion_jugador')
+                    ->groupBy('user_id', 'accion_jugador')
+                    ->first();
+            }
+
+            // Obtener cartas privadas del jugador en esta partida
+            // Nota: Aquí se mantiene la llamada al service para asegurar compatibilidad de formato
+            $cartas_privadas = $this->cartaService->obtenerCartaPrivadaUsuarioPartida($partida->id, $user->id);
+
+            // Obtener time banks restantes (columna en jugadores_partida)
+            $timeBanksRestantes = $jugador->time_banks_restantes_jugador;
+
+            return [
+                'id' => $user->id,
+                'name' => $user->name,
+                'username' => $user->username,
+                'email' => $user->email,
+                'saldo' => $user->saldo->saldo ?? 0,
+                'avatar' => $user->profile_photo_path,
+                'estado_jugador' => $jugador->estado_jugador,
+                'posicion_silla' => $jugador->posicion_jugador_en_silla,
+                'is_dealer' => $jugador->is_dealer,
+                'is_small_blind' => $jugador->is_small_blind,
+                'is_big_blind' => $jugador->is_big_blind,
+                'apuesta_ronda' => $apuesta ? $apuesta->monto : 0,
+                'apuesta_partida' => $jugador->monto_apuesta,
+                "es_turno" => $jugador->es_turno,
+                "time_banks_restantes" => $timeBanksRestantes ?: 0,
+                'accion_jugador' => $apuesta ? $apuesta->accion_jugador : null,
+                'cartas_privadas' => $cartas_privadas,
+            ];
+        })->values();
+
+        // Obtener cartas comunitarias usando la lógica existente
+        $cartas_com = $this->obtenerCartasComunitarias($partida->id);
+        $cartas_comunitarias = array_merge(
+            ["ronda_actual" => $rondaActualNombre],
+            $cartas_com
+        );
+
+        // Estructura idéntica a obtener_info_partida_mesa
+        $informacionMesa = [
+            "id" => $partida->mesa->id ?? null,
+            "mesa_id" => $partida->mesa->codigo ?? null,
+            "estado_mesa" => $partida->mesa->estado_mesa ?? null,
+            "modalidad" => $partida->mesa->modalidad ?? null,
+            "small_blind" => $partida->mesa->small_blind ?? null,
+            "big_blind" => $partida->mesa->big_blind ?? null,
+            "ronda_actual" => $rondaActualNombre,
+            "bote_total" => $partida->monto_total_bote,
+            "tiempo_turno" => $partida->mesa->tiempo_turno ?? null,
+        ];
+
+        $informacionPartida = [
+            "id" => $partida->id,
+            "mesa_id" => $partida->mesa_id,
+            "estado_partida" => $partida->estado_partida,
+            "ronda_actual" => $rondaActualNombre,
+            "jugadores" => $jugadores,
+            "cartas_comunitarias" => $cartas_comunitarias,
+            "pozos" => $this->obtenerPozos($partida->id),
+            "ganadores" => $this->obtenerGanadores($partida->id),
+            "turno_actual" => $this->obtenerTurnoActual($partida->id)
+        ];
+
+        return [
+            'mesa' => $informacionMesa,
+            'partida' => $informacionPartida,
+        ];
+    }
+
+
 
 }

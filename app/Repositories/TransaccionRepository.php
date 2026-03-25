@@ -64,7 +64,8 @@ class TransaccionRepository extends BaseRepository
                 'error' => 'Registrado exitosamente.!',
                 'message' => $itemTransac
             ], 200);
-        } catch (\Throwable $th) {
+        }
+        catch (\Throwable $th) {
             //throw $th;
             return response()->json([
                 'status' => 'error',
@@ -97,8 +98,12 @@ class TransaccionRepository extends BaseRepository
             ->first();
     }
 
-    public function  listarPorUsuario($usuarioId)
+    public function listarPorUsuario($usuarioId)
     {
         return Transaccion::where('user_id', $usuarioId)->with('motivo')->orderBy('fecha_transaccion', 'desc');
+    }
+    public function listarPorUsuario_sp($usuarioId)
+    {
+        return Transaccion::where('user_id', $usuarioId)->orderBy('fecha_transaccion', 'desc')->limit(10)->get();
     }
 }

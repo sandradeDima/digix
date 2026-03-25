@@ -13,34 +13,43 @@ class MesaRepository extends BaseRepository
     }
 
 
-    public function get_modalidades(){
-     return  Mesa::active()->pluck('modalidad')->unique()->values()->toArray();;
+    public function get_modalidades()
+    {
+        return Mesa::active()->pluck('modalidad')->unique()->values()->toArray();
+        ;
     }
-    
+
 
     public function first_codigo($campo, $code)
     {
         return $this->model->active()->with([
-                'partidas' => function ($q) {
-                    $q->activas()
-                    ->with(['rondas' => function ($r) {
-                        $r->where('estado_ronda', 'en_curso');
-                    }])
+            'partidas' => function ($q) {
+                $q->activas()
+                    ->with([
+                        'rondas' => function ($r) {
+                            $r->where('estado_ronda', 'en_curso');
+                        }
+                    ])
                     ->limit(1);
+            }
+        ])
+            ->withCount([
+                'sillas as cantidad_sillas' => function ($q) {
+                    $q->where('estado', 'activo');
                 }
             ])
-        ->where($campo, $code)
-        ->first();
+            ->where($campo, $code)
+            ->first();
     }
- 
+
 
     public function allp()
     {
 
- 
 
 
-        return  DB::table('mesas')
+
+        return DB::table('mesas')
             ->leftJoin('dispositivos', 'mesas.id', '=', 'dispositivos.mesa_id')
             ->leftJoin('user_dispositivo', 'dispositivos.id', '=', 'user_dispositivo.dispositivo_id')
             ->join('sillas as s', 'mesas.id', '=', 's.mesa_id')
@@ -67,8 +76,8 @@ class MesaRepository extends BaseRepository
 
             ->paginate(10);
 
-       
-  
+
+
     }
     public function get_max_time_bank($mesa_id)
     {
@@ -79,10 +88,10 @@ class MesaRepository extends BaseRepository
     public function get_mesa_id($mesa_id)
     {
 
-        return  DB::table('mesas')
+        return DB::table('mesas')
             ->leftJoin('dispositivos', 'mesas.id', '=', 'dispositivos.mesa_id')
             ->leftJoin('user_dispositivo', 'dispositivos.id', '=', 'user_dispositivo.dispositivo_id')
-            ->select('mesas.id', 'mesas.descripcion', 'mesas.slug', 'mesas.min_jugadores', 'mesas.modalidad','mesas.max_jugadores', 'mesas.min_apuesta', 'mesas.estado_mesa', DB::raw('COUNT(user_dispositivo.id) as total_user_dispositivos'))
+            ->select('mesas.id', 'mesas.descripcion', 'mesas.slug', 'mesas.min_jugadores', 'mesas.modalidad', 'mesas.max_jugadores', 'mesas.min_apuesta', 'mesas.estado_mesa', DB::raw('COUNT(user_dispositivo.id) as total_user_dispositivos'))
             ->where('mesas.id', $mesa_id)
             ->groupBy('mesas.id', 'mesas.descripcion', 'mesas.slug', 'mesas.min_jugadores', 'mesas.max_jugadores', 'mesas.min_apuesta', 'mesas.estado_mesa')
             ->first();
@@ -113,9 +122,10 @@ class MesaRepository extends BaseRepository
             ->get();
     }
 
-    public function cambiarEstadoMesa($mesaId, string $estado){
-        $mesa= $this->first_key($mesaId);
-        return $this->actualizar($mesa,[
+    public function cambiarEstadoMesa($mesaId, string $estado)
+    {
+        $mesa = $this->first_key($mesaId);
+        return $this->actualizar($mesa, [
             'estado_mesa' => $estado,
         ]);
 

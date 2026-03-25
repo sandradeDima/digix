@@ -19,48 +19,60 @@ class PozoService extends PozoRepository
 
     public function obtenerPozos($partidaId)
     {
-        $pozos = Pozo::with('jugadores')
+        $pozos = Pozo::active()->with('jugadores')
             ->where('partida_id', $partidaId)
-            ->get();       
+            ->get();
 
         $resultado = $pozos->map(function ($pozo, $index) {
-                return [
-                    'pot_id' => $pozo->id,
-                    'tipo'   => $pozo->tipo, //$index === 0 ? 'main' : 'side', 
-                    'monto'  => $pozo->jugadores->sum('monto_contribuido'),//$pozo->monto,
-                    'estado' => $pozo->estado_pozo,
-                    'jugadores_elegibles' => $pozo->jugadores->map(function ($jugador) {
-                        return [
-                            'user_id'           => $jugador->user_id,
-                            'monto_contribuido' => $jugador->monto_contribuido,
-                        ];
-                    })->toArray(),
-                ];
-            });
-            return $resultado;
+            return [
+                'pot_id' => $pozo->id,
+                'tipo' => $pozo->tipo, //$index === 0 ? 'main' : 'side', 
+                'monto' => $pozo->jugadores->sum('monto_contribuido'),//$pozo->monto,
+                'estado' => $pozo->estado_pozo,
+                'jugadores_elegibles' => $pozo->jugadores->map(function ($jugador) {
+                    return [
+                        'user_id' => $jugador->user_id,
+                        'monto_contribuido' => $jugador->monto_contribuido,
+                    ];
+                })->toArray(),
+            ];
+        });
+        return $resultado;
 
     }
-    public function obtenerGanadores($partidaId){
+    public function obtenerBoteTotal($pozos)
+    {
+        return $pozos->sum('monto');
+        // $totalPozos = $pozos->sum(function ($pozo) {
+        //     return $pozo->jugadores->sum('monto_contribuido');
+        // });
+        // return $totalPozos;
+    }
+    public function obtenerGanadores($partidaId)
+    {
         return $this->pozoGanadorService->obtenerGanadores($partidaId);
     }
 
-    public function crearPozoInicial($partidaId,$rondaId){
+    public function crearPozoInicial($partidaId, $rondaId)
+    {
 
-        $dato=[
-            "partida_id"=>$partidaId,
-            "ronda_id"=>$rondaId,
-            "monto"=>0,
-            "estado_pozo"=> Estado::ABIERTO->value,
-            "tipo"=> Estado::MAIN->value,
+        $dato = [
+            "partida_id" => $partidaId,
+            "ronda_id" => $rondaId,
+            "monto" => 0,
+            "estado_pozo" => Estado::ABIERTO->value,
+            "tipo" => Estado::MAIN->value,
         ];
 
         return $this->crear($dato);
     }
 
-    public function eliminarPozoGanador($idsPozoGanadores){
+    public function eliminarPozoGanador($idsPozoGanadores)
+    {
         return $this->pozoGanadorService->eliminarArrayId($idsPozoGanadores);
     }
-    public function eliminarPozoJugador($idsPozoJugadores){
+    public function eliminarPozoJugador($idsPozoJugadores)
+    {
         return $this->pozoJugadorRepository->eliminarArrayId($idsPozoJugadores);
     }
 }

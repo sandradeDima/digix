@@ -1,9 +1,10 @@
 <script setup>
 import { computed } from 'vue';
-import PlayerSeat from './PlayerSeat.vue';
+import PlayerSeat from './PlayerSeatDt.vue';
 import EmptySeat from './EmptySeat.vue';
 import Card from './Card.vue';
 import ChipStack from './ChipStack.vue';
+import { formatearMoneda } from '@/Pages/Utils/formatNumber';
 
 const props = defineProps({
   asientos: {
@@ -34,19 +35,31 @@ const props = defineProps({
  */
 const asientosConEstilo = computed(() => {
   const n = props.maxJugadores;
-  return props.asientos.map((seat, index) => {
-    // Ajuste de ángulo: 
-    // - Las matemáticas (sin/cos) empiezan en 3 o'clock.
-    // - Queremos que la posición 1 esté en 6 o'clock (centro inferior).
-    // - El ángulo se calcula en radianes. PI/2 es 90 grados (abajo).
-    const angle = ((index / n) * 2 * Math.PI) + (Math.PI / 2);
+  
+  // 1. Crear un array limpio: Si una posición tiene un jugador, ignoramos la versión vacía
+  const asientosUnicos = [];
+  
+  for (let i = 1; i <= n; i++) {
+    // Buscamos si hay un jugador en esta posición
+    const asientoConJugador = props.asientos.find(s => Number(s.posicion) === i && s.jugador && s.jugador.id);
     
-    // Radios de la elipse (en porcentaje del contenedor)
-    // rx: radio horizontal, ry: radio vertical
-    // Los valores 42 y 40 dejan margen para que los asientos no se salgan.
+    if (asientoConJugador) {
+      asientosUnicos.push(asientoConJugador);
+    } else {
+      // Si no hay jugador, buscamos el objeto de asiento vacío para esa posición
+      const asientoVacio = props.asientos.find(s => Number(s.posicion) === i);
+      if (asientoVacio) {
+        asientosUnicos.push({ ...asientoVacio, jugador: null });
+      }
+    }
+  }
+
+  // 2. Aplicar estilos sobre el array ya limpio
+  return asientosUnicos.map((seat, index) => {
+    // Usamos el index del bucle para mantener el orden circular exacto
+    const angle = ((index / n) * 2 * Math.PI) + (Math.PI / 2);
     const rx = 42; 
     const ry = 40;
-
     const x = 50 + rx * Math.cos(angle);
     const y = 50 + ry * Math.sin(angle);
 
@@ -55,11 +68,14 @@ const asientosConEstilo = computed(() => {
       estilo: {
         left: `${x}%`,
         top: `${y}%`,
-        transform: 'translate(-50%, -50%)'
+        transform: 'translate(-50%, -50%)',
+        position: 'absolute'
       }
     };
   });
 });
+
+console.log('asientos',props.asientos);
 </script>
 
 <template>
@@ -75,9 +91,9 @@ const asientosConEstilo = computed(() => {
       <!-- Center Area -->
       <div class="center-area">
         <!-- Pot -->
-        <div v-if="pot > 0" class="pot-container">
+        <div v-if="pot >= 0" class="pot-container">
           <ChipStack :amount="pot" color="#10b981" size="md" />
-          <span class="pot-label">Pot: ${{ pot }}</span>
+          <span class="pot-label">Pot: $ {{ formatearMoneda(pot) }}</span>
         </div>
 
         <!-- Community Cards -->
@@ -101,21 +117,25 @@ const asientosConEstilo = computed(() => {
 
       <!-- Players Positioning -->
       <div class="players-container">
+
         <div 
           v-for="seat in asientosConEstilo" 
-          :key="seat.posicion"
+          :key="'pos-' + seat.posicion"
           class="seat-position"
           :style="seat.estilo"
         >
           <PlayerSeat 
-            v-if="seat.jugador"
+            v-if="seat.jugador && seat.jugador.id"
             :jugador="seat.jugador" 
             :is-current-turn="activePlayerId === seat.jugador.id"
             :seat-index="seat.posicion"
+            :show-cards="true"
+            :posicion="seat.posicion"
           />
-          <EmptySeat 
+          <EmptySeat
             v-else 
             :posicion="seat.posicion" 
+            :con_jugador="seat.jugador? true:false" 
           />
         </div>
       </div>
@@ -238,6 +258,7 @@ const asientosConEstilo = computed(() => {
   border: 2px solid rgba(52, 211, 153, 0.1);
   border-radius: 8px;
   background-color: rgba(0, 0, 0, 0.1);
+  
 }
 
 .community-card-anim {

@@ -14,6 +14,8 @@ const localPartida = ref(props.data?.partida || props.data?.original?.data?.part
 const localMesa = ref(props.mesa || props.data?.mesa || null);
 
 onMounted(() => {
+
+  console.log("data",props.data);
   if (localMesa.value?.id) {
     // Suscribirse al canal de la mesa
     console.log(`channel-mesa-${localMesa.value.id}`);
@@ -89,24 +91,45 @@ const mesaSeats = computed(() => {
 });
 
 // ─── Cartas comunitarias: mostrar según ronda actual ───
+
+
+const cartas_comunitarias = computed(() => {
+  const cc = partida.value?.cartas_comunitarias;
+  if (!cc?.ronda_actual) return [];
+
+  // 1. Definimos el orden lógico de las fases del juego
+  const fases = ['flop', 'turn', 'river'];
+
+  // 2. Encontramos hasta qué punto debemos "cortar" el array de fases
+  const indiceRonda = fases.indexOf(cc.ronda_actual);
+
+  // Si la ronda no existe en nuestro esquema, devolvemos vacío o solo el flop por seguridad
+  if (indiceRonda === -1) return [];
+
+  // 3. Construimos el array final de forma funcional
+  return fases
+    .slice(0, indiceRonda + 1)      // Tomamos solo las fases hasta la actual
+    .flatMap(fase => cc[fase] ?? []) // Extraemos las cartas y aplanamos el array
+    .filter(Boolean);               // Limpiamos posibles valores nulos
+});
+
+/*
 const cartas_comunitarias = computed(() => {
   const cc = partida.value?.cartas_comunitarias;
   if (!cc) return [];
 
+ 
   const ronda = cc.ronda_actual;
   let cartas = [...(cc.flop ?? [])];
 
-  if (ronda === 'turn' || ronda === 'river') {
-    cartas = [...cartas, ...(cc.turn ?? [])];
-  }
+  cartas = [...cartas, ...(cc.turn ?? [])];
+  cartas = [...cartas, ...(cc.river ?? [])];
 
-  if (ronda === 'river') {
-    cartas = [...cartas, ...(cc.river ?? [])];
-  }
-
+  
+ 
   return cartas;
 });
-
+*/
 // ─── Datos de la mesa ───
 const boteTotal = computed(() => mesa.value?.bote_total ?? 0);
 const smallBlind = computed(() => mesa.value?.small_blind ?? 0);

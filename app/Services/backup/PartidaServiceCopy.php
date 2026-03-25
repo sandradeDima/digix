@@ -553,7 +553,7 @@ class PartidaService extends PartidaRepository
                     }
                     if ($key == 3) {
 
-                        $comunitarias = $this->rondaService->obtenerCartasComunitariasDeRonda($partidaId, $nroRonda);
+                        $comunitarias = $this->rondaService->DeRonda($partidaId, $nroRonda);
 
 
                     }
