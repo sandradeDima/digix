@@ -3439,6 +3439,18 @@ class PartidaService extends PartidaRepository
     {
         $partidas = $this->partidaRepository->obtener_partidas_usuario($userId);
 
+        $this->transformarPaginadorPartidasUsuario($partidas);
+
+        return $partidas;
+    }
+
+    public function obtener_query_partidas_usuario($userId)
+    {
+        return $this->partidaRepository->obtener_query_partidas_usuario($userId);
+    }
+
+    public function transformarPaginadorPartidasUsuario($partidas)
+    {
         $partidas->getCollection()->transform(function ($partida) {
             return $this->formatearEstructuraPartida($partida);
         });

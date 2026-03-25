@@ -111,6 +111,7 @@ Route::group(
             Route::post('/user-delete-photo', [UsuarioController::class , 'deletePhoto'])->name('user.delete_photo'); // elimina foto de perfil
             Route::get('/saldo-obtener/{id}', [UsuarioController::class , 'obtenerSaldos'])->name('saldo.obtener');
             Route::get('/user-movimientos-paginar/{usuarioId}', [UsuarioController::class , 'paginarMovimientos'])->name('user.movimientos.paginar');
+            Route::get('/user-partidas-paginar/{usuarioId}', [UsuarioController::class , 'paginarPartidas'])->name('user.partidas.paginar');
 
 
             Route::get('/cartas', [CartaController::class , 'index'])->name('carta.index');

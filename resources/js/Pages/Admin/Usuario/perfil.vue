@@ -199,7 +199,10 @@ const onFotoUrlActualizada = (url) => {
 
               <!-- Tab 2: Partidas -->
               <template #tab-content-2>
-                <PerfilPartidas :partidas="partidas" />
+                <PerfilPartidas
+                  :partidas="partidas"
+                  :usuario-id="selectedPlayerId"
+                />
               </template>
 
               <!-- Tab 3: Movimientos -->

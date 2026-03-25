@@ -257,4 +257,22 @@ class UsuarioController extends Controller
             ]
         );
     }
+
+    public function paginarPartidas(Request $request, $usuarioId)
+    {
+        $query = $this->partidaService->obtener_query_partidas_usuario($usuarioId);
+        $resultados = $this->filtrarPaginadoQuery(
+            $request,
+            $query
+        );
+        $resultados = $this->partidaService->transformarPaginadorPartidasUsuario($resultados);
+        $listaExcel = $resultados->getCollection()->toArray();
+
+        return response()->json(
+            [
+                'data' => $resultados,
+                'listaExcel' => $listaExcel
+            ]
+        );
+    }
 }

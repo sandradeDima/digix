@@ -563,6 +563,21 @@ class PartidaRepository extends BaseRepository
 
         // Transformar cada partida en la colección del paginador
     }
+    public function obtener_query_partidas_usuario($userId)
+    {
+        $partidaIds = JugadoresPartida::where('user_id', $userId)
+            ->pluck('partida_id');
+
+        return Partida::whereIn('id', $partidaIds)
+            ->with([
+            'mesa',
+            'jugadores_partidas.user.saldo',
+            'rondas' => function ($query) {
+            $query->orderBy('nro_ronda', 'asc');
+        }
+        ])
+            ->orderBy('created_at', 'desc');
+    }
     /*
      private function obtenerCartasComunitarias($partidaId)
      {
