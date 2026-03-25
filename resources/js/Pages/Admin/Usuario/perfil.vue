@@ -204,7 +204,10 @@ const onFotoUrlActualizada = (url) => {
 
               <!-- Tab 3: Movimientos -->
               <template #tab-content-3>
-                <PerfilMovimientos :movimientos="movimientos" />
+                <PerfilMovimientos
+                  :movimientos="movimientos"
+                  :usuario-id="selectedPlayerId"
+                />
               </template>
 
               <!-- Tab 4: Saldos -->

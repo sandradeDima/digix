@@ -110,6 +110,7 @@ Route::group(
             Route::post('/user-update-photo', [UsuarioController::class , 'updatePhoto'])->name('user.update_photo'); // sube/reemplaza foto de perfil
             Route::post('/user-delete-photo', [UsuarioController::class , 'deletePhoto'])->name('user.delete_photo'); // elimina foto de perfil
             Route::get('/saldo-obtener/{id}', [UsuarioController::class , 'obtenerSaldos'])->name('saldo.obtener');
+            Route::get('/user-movimientos-paginar/{usuarioId}', [UsuarioController::class , 'paginarMovimientos'])->name('user.movimientos.paginar');
 
 
             Route::get('/cartas', [CartaController::class , 'index'])->name('carta.index');
