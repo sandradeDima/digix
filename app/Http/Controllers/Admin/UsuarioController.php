@@ -265,7 +265,7 @@ class UsuarioController extends Controller
             $request,
             $query
         );
-        $resultados = $this->partidaService->transformarPaginadorPartidasUsuario($resultados);
+      //  $resultados = $this->partidaService->transformarPaginadorPartidasUsuario($resultados);
         $listaExcel = $resultados->getCollection()->toArray();
 
         return response()->json(

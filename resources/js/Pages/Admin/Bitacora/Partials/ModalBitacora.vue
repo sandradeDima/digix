@@ -5,7 +5,12 @@
  
         <div class="modal-header">
           <h5 class="modal-title" >{{ title }}   </h5>
-         
+           <button 
+          type="button" 
+          class="btn-close" 
+          aria-label="Close"
+          @click="cerrar">
+        </button>
         </div>
     
               <div class="modal-body " style="margin-left: 20px;  margin-right: 20px;">

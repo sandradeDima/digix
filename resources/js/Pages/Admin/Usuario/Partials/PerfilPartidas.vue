@@ -89,23 +89,7 @@ function estadoBadgeClass(estado) {
 
 <template>
   <div class="card">
-    <div
-      class="card-header bg-default pl-1 pb-0 text-white"
-      style="
-        background: #1f2937;
-        background: linear-gradient(
-          90deg,
-          rgba(31, 41, 55, 1) 0%,
-          rgba(0, 0, 0, 0.57) 100%
-        );
-      "
-    >
-      <div class="d-flex justify-content-between">
-        <div>
-          <h3 class="card-title">{{ title }}</h3>
-        </div>
-      </div>
-    </div>
+     
 
     <div class="card-body">
       <div v-if="!usuarioId" class="text-muted">
@@ -121,35 +105,25 @@ function estadoBadgeClass(estado) {
             label: 'ID',
           },
           {
-            key: 'mesa:mesa_id',
+            key: 'mesa:codigo',
             label: 'Mesa',
           },
           {
             key: 'mesa:modalidad',
             label: 'Modalidad',
           },
+        
+         
           {
-            key: 'mesa:small_blind',
-            label: 'Small Blind',
+            key: 'estado_partida',
+            label: 'Estado',
           },
           {
-            key: 'mesa:big_blind',
-            label: 'Big Blind',
-          },
-          {
-            key: 'partida:ronda_actual',
-            label: 'Ronda Actual',
-          },
-          {
-            key: 'mesa:estado_mesa',
-            label: 'Estado Mesa',
-          },
-          {
-            key: 'mesa:bote_total',
+            key: 'monto_total_bote',
             label: 'Bote Total',
           },
           {
-            key: 'mesa:tiempo_turno',
+            key: 'tiempo_turno',
             label: 'Tiempo Turno',
           },
         ]"
