@@ -550,7 +550,7 @@ class PartidaRepository extends BaseRepository
             ->pluck('partida_id');
 
         // Cargar partidas con sus relaciones necesarias para evitar N+1
-        $partidas = Partida::whereIn('id', $partidaIds)
+        return Partida::whereIn('id', $partidaIds)
             ->with([
             'mesa',
             'jugadores_partidas.user.saldo',
@@ -562,11 +562,21 @@ class PartidaRepository extends BaseRepository
             ->paginate(10);
 
         // Transformar cada partida en la colección del paginador
-        $partidas->getCollection()->transform(function ($partida) {
-            return $this->formatearEstructuraPartida($partida);
-        });
+    }
+    public function obtener_query_partidas_usuario($userId)
+    {
+        $partidaIds = JugadoresPartida::where('user_id', $userId)
+            ->pluck('partida_id');
 
-        return $partidas;
+        return Partida::whereIn('id', $partidaIds)
+            ->with([
+            'mesa',
+            'jugadores_partidas.user.saldo',
+            'rondas' => function ($query) {
+            $query->orderBy('nro_ronda', 'asc');
+        }
+        ])
+            ->orderBy('created_at', 'desc');
     }
     /*
      private function obtenerCartasComunitarias($partidaId)

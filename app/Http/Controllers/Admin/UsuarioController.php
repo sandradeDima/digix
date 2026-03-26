@@ -23,7 +23,7 @@ use App\Services\SaldoService;
 
 class UsuarioController extends Controller
 {
-    private $usuarioRepository, $saldoService, $saldoRepository, $usuarioService, $transaccionService, $partidaService, $transacionRepository;
+    private $usuarioRepository, $saldoService, $saldoRepository, $usuarioService, $transaccionService, $partidaService, $transaccionRepository;
     public function __construct(UsuarioRepository $usuarioRepository, SaldoRepository $saldoRepository, UsuarioService $usuarioService, TransaccionService $transaccionService, PartidaService $partidaService, TransaccionRepository $transaccionRepository, SaldoService $saldoService)
     {
         $this->usuarioRepository = $usuarioRepository;
@@ -239,5 +239,40 @@ class UsuarioController extends Controller
                 'estado' => 'error'
             ], 500);
         }
+    }
+
+    public function paginarMovimientos(Request $request, $usuarioId)
+    {
+        $query = $this->transaccionRepository->listarPorUsuario($usuarioId);
+        $resultados = $this->filtrarPaginadoQuery(
+            $request,
+            $query
+        );
+        $listaExcel = $resultados->getCollection()->toArray();
+
+        return response()->json(
+            [
+                'data' => $resultados,
+                'listaExcel' => $listaExcel
+            ]
+        );
+    }
+
+    public function paginarPartidas(Request $request, $usuarioId)
+    {
+        $query = $this->partidaService->obtener_query_partidas_usuario($usuarioId);
+        $resultados = $this->filtrarPaginadoQuery(
+            $request,
+            $query
+        );
+      //  $resultados = $this->partidaService->transformarPaginadorPartidasUsuario($resultados);
+        $listaExcel = $resultados->getCollection()->toArray();
+
+        return response()->json(
+            [
+                'data' => $resultados,
+                'listaExcel' => $listaExcel
+            ]
+        );
     }
 }

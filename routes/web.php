@@ -97,18 +97,22 @@ Route::group(
 
             ///mantener
     
-            Route::get('/users', [UsuarioController::class, 'index'])->name('user.index');
-            Route::get('/user-listar', [UsuarioController::class, 'listar'])->name('user.listar');
-            Route::get('/user-paginar', [UsuarioController::class, 'paginar'])->name('user.paginar');
-            Route::get('/user-vista360', [UsuarioController::class, 'vista_360'])->name('user.vista_360');
-            Route::get('/users-create', [UsuarioController::class, 'create'])->name('user.create');
-            Route::post('/users-store', [UsuarioController::class, 'store'])->name('user.store');
-            Route::get('/users-edit/{id}', [UsuarioController::class, 'edit'])->name('user.edit');
-            Route::post('/users-update', [UsuarioController::class, 'update'])->name('user.update');
-            Route::post('/user-delete', [UsuarioController::class, 'eliminar'])->name('user.delete');
-            Route::post('/user-update-photo', [UsuarioController::class, 'updatePhoto'])->name('user.update_photo'); // sube/reemplaza foto de perfil
-            Route::post('/user-delete-photo', [UsuarioController::class, 'deletePhoto'])->name('user.delete_photo'); // elimina foto de perfil
-            Route::get('/saldo-obtener/{id}', [UsuarioController::class, 'obtenerSaldos'])->name('saldo.obtener');
+
+            Route::get('/users', [UsuarioController::class , 'index'])->name('user.index');
+            Route::get('/user-listar', [UsuarioController::class , 'listar'])->name('user.listar');
+            Route::get('/user-paginar', [UsuarioController::class , 'paginar'])->name('user.paginar');
+            Route::get('/user-vista360', [UsuarioController::class , 'vista_360'])->name('user.vista_360');
+            Route::get('/users-create', [UsuarioController::class , 'create'])->name('user.create');
+            Route::post('/users-store', [UsuarioController::class , 'store'])->name('user.store');
+            Route::get('/users-edit/{id}', [UsuarioController::class , 'edit'])->name('user.edit');
+            Route::post('/users-update', [UsuarioController::class , 'update'])->name('user.update');
+            Route::post('/user-delete', [UsuarioController::class , 'eliminar'])->name('user.delete');
+            Route::post('/user-update-photo', [UsuarioController::class , 'updatePhoto'])->name('user.update_photo'); // sube/reemplaza foto de perfil
+            Route::post('/user-delete-photo', [UsuarioController::class , 'deletePhoto'])->name('user.delete_photo'); // elimina foto de perfil
+            Route::get('/saldo-obtener/{id}', [UsuarioController::class , 'obtenerSaldos'])->name('saldo.obtener');
+            Route::get('/user-movimientos-paginar/{usuarioId}', [UsuarioController::class , 'paginarMovimientos'])->name('user.movimientos.paginar');
+            Route::get('/user-partidas-paginar/{usuarioId}', [UsuarioController::class , 'paginarPartidas'])->name('user.partidas.paginar');
+
 
 
             Route::get('/cartas', [CartaController::class, 'index'])->name('carta.index');
