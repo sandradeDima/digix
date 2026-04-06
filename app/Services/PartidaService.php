@@ -5040,14 +5040,26 @@ class PartidaService extends PartidaRepository
         }
     }
 
-    private function obtenerResumenEsperaSiguientePartida(Partida $partida): array
+    private function obtenerResumenEsperaSiguientePartida($partida): array
     {
-        $mesaId = (int) ($partida->mesa_id ?? 0);
+        $partidaId = (int) data_get($partida, 'id', 0);
+        $mesaId = (int) data_get($partida, 'mesa_id', 0);
+        $estadoPartida = (string) data_get($partida, 'estado_partida', '');
+        $readyDeadlineAt = data_get($partida, 'ready_deadline_at');
+
+        // Compatibility: in several flows first_partida() returns stdClass.
+        // If ready_deadline_at was not selected, load just this field from DB.
+        if ($partidaId > 0 && is_null($readyDeadlineAt)) {
+            $readyDeadlineAt = Partida::query()
+                ->whereKey($partidaId)
+                ->value('ready_deadline_at');
+        }
+
         $modoJuego = $this->obtenerModoJuegoMesa($mesaId);
-        $totalActivos = (int) JugadoresPartida::where('partida_id', $partida->id)
+        $totalActivos = (int) JugadoresPartida::where('partida_id', $partidaId)
             ->where('estado_jugador', Estado::ACTIVO->value)
             ->count();
-        $listos = (int) JugadoresPartida::where('partida_id', $partida->id)
+        $listos = (int) JugadoresPartida::where('partida_id', $partidaId)
             ->where('estado_jugador', Estado::ACTIVO->value)
             ->where('listo_siguiente_partida', true)
             ->count();
@@ -5059,19 +5071,26 @@ class PartidaService extends PartidaRepository
         }
 
         $segundosRestantes = 0;
-        if (!is_null($partida->ready_deadline_at)) {
-            $segundosRestantes = max(0, now()->diffInSeconds($partida->ready_deadline_at, false));
+        if (!is_null($readyDeadlineAt)) {
+            $segundosRestantes = max(0, now()->diffInSeconds($readyDeadlineAt, false));
+        }
+
+        $deadlineAtIso = null;
+        if (is_object($readyDeadlineAt) && method_exists($readyDeadlineAt, 'toIso8601String')) {
+            $deadlineAtIso = $readyDeadlineAt->toIso8601String();
+        } elseif (is_string($readyDeadlineAt) && trim($readyDeadlineAt) !== '') {
+            $deadlineAtIso = $readyDeadlineAt;
         }
 
         return [
             'activa' => $modoJuego === self::MODO_JUEGO_AUTOMATICA
-                && !is_null($partida->ready_deadline_at)
-                && in_array((string) $partida->estado_partida, [
+                && !is_null($readyDeadlineAt)
+                && in_array($estadoPartida, [
                     Estado::FINALIZADA->value,
                     Estado::ESPERANDO_GANADOR->value,
                 ], true),
             'modo_juego' => $modoJuego,
-            'deadline_at' => optional($partida->ready_deadline_at)->toIso8601String(),
+            'deadline_at' => $deadlineAtIso,
             'segundos_restantes' => (int) $segundosRestantes,
             'jugadores_listos' => $listos,
             'jugadores_totales' => $totalActivos,

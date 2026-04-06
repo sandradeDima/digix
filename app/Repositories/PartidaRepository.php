@@ -63,6 +63,7 @@ class PartidaRepository extends BaseRepository
             'p.mesa_id',
             'p.modalidad',
             'p.estado_juego',
+            'p.ready_deadline_at',
             'm.descripcion as nombre_mesa',
             'm.tiempo_turno',
             'm.time_bank',
