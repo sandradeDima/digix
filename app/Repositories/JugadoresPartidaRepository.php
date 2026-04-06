@@ -111,7 +111,14 @@ class JugadoresPartidaRepository extends BaseRepository
     public function verify_apuesta_big_blind($partida_id)
     {
         $mod_jp_sm = $this->first_is_small_blind($partida_id);
-        $apuesta = $mod_jp_sm->monto_apuesta * 2;
+        if (!$mod_jp_sm) {
+            return false;
+        }
+        $montoSmallBlind = (float) ($mod_jp_sm->monto_apuesta ?? 0);
+        if ($montoSmallBlind <= 0) {
+            return false;
+        }
+        $apuesta = $montoSmallBlind * 2;
         $mod_jp = $this->model->active()
             ->where('partida_id', $partida_id)
             ->where('is_big_blind', true)
@@ -145,11 +152,12 @@ class JugadoresPartidaRepository extends BaseRepository
             ->first();
     }
 
-    public function siguienteJugador($partidaId, $posicionJugadorBigBlind)
+    public function siguienteJugador($partidaId, $posicionActual)
     {
         return $this->model->active()
             ->where('partida_id', $partidaId)
-            ->where('posicion_jugador_en_silla', '>', $posicionJugadorBigBlind)
+            ->where('estado_jugador', Estado::ACTIVO->value)
+            ->where('posicion_jugador_en_silla', '>', $posicionActual)
             ->orderBy('posicion_jugador_en_silla')
             ->first();
     }
@@ -157,6 +165,7 @@ class JugadoresPartidaRepository extends BaseRepository
     {
         return $this->model->active()
             ->where('partida_id', $partidaId)
+            ->where('estado_jugador', Estado::ACTIVO->value)
             ->orderBy('posicion_jugador_en_silla')
             ->first();
     }
@@ -218,6 +227,7 @@ class JugadoresPartidaRepository extends BaseRepository
     {
         return $this->model->active()
             ->where('partida_id', $partidaId)
+            ->where('estado_jugador', Estado::ACTIVO->value)
             ->pluck('user_id')
             ->toArray();
     }

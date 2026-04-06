@@ -71,6 +71,13 @@ class PozoService extends PozoRepository
     {
         return $this->pozoGanadorService->eliminarArrayId($idsPozoGanadores);
     }
+
+    // Backward-compatible alias used by some legacy callers.
+    public function eliminarPozoGanadores($idsPozoGanadores)
+    {
+        return $this->eliminarPozoGanador($idsPozoGanadores);
+    }
+
     public function eliminarPozoJugador($idsPozoJugadores)
     {
         return $this->pozoJugadorRepository->eliminarArrayId($idsPozoJugadores);

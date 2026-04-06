@@ -28,12 +28,14 @@ class MesaRequest extends FormRequest
                 'descripcion' => 'required|max:50',
                 'modalidad' => 'required|max:100',
                 'max_jugadores' => 'required|numeric|max:100',
+                'modo_juego' => 'nullable|in:manual,semi_automatica,automatica',
             ];
         }else{
             return [
               //  'codigo' => 'required|unique:mesas|max:100',
                 'max_jugadores' => 'required|numeric|max:100',
                 'modalidad' => 'required|max:100',
+                'modo_juego' => 'nullable|in:manual,semi_automatica,automatica',
             ];
         }
        

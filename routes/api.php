@@ -41,6 +41,8 @@ Route::group([
 
     Route::post('/emitir_evento', [PartidaController::class, 'emitir_evento'])->withoutMiddleware(['auth:api']);
     Route::post('/emitir_evento_mesa_agente', [MesaController::class, 'emitir_evento_mesa_agente'])->withoutMiddleware(['auth:api']);
+    // TODO(compat-rollout): unified gameplay adapter route, keep legacy endpoints active during migration.
+    Route::post('/accion', [PartidaController::class, 'accion'])->name('partida.accion');
 
     Route::post('/actualizar_informacion_partida', [PartidaController::class, 'actualizar_informacion_partida'])->withoutMiddleware(['auth:api']);
     Route::post('/registrar_historial_partida', [HistorialPartidaController::class, 'registrar_historial_partida'])->withoutMiddleware(['auth:api']);
@@ -56,7 +58,9 @@ Route::group([
 
 });
 
-
-
-
-
+// TODO(compat-rollout): thin dealer adapter for community-card progression.
+Route::post('/dealer/next_round', [PartidaController::class, 'dealer_next_round'])->name('dealer.next_round');
+// TODO(compat-rollout): thin dealer adapter for deterministic winner resolution.
+Route::post('/dealer/determine_winner', [PartidaController::class, 'dealer_determine_winner'])->name('dealer.determine_winner');
+// TODO(compat-rollout): thin dealer adapter for restarting partida lifecycle.
+Route::post('/dealer/restart_partida', [PartidaController::class, 'dealer_restart_partida'])->name('dealer.restart_partida');

@@ -12,6 +12,8 @@ use App\Services\SillaService;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
 
 class MesaController extends Controller
@@ -98,6 +100,7 @@ class MesaController extends Controller
             $item->codigo = 'mesa-' . ($maxId + 1);
             $item->descripcion = $request->descripcion . ' ' . ($maxId + 1);
             $item->modalidad = $request->modalidad;
+            $item->modo_juego = $request->modo_juego ?? 'semi_automatica';
             $item->max_jugadores = $request->max_jugadores;
             $item->small_blind = $request->small_blind;
             $item->big_blind = $request->big_blind;
@@ -135,6 +138,7 @@ class MesaController extends Controller
             $item->codigo = $request->codigo;
             $item->descripcion = $request->descripcion;
             $item->modalidad = $request->modalidad;
+            $item->modo_juego = $request->modo_juego ?? $item->modo_juego ?? 'semi_automatica';
             $item->max_jugadores = $request->max_jugadores;
 
             $item->straddle = $request->straddle;
@@ -179,17 +183,37 @@ class MesaController extends Controller
                 throw new Exception("El id de la mesa no es válido.");
             }
 
-            if ($mesa->estado_mesa == Estado::ACTIVA->value) {
-                $partida = $this->partidaService->obtener_info_partida_mesa($mesa->id);
+            $partida = $this->partidaService->obtener_info_partida_mesa($mesa->id);
+            $tieneSnapshotPartida = is_array($partida)
+                && isset($partida['partida'])
+                && !empty($partida['partida']);
+
+            if ($tieneSnapshotPartida) {
                 $this->partidaService->emitir_evento(
                     'channel-mesa-' . $mesa->id,
                     "actualizar_juego",
+                    $partida,
+                );
+                $this->partidaService->emitir_evento(
+                    'channel-mesa-' . $mesa->id,
+                    "actualizar-juego",
                     $partida,
                 );
             } else {
                 if ($mesa->estado_mesa == Estado::DISPONIBLE->value) {
 
                     $jugadores = $this->mesaService->obtenerJugadoresLogeados($mesa->id);
+                    if (empty($jugadores)) {
+                        Log::info('[mesa][emitir_evento_mesa_agente][skip_empty_usuario_logueado]', [
+                            'mesa_id' => $mesa->id,
+                        ]);
+                        DB::commit();
+                        return response()->json([
+                            'status' => 'success',
+                            'code' => 200,
+                            'message' => 'Sin jugadores logueados para emitir evento.',
+                        ], 200);
+                    }
                     $usuariosLogueados = [
                         "evento" => "usuario_logueado",
                         "mesa_id" => $mesa->id,
@@ -368,6 +392,57 @@ class MesaController extends Controller
                 'code' => 500,
                 'error' => 'Ocurrió un error',
                 'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function actualizar_modo_juego(Request $request)
+    {
+        try {
+            $validator = Validator::make($request->all(), [
+                'mesa_id' => 'required|integer|min:1',
+                'modo_juego' => 'required|string|in:manual,semi_automatica,automatica',
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'status' => 'error',
+                    'code' => 422,
+                    'message' => 'Datos inválidos para actualizar modalidad.',
+                    'errors' => $validator->errors(),
+                ], 422);
+            }
+
+            $payload = $validator->validated();
+            $mesa = $this->mesaService->obtenerPorId((int) $payload['mesa_id']);
+            if (!$mesa) {
+                return response()->json([
+                    'status' => 'error',
+                    'code' => 404,
+                    'message' => 'La mesa no existe.',
+                ], 404);
+            }
+
+            $mesa->modo_juego = $payload['modo_juego'];
+            $mesa->save();
+
+            $this->partidaService->emitirMatchUpdatedPublic((int) $mesa->id);
+
+            return response()->json([
+                'status' => 'success',
+                'code' => 200,
+                'message' => 'Modalidad de juego actualizada correctamente.',
+                'data' => [
+                    'mesa_id' => (int) $mesa->id,
+                    'modo_juego' => (string) $mesa->modo_juego,
+                ],
+            ], 200);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
             ], 500);
         }
     }

@@ -31,4 +31,9 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'n8n_agent' => [
+        'enabled' => env('N8N_AGENT_ENABLED', false),
+        'webhook' => env('N8N_AGENT_WEBHOOK'),
+    ],
+
 ];

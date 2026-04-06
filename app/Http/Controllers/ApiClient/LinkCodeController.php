@@ -21,6 +21,7 @@ class LinkCodeController extends Controller
             $code_device = $request->input('code_device');
             return $this->linkCodeService->verificarVinculacionDispositivo($code, $code_device);
         } catch (\Throwable $th) {
+            error_log("error: " . $th->getMessage());
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,
@@ -35,6 +36,7 @@ class LinkCodeController extends Controller
             $code_device = $request->input('codigo_dispositivo');
             return $this->linkCodeService->verificarCodigoDispositivo($code_device);
         } catch (\Throwable $th) {
+            error_log("error: " . $th->getMessage());
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,

@@ -12,19 +12,41 @@ window.axios = axios;
 
 
 const { show, hide } = useLoading();
+let pendingLoadingRequests = 0;
+
+const shouldUseGlobalLoading = (config = {}) => {
+    const skipByMeta = Boolean(config?.meta?.skipLoading);
+    const skipByHeader = String(config?.headers?.['X-Skip-Loading'] ?? '').toLowerCase() === 'true';
+    return !skipByMeta && !skipByHeader;
+};
 
 axios.interceptors.request.use(config => {
-    show();
+    const useGlobalLoading = shouldUseGlobalLoading(config);
+    config.__useGlobalLoading = useGlobalLoading;
+    if (useGlobalLoading) {
+        pendingLoadingRequests += 1;
+        show();
+    }
     return config;
 });
 
 axios.interceptors.response.use(
     response => {
-        hide();
+        if (response?.config?.__useGlobalLoading) {
+            pendingLoadingRequests = Math.max(0, pendingLoadingRequests - 1);
+            if (pendingLoadingRequests === 0) {
+                hide();
+            }
+        }
         return response;
     },
     error => {
-        hide();
+        if (error?.config?.__useGlobalLoading) {
+            pendingLoadingRequests = Math.max(0, pendingLoadingRequests - 1);
+            if (pendingLoadingRequests === 0) {
+                hide();
+            }
+        }
         return Promise.reject(error);
     }
 );

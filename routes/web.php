@@ -77,6 +77,7 @@ Route::group(
             Route::get('/mesa-controlar-juego/{slug}', [MesaController::class, 'controlar_juego'])->name('mesa.controlar_juego');
             Route::get('/mesa-vista-grafica/{slug}', [MesaController::class, 'vista_grafica'])->name('mesa.vista_grafica');
             Route::get('/get-modalidades', [MesaController::class, 'get_modalidades'])->name('mesa.get_modalidades'); // obtiene un listado de las modalidades
+            Route::post('/mesa-actualizar-modo-juego', [MesaController::class, 'actualizar_modo_juego'])->name('mesa.actualizar_modo_juego');
     
 
             Route::post('/create_partida', [PartidaController::class, 'crear_partida'])->name('partida.create'); // se crea la partida
@@ -89,6 +90,7 @@ Route::group(
             Route::post('/continuar_partida', [PartidaController::class, 'continuar_partida'])->name('partida.continuar'); //revisar posiblemen no se usa
             Route::post("/get_cartas_comunitarias", [PartidaController::class, 'get_cartas_comunitarias'])->name('partida.get_cartas_comunitarias'); //si se usa
             Route::post("/asignar_ganador_bote", [PartidaController::class, 'asignar_ganador_bote'])->name('partida.asignar_ganador_bote'); //conservar para el manejo manual
+            Route::post("/repartir_saldos", [PartidaController::class, 'repartir_saldos'])->name('partida.repartir_saldos');
             Route::get('/partida-historial', [PartidaController::class, 'historial'])->name('partida.historial');
             Route::get('/partida-detalle/{codigo}', [PartidaController::class, 'partida_detalle'])->name('partida.detalle');
             Route::post('/asignar_ganador', [PartidaController::class, 'asignar_ganador'])->name('partida.asignar_ganador');
@@ -151,6 +153,7 @@ Route::group(
 
 
             Route::post('get_botes', [PartidaController::class, 'get_botes_partida']);
+            Route::post('get_snapshot_mesa', [PartidaController::class, 'get_snapshot_mesa'])->name('partida.get_snapshot_mesa');
             Route::post("/get_cartas_comunitarias_finalizadas", [PartidaController::class, 'get_cartas_comunitarias_finalizadas'])->name('partida.get_cartas_comunitarias_finalizadas');
             Route::post('/determinar_ganador_bote', [PartidaController::class, 'determinar_ganador_bote']);
 

@@ -51,7 +51,9 @@ class PartidaRepository extends BaseRepository
             $query->where('p.estado_partida', Estado::ESPERANDO_INICIO->value)
                 // ->orWhere('p.estado_partida', 'en_espera')
                 ->orWhere('p.estado_partida', Estado::ACTIVA->value)
-                ->orWhere('p.estado_partida', Estado::PAUSADA->value);
+                ->orWhere('p.estado_partida', Estado::PAUSADA->value)
+                ->orWhere('p.estado_partida', Estado::ESPERANDO_GANADOR->value)
+                ->orWhere('p.estado_partida', Estado::FINALIZADA->value);
         })
             ->select(
             'p.id',
@@ -66,6 +68,7 @@ class PartidaRepository extends BaseRepository
             'm.time_bank',
             'm.max_time_bank'
         )
+            ->orderByDesc('p.id')
             ->first();
 
         return $partidasConMesas;
@@ -401,7 +404,7 @@ class PartidaRepository extends BaseRepository
                 error_log("Resultado es no null");
                 error_log(json_encode($resultado));
             }
-            return $resultado->cartas_comunitarias;
+            return $resultado->cartas_comunitarias ?? [];
 
 
 

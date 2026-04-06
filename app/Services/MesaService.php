@@ -466,13 +466,21 @@ class MesaService extends MesaRepository
         ];
 
 
+        // Compute ronda_disponible for the admin panel.
+        // With auto-advance the manual card buttons are rarely needed, but
+        // they serve as a fallback and orient the admin about the current phase.
+        $ronda_en_curso = $partida
+            ? $this->rondaRepository->first_ronda_en_curso($partida->id)
+            : null;
+        $rondaDisponible = $ronda_en_curso ? $ronda_en_curso->nro_ronda + 1 : 1;
+
         return [
             'mesa' => $mesa,
             'partida' => $partida,
             'jugadores_partida' => $datos['jugadoresConDetalles'],
             'cartas_comunitarias' => $datos['cartas_cumunitarias'],
             'estado_ronda_finalizada' => $datos['estado_ronda_finalizada'],
-            //'ronda_disponible' => $ronda_en_curso ? $ronda_en_curso->nro_ronda + 1 : 1,
+            'ronda_disponible' => $rondaDisponible,
         ];
     }
 

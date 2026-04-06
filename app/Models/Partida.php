@@ -20,6 +20,7 @@ class Partida extends Model
         'monto_total_bote',
         'fecha_hora_iniciado',
         'fecha_hora_finalizado',
+        'ready_deadline_at',
         'estado_partida',
         'estado_juego',
         'ganador_id',
@@ -53,6 +54,10 @@ class Partida extends Model
     protected $hidden = [
         'created_at',
         'updated_at',
+    ];
+
+    protected $casts = [
+        'ready_deadline_at' => 'datetime',
     ];
 
     public function scopeActivas($query)

@@ -51,6 +51,7 @@ class RondaService extends RondaRepository
                 ->with(['acciones_permitidas' => function($query) {
                     $query->active();
                 }])
+                ->where('partida_id', $partidaId)
                 ->where('estado_ronda', Estado::EN_CURSO->value)
                 ->first();
 
@@ -154,4 +155,3 @@ class RondaService extends RondaRepository
     }
 
 }
-

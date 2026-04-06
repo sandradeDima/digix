@@ -9,6 +9,8 @@ const props = defineProps({
   mesa: Object
 });
 
+const SHOWDOWN_STATES = new Set(["esperando_ganador", "finalizada"]);
+
 // ─── Estado Reactivo Local para Tiempo Real ───
 const localPartida = ref(props.data?.partida || props.data?.original?.data?.partida || null);
 const localMesa = ref(props.mesa || props.data?.mesa || null);
@@ -37,6 +39,31 @@ onMounted(() => {
         if (e.mesa) {
           localMesa.value = e.mesa;
         }
+      })
+      .listen('.match_updated', (e) => {
+        if (!e || !e.snapshot) return;
+
+        const snapshot = e.snapshot;
+
+        if (snapshot.partida) {
+          localPartida.value = {
+            ...(localPartida.value || {}),
+            ...snapshot.partida,
+            // Mantener hidratación explícita para compatibilidad visual del dealer
+            jugadores: snapshot.partida.jugadores ?? localPartida.value?.jugadores,
+            cartas_comunitarias:
+              snapshot.partida.cartas_comunitarias ?? localPartida.value?.cartas_comunitarias,
+            pozos: snapshot.partida.pozos ?? localPartida.value?.pozos,
+            ganadores: snapshot.partida.ganadores ?? localPartida.value?.ganadores,
+          };
+        }
+
+        if (snapshot.mesa) {
+          localMesa.value = {
+            ...(localMesa.value || {}),
+            ...snapshot.mesa,
+          };
+        }
       });
   }
 });
@@ -53,25 +80,36 @@ const mesa = computed(() => localMesa.value);
 
 // ─── Jugadores: mapeo backend → UI ───
 const jugadoresMapeados = computed(() => {
-  if (!partida.value?.jugadores) return [];
+  const jugadoresActivos = partida.value?.jugadores ?? [];
+  const jugadoresEspera = partida.value?.jugadores_espera ?? [];
+  const idsActivos = new Set(jugadoresActivos.map(j => j.id));
+  const jugadores = [
+    ...jugadoresActivos,
+    ...jugadoresEspera.filter(j => !idsActivos.has(j.id))
+  ];
 
-  return partida.value.jugadores.map(j => ({
-    id: j.id,
-    nombre: j.name,
-    saldo: j.saldo,
-    apuesta_actual: j.apuesta_ronda,
-    apuesta_partida: j.apuesta_partida,
-    accion_jugador: j.accion_jugador,
-    estado_jugador: j.estado_jugador,
-    isDealer: j.is_dealer,
-    es_turno: j.es_turno,
-    posicion_silla: parseInt(j.posicion_silla),
-    isFolded: j.estado_jugador === 'Folded' || j.estado_jugador === 'finalizada',
-    cartas: (j.cartas_privadas ?? []).map(c => ({
-      valor: c.valor,
-      palo: c.palo
-    }))
-  }));
+  if (!jugadores.length) return [];
+
+  return jugadores.map(j => {
+    const estadoJugador = String(j.estado_jugador ?? "").toLowerCase().trim();
+    return {
+      id: j.id,
+      nombre: j.name,
+      saldo: j.saldo,
+      apuesta_actual: j.apuesta_ronda,
+      apuesta_partida: j.apuesta_partida,
+      accion_jugador: j.accion_jugador,
+      estado_jugador: j.estado_jugador,
+      isDealer: j.is_dealer,
+      es_turno: j.es_turno,
+      posicion_silla: parseInt(j.posicion_silla),
+      isFolded: ["folded", "retirado", "finalizada"].includes(estadoJugador),
+      cartas: (j.cartas_privadas ?? []).map(c => ({
+        valor: c.valor,
+        palo: c.palo
+      }))
+    };
+  });
 });
 
 // ─── Lógica de Asientos (mesaSeats): El núcleo del requerimiento ───
@@ -113,6 +151,44 @@ const cartas_comunitarias = computed(() => {
     .filter(Boolean);               // Limpiamos posibles valores nulos
 });
 
+const estadoPartidaNormalizado = computed(() =>
+  String(partida.value?.estado_partida ?? "").toLowerCase().trim()
+);
+
+const showdownActivo = computed(() =>
+  SHOWDOWN_STATES.has(estadoPartidaNormalizado.value)
+);
+
+const winnerUserIds = computed(() => {
+  const ganadores = Array.isArray(partida.value?.ganadores)
+    ? partida.value.ganadores
+    : [];
+  return [
+    ...new Set(
+      ganadores
+        .map((g) => Number(g?.user_id ?? 0))
+        .filter((id) => Number.isInteger(id) && id > 0)
+    ),
+  ];
+});
+
+const winnerSeatIds = computed(() => {
+  if (!winnerUserIds.value.length || !jugadoresMapeados.value.length) return [];
+  const seatByPlayerId = new Map(
+    jugadoresMapeados.value.map((j) => [Number(j.id), Number(j.posicion_silla)])
+  );
+  return winnerUserIds.value
+    .map((userId) => seatByPlayerId.get(userId))
+    .filter((seat) => Number.isInteger(seat) && seat > 0);
+});
+
+const winnerAnimationKey = computed(() => {
+  if (!showdownActivo.value || !winnerUserIds.value.length) return "";
+  const idsKey = [...winnerUserIds.value].sort((a, b) => a - b).join("-");
+  const partidaId = Number(partida.value?.id ?? 0);
+  return `${partidaId}:${estadoPartidaNormalizado.value}:${idsKey}`;
+});
+
 /*
 const cartas_comunitarias = computed(() => {
   const cc = partida.value?.cartas_comunitarias;
@@ -136,6 +212,9 @@ const smallBlind = computed(() => mesa.value?.small_blind ?? 0);
 const bigBlind = computed(() => mesa.value?.big_blind ?? 0);
 const rondaActual = computed(() => mesa.value?.ronda_actual ?? '');
 const maxJugadores = computed(() => mesa.value?.max_jugadores ?? 10);
+const jugadoresEnEspera = computed(() =>
+  jugadoresMapeados.value.filter((j) => (j.estado_jugador || '').toLowerCase() === 'sala_espera')
+);
 
 // ─── Turno activo ───
 const jugadorActivoId = computed(() => partida.value?.turno_actual ?? null);
@@ -159,7 +238,12 @@ const activePlayerPos = computed(() => {
    <div class="max-w-5xl mx-auto mb-2 md:mb-8 flex flex-col sm:flex-row justify-between items-center gap-4">
         <div class="text-center sm:text-left">
           <h1 class="text-2xl md:text-3xl font-black tracking-tighter m-0  text-black">CASINO <span class="text-black">DIGIX</span></h1>
-          
+          <p class="mt-2 text-sm md:text-base font-semibold text-black">
+            Jugadores: <span class="font-black">{{ jugadoresMapeados.length }}</span> / <span class="font-black">{{ maxJugadores }}</span>
+            <span v-if="jugadoresEnEspera.length > 0" class="ml-3">
+              En espera: <span class="font-black">{{ jugadoresEnEspera.length }}</span>
+            </span>
+          </p>
         </div>
           
       </div> 
@@ -173,6 +257,9 @@ const activePlayerPos = computed(() => {
             :pot="boteTotal"
             :active-player-id="jugadorActivoId"
             :max-jugadores="maxJugadores"
+            :showdown="showdownActivo"
+            :winner-seat-ids="winnerSeatIds"
+            :winner-animation-key="winnerAnimationKey"
           />
         </div>
       </div>
@@ -202,4 +289,3 @@ const activePlayerPos = computed(() => {
   .py-12 { padding-top: 2rem; padding-bottom: 2rem; }
 }
 </style>
-

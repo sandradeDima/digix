@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import PlayerSeat from './PlayerSeat.vue';
 import EmptySeat from './EmptySeat.vue';
 import Card from './Card.vue';
@@ -25,8 +25,34 @@ const props = defineProps({
   maxJugadores: {
     type: Number,
     default: 10
+  },
+  showdown: {
+    type: Boolean,
+    default: false
+  },
+  winnerSeatIds: {
+    type: Array,
+    default: () => []
+  },
+  winnerAnimationKey: {
+    type: String,
+    default: ''
   }
 });
+
+const transferChips = ref([]);
+const lastVisiblePot = ref(0);
+
+watch(
+  () => props.pot,
+  (value) => {
+    const amount = Number(value ?? 0);
+    if (amount > 0) {
+      lastVisiblePot.value = amount;
+    }
+  },
+  { immediate: true }
+);
 
 /**
  * Lógica de Posicionamiento Oval Matemático
@@ -49,6 +75,12 @@ const asientosConEstilo = computed(() => {
 
     const x = 50 + rx * Math.cos(angle);
     const y = 50 + ry * Math.sin(angle);
+    const dx = 50 - x;
+    const dy = 50 - y;
+    const magnitude = Math.hypot(dx, dy) || 1;
+    const betDistance = 68;
+    const betOffsetX = (dx / magnitude) * betDistance;
+    const betOffsetY = (dy / magnitude) * betDistance;
 
     return {
       ...seat,
@@ -56,10 +88,87 @@ const asientosConEstilo = computed(() => {
         left: `${x}%`,
         top: `${y}%`,
         transform: 'translate(-50%, -50%)'
-      }
+      },
+      betStyle: {
+        '--bet-offset-x': `${betOffsetX.toFixed(2)}px`,
+        '--bet-offset-y': `${betOffsetY.toFixed(2)}px`,
+      },
     };
   });
 });
+
+const winnerSeatSet = computed(
+  () =>
+    new Set(
+      (Array.isArray(props.winnerSeatIds) ? props.winnerSeatIds : [])
+        .map((seat) => Number(seat))
+        .filter((seat) => Number.isInteger(seat) && seat > 0)
+    )
+);
+
+const shouldRevealCards = (seat) => {
+  const jugador = seat?.jugador;
+  if (!props.showdown || !jugador) return false;
+  if (!Array.isArray(jugador.cartas) || jugador.cartas.length === 0) return false;
+  const estado = String(jugador.estado_jugador ?? "").toLowerCase().trim();
+  if (["retirado", "folded", "sala_espera"].includes(estado)) return false;
+  return true;
+};
+
+const isWinnerSeat = (seat) => winnerSeatSet.value.has(Number(seat?.posicion ?? 0));
+
+const clearTransferChips = () => {
+  transferChips.value = [];
+};
+
+const startPotToWinnerAnimation = () => {
+  const targetSeatIds = [...winnerSeatSet.value];
+  if (!targetSeatIds.length) return;
+
+  const seatById = new Map(
+    asientosConEstilo.value.map((seat) => [Number(seat.posicion), seat])
+  );
+
+  const estimatedPot = Math.max(0, Number(lastVisiblePot.value || props.pot || 0));
+  const chipsPerWinner = Math.min(7, Math.max(3, Math.round(estimatedPot / 120)));
+  const now = Date.now();
+  const chips = [];
+
+  targetSeatIds.forEach((seatId, winnerIndex) => {
+    const seat = seatById.get(Number(seatId));
+    if (!seat || !seat.estilo?.left || !seat.estilo?.top) return;
+
+    for (let i = 0; i < chipsPerWinner; i++) {
+      const delay = winnerIndex * 130 + i * 75;
+      const duration = 820 + Math.floor(Math.random() * 200);
+      const jitterX = (Math.random() - 0.5) * 18;
+      const jitterY = (Math.random() - 0.5) * 18;
+      chips.push({
+        id: `${now}-${seatId}-${i}`,
+        toLeft: seat.estilo.left,
+        toTop: seat.estilo.top,
+        delay,
+        duration,
+        jitterX,
+        jitterY,
+      });
+    }
+  });
+
+  if (!chips.length) return;
+  transferChips.value = chips;
+  const totalMs = Math.max(...chips.map((chip) => chip.delay + chip.duration)) + 280;
+  window.setTimeout(clearTransferChips, totalMs);
+};
+
+watch(
+  () => props.winnerAnimationKey,
+  (newKey, oldKey) => {
+    if (!newKey || newKey === oldKey) return;
+    if (!props.showdown) return;
+    startPotToWinnerAnimation();
+  }
+);
 </script>
 
 <template>
@@ -111,7 +220,9 @@ const asientosConEstilo = computed(() => {
             v-if="seat.jugador"
             :jugador="seat.jugador" 
             :is-current-turn="activePlayerId === seat.jugador.id"
-            :seat-index="seat.posicion"
+            :bet-style="seat.betStyle"
+            :show-cards="shouldRevealCards(seat)"
+            :is-winner="isWinnerSeat(seat)"
           />
           <EmptySeat 
             v-else 
@@ -119,6 +230,22 @@ const asientosConEstilo = computed(() => {
            
           />
         </div>
+      </div>
+
+      <div class="pot-transfer-layer" aria-hidden="true">
+        <div
+          v-for="chip in transferChips"
+          :key="chip.id"
+          class="transfer-chip"
+          :style="{
+            '--to-left': chip.toLeft,
+            '--to-top': chip.toTop,
+            '--delay': `${chip.delay}ms`,
+            '--duration': `${chip.duration}ms`,
+            '--jitter-x': `${chip.jitterX}px`,
+            '--jitter-y': `${chip.jitterY}px`,
+          }"
+        ></div>
       </div>
     </div>
   </div>
@@ -254,6 +381,50 @@ const asientosConEstilo = computed(() => {
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+
+.pot-transfer-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.transfer-chip {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.18), 0 4px 12px rgba(0, 0, 0, 0.35);
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9) 0 2px, transparent 3px),
+    radial-gradient(circle at center, #10b981 0 48%, #065f46 52% 100%);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  animation: chipToWinner var(--duration, 900ms) cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) forwards;
+}
+
+@keyframes chipToWinner {
+  0% {
+    left: 50%;
+    top: 50%;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.02);
+  }
+  100% {
+    left: calc(var(--to-left, 50%) + var(--jitter-x, 0px));
+    top: calc(var(--to-top, 50%) + var(--jitter-y, 0px));
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.85);
+  }
 }
 
 .seat-position {

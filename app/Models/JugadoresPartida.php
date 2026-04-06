@@ -24,12 +24,17 @@ class JugadoresPartida extends Model
         'estado_jugador',
         // 'user_retirado',
         'estado',
-        'time_banks_restantes_jugador'
+        'time_banks_restantes_jugador',
+        'listo_siguiente_partida',
     ];
 
     protected $hidden = [
         'created_at',
         'updated_at',
+    ];
+
+    protected $casts = [
+        'listo_siguiente_partida' => 'boolean',
     ];
     public function scopeActive($query){
         return $query->where('estado','activo');

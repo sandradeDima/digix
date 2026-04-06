@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use mysql_xdevapi\Exception;
 use App\Utils\RespuestaMensaje;
+use Illuminate\Support\Facades\Log;
 
 class PartidaController extends Controller
 {
@@ -228,6 +229,40 @@ class PartidaController extends Controller
         }
     }
 
+    public function get_snapshot_mesa(Request $request)
+    {
+        try {
+            $mesaId = (int) $request->mesa_id;
+            Log::info('[admin][mesa_snapshot][request]', [
+                'mesa_id' => $mesaId,
+            ]);
+
+            $snapshot = $this->partidaService->obtener_info_partida_mesa($mesaId);
+
+            Log::info('[admin][mesa_snapshot][ok]', [
+                'mesa_id' => $mesaId,
+                'has_partida' => !empty($snapshot['partida'] ?? null),
+            ]);
+
+            return response()->json([
+                'status' => 'success',
+                'code' => 200,
+                'snapshot' => $snapshot,
+            ], 200);
+        } catch (\Throwable $th) {
+            Log::error('[admin][mesa_snapshot][exception]', [
+                'mesa_id' => (int) $request->mesa_id,
+                'error' => $th->getMessage(),
+            ]);
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
+    }
+
     public function determinar_ganador_bote(Request $request)
     {
 
@@ -235,6 +270,120 @@ class PartidaController extends Controller
             $datos = $this->partidaService->determinarGanadorBote($request->partida_id, $request->pot_id);
             return response()->json($datos, 200);
         } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
+    }
+    public function asignar_ganador_bote(Request $request)
+    {
+        try {
+            $partidaId = (int) $request->partida_id;
+            $potId = (int) $request->pot_id;
+            $userId = (int) $request->user_id;
+            $userIdsRaw = $request->input('user_ids', []);
+            $userIds = collect(is_array($userIdsRaw) ? $userIdsRaw : [$userIdsRaw])
+                ->map(fn($id) => (int) $id)
+                ->filter(fn($id) => $id > 0)
+                ->unique()
+                ->values()
+                ->all();
+            $mesaId = (int) $request->mesa_id;
+            $jugada = $request->jugada;
+            $cartasFinales = $request->cartas_finales ?? [];
+            $replaceExisting = filter_var($request->replace_existing, FILTER_VALIDATE_BOOLEAN);
+            $montoGanado = $request->filled('monto_ganado') ? (int) $request->monto_ganado : null;
+
+            Log::info('[admin][asignar_ganador_bote][start]', [
+                'mesa_id' => $mesaId,
+                'partida_id' => $partidaId,
+                'pot_id' => $potId,
+                'user_id' => $userId,
+                'user_ids' => $userIds,
+                'replace_existing' => $replaceExisting,
+                'cartas_finales_count' => is_array($cartasFinales) ? count($cartasFinales) : 0,
+                'monto_ganado' => $montoGanado,
+            ]);
+
+            if (!empty($userIds)) {
+                $datos = $this->partidaService->asignarEmpateBoteManual(
+                    $partidaId,
+                    $potId,
+                    $userIds,
+                    $mesaId,
+                    $jugada,
+                    $replaceExisting
+                );
+            } else {
+                $datos = $this->partidaService->asignarGanadorBoteManual(
+                    $partidaId,
+                    $potId,
+                    $userId,
+                    $mesaId,
+                    $jugada,
+                    is_array($cartasFinales) ? $cartasFinales : [],
+                    $replaceExisting,
+                    $montoGanado
+                );
+            }
+
+            Log::info('[admin][asignar_ganador_bote][ok]', [
+                'mesa_id' => $mesaId,
+                'partida_id' => $partidaId,
+                'pot_id' => $potId,
+                'user_id' => $userId,
+                'user_ids_count' => count($userIds),
+                'response_type' => is_object($datos) ? get_class($datos) : gettype($datos),
+            ]);
+
+            // PartidaService already returns a JsonResponse via RespuestaHelper.
+            return $datos;
+        } catch (\Throwable $th) {
+            Log::error('[admin][asignar_ganador_bote][exception]', [
+                'mesa_id' => (int) $request->mesa_id,
+                'partida_id' => (int) $request->partida_id,
+                'pot_id' => (int) $request->pot_id,
+                'user_id' => (int) $request->user_id,
+                'user_ids' => $request->input('user_ids', []),
+                'error' => $th->getMessage(),
+                'file' => $th->getFile(),
+                'line' => $th->getLine(),
+            ]);
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
+    }
+    public function repartir_saldos(Request $request)
+    {
+        try {
+            $partidaId = (int) $request->partida_id;
+            $mesaId = (int) $request->mesa_id;
+            Log::info('[admin][repartir_saldos][start]', [
+                'mesa_id' => $mesaId,
+                'partida_id' => $partidaId,
+            ]);
+            $datos = $this->partidaService->repartirSaldosGanadoresPartida($partidaId, $mesaId);
+            Log::info('[admin][repartir_saldos][ok]', [
+                'mesa_id' => $mesaId,
+                'partida_id' => $partidaId,
+                'response_type' => is_object($datos) ? get_class($datos) : gettype($datos),
+            ]);
+            return $datos;
+        } catch (\Throwable $th) {
+            Log::error('[admin][repartir_saldos][exception]', [
+                'mesa_id' => (int) $request->mesa_id,
+                'partida_id' => (int) $request->partida_id,
+                'error' => $th->getMessage(),
+                'file' => $th->getFile(),
+                'line' => $th->getLine(),
+            ]);
             return response()->json([
                 'estatus' => 'error',
                 'code' => 500,

@@ -12,12 +12,15 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
-  /** Índice del asiento (0-5) para posicionar la ficha hacia el centro */
-  seatIndex: {
-    type: Number,
-    default: 0
+  betStyle: {
+    type: Object,
+    default: () => ({})
   },
   showCards: {
+    type: Boolean,
+    default: false
+  },
+  isWinner: {
     type: Boolean,
     default: false
   }
@@ -49,6 +52,10 @@ const actionBadgeClass = computed(() => {
   }
 });
 
+const isWaiting = computed(() => {
+  return (props.jugador.estado_jugador || '').toLowerCase() === 'sala_espera';
+});
+
 watch(() => props.jugador.accion_jugador, (newVal, oldVal) => {
   if (newVal && newVal !== oldVal) {
     showActionAnim.value = true;
@@ -67,7 +74,7 @@ watch(() => props.jugador.accion_jugador, (newVal, oldVal) => {
     <!-- Player Card -->
     <div 
       class="player-box"
-      :class="{ 'active': isCurrentTurn }"
+      :class="{ 'active': isCurrentTurn, 'winner': isWinner }"
     >
       <!-- Avatar -->
       <div 
@@ -103,6 +110,14 @@ watch(() => props.jugador.accion_jugador, (newVal, oldVal) => {
       >
         {{ jugador.accion_jugador }}
       </div>
+
+      <div v-if="isWaiting" class="waiting-badge">
+        En espera
+      </div>
+
+      <div v-if="isWinner" class="winner-badge">
+        WINNER
+      </div>
     </div>
 
     <!-- Cards Layout -->
@@ -123,7 +138,7 @@ watch(() => props.jugador.accion_jugador, (newVal, oldVal) => {
     <div
       v-if="jugador.apuesta_actual > 0"
       class="bet-marker"
-      :class="`bet-seat-${seatIndex}`"
+      :style="betStyle"
     >
       <PokerChip
         :amount="jugador.apuesta_actual"
@@ -169,6 +184,13 @@ watch(() => props.jugador.accion_jugador, (newVal, oldVal) => {
   border-color: #f59e0b;
   transform: scale(1.05);
   box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
+}
+
+.player-box.winner {
+  border-color: #fbbf24;
+  box-shadow:
+    0 0 24px rgba(251, 191, 36, 0.45),
+    inset 0 0 12px rgba(251, 191, 36, 0.2);
 }
 
 .player-box.has-action-anim {
@@ -320,6 +342,40 @@ watch(() => props.jugador.accion_jugador, (newVal, oldVal) => {
   white-space: nowrap;
 }
 
+.waiting-badge {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #065f46;
+  background-color: #34d399;
+  border: 1px solid #10b981;
+  z-index: 31;
+  white-space: nowrap;
+}
+
+.winner-badge {
+  position: absolute;
+  top: -11px;
+  right: -10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 224, 71, 0.75);
+  background: linear-gradient(135deg, #f59e0b, #facc15);
+  color: #111827;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  font-weight: 900;
+  text-transform: uppercase;
+  z-index: 32;
+}
+
 .animate-action {
   animation: actionBounce 0.5s cubic-bezier(0.36, 0, 0.66, -0.56) alternate 4;
 }
@@ -365,33 +421,10 @@ watch(() => props.jugador.accion_jugador, (newVal, oldVal) => {
 /* ── Bet marker: posición relativa al asiento ── */
 .bet-marker {
   position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) translate(var(--bet-offset-x, 0px), var(--bet-offset-y, -64px));
   z-index: 15;
   transition: all 0.3s ease;
-}
-
-/* Seat 1: Bottom center → Ficha arriba */
-.bet-seat-1 { top: -46px; left: 50%; transform: translateX(-50%); }
-
-/* Seat 2, 3: Left side → Ficha derecha */
-.bet-seat-2, .bet-seat-3 { top: -10px; right: -45px; }
-
-/* Seat 4, 5, 6: Top side → Ficha abajo */
-.bet-seat-4, .bet-seat-5, .bet-seat-6 { bottom: -46px; left: 50%; transform: translateX(-50%); }
-
-/* Seat 7, 8, 9: Right side → Ficha izquierda */
-.bet-seat-7, .bet-seat-8, .bet-seat-9 { top: -10px; left: -45px; }
-
-@media (max-width: 768px) {
-  .bet-seat-1 { top: -36px; }
-  .bet-seat-2, .bet-seat-3 { right: -30px; }
-  .bet-seat-4, .bet-seat-5, .bet-seat-6 { bottom: -36px; }
-  .bet-seat-7, .bet-seat-8, .bet-seat-9 { left: -30px; }
-}
-
-@media (max-width: 480px) {
-  .bet-seat-1 { top: -28px; }
-  .bet-seat-2, .bet-seat-3 { right: -22px; }
-  .bet-seat-4, .bet-seat-5, .bet-seat-6 { bottom: -28px; }
-  .bet-seat-7, .bet-seat-8, .bet-seat-9 { left: -22px; }
 }
 </style>

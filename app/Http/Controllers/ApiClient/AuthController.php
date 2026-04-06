@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\ApiClient;
 
 use App\Enums\Estado;
+use App\Events\MatchUpdated;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Repositories\DispositivoRepository;
@@ -16,6 +17,7 @@ use App\Services\PartidaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Passport\Token;
 
@@ -36,12 +38,23 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         try {
+            Log::info('[auth][login][start]', [
+                'usuario' => $request->usuario,
+                'codigo_dispositivo' => $request->codigo_dispositivo,
+                'ip' => $request->ip(),
+            ]);
             DB::beginTransaction();
-
+            error_log("llega al login");
             $user = User::active()->where('username', '=', $request->usuario)->first();
             $codDevice = null;
             $codigo_dispositivo = $request->codigo_dispositivo;
             if (!$codigo_dispositivo) {
+                error_log("error codigo dispositivo");
+                Log::warning('[auth][login][validation_fail]', [
+                    'usuario' => $request->usuario,
+                    'reason' => 'codigo_dispositivo_missing',
+                    'ip' => $request->ip(),
+                ]);
                 DB::rollBack();
                 return response()->json([
                     'status' => 'error',
@@ -50,10 +63,17 @@ class AuthController extends Controller
                     'data' => null
                 ], 200);
             }
+            error_log("llega al login 2");
             $codDevice = $request->codigo_dispositivo;
             $dispositivo = $this->dispositivoRepository->obtenerDispositivoPorCodigo($codDevice);
             if (!$dispositivo) {
                 DB::rollBack();
+                error_log("2nd error");
+                Log::warning('[auth][login][validation_fail]', [
+                    'usuario' => $request->usuario,
+                    'codigo_dispositivo' => $codDevice,
+                    'reason' => 'codigo_dispositivo_not_found',
+                ]);
                 return response()->json([
                     'status' => 'error',
                     'code' => 200,
@@ -61,6 +81,7 @@ class AuthController extends Controller
                     'data' => null
                 ], 200);
             }
+            error_log("llega al login 3");
 
             // if ($this->dispositivoRepository->dispositivoEnEstado($dispositivo->id, Estado::OCUPADO->value)) {
             //     DB::rollBack();
@@ -78,6 +99,13 @@ class AuthController extends Controller
 
             if ($usuarioConectado !== null) {
                 if ($usuarioConectado->user_id !== $user->id) {
+                    Log::warning('[auth][login][validation_fail]', [
+                        'usuario' => $request->usuario,
+                        'codigo_dispositivo' => $codDevice,
+                        'reason' => 'device_already_in_use_by_other_user',
+                        'connected_user_id' => $usuarioConectado->user_id ?? null,
+                        'requested_user_id' => $user->id ?? null,
+                    ]);
                     return response()->json([
                         'status' => 'error',
                         'code' => 200,
@@ -86,8 +114,10 @@ class AuthController extends Controller
                     ], 200);
                 }
             }
+            error_log("llega al login 4");
 
             if ($user !== null && Hash::check($request->password, $user->password) && $user->estado == "activo") {
+                error_log("entra al if");
                 Token::where('user_id', $user->id)
                     ->update(['revoked' => true]);
                 $token = $user->createToken('app_digix')->accessToken;
@@ -115,6 +145,12 @@ class AuthController extends Controller
                 $mesa = $dispositivo->mesa;
 
                 DB::commit();
+                $this->emitirMatchUpdatedMesaSeguro((int) ($mesa->id ?? 0));
+                Log::info('[auth][login][success]', [
+                    'user_id' => $user->id,
+                    'mesa_id' => $mesa->id ?? null,
+                    'codigo_dispositivo' => $codDevice,
+                ]);
                 return response()->json([
                     'status' => 'success',
                     "mesa_id" => $mesa->id,
@@ -123,15 +159,32 @@ class AuthController extends Controller
                     'message' => 'Inicio de sesión exitoso - Bienvenido de nuevo, ' . $user->name . '!',
                 ], 200);
             }
+            error_log("llega al login 5");
 
 
             DB::rollBack();
+            Log::warning('[auth][login][validation_fail]', [
+                'usuario' => $request->usuario,
+                'codigo_dispositivo' => $codDevice,
+                'reason' => 'invalid_credentials_or_inactive_user',
+                'user_exists' => !is_null($user),
+                'user_estado' => $user->estado ?? null,
+            ]);
             return response()->json([
                 'error' => "Credenciales inválidas"
             ], 401);
         } catch (\Throwable $th) {
             //throw $th;
             DB::rollBack();
+            Log::error('[auth][login][exception]', [
+                'usuario' => $request->usuario,
+                'codigo_dispositivo' => $request->codigo_dispositivo,
+                'exception' => get_class($th),
+                'message' => $th->getMessage(),
+                'file' => $th->getFile(),
+                'line' => $th->getLine(),
+                'trace' => array_slice(explode("\n", $th->getTraceAsString()), 0, 12),
+            ]);
             return response()->json([
                 //'msg' => $th->getMessage(),
                 'mensaje' => "Ha ocurrido un error inesperado"
@@ -180,6 +233,7 @@ class AuthController extends Controller
                 $request->user()->token()->revoke();
                 error_log("exitoso");
                 DB::commit();
+                $this->emitirMatchUpdatedMesaSeguro((int) ($silla_mesa->mesa_id ?? 0));
                 return response()->json([
                     'status' => 'success',
                     'code' => 200,
@@ -207,6 +261,7 @@ class AuthController extends Controller
 
 
             DB::commit();
+            $this->emitirMatchUpdatedMesaSeguro((int) ($silla_mesa->mesa_id ?? 0));
             return response()->json([
                 'status' => 'success',
                 'code' => 200,
@@ -232,5 +287,26 @@ class AuthController extends Controller
             "user" => auth("api")->user(),
             "message" => "afirmativo"
         ], 200);
+    }
+
+    private function emitirMatchUpdatedMesaSeguro(int $mesaId): void
+    {
+        if ($mesaId <= 0) {
+            return;
+        }
+
+        try {
+            // TODO(compat-rollout): temporary join/leave emission to keep legacy and unified clients synchronized.
+            $snapshot = $this->partidaService->obtenerSnapshotActualMesa($mesaId);
+            MatchUpdated::dispatch($mesaId, $snapshot);
+            Log::info('[compat-rollout][auth][match_updated][emitted]', [
+                'mesa_id' => $mesaId,
+            ]);
+        } catch (\Throwable $th) {
+            Log::warning('[compat-rollout][auth][match_updated][fail]', [
+                'mesa_id' => $mesaId,
+                'error' => $th->getMessage(),
+            ]);
+        }
     }
 }
