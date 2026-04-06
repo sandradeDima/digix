@@ -4,10 +4,14 @@ namespace App\Repositories;
 
 use App\Models\Transaccion;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 
 
 class TransaccionRepository extends BaseRepository
 {
+    private ?bool $hasRegistradoPorIdColumn = null;
+
     public function __construct(Transaccion $transaccion)
     {
         parent::__construct($transaccion);
@@ -83,11 +87,30 @@ class TransaccionRepository extends BaseRepository
         $itemTransac->tipo_transaccion = $accion;
         $itemTransac->fecha_transaccion = $date;
         $itemTransac->user_id = $user_id;
-        $itemTransac->registrado_por_id = auth()->id();
+
+        if ($this->supportsRegistradoPorIdColumn()) {
+            $itemTransac->registrado_por_id = auth()->id();
+        } else {
+            Log::warning('[transaccion][registrar_transaccion_saldo][missing_column_registrado_por_id]', [
+                'user_id' => $user_id,
+                'accion' => $accion,
+                'auth_user_id' => auth()->id(),
+            ]);
+        }
+
         $this->save($itemTransac);
 
         return $itemTransac;
 
+    }
+
+    private function supportsRegistradoPorIdColumn(): bool
+    {
+        if ($this->hasRegistradoPorIdColumn === null) {
+            $this->hasRegistradoPorIdColumn = Schema::hasColumn('transacciones', 'registrado_por_id');
+        }
+
+        return $this->hasRegistradoPorIdColumn;
     }
 
     // api
