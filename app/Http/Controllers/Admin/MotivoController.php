@@ -140,6 +140,15 @@ class MotivoController extends Controller
             'line' => $e->getLine(),
         ]);
 
+        if (!$this->shouldReturnJson()) {
+            return back()->withInput()->with([
+                'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
+                'status' => 'error',
+                'estado' => 'error',
+                'error' => $e->getMessage(),
+            ]);
+        }
+
         return response()->json([
             'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
             'dato' => '',
@@ -155,5 +164,14 @@ class MotivoController extends Controller
             return 500;
         }
         return $code;
+    }
+
+    private function shouldReturnJson(): bool
+    {
+        $request = request();
+        if ($request->headers->has('X-Inertia')) {
+            return false;
+        }
+        return $request->expectsJson() || $request->wantsJson() || $request->ajax();
     }
 }

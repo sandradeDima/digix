@@ -48,7 +48,7 @@ class MotivoService
             }
             return $this->MotivoRepository->eliminar($motivo);
         } catch (Exception $e){
-            throw new Exception($e->getMessage(), $e->getCode());
+            throw new Exception($e->getMessage(), (int) $e->getCode(), $e);
         }
     }
 
@@ -61,7 +61,7 @@ class MotivoService
             }
             return $motivo;
         } catch (Exception $e){
-            throw new Exception($e->getMessage(), $e->getCode());
+            throw new Exception($e->getMessage(), (int) $e->getCode(), $e);
         }
     }
 
@@ -72,7 +72,7 @@ class MotivoService
             $monedas = $this->monedasPredefinidasRepository->obtenerTodasIngreso($campo,$orden);
             return $monedas;
         } catch (Exception $e){
-            throw new Exception($e->getMessage(), $e->getCode());
+            throw new Exception($e->getMessage(), (int) $e->getCode(), $e);
         }
     }
     public function get_monedas_retiro($campo = 'created_at', $orden = 'asc'){
@@ -80,7 +80,7 @@ class MotivoService
             $monedas = $this->monedasPredefinidasRepository->obtenerTodasRetiro($campo,$orden);
             return $monedas;
         } catch (Exception $e){
-            throw new Exception($e->getMessage(), $e->getCode());
+            throw new Exception($e->getMessage(), (int) $e->getCode(), $e);
         }
     }
 
@@ -96,7 +96,7 @@ class MotivoService
       
             return $this->MotivoRepository->update($motivo);
         } catch (Exception $e){
-            throw new Exception($e->getMessage(),$e->getCode());
+            throw new Exception($e->getMessage(), (int) $e->getCode(), $e);
         }
     }
   

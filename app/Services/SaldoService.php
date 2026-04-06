@@ -72,7 +72,7 @@ class SaldoService extends SaldoRepository
         }
         catch (\Exception $e) {
             DB::rollback();
-            throw new \Exception($e->getMessage(), $e->getCode());
+            throw new \Exception($e->getMessage(), (int) $e->getCode(), $e);
         }
     }
     public function ingresar($usuarioId, $saldo, $motivoId)
@@ -122,7 +122,7 @@ class SaldoService extends SaldoRepository
         }
         catch (\Exception $e) {
             DB::rollback();
-            throw new \Exception($e->getMessage(), $e->getCode());
+            throw new \Exception($e->getMessage(), (int) $e->getCode(), $e);
         }
     }
     public function retirar($usuarioId, $motivoId, $saldo)
@@ -174,7 +174,7 @@ class SaldoService extends SaldoRepository
         catch (\Exception $e) {
 
             DB::rollback();
-            throw new \Exception($e->getMessage(), $e->getCode());
+            throw new \Exception($e->getMessage(), (int) $e->getCode(), $e);
         }
     }
 
@@ -200,7 +200,7 @@ class SaldoService extends SaldoRepository
         }
         catch (\Exception $e) {
             DB::rollback();
-            throw new \Exception($e->getMessage(), $e->getCode());
+            throw new \Exception($e->getMessage(), (int) $e->getCode(), $e);
         }
 
     }

@@ -49,7 +49,7 @@ class MonedasPredefinidasService
             }
             return $this->monedasPredefinidasRepository->eliminar($moneda);
         } catch (Exception $e) {
-            throw new Exception($e->getMessage(), $e->getCode());
+            throw new Exception($e->getMessage(), (int) $e->getCode(), $e);
         }
     }
 
@@ -65,7 +65,7 @@ class MonedasPredefinidasService
 
             return $this->monedasPredefinidasRepository->update($moneda);
         } catch (Exception $e) {
-            throw new Exception($e->getMessage(), $e->getCode());
+            throw new Exception($e->getMessage(), (int) $e->getCode(), $e);
         }
     }
 
@@ -76,7 +76,7 @@ class MonedasPredefinidasService
             $monedas = $this->monedasPredefinidasRepository->obtenerTodasIngreso($campo,$orden);
             return $monedas;
         } catch (Exception $e) {
-            throw new Exception($e->getMessage(), $e->getCode());
+            throw new Exception($e->getMessage(), (int) $e->getCode(), $e);
         }
     }
     public function obtenerMonedasRetiro($campo = 'created_at', $orden = 'asc'){
@@ -84,7 +84,7 @@ class MonedasPredefinidasService
             $monedas = $this->monedasPredefinidasRepository->obtenerTodasRetiro($campo,$orden);
             return $monedas;
         } catch (Exception $e){
-            throw new Exception($e->getMessage(), $e->getCode());
+            throw new Exception($e->getMessage(), (int) $e->getCode(), $e);
         }
     }
 
