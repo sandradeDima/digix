@@ -14,6 +14,7 @@ use App\Services\TransaccionService;
 use App\Services\UsuarioService;
 use App\Utils\RespuestaMensaje;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Throwable;
 
@@ -52,13 +53,7 @@ class SaldoController extends Controller
             ]);
         }
         catch (Throwable $e) {
-            dd($e->getMessage());
-            return response()->json([
-                'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
-                'dato' => "",
-                'error' => $e->getMessage(),
-                'estado' => 'error'
-            ], $e->getCode());
+            return $this->errorResponse($e, __METHOD__);
         }
     }
 
@@ -70,13 +65,7 @@ class SaldoController extends Controller
             ]);
         }
         catch (Throwable $e) {
-            dd($e->getMessage());
-            return response()->json([
-                'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
-                'dato' => "",
-                'error' => $e->getMessage(),
-                'estado' => 'error'
-            ], $e->getCode());
+            return $this->errorResponse($e, __METHOD__);
         }
     }
     public function paginar(Request $request)
@@ -97,13 +86,7 @@ class SaldoController extends Controller
             );
         }
         catch (Throwable $e) {
-            dd($e->getMessage());
-            return response()->json([
-                'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
-                'dato' => "",
-                'error' => $e->getMessage(),
-                'estado' => 'error'
-            ], $e->getCode());
+            return $this->errorResponse($e, __METHOD__);
         }
     }
     public function create()
@@ -115,13 +98,7 @@ class SaldoController extends Controller
             ]);
         }
         catch (Throwable $e) {
-            dd($e->getMessage());
-            return response()->json([
-                'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
-                'dato' => "",
-                'error' => $e->getMessage(),
-                'estado' => 'error'
-            ], $e->getCode());
+            return $this->errorResponse($e, __METHOD__);
         }
     }
     public function show($usuarioId)
@@ -134,13 +111,7 @@ class SaldoController extends Controller
             ]);
         }
         catch (Throwable $e) {
-            dd($e->getMessage());
-            return response()->json([
-                'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
-                'dato' => "",
-                'error' => $e->getMessage(),
-                'estado' => 'error'
-            ], $e->getCode());
+            return $this->errorResponse($e, __METHOD__);
         }
     }
     public function edit($usuarioId)
@@ -152,13 +123,7 @@ class SaldoController extends Controller
             ]);
         }
         catch (Throwable $e) {
-            dd($e->getMessage());
-            return response()->json([
-                'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
-                'dato' => "",
-                'error' => $e->getMessage(),
-                'estado' => 'error'
-            ], $e->getCode());
+            return $this->errorResponse($e, __METHOD__);
         }
     }
     public function saldo_show_paginar(Request $request, $id)
@@ -179,13 +144,7 @@ class SaldoController extends Controller
             );
         }
         catch (Throwable $e) {
-            dd($e->getMessage());
-            return response()->json([
-                'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
-                'dato' => "",
-                'error' => $e->getMessage(),
-                'estado' => 'error'
-            ], $e->getCode());
+            return $this->errorResponse($e, __METHOD__);
         }
     }
     public function store(Request $request)
@@ -196,13 +155,7 @@ class SaldoController extends Controller
             return to_route('saldo.listar');
         }
         catch (Throwable $e) {
-            dd($e->getMessage());
-            return response()->json([
-                'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
-                'dato' => "",
-                'error' => $e->getMessage(),
-                'estado' => 'error'
-            ], $e->getCode());
+            return $this->errorResponse($e, __METHOD__);
         }
     }
     public function ingresar(SaldoRequest $request)
@@ -214,12 +167,7 @@ class SaldoController extends Controller
             return to_route('saldo.listar', ['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO, 'status' => 'success']);
         }
         catch (Throwable $e) {
-            return response()->json([
-                'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
-                'dato' => "",
-                'error' => $e->getMessage(),
-                'estado' => 'error'
-            ], $e->getCode());
+            return $this->errorResponse($e, __METHOD__);
         }
     }
     public function retirar(SaldoRequest $request)
@@ -230,14 +178,7 @@ class SaldoController extends Controller
             return to_route('saldo.listar', ['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO, 'status' => 'success']);
         }
         catch (Throwable $e) {
-
-            dd($e->getMessage());
-            return response()->json([
-                'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
-                'dato' => "",
-                'error' => $e->getMessage(),
-                'estado' => 'error'
-            ], $e->getCode());
+            return $this->errorResponse($e, __METHOD__);
         }
     }
 
@@ -248,13 +189,7 @@ class SaldoController extends Controller
             return to_route('saldo.listar', ['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO, 'status' => 'success']);
         }
         catch (Throwable $e) {
-            dd($e->getMessage());
-            return response()->json([
-                'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
-                'dato' => "",
-                'error' => $e->getMessage(),
-                'estado' => 'error'
-            ], $e->getCode());
+            return $this->errorResponse($e, __METHOD__);
         }
     }
 
@@ -270,12 +205,37 @@ class SaldoController extends Controller
             ]);
         }
         catch (Throwable $e) {
-            return response()->json([
-                'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
-                'dato' => "",
-                'error' => $e->getMessage(),
-                'estado' => 'error'
-            ], 500);
+            return $this->errorResponse($e, __METHOD__);
         }
+    }
+
+    private function errorResponse(Throwable $e, string $context)
+    {
+        $status = $this->resolveStatusCode($e);
+
+        Log::error('[saldo][controller][exception]', [
+            'context' => $context,
+            'status' => $status,
+            'exception_code' => $e->getCode(),
+            'message' => $e->getMessage(),
+            'file' => $e->getFile(),
+            'line' => $e->getLine(),
+        ]);
+
+        return response()->json([
+            'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
+            'dato' => '',
+            'error' => $e->getMessage(),
+            'estado' => 'error',
+        ], $status);
+    }
+
+    private function resolveStatusCode(Throwable $e): int
+    {
+        $code = (int) $e->getCode();
+        if ($code < 400 || $code > 599) {
+            return 500;
+        }
+        return $code;
     }
 }

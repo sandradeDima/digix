@@ -10,6 +10,7 @@ use App\Utils\RespuestaMensaje;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Throwable;
 
@@ -31,12 +32,7 @@ class MonedasPredefinidasController extends Controller
             ]);
         } catch (Throwable $e) {
             DB::rollback();
-            return response()->json([
-                'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
-                'dato' => "",
-                'error' => $e->getMessage(),
-                'estado' => 'error'
-            ], $e->getCode());
+            return $this->errorResponse($e, __METHOD__);
         }
     }
 
@@ -64,12 +60,7 @@ class MonedasPredefinidasController extends Controller
             return to_route($this->nombreRuta . '.index', ['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO]);
         } catch (Throwable $e) {
             DB::rollback();
-            return response()->json([
-                'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
-                'dato' => "",
-                'error' => $e->getMessage(),
-                'estado' => 'error'
-            ], $e->getCode());
+            return $this->errorResponse($e, __METHOD__);
         }
     }
     public function update(MonedaPredefinidaRequest $request)
@@ -91,12 +82,7 @@ class MonedasPredefinidasController extends Controller
 
             return to_route($this->nombreRuta . '.index', ['mensaje' => RespuestaMensaje::MENSAJE_SATISFACTORIO]);
         } catch (Exception $e) {
-            return response()->json([
-                'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
-                'error' => $e->getMessage(),
-                'dato' => "",
-                'estado' => 'error'
-            ], $e->getCode());
+            return $this->errorResponse($e, __METHOD__);
         }
     }
     public function delete(Request $request)
@@ -109,13 +95,37 @@ class MonedasPredefinidasController extends Controller
                 'estado' => RespuestaMensaje::OK
             ]);
         } catch (Throwable $e) {
-            dd($e->getMessage());
-            return response()->json([
-                'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
-                'dato' => "",
-                "error" => $e->getMessage(),
-                'estado' => 'error'
-            ], $e->getCode());
+            return $this->errorResponse($e, __METHOD__);
         }
+    }
+
+    private function errorResponse(Throwable $e, string $context)
+    {
+        $status = $this->resolveStatusCode($e);
+
+        Log::error('[monedas-predefinidas][controller][exception]', [
+            'context' => $context,
+            'status' => $status,
+            'exception_code' => $e->getCode(),
+            'message' => $e->getMessage(),
+            'file' => $e->getFile(),
+            'line' => $e->getLine(),
+        ]);
+
+        return response()->json([
+            'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
+            'dato' => '',
+            'error' => $e->getMessage(),
+            'estado' => 'error',
+        ], $status);
+    }
+
+    private function resolveStatusCode(Throwable $e): int
+    {
+        $code = (int) $e->getCode();
+        if ($code < 400 || $code > 599) {
+            return 500;
+        }
+        return $code;
     }
 }
