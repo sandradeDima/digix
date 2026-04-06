@@ -4807,7 +4807,7 @@ class PartidaService extends PartidaRepository
                         $this->actualizarBotePartida($partidaId, $monto_apuesta);
                         $this->saldoRepository->descontarSaldoApuesta($user_id, $monto_apuesta);
                         $this->rebuildPozo($partidaId);
-                        $this->avanzarTurno($partidaId);
+                        $this->avanzarTurno($partidaId, (int) $user_id);
 
                         // Check if betting round is complete after call, then auto-advance
                         $this->autoAdvanceIfRoundComplete($partidaId, $ronda_en_curso, $mesaId);
@@ -4833,7 +4833,7 @@ class PartidaService extends PartidaRepository
                         $model_r->user_id = $user_id;
                         $model_r->save();
                         $this->rebuildPozo($partidaId);
-                        $this->avanzarTurno($partidaId);
+                        $this->avanzarTurno($partidaId, (int) $user_id);
 
                         // Check if betting round is complete after check, then auto-advance
                         $this->autoAdvanceIfRoundComplete($partidaId, $ronda_en_curso, $mesaId);
@@ -4867,7 +4867,7 @@ class PartidaService extends PartidaRepository
                         $this->actualizarBotePartida($partidaId, $monto_apuesta);
                         $this->saldoRepository->descontarSaldoApuesta($user_id, $monto_apuesta);
                         $this->rebuildPozo($partidaId);
-                        $this->avanzarTurno($partidaId);
+                        $this->avanzarTurno($partidaId, (int) $user_id);
 
                         // Auto-advance if round is now complete (e.g. all-in called by everyone)
                         $this->autoAdvanceIfRoundComplete($partidaId, $ronda_en_curso, $mesaId);
@@ -4886,7 +4886,7 @@ class PartidaService extends PartidaRepository
                         $user_partida = $this->jugadoresPartidaRepository->first_user_retirada_del_juego($partidaId, $user_id);
                         $this->jugadoresPartidaRepository->retirarJugadorDePartida($user_partida);
                         $this->rebuildPozo($partidaId);
-                        $this->avanzarTurno($partidaId);
+                        $this->avanzarTurno($partidaId, (int) $user_id);
 
                         JugadorRetirado::dispatch($mesaId, $partidaId, $user_id);
 
@@ -4926,25 +4926,80 @@ class PartidaService extends PartidaRepository
             throw new \Exception($th->getMessage());
         }
     }
-    private function avanzarTurno($partidaId)
+    private function avanzarTurno($partidaId, ?int $jugadorQueActuoId = null): void
     {
-        $jugadorActual = $this->jugadoresPartidaRepository->jugadorTurnoActual($partidaId);
+        try {
+            $jugadorActual = null;
+            if (!is_null($jugadorQueActuoId) && (int) $jugadorQueActuoId > 0) {
+                $jugadorActual = JugadoresPartida::where('partida_id', $partidaId)
+                    ->where('user_id', (int) $jugadorQueActuoId)
+                    ->where('estado_jugador', Estado::ACTIVO->value)
+                    ->first();
+            }
 
-        if ($jugadorActual) {
-            $jugadorActual->es_turno = false;
-            $jugadorActual->update();
+            if (!$jugadorActual) {
+                $jugadorActual = $this->jugadoresPartidaRepository->jugadorTurnoActual($partidaId);
+            }
 
-            // Encontrar al siguiente jugador en el orden
+            if (!$jugadorActual) {
+                Log::warning('[partida][turno][avanzar][sin_jugador_actual]', [
+                    'partida_id' => $partidaId,
+                    'jugador_que_actuo_id' => $jugadorQueActuoId,
+                ]);
+                return;
+            }
+
             $siguienteJugador = $this->jugadoresPartidaRepository->siguienteJugador($partidaId, $jugadorActual->posicion_jugador_en_silla);
             if (!$siguienteJugador) {
                 $siguienteJugador = $this->jugadoresPartidaRepository->getPrimerJugador($partidaId);
             }
 
-            // Asignar el turno al siguiente jugador
+            $activosIds = JugadoresPartida::where('partida_id', $partidaId)
+                ->where('estado_jugador', Estado::ACTIVO->value)
+                ->orderBy('posicion_jugador_en_silla', 'asc')
+                ->pluck('user_id')
+                ->map(fn($id) => (int) $id)
+                ->values()
+                ->all();
+
+            // Hard reset of turn flags to avoid stale dual-turn states.
+            JugadoresPartida::where('partida_id', $partidaId)
+                ->where('estado_jugador', Estado::ACTIVO->value)
+                ->update([
+                    'es_turno' => false,
+                    'updated_at' => now(),
+                ]);
+
             if ($siguienteJugador) {
-                $siguienteJugador->es_turno = true;
-                $siguienteJugador->update();
+                JugadoresPartida::where('id', $siguienteJugador->id)->update([
+                    'es_turno' => true,
+                    'updated_at' => now(),
+                ]);
+
+                Log::info('[partida][turno][avanzar][ok]', [
+                    'partida_id' => $partidaId,
+                    'jugador_que_actuo_id' => (int) $jugadorActual->user_id,
+                    'jugador_siguiente_id' => (int) $siguienteJugador->user_id,
+                    'posicion_actual' => (int) $jugadorActual->posicion_jugador_en_silla,
+                    'posicion_siguiente' => (int) $siguienteJugador->posicion_jugador_en_silla,
+                    'activos_ids' => $activosIds,
+                ]);
+                return;
             }
+
+            Log::warning('[partida][turno][avanzar][sin_siguiente]', [
+                'partida_id' => $partidaId,
+                'jugador_que_actuo_id' => (int) $jugadorActual->user_id,
+                'activos_ids' => $activosIds,
+            ]);
+        } catch (Throwable $th) {
+            Log::error('[partida][turno][avanzar][exception]', [
+                'partida_id' => $partidaId,
+                'jugador_que_actuo_id' => $jugadorQueActuoId,
+                'error' => $th->getMessage(),
+                'file' => $th->getFile(),
+                'line' => $th->getLine(),
+            ]);
         }
     }
 
@@ -5310,7 +5365,7 @@ class PartidaService extends PartidaRepository
                 200,
                 ($resultadoInicio['started'] ?? false)
                     ? 'Nueva ronda iniciada automáticamente.'
-                    : 'La partida sigue esperando jugadores listos.',
+                    : 'La ronda sigue esperando jugadores listos.',
                 [
                     'data' => [
                         'partida_id' => $partidaId,
