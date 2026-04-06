@@ -22,6 +22,7 @@ class RondaRepository extends BaseRepository
     {
         return $this->model->where('partida_id', $partidaId)
             ->where('estado_ronda', Estado::EN_CURSO->value)
+            ->orderByDesc('nro_ronda')
             ->first();
     }
     public function ultima_ronda_valida($partidaId)

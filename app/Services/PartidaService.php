@@ -61,7 +61,7 @@ class PartidaService extends PartidaRepository
     private const MODO_JUEGO_MANUAL = 'manual';
     private const MODO_JUEGO_SEMI_AUTOMATICA = 'semi_automatica';
     private const MODO_JUEGO_AUTOMATICA = 'automatica';
-    private const AUTO_READY_WAIT_SECONDS = 15;
+    private const AUTO_READY_WAIT_SECONDS = 60;
 
     public function __construct(
         protected Partida $partida,
@@ -5031,13 +5031,7 @@ class PartidaService extends PartidaRepository
 
     private function obtenerSegundosEsperaAuto(int $mesaId): int
     {
-        try {
-            $mesa = $this->mesaRepository->first_key($mesaId);
-            $base = (int) ($mesa->tiempo_turno ?? self::AUTO_READY_WAIT_SECONDS);
-            return max(8, min(60, $base));
-        } catch (\Throwable $th) {
-            return self::AUTO_READY_WAIT_SECONDS;
-        }
+        return self::AUTO_READY_WAIT_SECONDS;
     }
 
     private function obtenerResumenEsperaSiguientePartida($partida): array
@@ -5272,7 +5266,7 @@ class PartidaService extends PartidaRepository
             return RespuestaHelper::message(
                 'success',
                 200,
-                'Jugador marcado como listo para la siguiente partida.',
+                    'Jugador marcado como listo para la siguiente ronda.',
                 [
                     'data' => [
                         'partida_id' => $partidaId,
@@ -5315,7 +5309,7 @@ class PartidaService extends PartidaRepository
                 'success',
                 200,
                 ($resultadoInicio['started'] ?? false)
-                    ? 'Nueva partida iniciada automáticamente.'
+                    ? 'Nueva ronda iniciada automáticamente.'
                     : 'La partida sigue esperando jugadores listos.',
                 [
                     'data' => [
@@ -5451,7 +5445,7 @@ class PartidaService extends PartidaRepository
                 3 => 4, // turn -> river
             ];
 
-            if ($modoJuego === self::MODO_JUEGO_MANUAL && $currentNroRonda < 4) {
+            if ($modoJuego === self::MODO_JUEGO_MANUAL) {
                 Partida::where('id', $partidaId)->update([
                     'estado_partida' => Estado::ESPERANDO_COUPIER->value,
                     'ready_deadline_at' => null,
@@ -5474,6 +5468,7 @@ class PartidaService extends PartidaRepository
                     'partida_id' => $partidaId,
                     'mesa_id' => $mesaId,
                     'ronda_nro' => $currentNroRonda,
+                    'note' => 'manual_mode_stops_auto_progression_until_dealer_action',
                 ]);
                 return;
             }

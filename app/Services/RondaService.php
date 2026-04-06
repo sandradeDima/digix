@@ -123,12 +123,25 @@ class RondaService extends RondaRepository
     public function obtenerCartasComunitariasUnificado($partidaId){
         try {
             $ronda_curso = $this->first_ronda_en_curso($partidaId);
+            $maxRondaVisible = (int) ($ronda_curso?->nro_ronda ?? 0);
+
+            // In manual mode between streets there may be no EN_CURSO round.
+            // In that case, reveal only up to the latest valid round, never default to river.
+            if ($maxRondaVisible <= 0) {
+                $ultimaRondaValida = Ronda::active()
+                    ->where('partida_id', $partidaId)
+                    ->whereIn('estado_ronda', [Estado::EN_CURSO->value, Estado::FINALIZADA->value])
+                    ->orderByDesc('nro_ronda')
+                    ->first();
+
+                $maxRondaVisible = (int) ($ultimaRondaValida?->nro_ronda ?? 1);
+            }
             
             $rondas = Ronda::active()
                 ->with('carta_comunitarias.carta')
                 ->where('partida_id', $partidaId)
                 ->where('nombre', '!=', Estado::PRE_FLOP->value)
-                ->where('nro_ronda', '<=', $ronda_curso?->nro_ronda ?? 4)
+                ->where('nro_ronda', '<=', $maxRondaVisible)
                 ->get();
 
             if ($rondas->isEmpty()) {
