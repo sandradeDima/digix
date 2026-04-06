@@ -2816,6 +2816,7 @@ class PartidaService extends PartidaRepository
                 //si el jugador no esta en la partida, creará en sala espera
                 if (!$verify_jugador) {
                     $this->crearJugadorPartidaSalaEspera($partida->id, $mesa->id, $user->id);
+                    $this->emitirMatchUpdatedPorMesaId($mesa->id);
                     return RespuestaHelper::message(
                         'success',
                         200,
@@ -2994,6 +2995,7 @@ class PartidaService extends PartidaRepository
                 //si el jugador no esta en la partida, creará en sala espera
                 if (!$verify_jugador) {
                     $this->crearJugadorPartidaSalaEspera($partida->id, $mesa->id, $user->id);
+                    $this->emitirMatchUpdatedPorMesaId($mesa->id);
                     return response()->json([
                         'status' => 'success',
                         'code' => 200,

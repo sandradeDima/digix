@@ -335,6 +335,22 @@ const normalizarJugadoresAdmin = (players = [], fallbackPartidaId = null) => {
     .filter(Boolean);
 };
 
+const combinarJugadoresPartida = (partidaPayload) => {
+  if (!partidaPayload || typeof partidaPayload !== "object") return [];
+  const activos = Array.isArray(partidaPayload?.jugadores) ? partidaPayload.jugadores : [];
+  const espera = Array.isArray(partidaPayload?.jugadores_espera)
+    ? partidaPayload.jugadores_espera
+    : [];
+  const merged = [...activos, ...espera];
+  const uniqueById = new Map();
+  merged.forEach((player) => {
+    const id = Number(player?.id ?? player?.user_id ?? 0);
+    if (!id) return;
+    uniqueById.set(id, player);
+  });
+  return Array.from(uniqueById.values());
+};
+
 const aplicarJugadoresEnVivo = (players = [], fallbackPartidaId = null) => {
   const normalizados = normalizarJugadoresAdmin(players, fallbackPartidaId);
   if (normalizados.length === 0 && Array.isArray(players) && players.length > 0) {
@@ -389,11 +405,20 @@ const aplicarLegacyEventoEnVivo = (eventPayload) => {
   }
 
   if (Array.isArray(payload?.jugadores_partida)) {
-    aplicarJugadoresEnVivo(payload.jugadores_partida, partidaPayload?.id ?? partidaIdActual.value ?? null);
+    aplicarJugadoresEnVivo(
+      payload.jugadores_partida,
+      partidaPayload?.id ?? partidaIdActual.value ?? null
+    );
   } else if (Array.isArray(payload?.jugadores)) {
     aplicarJugadoresEnVivo(payload.jugadores, partidaPayload?.id ?? partidaIdActual.value ?? null);
-  } else if (Array.isArray(partidaPayload?.jugadores)) {
-    aplicarJugadoresEnVivo(partidaPayload.jugadores, partidaPayload?.id ?? partidaIdActual.value ?? null);
+  } else {
+    const jugadoresCombinados = combinarJugadoresPartida(partidaPayload);
+    if (jugadoresCombinados.length > 0) {
+      aplicarJugadoresEnVivo(
+        jugadoresCombinados,
+        partidaPayload?.id ?? partidaIdActual.value ?? null
+      );
+    }
   }
 
   if (payload?.cartas_comunitarias || partidaPayload?.cartas_comunitarias) {
@@ -486,8 +511,9 @@ const aplicarSnapshotEnVivo = (snapshot) => {
     modoJuegoSeleccion.value = modoJuegoLive.value;
   }
 
-  if (Array.isArray(snapshot?.partida?.jugadores)) {
-    aplicarJugadoresEnVivo(snapshot.partida.jugadores, snapshotPartidaId || partidaId);
+  const jugadoresCombinados = combinarJugadoresPartida(snapshot?.partida);
+  if (jugadoresCombinados.length > 0) {
+    aplicarJugadoresEnVivo(jugadoresCombinados, snapshotPartidaId || partidaId);
   }
 
   rondaDisponibleLive.value = calcularRondaDisponibleDesdePartida(snapshot.partida);

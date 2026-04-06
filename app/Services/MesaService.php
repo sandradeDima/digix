@@ -361,7 +361,10 @@ class MesaService extends MesaRepository
                 ->join('partidas', 'jp.partida_id', '=', 'partidas.id')
                 ->join('saldos as s', 'users.id', '=', 's.user_id')
                 ->where('partidas.id', $partida->id)
-                ->where('jp.estado_jugador', Estado::ACTIVO->value)
+                ->whereIn('jp.estado_jugador', [
+                    Estado::ACTIVO->value,
+                    Estado::SALA_ESPERA->value,
+                ])
                 ->where('jp.estado', Estado::ACTIVO->value)
                 ->select(
                     'users.id',
@@ -383,6 +386,7 @@ class MesaService extends MesaRepository
                     'jp.estado_jugador',
                     'jp.estado'
                 )
+                ->orderBy('jp.posicion_jugador_en_silla', 'asc')
                 ->get();
 
             $resultado = [];
