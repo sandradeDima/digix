@@ -10,7 +10,6 @@ defineProps({
 const title = "Configuracion Partida Actual";
 const modoJuego = ref("semi");
 
-// Agrega nuevas acciones aqui y el layout se adaptara automaticamente.
 const accionesPartida = ref([
   { id: "nueva-ronda", label: "Comenzar ronda nueva", orden: 1 },
   { id: "pausar-partida", label: "Pausar Partida", orden: 2 },
@@ -29,6 +28,7 @@ function activarAuto() {
   modoJuego.value = "auto";
 }
 </script>
+
 <template>
   <AppLayout :title="title">
     <template #header>
