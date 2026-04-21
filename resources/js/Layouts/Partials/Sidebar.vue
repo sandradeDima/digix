@@ -50,6 +50,19 @@
           <span class="sidebar-text">Partidas </span>
         </inertia-link>
       </li>
+       <li class="nav-item" :class="{ active: route().current('monitoreo.historial_partidas') }">
+        <inertia-link
+          :href="route('monitoreo.historial_partidas')"
+          :active="route().current('monitoreo.historial_partidas')"
+          class="nav-link"
+          @click="handleClick"
+        >
+          <span class="sidebar-icon">
+               <i class="fas fa-coins text-yellow-500"></i>
+          </span>
+          <span class="sidebar-text">Historial Partidas </span>
+        </inertia-link>
+      </li>
        <!-- <li class="nav-item" :class="{ active: route().current('partida.historial') }">
         <inertia-link
           :href="route('partida.historial')"

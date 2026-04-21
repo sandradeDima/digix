@@ -78,8 +78,11 @@ Route::group(
             Route::get('/mesa-vista-grafica/{slug}', [MesaController::class, 'vista_grafica'])->name('mesa.vista_grafica');
             Route::get('/get-modalidades', [MesaController::class, 'get_modalidades'])->name('mesa.get_modalidades'); // obtiene un listado de las modalidades
             Route::post('/mesa-actualizar-modo-juego', [MesaController::class, 'actualizar_modo_juego'])->name('mesa.actualizar_modo_juego');
+ 
             Route::get('/mesa-configuracion-partida-actual/{slug}', [MesaController::class, 'configuracion_partida_actual'])->name('mesa.configuracion_partida_actual');
     
+ 
+ 
 
             Route::post('/create_partida', [PartidaController::class, 'crear_partida'])->name('partida.create'); // se crea la partida
             Route::get('/partida-listar', [PartidaController::class, 'listar'])->name('partida.listar'); //Muestra la vista Partida/index sin datos 
@@ -101,20 +104,20 @@ Route::group(
             ///mantener
     
 
-            Route::get('/users', [UsuarioController::class , 'index'])->name('user.index');
-            Route::get('/user-listar', [UsuarioController::class , 'listar'])->name('user.listar');
-            Route::get('/user-paginar', [UsuarioController::class , 'paginar'])->name('user.paginar');
-            Route::get('/user-vista360', [UsuarioController::class , 'vista_360'])->name('user.vista_360');
-            Route::get('/users-create', [UsuarioController::class , 'create'])->name('user.create');
-            Route::post('/users-store', [UsuarioController::class , 'store'])->name('user.store');
-            Route::get('/users-edit/{id}', [UsuarioController::class , 'edit'])->name('user.edit');
-            Route::post('/users-update', [UsuarioController::class , 'update'])->name('user.update');
-            Route::post('/user-delete', [UsuarioController::class , 'eliminar'])->name('user.delete');
-            Route::post('/user-update-photo', [UsuarioController::class , 'updatePhoto'])->name('user.update_photo'); // sube/reemplaza foto de perfil
-            Route::post('/user-delete-photo', [UsuarioController::class , 'deletePhoto'])->name('user.delete_photo'); // elimina foto de perfil
-            Route::get('/saldo-obtener/{id}', [UsuarioController::class , 'obtenerSaldos'])->name('saldo.obtener');
-            Route::get('/user-movimientos-paginar/{usuarioId}', [UsuarioController::class , 'paginarMovimientos'])->name('user.movimientos.paginar');
-            Route::get('/user-partidas-paginar/{usuarioId}', [UsuarioController::class , 'paginarPartidas'])->name('user.partidas.paginar');
+            Route::get('/users', [UsuarioController::class, 'index'])->name('user.index');
+            Route::get('/user-listar', [UsuarioController::class, 'listar'])->name('user.listar');
+            Route::get('/user-paginar', [UsuarioController::class, 'paginar'])->name('user.paginar');
+            Route::get('/user-vista360', [UsuarioController::class, 'vista_360'])->name('user.vista_360');
+            Route::get('/users-create', [UsuarioController::class, 'create'])->name('user.create');
+            Route::post('/users-store', [UsuarioController::class, 'store'])->name('user.store');
+            Route::get('/users-edit/{id}', [UsuarioController::class, 'edit'])->name('user.edit');
+            Route::post('/users-update', [UsuarioController::class, 'update'])->name('user.update');
+            Route::post('/user-delete', [UsuarioController::class, 'eliminar'])->name('user.delete');
+            Route::post('/user-update-photo', [UsuarioController::class, 'updatePhoto'])->name('user.update_photo'); // sube/reemplaza foto de perfil
+            Route::post('/user-delete-photo', [UsuarioController::class, 'deletePhoto'])->name('user.delete_photo'); // elimina foto de perfil
+            Route::get('/saldo-obtener/{id}', [UsuarioController::class, 'obtenerSaldos'])->name('saldo.obtener');
+            Route::get('/user-movimientos-paginar/{usuarioId}', [UsuarioController::class, 'paginarMovimientos'])->name('user.movimientos.paginar');
+            Route::get('/user-partidas-paginar/{usuarioId}', [UsuarioController::class, 'paginarPartidas'])->name('user.partidas.paginar');
 
 
 
@@ -152,6 +155,11 @@ Route::group(
             Route::get('/monitoreo-paginar', [MonitoreoController::class, 'paginar'])->name('monitoreo.paginar');
             Route::get('/monitoreo-show/{id}', [MonitoreoController::class, 'show'])->name('monitoreo.show');
 
+            // prueba para json actualizado
+            Route::get('/historial-partidas', [MonitoreoController::class, 'historial_partidas'])->name('monitoreo.historial_partidas');
+            Route::get('/historial-partidas-listar', [MonitoreoController::class, 'historial_partidas_listar'])->name('monitoreo.historial_partidas_listar');
+            Route::get('/historial-partidas-paginar', [MonitoreoController::class, 'historial_partidas_paginar'])->name('monitoreo.historial_partidas_paginar');
+
 
             Route::post('get_botes', [PartidaController::class, 'get_botes_partida']);
             Route::post('get_snapshot_mesa', [PartidaController::class, 'get_snapshot_mesa'])->name('partida.get_snapshot_mesa');
@@ -181,10 +189,6 @@ Route::group(
             Route::get('/configuracion-show', [ConfiguracionController::class, 'index'])->name('configuracion.index');
             Route::post('/configuracion-update', [ConfiguracionController::class, 'update'])->name('configuracion.update');
             Route::get('/configuracion-get-dato', [ConfiguracionController::class, 'get_dato'])->name('configuracion.getdato');
-
-
-
-
 
 
         }
