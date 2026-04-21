@@ -362,13 +362,7 @@ onMounted(() => {
             <i class="fas fa-sync-alt"></i>
           </inertia-link>
 
-           <inertia-link
-            :href="route(url_page.listar)"
-            class="btn btn-info btn-sm float-right text-white"
-            type="button"
-          >
-             configuracion Partida
-          </inertia-link>
+          
 
         </div>
 
@@ -546,6 +540,14 @@ onMounted(() => {
               >
                     <i class="fas fa-table"></i>
               </inertia-link>
+
+               <inertia-link
+              :href="route(url_page.configuracion_partida_actual,item.slug)"
+              class="btn btn-info btn-sm float-right text-white"
+              type="button"
+            >
+              Configuracion Partida
+            </inertia-link>
 
 
 
