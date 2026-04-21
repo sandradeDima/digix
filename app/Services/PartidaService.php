@@ -1222,8 +1222,7 @@ class PartidaService extends PartidaRepository
         int $mesaId,
         bool $suppressEmit = false,
         bool $creditWinners = true
-    )
-    {
+    ) {
         try {
             DB::beginTransaction();
 
@@ -4792,7 +4791,8 @@ class PartidaService extends PartidaRepository
 
                         if ($monto_result != $apuesta_mayor_en_curso) {
                             return RespuestaHelper::message(
-                                'error', 200,
+                                'error',
+                                200,
                                 'El monto apostado no corresponde para igualar la apuesta.',
                                 ['data' => null]
                             );
@@ -4822,7 +4822,8 @@ class PartidaService extends PartidaRepository
                         $totalApostadoUser = $this->obtenerApuestaTotalUsuarioEnRonda($rondaIdEnCurso, (int) $user_id);
                         if ($apuesta_mayor_en_curso > 0 && $totalApostadoUser < $apuesta_mayor_en_curso) {
                             return RespuestaHelper::message(
-                                'error', 200,
+                                'error',
+                                200,
                                 'No puede pasar, hay una apuesta pendiente de igualar.',
                                 ['data' => null]
                             );
@@ -4853,7 +4854,8 @@ class PartidaService extends PartidaRepository
                         // Min-raise validation: skip for all-in (short-stack all-in is always legal)
                         if (!$isAllIn && $monto_result <= $apuesta_mayor_en_curso * 2) {
                             return RespuestaHelper::message(
-                                'error', 200,
+                                'error',
+                                200,
                                 'El monto apostado no corresponde al mínimo de apuesta, el monto minimo es ' . $apuesta_mayor_en_curso * 2,
                                 ['data' => null]
                             );
@@ -4911,7 +4913,8 @@ class PartidaService extends PartidaRepository
                 }
             } else {
                 return RespuestaHelper::message(
-                    'error', 200,
+                    'error',
+                    200,
                     'El small blind y big blind deben realizar apuestas inicialmente como indica la regla del juego.',
                     ['data' => null]
                 );
@@ -5193,10 +5196,12 @@ class PartidaService extends PartidaRepository
             return ['started' => false, 'reason' => 'stale_partida'];
         }
 
-        if (!in_array((string) $partida->estado_partida, [
-            Estado::FINALIZADA->value,
-            Estado::ESPERANDO_GANADOR->value,
-        ], true)) {
+        if (
+            !in_array((string) $partida->estado_partida, [
+                Estado::FINALIZADA->value,
+                Estado::ESPERANDO_GANADOR->value,
+            ], true)
+        ) {
             return ['started' => false, 'reason' => 'state_not_waiting'];
         }
 
@@ -5287,10 +5292,12 @@ class PartidaService extends PartidaRepository
                 return RespuestaHelper::message('error', 401, 'Usuario no autenticado.', ['data' => null]);
             }
 
-            if (!in_array((string) $partida->estado_partida, [
-                Estado::FINALIZADA->value,
-                Estado::ESPERANDO_GANADOR->value,
-            ], true)) {
+            if (
+                !in_array((string) $partida->estado_partida, [
+                    Estado::FINALIZADA->value,
+                    Estado::ESPERANDO_GANADOR->value,
+                ], true)
+            ) {
                 return RespuestaHelper::message('error', 200, 'La partida no está lista para confirmar jugadores.', ['data' => null]);
             }
 
@@ -5323,7 +5330,7 @@ class PartidaService extends PartidaRepository
             return RespuestaHelper::message(
                 'success',
                 200,
-                    'Jugador marcado como listo para la siguiente ronda.',
+                'Jugador marcado como listo para la siguiente ronda.',
                 [
                     'data' => [
                         'partida_id' => $partidaId,
@@ -5366,8 +5373,8 @@ class PartidaService extends PartidaRepository
                 'success',
                 200,
                 ($resultadoInicio['started'] ?? false)
-                    ? 'Nueva ronda iniciada automáticamente.'
-                    : 'La ronda sigue esperando jugadores listos.',
+                ? 'Nueva ronda iniciada automáticamente.'
+                : 'La ronda sigue esperando jugadores listos.',
                 [
                     'data' => [
                         'partida_id' => $partidaId,
