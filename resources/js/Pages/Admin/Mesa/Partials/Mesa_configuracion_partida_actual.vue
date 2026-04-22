@@ -5,9 +5,9 @@ import Swal from "sweetalert2";
 import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
 import Mesa_ganadores from "./Mesa_ganadores.vue";
 const props = defineProps({
-  data: [Object, Array, null],
   mesa: Object,
-  title: String,
+  partidaActual: Object,
+  detallesMesa: Object,
   
 });
 
@@ -99,8 +99,12 @@ function sincronizarModoDesdeMesa(modoJuegoMesa) {
 }
 
 onMounted(() => {
-  console.log("data", props.data);
   console.log("mesa", props.mesa);
+  console.log("partidaActual", props.partidaActual);
+  console.log("detallesMesa", props.detallesMesa);
+  
+ 
+  
   sincronizarModoDesdeMesa(props.mesa?.modo_juego);
 });
 
@@ -204,7 +208,7 @@ watch(
           </div>
         </div>
 
-        <Mesa_ganadores> </Mesa_ganadores> 
+        <Mesa_ganadores  :detallesMesa="detallesMesa"  :partidaActual="partidaActual"   > </Mesa_ganadores> 
       </div>
     </div>
   </AppLayout>

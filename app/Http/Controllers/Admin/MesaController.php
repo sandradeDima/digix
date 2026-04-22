@@ -398,12 +398,24 @@ class MesaController extends Controller
     public function configuracion_partida_actual($slug)
     {
         try {
-           
+                 // $partida_actual= $this->partidaService->get_partida_actual($mesa->id);
             $mesa = $this->mesaService->first_slug($slug);
-            $partida_actual= $this->partidaService->get_partida_actual($mesa->id);
-        
-            //$data = $this->partidaService->obtener_info_partida_mesa($mesa->id);
-            return Inertia::render('Admin/Mesa/Partials/Mesa_configuracion_partida_actual', ['data' => $partida_actual, 'mesa' => $mesa]);
+     
+           //$informacion = $this->partidaService->obtener_info_partida_mesa($mesa->id);
+           $informacion = $this->json_test_info_partida()->getData();
+ 
+  
+            return Inertia::render(
+                'Admin/Mesa/Partials/Mesa_configuracion_partida_actual',
+                [
+                   /* 'partidaActual' => $informacion['partida'],
+                    'detallesMesa' => $informacion['mesa'],
+                    */
+                    'partidaActual' => $informacion->partida,
+                    'detallesMesa' => $informacion->mesa,
+                    'mesa' => $mesa
+                ]
+            );
         } catch (Exception $e) {
             return response()->json([
                 'estatus' => 'error',
@@ -413,6 +425,142 @@ class MesaController extends Controller
             ], 500);
         }
     }
+   public function json_test_info_partida()
+{
+    $data = [
+        "mesa" => [
+            "id" => 1,
+            "mesa_id" => "mesa-1",
+            "estado_mesa" => "activa",
+            "modalidad" => "texas_holdem",
+            "small_blind" => 10,
+            "big_blind" => 20,
+            "bote_total" => 1200,
+            "ronda_actual" => "river",
+            "tiempo_turno" => 20
+        ],
+        "partida" => [
+            "id" => 49,
+            "mesa_id" => 1,
+            "estado_partida" => "finalizada",
+            "ronda_actual" => "river",
+            "jugadores" => [
+                [
+                    "id" => 2,
+                    "name" => "player 1",
+                    "username" => "player1",
+                    "email" => "player1@player.com",
+                    "saldo" => 1500,
+                    "avatar" => "/images/default_user.jpg",
+                    "estado_jugador" => "activo",
+                    "posicion_silla" => "1",
+                    "is_dealer" => 1,
+                    "is_small_blind" => 1,
+                    "is_big_blind" => 0,
+                    "apuesta_ronda" => 0,
+                    "apuesta_partida" => 900,
+                    "es_turno" => 0,
+                    "time_banks_restantes" => 3,
+                    "cartas_privadas" => [
+                        ["valor" => "10", "palo" => "corazones"],
+                        ["valor" => "10", "palo" => "picas"]
+                    ]
+                ],
+                [
+                    "id" => 3,
+                    "name" => "player 2",
+                    "username" => "player2",
+                    "email" => "player2@player.com",
+                    "saldo" => 200,
+                    "avatar" => "/images/default_user.jpg",
+                    "estado_jugador" => "activo",
+                    "posicion_silla" => "2",
+                    "is_dealer" => 0,
+                    "is_small_blind" => 0,
+                    "is_big_blind" => 1,
+                    "apuesta_ronda" => 0,
+                    "apuesta_partida" => 300,
+                    "es_turno" => 0,
+                    "time_banks_restantes" => 2,
+                    "cartas_privadas" => [
+                        ["valor" => "2", "palo" => "corazones"],
+                        ["valor" => "2", "palo" => "picas"]
+                    ]
+                ]
+            ],
+            "cartas_comunitarias" => [
+                "ronda_actual" => "river",
+                "flop" => [
+                    ["valor" => "10", "palo" => "corazones"],
+                    ["valor" => "10", "palo" => "picas"],
+                    ["valor" => "10", "palo" => "diamantes"]
+                ],
+                "turn" => [
+                    ["valor" => "10", "palo" => "treboles"]
+                ],
+                "river" => [
+                    ["valor" => "2", "palo" => "corazones"]
+                ]
+            ],
+            "pozos" => [
+                [
+                    "pot_id" => 1,
+                    "tipo" => "main",
+                    "monto" => 900,
+                    "estado" => "cerrado",
+                    "jugadores_elegibles" => [
+                        ["user_id" => 2, "monto_contribuido" => 600],
+                        ["user_id" => 3, "monto_contribuido" => 300]
+                    ]
+                ],
+                [
+                    "pot_id" => 2,
+                    "tipo" => "side",
+                    "monto" => 300,
+                    "estado" => "cerrado",
+                    "jugadores_elegibles" => [
+                        ["user_id" => 2, "monto_contribuido" => 300]
+                    ]
+                ]
+            ],
+            "ganadores" => [
+                [
+                    "pot_id" => 1,
+                    "user_id" => 2,
+                    "monto_ganado" => 900,
+                    "jugada" => "poker_de_10",
+                    "cartas_finales" => [
+                        ["valor" => "10", "palo" => "corazones"],
+                        ["valor" => "10", "palo" => "picas"],
+                        ["valor" => "10", "palo" => "diamantes"],
+                        ["valor" => "10", "palo" => "treboles"],
+                        ["valor" => "2", "palo" => "corazones"]
+                    ]
+                ],
+                [
+                    "pot_id" => 2,
+                    "user_id" => 2,
+                    "monto_ganado" => 300,
+                    "jugada" => "poker_de_10",
+                    "cartas_finales" => [
+                        ["valor" => "10", "palo" => "corazones"],
+                        ["valor" => "10", "palo" => "picas"],
+                        ["valor" => "10", "palo" => "diamantes"],
+                        ["valor" => "10", "palo" => "treboles"],
+                        ["valor" => "2", "palo" => "corazones"]
+                    ]
+                ]
+            ],
+            "turno_actual" => [
+                "jugador_id" => null,
+                "fase" => "showdown",
+                "acciones_permitidas" => ["collect_pot", "next_hand"]
+            ]
+        ]
+    ];
+
+    return response()->json($data);
+}
 
     public function actualizar_modo_juego(Request $request)
     {

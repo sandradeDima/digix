@@ -1,6 +1,13 @@
 <script setup>
 import { reactive, ref } from "vue";
+const props = defineProps({
+ 
+  detallesMesa: Object,
+  partidaActual: Object,
 
+  
+});
+ 
 const asientos = [
   {
     id: 1,
@@ -278,7 +285,7 @@ function decreaseSplitCount() {
                   </div>
                 </div>
                 <p class="mt-1.5 text-center text-[9px] font-semibold uppercase tracking-[0.06em] text-zinc-700/90 sm:mt-2 sm:text-[10px] sm:tracking-[0.08em]">
-                  Separa dos dedos sobre la tarjeta para clonar
+                  Separa dos dedos sobre la tarjeta para ver. 
                 </p>
               </div>
             </div>
