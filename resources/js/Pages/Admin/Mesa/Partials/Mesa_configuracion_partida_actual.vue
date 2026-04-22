@@ -3,6 +3,7 @@ import { ref, onMounted, watch } from "vue";
 import AppLayout from "@/Layouts/AppLayout.vue";
 import Swal from "sweetalert2";
 import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
+import Mesa_ganadores from "./Mesa_ganadores.vue";
 const props = defineProps({
   data: [Object, Array, null],
   mesa: Object,
@@ -163,6 +164,13 @@ watch(
               >
                 Reiniciar Partida
               </button>
+              <button
+                type="button"
+                class="btn-accion"
+                @click="reiniciarPartida"
+              >
+                Empezar contador Jugador[aaaa] [manual]
+              </button>
             </div>
           </div>
 
@@ -195,6 +203,8 @@ watch(
             </div>
           </div>
         </div>
+
+        <Mesa_ganadores> </Mesa_ganadores> 
       </div>
     </div>
   </AppLayout>
