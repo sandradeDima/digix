@@ -396,6 +396,24 @@ class MesaController extends Controller
             ], 500);
         }
     }
+    public function configuracion_partida_actual($slug)
+    {
+        try {
+           
+            $mesa = $this->mesaService->first_slug($slug);
+            $partida_actual= $this->partidaService->get_partida_actual($mesa->id);
+        
+            //$data = $this->partidaService->obtener_info_partida_mesa($mesa->id);
+            return Inertia::render('Admin/Mesa/Partials/Mesa_configuracion_partida_actual', ['data' => $partida_actual, 'mesa' => $mesa]);
+        } catch (Exception $e) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
 
     public function actualizar_modo_juego(Request $request)
     {

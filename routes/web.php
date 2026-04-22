@@ -78,7 +78,11 @@ Route::group(
             Route::get('/mesa-vista-grafica/{slug}', [MesaController::class, 'vista_grafica'])->name('mesa.vista_grafica');
             Route::get('/get-modalidades', [MesaController::class, 'get_modalidades'])->name('mesa.get_modalidades'); // obtiene un listado de las modalidades
             Route::post('/mesa-actualizar-modo-juego', [MesaController::class, 'actualizar_modo_juego'])->name('mesa.actualizar_modo_juego');
-
+ 
+            Route::get('/mesa-configuracion-partida-actual/{slug}', [MesaController::class, 'configuracion_partida_actual'])->name('mesa.configuracion_partida_actual');
+    
+ 
+ 
 
             Route::post('/create_partida', [PartidaController::class, 'crear_partida'])->name('partida.create'); // se crea la partida
             Route::get('/partida-listar', [PartidaController::class, 'listar'])->name('partida.listar'); //Muestra la vista Partida/index sin datos 
@@ -185,10 +189,6 @@ Route::group(
             Route::get('/configuracion-show', [ConfiguracionController::class, 'index'])->name('configuracion.index');
             Route::post('/configuracion-update', [ConfiguracionController::class, 'update'])->name('configuracion.update');
             Route::get('/configuracion-get-dato', [ConfiguracionController::class, 'get_dato'])->name('configuracion.getdato');
-
-
-
-
 
 
         }

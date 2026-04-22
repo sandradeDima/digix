@@ -1,10 +1,10 @@
-/* @tailwind base;
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 [x-cloak] {
     display: none;
-} */
+}
 
 .btnopciones-crud {
   display: flex;

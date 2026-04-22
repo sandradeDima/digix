@@ -77,6 +77,10 @@ class Partida extends Model
             Estado::FINALIZADA->value
         ]);
     }
+    public function scopePartidaActual($query)
+    {
+        return $query->where('estado_partida', Estado::ACTIVA->value);
+    }
 
     public function mesa()
     {

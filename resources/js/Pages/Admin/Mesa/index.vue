@@ -25,6 +25,7 @@ const url_page = {
   cerrar_mesa: "mesa.cerrar_mesa",
   controlar_juego: "mesa.controlar_juego",
   vista_control_juego: "mesa.vista_grafica",
+  configuracion_partida_actual: "mesa.configuracion_partida_actual",
 };
 var mesa_selec = null;
 
@@ -360,6 +361,9 @@ onMounted(() => {
           >
             <i class="fas fa-sync-alt"></i>
           </inertia-link>
+
+          
+
         </div>
 
         <TableFilter
@@ -536,6 +540,14 @@ onMounted(() => {
               >
                     <i class="fas fa-table"></i>
               </inertia-link>
+
+               <inertia-link
+              :href="route(url_page.configuracion_partida_actual,item.slug)"
+              class="btn btn-info btn-sm float-right text-white"
+              type="button"
+            >
+           <i class="fas fa-cog"></i>
+            </inertia-link>
 
 
 
