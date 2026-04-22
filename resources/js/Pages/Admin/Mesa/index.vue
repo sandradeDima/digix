@@ -546,7 +546,7 @@ onMounted(() => {
               class="btn btn-info btn-sm float-right text-white"
               type="button"
             >
-              Configuracion Partida
+           <i class="fas fa-cog"></i>
             </inertia-link>
 
 
