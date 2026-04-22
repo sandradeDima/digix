@@ -33,6 +33,11 @@ const asientos = [
     fichasPos: { bottom: "33%", left: "30%" },
   },
 ];
+
+const pozos = [
+  { id: 1, titulo: "Pozo 1", detalle: "J1 | J2 - $500", estado: "split" },
+  { id: 2, titulo: "Pozo 2", detalle: "J3 | J4 - $500", estado: "split" },
+];
 </script>
 
 <template>
@@ -62,9 +67,9 @@ const asientos = [
               class="flex h-12 min-w-[120px] items-center rounded-md border border-zinc-700 bg-zinc-900 text-white shadow-md sm:min-w-[136px]"
               :class="[asiento.lado === 'right' ? 'justify-end pr-3' : 'justify-start pl-3']"
             >
-              <div :class="[asiento.lado === 'right' ? 'text-right' : 'text-left']" class="leading-none">
-                <p class="text-[10px] font-semibold text-zinc-100 sm:text-[11px] text-gray-900">{{ asiento.nombre }}</p>
-                <p class="mt-1 text-xl font-black tracking-tight">{{ asiento.saldo }}</p>
+              <div :class="[asiento.lado === 'right' ? 'text-right' : 'text-left']" class="leading-tight">
+                <p class="m-0 text-[10px] font-semibold text-zinc-100 sm:text-[11px]">{{ asiento.nombre }}</p>
+                <p class="m-0 text-xl font-black tracking-tight">{{ asiento.saldo }}</p>
               </div>
             </div>
 
@@ -86,14 +91,30 @@ const asientos = [
           class="absolute z-20 flex items-end gap-1"
           :style="asiento.fichasPos"
         >
+        <!----
           <span class="h-4 w-4 rounded-full border border-zinc-700 bg-zinc-50"></span>
           <span class="h-5 w-5 rounded-full border border-indigo-700 bg-indigo-400"></span>
-          <span class="h-6 w-6 rounded-full border border-amber-700 bg-amber-400"></span>
+          <span class="h-6 w-6 rounded-full border border-amber-700 bg-amber-400"></span> -->
         </div>
-
-        <div class="absolute inset-0 z-10 flex items-center justify-center">
-          <div class="rounded-full border border-emerald-200/25 bg-emerald-900/20 px-8 py-3">
-            <p class="text-sm font-semibold tracking-wide text-emerald-100 sm:text-base">Mesa de Ganadores</p>
+             
+        <div class="absolute inset-0 z-20 flex items-center justify-center px-3">
+      
+          <div class="grid grid-cols-2 gap-3 sm:gap-5">
+            <div
+              v-for="pozo in pozos"
+              :key="pozo.id"
+              class="w-28 overflow-hidden rounded-lg border border-white/70 bg-gradient-to-b from-white to-zinc-100 text-center shadow-[0_10px_25px_rgba(0,0,0,0.35)] sm:w-36"
+            >
+              <p class="bg-zinc-900 py-1.5 text-sm font-bold tracking-wide text-white">{{ pozo.titulo }}</p>
+              <p class="px-2 pb-1 pt-2 text-xs font-semibold text-zinc-800 sm:text-sm">{{ pozo.detalle }}</p>
+              <div class="px-2 pb-2 pt-1">
+                <p
+                  class="rounded-md border border-emerald-300 bg-emerald-50 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-700 sm:text-xs"
+                >
+                  {{ pozo.estado }}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
