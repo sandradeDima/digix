@@ -77,6 +77,10 @@ function splitContainer(pozoId) {
   splitInstancesByPozo[pozoId] = safeCount;
 }
 
+function triggerSplit(pozoId) {
+  splitContainer(pozoId);
+}
+
 function onPointerDown(pozoId, event) {
   const state = getGestureState(pozoId);
   state.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -106,7 +110,7 @@ function onPointerMove(pozoId, event) {
 
   const expandedDistance = currentDistance - state.initialDistance;
   if (expandedDistance >= splitThreshold && !state.splitLocked) {
-    splitContainer(pozoId);
+    triggerSplit(pozoId);
     state.splitLocked = true;
   }
 }
@@ -270,16 +274,18 @@ function decreaseSplitCount() {
                       </p>
                       <p class="px-1.5 pb-1 pt-1.5 text-[10px] font-semibold text-zinc-800 sm:px-2 sm:pt-2 sm:text-sm">{{ pozo.detalle }}</p>
                       <div class="px-1.5 pb-1.5 pt-1 sm:px-2 sm:pb-2">
-                        <p
-                          class="rounded-md border py-0.5 text-[9px] font-bold uppercase tracking-[0.07em] sm:py-1 sm:text-xs sm:tracking-[0.08em]"
+                        <button
+                          type="button"
+                          class="w-full rounded-md border py-0.5 text-[9px] font-bold uppercase tracking-[0.07em] transition hover:brightness-95 active:scale-[0.99] sm:py-1 sm:text-xs sm:tracking-[0.08em]"
                           :class="
                             card.isClone
                               ? 'border-cyan-300 bg-cyan-50 text-cyan-700'
                               : 'border-emerald-300 bg-emerald-50 text-emerald-700'
                           "
+                          @click.stop="triggerSplit(pozo.id)"
                         >
                           {{ pozo.estado }}
-                        </p>
+                        </button>
                       </div>
                     </div>
                   </div>
