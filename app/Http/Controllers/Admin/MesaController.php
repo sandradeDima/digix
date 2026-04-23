@@ -509,8 +509,8 @@ class MesaController extends Controller
                     "monto" => 900,
                     "estado" => "cerrado",
                     "jugadores_elegibles" => [
-                        ["user_id" => 2, "monto_contribuido" => 600],
-                        ["user_id" => 3, "monto_contribuido" => 300]
+                        ["user_id" => 2, "monto_contribuido" => 600,"name"=>"player 1"],
+                        ["user_id" => 3, "monto_contribuido" => 300,"name"=>"player 2"]
                     ]
                 ],
                 [
@@ -519,7 +519,8 @@ class MesaController extends Controller
                     "monto" => 300,
                     "estado" => "cerrado",
                     "jugadores_elegibles" => [
-                        ["user_id" => 2, "monto_contribuido" => 300]
+                        ["user_id" => 2, "monto_contribuido" => 300,"name"=>"player 2"],
+                        ["user_id" => 4, "monto_contribuido" => 300,"name"=>"player 4"]
                     ]
                 ]
             ],

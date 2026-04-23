@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, ref } from "vue";
+import { computed, reactive, ref, onMounted } from "vue";
 const props = defineProps({
  
   detallesMesa: Object,
@@ -43,10 +43,31 @@ const asientos = [
   },
 ];
 
-const pozos = [
-  { id: 1, titulo: "Pozo 1", detalle: "J1 | J2 - $500", estado: "split" },
-  { id: 2, titulo: "Pozo 2", detalle: "J3 | J4 - $500", estado: "split" },
-];
+const pozos = computed(() => {
+  const listaPozos = Array.isArray(props.partidaActual?.pozos)
+    ? props.partidaActual.pozos
+    : [];
+
+  return listaPozos.map((pozo, index) => {
+    const jugadoresElegibles = Array.isArray(pozo?.jugadores_elegibles)
+      ? pozo.jugadores_elegibles
+      : [];
+
+    const nombresJugadores = jugadoresElegibles
+      .map((jugador) => jugador?.name)
+      .filter(Boolean)
+      .join(" | ");
+
+    const monto = pozo?.monto ?? 0;
+
+    return {
+      id: pozo?.pot_id ?? index + 1,
+      titulo: `Pozo ${index + 1}`,
+      detalle: `${nombresJugadores} - $${monto}`,
+      estado: "split",
+    };
+  });
+});
 
 const splitCount = ref(2);
 const splitThreshold = 60;
@@ -154,6 +175,15 @@ function increaseSplitCount() {
 function decreaseSplitCount() {
   splitCount.value = Math.max(2, splitCount.value - 1);
 }
+
+
+
+onMounted(() => {
+  console.log("partidaActual 2", props.partidaActual);
+  console.log("detallesMesa 2", props.detallesMesa);
+  
+  
+});
 </script>
 
 <template>
