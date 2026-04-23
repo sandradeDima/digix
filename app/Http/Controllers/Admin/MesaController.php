@@ -402,18 +402,18 @@ class MesaController extends Controller
                  // $partida_actual= $this->partidaService->get_partida_actual($mesa->id);
             $mesa = $this->mesaService->first_slug($slug);
      
-           //$informacion = $this->partidaService->obtener_info_partida_mesa($mesa->id);
-           $informacion = $this->json_test_info_partida()->getData();
+           $informacion = $this->partidaService->obtener_info_partida_mesa($mesa->id);
+           //$informacion = $this->json_test_info_partida()->getData();
  
   
             return Inertia::render(
                 'Admin/Mesa/Partials/Mesa_configuracion_partida_actual',
                 [
-                   /* 'partidaActual' => $informacion['partida'],
+                 'partidaActual' => $informacion['partida'],
                     'detallesMesa' => $informacion['mesa'],
-                    */
-                    'partidaActual' => $informacion->partida,
-                    'detallesMesa' => $informacion->mesa,
+                    
+                //    'partidaActual' => $informacion->partida,
+              //      'detallesMesa' => $informacion->mesa,
                     'mesa' => $mesa
                 ]
             );
