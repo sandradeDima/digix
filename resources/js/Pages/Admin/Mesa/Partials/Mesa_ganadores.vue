@@ -282,6 +282,7 @@ function decreaseSplitCount() {
                               ? 'border-cyan-300 bg-cyan-50 text-cyan-700'
                               : 'border-emerald-300 bg-emerald-50 text-emerald-700'
                           "
+                          @pointerdown.stop.prevent="triggerSplit(pozo.id)"
                           @click.stop="triggerSplit(pozo.id)"
                         >
                           {{ pozo.estado }}
