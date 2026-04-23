@@ -147,6 +147,7 @@ class MesaController extends Controller
             $item->time_bank = $request->time_bank;
             $item->max_time_bank = $request->max_time_bank;
             $item->tiempo_turno = $request->tiempo_turno;
+            $item->modo_juego = $request->modo_juego;
 
             $this->mesaService->update($item);
             return to_route('mesa.listar');

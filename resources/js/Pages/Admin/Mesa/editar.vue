@@ -18,6 +18,11 @@ const listaModalidades = ref([
   { value:'texas_holdem',label:'Texas Hold em'},
   { value:'omaha',label:'Omaha'},
 ]);
+const listaModosJuego = ref([
+  { value:'manual',label:'Manual'},
+  { value:'semi_automatica',label:'Semi Automatica'},
+  { value:'automatica',label:'Automatica'},
+]);
 const error = ref("");
 const form = useForm({
   id: props.mesa.id,
@@ -30,7 +35,8 @@ const form = useForm({
   time_bank: props.mesa.time_bank,
   max_time_bank: props.mesa.max_time_bank,
   tiempo_turno: props.mesa.tiempo_turno,
-  modalidad:props.mesa.modalidad
+  modalidad:props.mesa.modalidad,
+  modo_juego:props.mesa.modo_juego
 });
 const submit = () => {
   form.post("/admin/update-mesa", form);
@@ -119,6 +125,12 @@ const validateMultiplo5 = () => {
                 required
               />
               <InputError class="mt-1" :message="form.errors.max_jugadores" />
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="codigo" class="form-label">Modo de juego</label>
+
+              <Multiselect v-model="form.modo_juego" :searchable="true" :options="listaModosJuego" />
+              <InputError :message="form.errors.modo_juego" />
             </div>
 
             <div class="border rounded-3 p-3 my-3">
