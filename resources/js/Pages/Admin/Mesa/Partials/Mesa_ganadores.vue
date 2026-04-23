@@ -291,12 +291,12 @@ onMounted(() => {
             </div>
 
             <div
-              class="absolute top-1/2 h-7 w-7 -translate-y-1/2 rounded-full border-2 border-zinc-500 bg-zinc-200 shadow sm:h-10 sm:w-10"
+              class="absolute top-1/2 h-7 w-7 -translate-y-1/2 rounded-full border-2 border-zinc-700 bg-zinc-800 shadow sm:h-10 sm:w-10"
               :class="[asiento.lado === 'right' ? '-left-3.5 sm:-left-4' : '-right-3.5 sm:-right-4']"
             >
-              <div class="relative flex h-full w-full items-center justify-center rounded-full bg-zinc-100">
-                <div class="absolute top-[5px] h-2.5 w-2.5 rounded-full border border-zinc-400 sm:top-[7px] sm:h-3.5 sm:w-3.5"></div>
-                <div class="absolute bottom-[4px] h-2 w-4 rounded-full border border-zinc-400 sm:bottom-[6px] sm:h-2.5 sm:w-5"></div>
+              <div class="relative flex h-full w-full items-center justify-center rounded-full bg-zinc-700">
+                <div class="absolute top-[5px] h-2.5 w-2.5 rounded-full border border-zinc-300 sm:top-[7px] sm:h-3.5 sm:w-3.5"></div>
+                <div class="absolute bottom-[4px] h-2 w-4 rounded-full border border-zinc-300 sm:bottom-[6px] sm:h-2.5 sm:w-5"></div>
               </div>
             </div>
           </div>

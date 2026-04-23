@@ -402,7 +402,7 @@ class MesaController extends Controller
                  // $partida_actual= $this->partidaService->get_partida_actual($mesa->id);
             $mesa = $this->mesaService->first_slug($slug);
      
-           $informacion = $this->partidaService->obtener_info_partida_mesa($mesa->id);
+            $informacion = $this->partidaService->obtener_info_partida_mesa($mesa->id);
            // $informacion = $this->json_test_info_partida()->getData();
  
   
@@ -410,10 +410,10 @@ class MesaController extends Controller
                 'Admin/Mesa/Partials/Mesa_configuracion_partida_actual',
                 [
                   'partidaActual' => $informacion['partida'],
-                   'detallesMesa' => $informacion['mesa'],
+                    'detallesMesa' => $informacion['mesa'],
                     
-                  //  'partidaActual' => $informacion->partida,
-                   // 'detallesMesa' => $informacion->mesa,
+                 //   'partidaActual' => $informacion->partida,
+                  // 'detallesMesa' => $informacion->mesa,
                     'mesa' => $mesa
                 ]
             );
