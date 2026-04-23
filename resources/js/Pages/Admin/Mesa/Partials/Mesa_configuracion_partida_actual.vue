@@ -9,10 +9,9 @@ import { router } from "@inertiajs/vue3";
 import PrimaryButton from "@/Components/PrimaryButton.vue";
 
 const props = defineProps({
-  partidaActual: [Object, Array, null],
-  detallesMesa: Object,
   mesa: Object,
-  title: String,
+  partidaActual: Object,
+  detallesMesa: Object,
   
 });
 
@@ -80,8 +79,12 @@ function sincronizarModoDesdeMesa(modoJuegoMesa) {
 }
 
 onMounted(() => {
-  console.log("data", props.data);
   console.log("mesa", props.mesa);
+  console.log("partidaActual", props.partidaActual);
+  console.log("detallesMesa", props.detallesMesa);
+  
+ 
+  
   sincronizarModoDesdeMesa(props.mesa?.modo_juego);
 });
 
@@ -315,7 +318,7 @@ try {
           </div>
         </div>
 
-        <Mesa_ganadores> </Mesa_ganadores> 
+        <Mesa_ganadores  :detallesMesa="detallesMesa"  :partidaActual="partidaActual"   > </Mesa_ganadores> 
       </div>
     </div>
   </AppLayout>

@@ -1,49 +1,100 @@
 <script setup>
-import { reactive, ref } from "vue";
+import { computed, reactive, onMounted } from "vue";
+const props = defineProps({
+ 
+  detallesMesa: Object,
+  partidaActual: Object,
 
-const asientos = [
+  
+});
+ 
+const asientosBase = [
   {
-    id: 1,
-    nombre: "Player 1",
-    saldo: "$7",
     lado: "left",
     panelPosClass: "top-[3.5%] left-[2.5%] sm:top-[7%] sm:left-[10%]",
     fichasPos: { top: "33%", left: "30%" },
   },
   {
-    id: 2,
-    nombre: "Player 2",
-    saldo: "$34",
     lado: "right",
     panelPosClass: "top-[3.5%] right-[2.5%] sm:top-[7%] sm:right-[10%]",
     fichasPos: { top: "33%", right: "30%" },
   },
   {
-    id: 3,
-    nombre: "Player 3",
-    saldo: "$45",
     lado: "right",
     panelPosClass: "bottom-[3.5%] right-[2.5%] sm:bottom-[7%] sm:right-[10%]",
     fichasPos: { bottom: "33%", right: "30%" },
   },
   {
-    id: 4,
-    nombre: "Player 4",
-    saldo: "$26",
     lado: "left",
     panelPosClass: "bottom-[3.5%] left-[2.5%] sm:bottom-[7%] sm:left-[10%]",
     fichasPos: { bottom: "33%", left: "30%" },
   },
 ];
 
-const pozos = [
-  { id: 1, titulo: "Pozo 1", detalle: "J1 | J2 - $500", estado: "split" },
-  { id: 2, titulo: "Pozo 2", detalle: "J3 | J4 - $500", estado: "split" },
-];
+function formatSaldo(saldo) {
+  if (saldo == null || saldo === "") return "$0";
+  if (typeof saldo === "string") return saldo.startsWith("$") ? saldo : `$${saldo}`;
+  return `$${saldo}`;
+}
 
-const splitCount = ref(2);
+function formatMonto(monto) {
+  const numero = Number(monto) || 0;
+  return Number.isInteger(numero) ? `${numero}` : numero.toFixed(2);
+}
+
+const asientos = computed(() => {
+  const jugadores = Array.isArray(props.partidaActual?.jugadores)
+    ? props.partidaActual.jugadores
+    : [];
+
+  return jugadores.map((jugador, index) => {
+    const seat = asientosBase[index % asientosBase.length];
+    return {
+      id: jugador?.id ?? index + 1,
+      nombre: jugador?.username ?? jugador?.name ?? `Player ${index + 1}`,
+      saldo: formatSaldo(jugador?.saldo),
+      lado: seat.lado,
+      panelPosClass: seat.panelPosClass,
+      fichasPos: seat.fichasPos,
+    };
+  });
+});
+
+const pozos = computed(() => {
+  const listaPozos = Array.isArray(props.partidaActual?.pozos)
+    ? props.partidaActual.pozos
+    : [];
+
+  return listaPozos.map((pozo, index) => {
+    const jugadoresElegibles = Array.isArray(pozo?.jugadores_elegibles)
+      ? pozo.jugadores_elegibles
+      : [];
+
+    const nombresJugadores = jugadoresElegibles
+      .map((jugador) => jugador?.name)
+      .filter(Boolean)
+      .join(" | ");
+
+    const monto = pozo?.monto ?? 0;
+    const nombresElegibles = jugadoresElegibles
+      .map((jugador) => jugador?.name)
+      .filter(Boolean);
+    const detalle = nombresJugadores
+      ? `${nombresJugadores} - $${monto}`
+      : `$${monto}`;
+
+    return {
+      id: pozo?.pot_id ?? index + 1,
+      titulo: `Pozo ${index + 1}`,
+      detalle,
+      monto,
+      jugadoresElegibles: nombresElegibles,
+    };
+  });
+});
+
 const splitThreshold = 60;
-const splitInstancesByPozo = reactive({});
+const splitModeByPozo = reactive({});
 const gestureStates = new Map();
 
 function getGestureState(pozoId) {
@@ -64,10 +115,39 @@ function getDistance(pointA, pointB) {
   return Math.hypot(dx, dy);
 }
 
-function splitContainer(pozoId) {
-  // Mantiene siempre al menos 2 copias para que el split sea visible.
-  const safeCount = Math.max(2, Number(splitCount.value) || 2);
-  splitInstancesByPozo[pozoId] = safeCount;
+function getPozoCloneCount(pozo) {
+  const totalElegibles = Array.isArray(pozo?.jugadoresElegibles)
+    ? pozo.jugadoresElegibles.length
+    : 0;
+  return Math.max(1, totalElegibles);
+}
+
+function hasJugadoresElegibles(pozo) {
+  return Array.isArray(pozo?.jugadoresElegibles) && pozo.jugadoresElegibles.length > 0;
+}
+
+function triggerSplit(pozo) {
+  if (!pozo?.id) return;
+  if (!hasJugadoresElegibles(pozo)) return;
+  splitModeByPozo[pozo.id] = true;
+}
+
+function showOriginal(pozoId) {
+  splitModeByPozo[pozoId] = false;
+}
+
+function togglePozoCard(pozo, card) {
+  if (card?.isClone) {
+    showOriginal(pozo?.id);
+    return;
+  }
+  triggerSplit(pozo);
+}
+
+function triggerSplitById(pozoId) {
+  const pozo = pozos.value.find((item) => item.id === pozoId);
+  if (!pozo) return;
+  triggerSplit(pozo);
 }
 
 function onPointerDown(pozoId, event) {
@@ -99,7 +179,7 @@ function onPointerMove(pozoId, event) {
 
   const expandedDistance = currentDistance - state.initialDistance;
   if (expandedDistance >= splitThreshold && !state.splitLocked) {
-    splitContainer(pozoId);
+    triggerSplitById(pozoId);
     state.splitLocked = true;
   }
 }
@@ -119,14 +199,45 @@ function onPointerUp(pozoId, event) {
   }
 }
 
-function getPozoCards(pozoId) {
-  const instances = splitInstancesByPozo[pozoId] ?? 1;
+function getPozoCards(pozo) {
+  const pozoId = pozo?.id;
+  if (!pozoId) return [];
+
+  const isSplit = Boolean(splitModeByPozo[pozoId]);
+  if (!isSplit) {
+    return [
+      {
+        key: `${pozoId}-original`,
+        index: 0,
+        total: 1,
+        isClone: false,
+      },
+    ];
+  }
+
+  const instances = getPozoCloneCount(pozo);
   return Array.from({ length: instances }, (_, index) => ({
-    key: `${pozoId}-instance-${index}`,
+    key: `${pozoId}-clone-${index}`,
     index,
     total: instances,
-    isClone: index > 0,
+    isClone: true,
   }));
+}
+
+function getPozoDetalle(pozo, card) {
+  if (!card?.isClone) return pozo?.detalle ?? "";
+
+  const jugadoresElegibles = Array.isArray(pozo?.jugadoresElegibles)
+    ? pozo.jugadoresElegibles
+    : [];
+
+  if (jugadoresElegibles.length === 0) return pozo?.detalle ?? "";
+
+  const montoDividido = (Number(pozo?.monto) || 0) / jugadoresElegibles.length;
+  const cloneIndex = Math.max(0, card?.index ?? 0);
+  const nombreJugador = jugadoresElegibles[cloneIndex % jugadoresElegibles.length];
+
+  return `${nombreJugador} - $${formatMonto(montoDividido)}`;
 }
 
 function getSplitOffset(index, total) {
@@ -136,13 +247,12 @@ function getSplitOffset(index, total) {
   return `calc(${delta} * clamp(14px, 4vw, 28px))`;
 }
 
-function increaseSplitCount() {
-  splitCount.value = Math.min(8, splitCount.value + 1);
-}
-
-function decreaseSplitCount() {
-  splitCount.value = Math.max(2, splitCount.value - 1);
-}
+onMounted(() => {
+  console.log("partidaActual 2", props.partidaActual);
+  console.log("detallesMesa 2", props.detallesMesa);
+  
+  
+});
 </script>
 
 <template>
@@ -151,7 +261,7 @@ function decreaseSplitCount() {
 
     <section class="rounded-xl bg-zinc-200/90 p-2.5 sm:p-5">
       <div
-        class="relative mx-auto min-h-[520px] w-full max-w-[920px] overflow-hidden rounded-2xl aspect-[5/6] sm:min-h-[420px] sm:aspect-[4/3] md:min-h-[360px] md:aspect-[16/10]"
+        class="relative mx-auto min-h-[520px] w-full max-w-[1020px] overflow-hidden rounded-2xl aspect-[5/6] sm:min-h-[420px] sm:aspect-[4/3] md:min-h-[360px] md:aspect-[16/10]"
       >
         <div
           class="absolute inset-[4%] rounded-[999px] bg-gradient-to-b from-zinc-900 via-zinc-800 to-zinc-950 p-[8px] shadow-[0_16px_35px_rgba(0,0,0,0.5)] sm:inset-[5%] sm:p-[10px]"
@@ -181,12 +291,12 @@ function decreaseSplitCount() {
             </div>
 
             <div
-              class="absolute top-1/2 h-7 w-7 -translate-y-1/2 rounded-full border-2 border-zinc-500 bg-zinc-200 shadow sm:h-10 sm:w-10"
+              class="absolute top-1/2 h-7 w-7 -translate-y-1/2 rounded-full border-2 border-zinc-700 bg-zinc-800 shadow sm:h-10 sm:w-10"
               :class="[asiento.lado === 'right' ? '-left-3.5 sm:-left-4' : '-right-3.5 sm:-right-4']"
             >
-              <div class="relative flex h-full w-full items-center justify-center rounded-full bg-zinc-100">
-                <div class="absolute top-[5px] h-2.5 w-2.5 rounded-full border border-zinc-400 sm:top-[7px] sm:h-3.5 sm:w-3.5"></div>
-                <div class="absolute bottom-[4px] h-2 w-4 rounded-full border border-zinc-400 sm:bottom-[6px] sm:h-2.5 sm:w-5"></div>
+              <div class="relative flex h-full w-full items-center justify-center rounded-full bg-zinc-700">
+                <div class="absolute top-[5px] h-2.5 w-2.5 rounded-full border border-zinc-300 sm:top-[7px] sm:h-3.5 sm:w-3.5"></div>
+                <div class="absolute bottom-[4px] h-2 w-4 rounded-full border border-zinc-300 sm:bottom-[6px] sm:h-2.5 sm:w-5"></div>
               </div>
             </div>
           </div>
@@ -206,26 +316,9 @@ function decreaseSplitCount() {
              
         <div class="absolute inset-0 z-20 flex items-center justify-center px-2 sm:px-3">
           <div class="w-full max-w-[740px] pt-14 pb-14 sm:pt-8 sm:pb-8">
-            <div
-              class="mx-auto mb-3 flex w-fit items-center gap-1.5 rounded-full border border-white/60 bg-white/55 px-2.5 py-1.5 backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.22)] sm:mb-4 sm:gap-2 sm:px-3 sm:py-2"
-            >
-              <span class="text-[10px] font-bold uppercase tracking-[0.12em] text-zinc-700 sm:text-[11px]">Split</span>
-              <button
-                type="button"
-                class="flex h-6 w-6 items-center justify-center rounded-full border border-zinc-300 bg-white text-sm font-bold text-zinc-700 transition hover:border-zinc-400 hover:bg-zinc-100 active:scale-95 sm:h-7 sm:w-7 sm:text-base"
-                @click="decreaseSplitCount"
-              >
-                -
-              </button>
-              <span class="min-w-[20px] text-center text-xs font-black text-zinc-900 sm:min-w-[24px] sm:text-sm">{{ splitCount }}</span>
-              <button
-                type="button"
-                class="flex h-6 w-6 items-center justify-center rounded-full border border-zinc-300 bg-white text-sm font-bold text-zinc-700 transition hover:border-zinc-400 hover:bg-zinc-100 active:scale-95 sm:h-7 sm:w-7 sm:text-base"
-                @click="increaseSplitCount"
-              >
-                +
-              </button>
-            </div>
+
+
+        
 
             <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-5">
               <div
@@ -241,7 +334,7 @@ function decreaseSplitCount() {
                   class="flex min-h-[96px] items-center justify-center overflow-visible rounded-lg border border-white/70 bg-white/35 px-1 py-1.5 touch-none select-none sm:min-h-[130px] sm:rounded-xl sm:px-1.5 sm:py-2"
                 >
                   <div
-                    v-for="card in getPozoCards(pozo.id)"
+                    v-for="card in getPozoCards(pozo)"
                     :key="card.key"
                     class="relative transition-transform duration-300 ease-out translate-x-[var(--split-x)]"
                     :style="{ '--split-x': getSplitOffset(card.index, card.total) }"
@@ -259,29 +352,35 @@ function decreaseSplitCount() {
                         :class="card.isClone ? 'bg-gradient-to-r from-cyan-700 to-sky-700' : 'bg-zinc-900'"
                       >
                         {{ pozo.titulo }}
-                        <span class="ml-1 opacity-90">{{ card.isClone ? `Clon ${card.index + 1}` : "Original" }}</span>
+                        <span class="ml-1 opacity-90">{{ card.isClone ? `Ganador ${card.index + 1}` : "Original" }}</span>
                       </p>
-                      <p class="px-1.5 pb-1 pt-1.5 text-[10px] font-semibold text-zinc-800 sm:px-2 sm:pt-2 sm:text-sm">{{ pozo.detalle }}</p>
+                      <p class="px-1.5 pb-1 pt-1.5 text-[10px] font-semibold text-zinc-800 sm:px-2 sm:pt-2 sm:text-sm">{{ getPozoDetalle(pozo, card) }}</p>
                       <div class="px-1.5 pb-1.5 pt-1 sm:px-2 sm:pb-2">
-                        <p
-                          class="rounded-md border py-0.5 text-[9px] font-bold uppercase tracking-[0.07em] sm:py-1 sm:text-xs sm:tracking-[0.08em]"
+                        <button
+                          v-if="card.isClone || hasJugadoresElegibles(pozo)"
+                          type="button"
+                          class="w-full rounded-md border py-0.5 text-[9px] font-bold uppercase tracking-[0.07em] transition hover:brightness-95 active:scale-[0.99] sm:py-1 sm:text-xs sm:tracking-[0.08em]"
                           :class="
                             card.isClone
                               ? 'border-cyan-300 bg-cyan-50 text-cyan-700'
                               : 'border-emerald-300 bg-emerald-50 text-emerald-700'
                           "
+                          @pointerdown.stop.prevent="togglePozoCard(pozo, card)"
+                          @click.stop="togglePozoCard(pozo, card)"
                         >
-                          {{ pozo.estado }}
-                        </p>
+                          {{ card.isClone ? "Ver Original" : "SPLIT" }}
+                        </button>
                       </div>
                     </div>
                   </div>
                 </div>
                 <p class="mt-1.5 text-center text-[9px] font-semibold uppercase tracking-[0.06em] text-zinc-700/90 sm:mt-2 sm:text-[10px] sm:tracking-[0.08em]">
-                  Separa dos dedos sobre la tarjeta para clonar
+                  Separa dos dedos sobre la tarjeta para ver. 
                 </p>
               </div>
             </div>
+
+            
           </div>
         </div>
       </div>
