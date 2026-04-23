@@ -8,7 +8,7 @@ use App\Enums\Estado;
 class JugadoresPartida extends Model
 {
     use HasFactory;
-    protected $table="jugadores_partida";
+    protected $table = "jugadores_partida";
     protected $fillable = [
         'id',
         'cantidad_ficha_jugador',
@@ -26,6 +26,7 @@ class JugadoresPartida extends Model
         'estado',
         'time_banks_restantes_jugador',
         'listo_siguiente_partida',
+        'tiempo_expiracion_turno',
     ];
 
     protected $hidden = [
@@ -36,20 +37,24 @@ class JugadoresPartida extends Model
     protected $casts = [
         'listo_siguiente_partida' => 'boolean',
     ];
-    public function scopeActive($query){
-        return $query->where('estado','activo');
+    public function scopeActive($query)
+    {
+        return $query->where('estado', 'activo');
     }
-    public function scopeJugadorSalaEspera($query,$partidaId, $userId){
-        return $query->where('estado_jugador',Estado::SALA_ESPERA->value)
-                ->where('partida_id',$partidaId)
-                ->where('user_id',$userId);
+    public function scopeJugadorSalaEspera($query, $partidaId, $userId)
+    {
+        return $query->where('estado_jugador', Estado::SALA_ESPERA->value)
+            ->where('partida_id', $partidaId)
+            ->where('user_id', $userId);
     }
 
-    public function user(){
-        return $this->belongsTo(User::class,'user_id','id' );
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id', 'id');
     }
-    public function partida(){
-        return $this->belongsTo(Partida::class, 'partida_id','id');
+    public function partida()
+    {
+        return $this->belongsTo(Partida::class, 'partida_id', 'id');
     }
 
 

@@ -4,8 +4,13 @@ import AppLayout from "@/Layouts/AppLayout.vue";
 import Swal from "sweetalert2";
 import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
 import Mesa_ganadores from "./Mesa_ganadores.vue";
+import { router } from "@inertiajs/vue3";
+
+import PrimaryButton from "@/Components/PrimaryButton.vue";
+
 const props = defineProps({
-  data: [Object, Array, null],
+  partidaActual: [Object, Array, null],
+  detallesMesa: Object,
   mesa: Object,
   title: String,
   
@@ -23,6 +28,10 @@ function activarAuto() {
   modoJuego.value = "auto";
 }
 
+const reloadPage = () => {
+  router.get(route("mesa.configuracion_partida_actual", props.mesa.slug));
+};
+
 async function pausarPartida() {
   const mesaId = props.mesa?.id;
   if (!mesaId) {
@@ -36,15 +45,12 @@ async function pausarPartida() {
     const response = await axios.post(endpoint, { mesa_id: mesaId });
 
     if (response?.status === 200) {
-      await Swal.fire({
-        icon: "success",
-        title: "Exito",
-        text: "Actualizado correctamente",
-        confirmButtonText: "Aceptar",
-      });
+      Sweetpage_message.show_message_alert(true,response.data.message);
+      reloadPage();
     }
   } catch (error) {
     console.error("Error al pausar partida:", error);
+    Sweetpage_message.show_message_alert(false,error.response.data.message);
   } finally {
     accionEnProceso.value = null;
   }
@@ -61,31 +67,6 @@ function validar_respuesta(data) {
   return false;
 }
 
-async function accion_post_iniciar_ronda_nueva(mesaId) {
-  let data = {
-    mesa_id: mesaId,
-  };
-  try {
-    let resp = await axios.post("/admin/iniciar_partida_nueva", data, null);
-
-    if (validar_respuesta(resp.data)) {
-      mostrar_mensaje("Partida", resp.data.message);
-    } else {
-      mostrar_mensaje("Partida", resp.data.message);
-    }
-  } catch (error) {
-    console.log('er',error);
-    showSweetMessage(false,error.response.data.message);
-  }
-}
-
-function comenzarRondaNueva() {
-  // TODO: agrega aqui tu endpoint/logica de comenzar ronda nueva.
-}
-
-function reiniciarPartida() { 
-    accion_post_iniciar_ronda_nueva(props.mesa?.id);
-}
 
 function sincronizarModoDesdeMesa(modoJuegoMesa) {
   if (modoJuegoMesa === "semi_automatica") {
@@ -110,6 +91,124 @@ watch(
     sincronizarModoDesdeMesa(nuevoModo);
   }
 );
+
+
+async function confirmarInicioPartida() {
+  const titulo = "¿Está seguro de iniciar la partida?";
+  return await Sweetpage_message.accion_message_confirmation(titulo);
+}
+async function confirmarReiniciarPartida() {
+  const titulo = "¿Está seguro de iniciar una nueva partida?";
+  return await Sweetpage_message.accion_message_confirmation(titulo);
+}
+async function confirmarComenzarRondaNueva() {
+  const titulo = "¿Está seguro de comenzar una nueva ronda?";
+  return await Sweetpage_message.accion_message_confirmation(titulo);
+}
+
+function partidaEnCurso() {
+  return ['activa', 'pausada'].includes(props.partidaActual?.estado_partida);
+}
+
+
+async function iniciarPartida(mesaId) {
+
+ if (partidaEnCurso()) {
+    Sweetpage_message.show_message_alert(false, "La partida ya está en curso.");
+    return;
+  }
+
+  const confirmado = await confirmarInicioPartida();
+
+  if (!confirmado) {
+    return;
+  }
+  let data = {
+    mesa_id: mesaId,
+  };
+  try {
+    let resp = await axios.post("/admin/iniciar_partida", data, null);
+    if (validar_respuesta(resp.data)) {
+      Sweetpage_message.show_message_alert(true,resp.data.message);
+      reloadPage();
+    } else {
+      Sweetpage_message.show_message_alert(false,resp.data.message);
+    }
+  } catch (error) {
+    console.log('er',error);
+    showSweetMessage(false,error.response.data.message);
+  }
+}
+
+async function iniciarNuevaPartida(mesaId) {
+  const confirmacion = await confirmarReiniciarPartida();
+  if (!confirmacion) {
+    return;
+  }
+
+  let data = {
+    mesa_id: mesaId,
+  };
+  try {
+    let resp = await axios.post("/admin/iniciar_partida_nueva", data, null);
+
+    console.log("resp", resp);
+    if (validar_respuesta(resp.data)) {
+      Sweetpage_message.show_message_alert(true,resp.data.message);
+    } else {
+      Sweetpage_message.show_message_alert(false,resp.data.message);
+    }
+  } catch (error) {
+    console.log('er',error);
+    Sweetpage_message.show_message_alert(false,error.response.data.message);
+  }
+}
+
+async function avanzarRondaNueva(mesaId) {
+  const confirmacion = await confirmarComenzarRondaNueva();
+  if (!confirmacion) {
+    return;
+  }
+
+  try {
+    let data = {
+      mesa_id: mesaId,
+    };
+    let resp = await axios.post("/admin/partida_avanzar_ronda", data, null);
+
+    console.log("resp ronda nueva", resp);
+    if (validar_respuesta(resp.data)) {
+      Sweetpage_message.show_message_alert(true,resp.data.message);
+      reloadPage();
+    } else {
+      Sweetpage_message.show_message_alert(false,resp.data.message);
+    }
+  } catch (error) {
+    console.log('er',error);
+    Sweetpage_message.show_message_alert(false,error.response.data.message);
+  }
+}
+
+async function ejecutarTimerJugadorTurno(mesaId){
+try {
+    let data = {
+      mesa_id: mesaId,
+    };
+    let resp = await axios.post("/admin/ejecutar_timer_jugador_turno", data, null);
+
+    console.log("resp time bank", resp);
+    if (validar_respuesta(resp.data)) {
+      Sweetpage_message.show_message_alert(true,resp.data.message);
+      reloadPage();
+    } else {
+      Sweetpage_message.show_message_alert(false,resp.data.message);
+    }
+  } catch (error) {
+    console.log('er',error);
+    Sweetpage_message.show_message_alert(false,error.response.data.message);
+  }
+
+}
 </script>
 
 <template>
@@ -140,36 +239,48 @@ watch(
           <div class="acciones-panel">
             <p class="seccion-titulo">Acciones de partida</p>
             <div class="acciones-grid">
+              <PrimaryButton 
+                  :disabled="partidaEnCurso()"
+                  type="buttom"
+                  @click="iniciarPartida(props.mesa.id)"
+                >
+                  Iniciar Partida
+                </PrimaryButton>
+
               <button
                 type="button"
                 class="btn-accion"
                 :disabled="accionEnProceso === 'pausar_partida'"
                 @click="pausarPartida"
               >
-                {{ accionEnProceso === "pausar_partida" ? "Procesando..." : "Pausar Partida" }}
+                <i :class="props.partidaActual?.estado_partida  === 'activa' ? 'fas fa-pause mr-2' : 'fas fa-play mr-2'"></i>
+              
+                {{ props.partidaActual?.estado_partida  === 'activa' ? "Pausar Partida" : "Continuar Partida" }}
               </button>
 
               <button
                 type="button"
                 class="btn-accion"
-                @click="comenzarRondaNueva"
+                @click="avanzarRondaNueva(props.mesa.id)"
               >
-                Comenzar ronda nueva
+              <i class="fas fa-forward mr-2"></i>
+                Avanzar ronda nueva
               </button>
 
               <button
                 type="button"
                 class="btn-accion"
-                @click="reiniciarPartida"
+                @click="iniciarNuevaPartida(props.mesa.id)"
               >
                 Reiniciar Partida
               </button>
               <button
                 type="button"
                 class="btn-accion"
-                @click="reiniciarPartida"
+                @click="ejecutarTimerJugadorTurno(props.mesa.id)"
               >
-                Empezar contador Jugador[aaaa] [manual]
+                <i class="fas fa-clock mr-2"></i>
+                Empezar Timer Jugador Turno
               </button>
             </div>
           </div>
@@ -182,11 +293,11 @@ watch(
                 type="button"
                 @click="activarSemi"
                 :class="[
-                  'modo-btn',
+                  'modo-btn btn-semiautomatico',
                   modoJuego === 'semi' ? 'modo-btn-activo' : 'modo-btn-inactivo'
                 ]"
               >
-                Semiautomatico
+                Semiautomática
               </button>
 
               <button
@@ -194,7 +305,7 @@ watch(
                 type="button"
                 @click="activarAuto"
                 :class="[
-                  'modo-btn',
+                  'modo-btn btn-manual',
                   modoJuego === 'auto' ? 'modo-btn-activo' : 'modo-btn-inactivo'
                 ]"
               >
@@ -242,7 +353,7 @@ watch(
 }
 
 .btn-accion {
-  min-height: 42px;
+  min-height: 65px;
   padding: 0.65rem 0.85rem;
   border: 0;
   border-radius: 10px;
@@ -250,6 +361,10 @@ watch(
   font-weight: 600;
   background: linear-gradient(90deg, #1f2937 0%, #334155 100%);
   transition: transform 0.12s ease, box-shadow 0.2s ease;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  
+  
 }
 
 .btn-accion:hover {
@@ -266,10 +381,11 @@ watch(
 
 .modo-switch {
   display: inline-flex;
-  background: #334155;
+  /* background: #334155; */
+  background-color: #cccccc;
   border-radius: 10px;
   overflow: hidden;
-  padding: 2px;
+  /* padding: 2px; */
 }
 
 .modo-btn {
@@ -277,11 +393,21 @@ watch(
   padding: 0.55rem 1rem;
   font-weight: 600;
   transition: background-color 0.2s ease, color 0.2s ease;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  min-height:40px;
+}
+.btn-semiautomatico{
+  border-radius: 8px 0px 0px 8px;
+}
+.btn-manual{
+  border-radius: 0px 8px 8px 0px;
 }
 
 .modo-btn-activo {
-  background: #94a3b8;
-  color: #111827;
+  /* background: #94a3b8; */
+  background-color: #0EA271;
+  color: #ffffff;
 }
 
 .modo-btn-inactivo {
@@ -290,7 +416,12 @@ watch(
 }
 
 .modo-btn-inactivo:hover {
-  background: #475569;
+  /* background: #475569; */
+  background-color: #a3a3a3;
+}
+.modo-btn-activo:hover {
+  /* background: #475569; */
+  background-color: #0a7252;
 }
 
 @media (max-width: 960px) {

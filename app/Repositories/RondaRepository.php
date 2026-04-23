@@ -142,4 +142,29 @@ class RondaRepository extends BaseRepository
             throw $e; // Rethrow to handle error in the caller
         }
     }
+    public function avanzarRonda($partidaId)
+    {
+        $rondaActual = $this->model->where('partida_id', $partidaId)
+            ->where('estado_ronda', Estado::EN_CURSO->value)
+            ->first();
+
+        if (!$rondaActual) {
+            throw new \Exception("No hay ninguna ronda en curso para esta partida.");
+        }
+
+        $siguienteRonda = $this->model->where('partida_id', $partidaId)
+            ->where('id', '>', $rondaActual->id)
+            ->orderBy('id', 'asc')
+            ->first();
+
+        $this->actualizar($rondaActual, ['estado_ronda' => Estado::FINALIZADA->value]);
+
+        if ($siguienteRonda) {
+            $this->actualizar($siguienteRonda, ['estado_ronda' => Estado::EN_CURSO->value]);
+            return $siguienteRonda;
+        }
+
+        return $rondaActual;
+    }
+
 }

@@ -78,11 +78,10 @@ Route::group(
             Route::get('/mesa-vista-grafica/{slug}', [MesaController::class, 'vista_grafica'])->name('mesa.vista_grafica');
             Route::get('/get-modalidades', [MesaController::class, 'get_modalidades'])->name('mesa.get_modalidades'); // obtiene un listado de las modalidades
             Route::post('/mesa-actualizar-modo-juego', [MesaController::class, 'actualizar_modo_juego'])->name('mesa.actualizar_modo_juego');
- 
+
             Route::get('/mesa-configuracion-partida-actual/{slug}', [MesaController::class, 'configuracion_partida_actual'])->name('mesa.configuracion_partida_actual');
-    
- 
- 
+
+
 
             Route::post('/create_partida', [PartidaController::class, 'crear_partida'])->name('partida.create'); // se crea la partida
             Route::get('/partida-listar', [PartidaController::class, 'listar'])->name('partida.listar'); //Muestra la vista Partida/index sin datos 
@@ -100,7 +99,8 @@ Route::group(
             Route::post('/asignar_ganador', [PartidaController::class, 'asignar_ganador'])->name('partida.asignar_ganador');
             Route::post('/finalizar_partida', [PartidaController::class, 'finalizar_partida'])->name('partida.finalizar');
 
-
+            Route::post('/partida_avanzar_ronda', [PartidaController::class, 'avanzar_ronda_nueva'])->name('partida.avanzar_ronda_nueva');
+            Route::post('/ejecutar_timer_jugador_turno', [PartidaController::class, 'ejecutar_timer_jugador_turno'])->name('partida.ejecutar_timer_jugador_turno');
             ///mantener
     
 

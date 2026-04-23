@@ -604,10 +604,10 @@ class PartidaService extends PartidaRepository
 
             DB::commit();
 
-            JugadorRetirado::dispatch($mesa->id, $nueva_partida->id, "-1");
-            ReiniciarPartida::dispatch($mesa->id);
-            $this->emitir_evento_get_partida_mesa($mesa->codigo);
-            $this->emitirMatchUpdatedPorMesaId($mesa->id);
+            // JugadorRetirado::dispatch($mesa->id, $nueva_partida->id, "-1");
+            // ReiniciarPartida::dispatch($mesa->id);
+            // $this->emitir_evento_get_partida_mesa($mesa->codigo);
+            // $this->emitirMatchUpdatedPorMesaId($mesa->id);
             error_log("🎉 Partida reiniciada exitosamente");
 
             return [
@@ -6029,6 +6029,90 @@ class PartidaService extends PartidaRepository
         ];
     }
 
+    public function avanzarRonda($mesaId)
+    {
+        try {
+            $informacion = $this->obtener_info_partida_mesa($mesaId);
+            if (isset($informacion['partida']['id'])) {
+                $partidaId = $informacion['partida']['id'];
+                $rondaActual = $this->rondaRepository->avanzarRonda($partidaId);
+            } else {
+                throw new \Exception("No se pudo encontrar una partida activa para esta mesa.");
+            }
+            //enviar notificacion por pusher 
+
+            return RespuestaHelper::message(
+                'success',
+                200,
+                'Ronda avanza correctamente.',
+                [
+                    'data' => $informacion,
+                    'rondaActual' => $rondaActual
+
+                ]
+            );
+        } catch (\Throwable $th) {
+            throw $th;
+        }
+    }
+
+    public function ejecutarTimerJugadorTurno($mesaId)
+    {
+        try {
+
+            $informacion = $this->obtener_info_partida_mesa($mesaId);
+            $jugadorTurno = $informacion['partida']['jugadores']->where('es_turno', true)->first();
+
+            $tiempoJugadorTurno = $informacion['mesa']['tiempo_turno'];
+
+
+            if (!$jugadorTurno) {
+                throw new \Exception("No se pudo encontrar un jugador en turno para esta mesa.");
+            }
+
+            if ($jugadorTurno['time_banks_restantes'] <= 0) {
+                throw new \Exception("El jugador en turno no tiene tiempo banco disponible.");
+            }
+
+            //correr tiempo
+            $tiempoLimite = now()->addSeconds($tiempoJugadorTurno);
+
+            $jugador = $this->jugadoresPartidaRepository->first_jugador_partida($informacion['partida']['id'], $jugadorTurno['id']);
+
+            $tieneTiempoExpirado = $this->jugadoresPartidaRepository->verificar_si_jugador_tiene_tiempo_expirado($informacion['partida']['id'], $jugadorTurno['id']);
+
+            if ($tieneTiempoExpirado) {
+                return RespuestaHelper::message(
+                    'success',
+                    200,
+                    'El jugador en turno ya tiene tiempo en ejecucion o ha expirado.',
+                    [
+                        'data' => $informacion,
+                        'tiempo_limite' => $tiempoLimite
+                    ]
+                );
+            }
+
+            $this->jugadoresPartidaRepository->actualizar($jugador, [
+                'tiempo_expiracion_turno' => $tiempoLimite
+            ]);
+
+            //enviar notificacion por pusher 
+
+            return RespuestaHelper::message(
+                'success',
+                200,
+                'Ronda avanza correctamente.',
+                [
+                    'data' => $informacion,
+                    'tiempo_limite' => $tiempoLimite
+
+                ]
+            );
+        } catch (\Throwable $th) {
+            throw $th;
+        }
+    }
 
 
 }
