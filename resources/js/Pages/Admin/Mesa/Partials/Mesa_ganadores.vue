@@ -79,11 +79,14 @@ const pozos = computed(() => {
     const nombresElegibles = jugadoresElegibles
       .map((jugador) => jugador?.name)
       .filter(Boolean);
+    const detalle = nombresJugadores
+      ? `${nombresJugadores} - $${monto}`
+      : `$${monto}`;
 
     return {
       id: pozo?.pot_id ?? index + 1,
       titulo: `Pozo ${index + 1}`,
-      detalle: `${nombresJugadores} - $${monto}`,
+      detalle,
       monto,
       jugadoresElegibles: nombresElegibles,
     };
@@ -119,8 +122,13 @@ function getPozoCloneCount(pozo) {
   return Math.max(1, totalElegibles);
 }
 
+function hasJugadoresElegibles(pozo) {
+  return Array.isArray(pozo?.jugadoresElegibles) && pozo.jugadoresElegibles.length > 0;
+}
+
 function triggerSplit(pozo) {
   if (!pozo?.id) return;
+  if (!hasJugadoresElegibles(pozo)) return;
   splitModeByPozo[pozo.id] = true;
 }
 
@@ -349,6 +357,7 @@ onMounted(() => {
                       <p class="px-1.5 pb-1 pt-1.5 text-[10px] font-semibold text-zinc-800 sm:px-2 sm:pt-2 sm:text-sm">{{ getPozoDetalle(pozo, card) }}</p>
                       <div class="px-1.5 pb-1.5 pt-1 sm:px-2 sm:pb-2">
                         <button
+                          v-if="card.isClone || hasJugadoresElegibles(pozo)"
                           type="button"
                           class="w-full rounded-md border py-0.5 text-[9px] font-bold uppercase tracking-[0.07em] transition hover:brightness-95 active:scale-[0.99] sm:py-1 sm:text-xs sm:tracking-[0.08em]"
                           :class="
