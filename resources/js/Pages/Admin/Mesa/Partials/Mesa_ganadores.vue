@@ -261,7 +261,7 @@ onMounted(() => {
 
     <section class="rounded-xl bg-zinc-200/90 p-2.5 sm:p-5">
       <div
-        class="relative mx-auto min-h-[520px] w-full max-w-[920px] overflow-hidden rounded-2xl aspect-[5/6] sm:min-h-[420px] sm:aspect-[4/3] md:min-h-[360px] md:aspect-[16/10]"
+        class="relative mx-auto min-h-[520px] w-full max-w-[1020px] overflow-hidden rounded-2xl aspect-[5/6] sm:min-h-[420px] sm:aspect-[4/3] md:min-h-[360px] md:aspect-[16/10]"
       >
         <div
           class="absolute inset-[4%] rounded-[999px] bg-gradient-to-b from-zinc-900 via-zinc-800 to-zinc-950 p-[8px] shadow-[0_16px_35px_rgba(0,0,0,0.5)] sm:inset-[5%] sm:p-[10px]"
