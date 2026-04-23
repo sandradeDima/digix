@@ -8,40 +8,52 @@ const props = defineProps({
   
 });
  
-const asientos = [
+const asientosBase = [
   {
-    id: 1,
-    nombre: "Player 1",
-    saldo: "$7",
     lado: "left",
     panelPosClass: "top-[3.5%] left-[2.5%] sm:top-[7%] sm:left-[10%]",
     fichasPos: { top: "33%", left: "30%" },
   },
   {
-    id: 2,
-    nombre: "Player 2",
-    saldo: "$34",
     lado: "right",
     panelPosClass: "top-[3.5%] right-[2.5%] sm:top-[7%] sm:right-[10%]",
     fichasPos: { top: "33%", right: "30%" },
   },
   {
-    id: 3,
-    nombre: "Player 3",
-    saldo: "$45",
     lado: "right",
     panelPosClass: "bottom-[3.5%] right-[2.5%] sm:bottom-[7%] sm:right-[10%]",
     fichasPos: { bottom: "33%", right: "30%" },
   },
   {
-    id: 4,
-    nombre: "Player 4",
-    saldo: "$26",
     lado: "left",
     panelPosClass: "bottom-[3.5%] left-[2.5%] sm:bottom-[7%] sm:left-[10%]",
     fichasPos: { bottom: "33%", left: "30%" },
   },
 ];
+
+function formatSaldo(saldo) {
+  if (saldo == null || saldo === "") return "$0";
+  if (typeof saldo === "string") return saldo.startsWith("$") ? saldo : `$${saldo}`;
+  return `$${saldo}`;
+}
+
+const asientos = computed(() => {
+  const jugadores = Array.isArray(props.partidaActual?.jugadores)
+    ? props.partidaActual.jugadores
+    : [];
+
+  return jugadores.map((jugador, index) => {
+    const seat = asientosBase[index % asientosBase.length];
+    return {
+      id: jugador?.id ?? index + 1,
+      nombre: jugador?.username ?? jugador?.name ?? `Player ${index + 1}`,
+      saldo: formatSaldo(jugador?.saldo),
+      lado: seat.lado,
+      panelPosClass: seat.panelPosClass,
+      fichasPos: seat.fichasPos,
+    };
+  });
+});
 
 const pozos = computed(() => {
   const listaPozos = Array.isArray(props.partidaActual?.pozos)
@@ -69,7 +81,7 @@ const pozos = computed(() => {
   });
 });
 
-const splitCount = ref(2);
+const splitCount = ref(props.partidaActual.pozos?.length ); 
 const splitThreshold = 60;
 const splitInstancesByPozo = reactive({});
 const gestureStates = new Map();
@@ -247,7 +259,9 @@ onMounted(() => {
              
         <div class="absolute inset-0 z-20 flex items-center justify-center px-2 sm:px-3">
           <div class="w-full max-w-[740px] pt-14 pb-14 sm:pt-8 sm:pb-8">
-            <div
+
+
+          <!----  <div
               class="mx-auto mb-3 flex w-fit items-center gap-1.5 rounded-full border border-white/60 bg-white/55 px-2.5 py-1.5 backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.22)] sm:mb-4 sm:gap-2 sm:px-3 sm:py-2"
             >
               <span class="text-[10px] font-bold uppercase tracking-[0.12em] text-zinc-700 sm:text-[11px]">Split</span>
@@ -266,7 +280,7 @@ onMounted(() => {
               >
                 +
               </button>
-            </div>
+            </div>  -->
 
             <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-5">
               <div
@@ -315,7 +329,7 @@ onMounted(() => {
                           @pointerdown.stop.prevent="triggerSplit(pozo.id)"
                           @click.stop="triggerSplit(pozo.id)"
                         >
-                          {{ pozo.estado }}
+                          {{ pozo.estado }}.. 
                         </button>
                       </div>
                     </div>
