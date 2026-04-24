@@ -161,6 +161,23 @@ class JugadoresPartidaRepository extends BaseRepository
             ->orderBy('posicion_jugador_en_silla')
             ->first();
     }
+    public function jugadorAnterior($partidaId, $posicionActual)
+    {
+        return $this->model->active()
+            ->where('partida_id', $partidaId)
+            ->where('estado_jugador', Estado::ACTIVO->value)
+            ->where('posicion_jugador_en_silla', '<', $posicionActual)
+            ->orderBy('posicion_jugador_en_silla', 'desc')
+            ->first();
+    }
+    public function getUltimoJugadorDeLaMesa($partidaId)
+    {
+        return $this->model->active()
+            ->where('partida_id', $partidaId)
+            ->where('estado_jugador', Estado::ACTIVO->value)
+            ->orderBy('posicion_jugador_en_silla', 'desc')
+            ->first();
+    }
     public function getPrimerJugador($partidaId)
     {
         return $this->model->active()
@@ -254,9 +271,17 @@ class JugadoresPartidaRepository extends BaseRepository
     public function actualizarTurnoJugador($jugadorPartida)
     {
         return $this->actualizar($jugadorPartida, [
-            'es_turno' => Estado::SI->value,
+            'es_turno' => true,
         ]);
     }
+    public function quitarTurnoJugador($jugadorPartida)
+    {
+        return $this->actualizar($jugadorPartida, [
+            'es_turno' => false,
+        ]);
+    }
+
+
 
     public function finalizarJugadorPartida($jugadorPartida)
     {

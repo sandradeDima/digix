@@ -101,6 +101,10 @@ Route::group(
 
             Route::post('/partida_avanzar_ronda', [PartidaController::class, 'avanzar_ronda_nueva'])->name('partida.avanzar_ronda_nueva');
             Route::post('/ejecutar_timer_jugador_turno', [PartidaController::class, 'ejecutar_timer_jugador_turno'])->name('partida.ejecutar_timer_jugador_turno');
+            Route::post('/pasar_turno_jugador', [PartidaController::class, 'pasar_turno_jugador'])->name('partida.pasar_turno_jugador');
+            Route::post('/retroceder_turno_jugador', [PartidaController::class, 'retroceder_turno_jugador'])->name('partida.retroceder_turno_jugador');
+
+
             ///mantener
     
 

@@ -9,10 +9,9 @@ import { router } from "@inertiajs/vue3";
 import PrimaryButton from "@/Components/PrimaryButton.vue";
 
 const props = defineProps({
-  partidaActual: [Object, Array, null],
-  detallesMesa: Object,
   mesa: Object,
-  title: String,
+  partidaActual: Object,
+  detallesMesa: Object,
   
 });
 
@@ -80,8 +79,12 @@ function sincronizarModoDesdeMesa(modoJuegoMesa) {
 }
 
 onMounted(() => {
-  console.log("data", props.data);
   console.log("mesa", props.mesa);
+  console.log("partidaActual", props.partidaActual);
+  console.log("detallesMesa", props.detallesMesa);
+  
+ 
+  
   sincronizarModoDesdeMesa(props.mesa?.modo_juego);
 });
 
@@ -155,6 +158,7 @@ async function iniciarNuevaPartida(mesaId) {
     console.log("resp", resp);
     if (validar_respuesta(resp.data)) {
       Sweetpage_message.show_message_alert(true,resp.data.message);
+      reloadPage();
     } else {
       Sweetpage_message.show_message_alert(false,resp.data.message);
     }
@@ -209,12 +213,55 @@ try {
   }
 
 }
+
+async function pasarTurnoJugador(mesaId){
+try {
+    let data = {
+      mesa_id: mesaId,
+    };
+    let resp = await axios.post("/admin/pasar_turno_jugador", data, null);
+
+    console.log("resp pasar turno", resp);
+    if (validar_respuesta(resp.data)) {
+      Sweetpage_message.show_message_alert(true,resp.data.message);
+      reloadPage();
+    } else {
+      Sweetpage_message.show_message_alert(false,resp.data.message);
+    }
+  } catch (error) {
+    console.log('er',error);
+    Sweetpage_message.show_message_alert(false,error.response.data.message);
+  }
+
+}
+
+async function retrocederTurnoJugador(mesaId){
+try {
+    let data = {
+      mesa_id: mesaId,
+    };
+    let resp = await axios.post("/admin/retroceder_turno_jugador", data, null);
+
+    console.log("resp retroceder turno", resp);
+    if (validar_respuesta(resp.data)) {
+      Sweetpage_message.show_message_alert(true,resp.data.message);
+      reloadPage();
+    } else {
+      Sweetpage_message.show_message_alert(false,resp.data.message);
+    }
+  } catch (error) {
+    console.log('er',error);
+    Sweetpage_message.show_message_alert(false,error.response.data.message);
+  }
+
+}
+
 </script>
 
 <template>
   <AppLayout :title="title">
     <template #header>
-      <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ title }}</h2>
+      <h2 class="font-semibold text-xl text-gray-800 leading-tight ">{{ title }}</h2>
     </template>
 
     <div class="card">
@@ -230,7 +277,7 @@ try {
         "
       >
         <div class="d-flex justify-content-between">
-          <div><h3 class="card-title">Configuracion Partida</h3></div>
+          <div><h3 class="card-title ml-4">Configuración y control de la partida</h3></div>
         </div>
       </div>
 
@@ -239,24 +286,33 @@ try {
           <div class="acciones-panel">
             <p class="seccion-titulo">Acciones de partida</p>
             <div class="acciones-grid">
-              <PrimaryButton 
-                  :disabled="partidaEnCurso()"
-                  type="buttom"
-                  @click="iniciarPartida(props.mesa.id)"
-                >
-                  Iniciar Partida
-                </PrimaryButton>
 
               <button
                 type="button"
                 class="btn-accion"
-                :disabled="accionEnProceso === 'pausar_partida'"
-                @click="pausarPartida"
+                @click="ejecutarTimerJugadorTurno(props.mesa.id)"
               >
-                <i :class="props.partidaActual?.estado_partida  === 'activa' ? 'fas fa-pause mr-2' : 'fas fa-play mr-2'"></i>
-              
-                {{ props.partidaActual?.estado_partida  === 'activa' ? "Pausar Partida" : "Continuar Partida" }}
+                <i class="fas fa-clock mr-2"></i>
+                Iniciar Reloj
               </button>
+                        
+              <button
+                type="button"
+                class="btn-accion"
+                @click="pasarTurnoJugador(props.mesa.id)"
+              >
+                <i class="fas fa-forward mr-2"></i>
+                Pasar Turno
+              </button>
+              <button
+                type="button"
+                class="btn-accion"
+                @click="retrocederTurnoJugador(props.mesa.id)"
+              >
+                <i class="fas fa-backward mr-2"></i>
+                Retroceder Turno
+              </button>
+
 
               <button
                 type="button"
@@ -264,30 +320,18 @@ try {
                 @click="avanzarRondaNueva(props.mesa.id)"
               >
               <i class="fas fa-forward mr-2"></i>
-                Avanzar ronda nueva
+                Sig. Ronda
               </button>
 
-              <button
-                type="button"
-                class="btn-accion"
-                @click="iniciarNuevaPartida(props.mesa.id)"
-              >
-                Reiniciar Partida
-              </button>
-              <button
-                type="button"
-                class="btn-accion"
-                @click="ejecutarTimerJugadorTurno(props.mesa.id)"
-              >
-                <i class="fas fa-clock mr-2"></i>
-                Empezar Timer Jugador Turno
-              </button>
+             
+
+
             </div>
           </div>
 
           <div class="modo-panel">
-            <p class="seccion-titulo">Modo de juego</p>
-            <div class="modo-switch">
+            <p class="seccion-titulo">Sistema</p>
+            <div class="modo-switch mb-3">
               <button
                 id="semiBtn"
                 type="button"
@@ -312,16 +356,50 @@ try {
                 Manual
               </button>
             </div>
+            <div class="flex flex-col gap-2 ">
+                <PrimaryButton class="w-full btn-disenio" :disabled="partidaEnCurso()" @click="iniciarPartida">
+                    Iniciar Partida
+                </PrimaryButton>
+
+                
+              <button
+                type="button"
+                class="btn-accion"
+                :disabled="accionEnProceso === 'pausar_partida'"
+                @click="pausarPartida"
+              >
+                <i :class="props.partidaActual?.estado_partida  === 'activa' ? 'fas fa-pause mr-2' : 'fas fa-play mr-2'"></i>
+              
+                {{ props.partidaActual?.estado_partida  === 'activa' ? "Pausar" : "Reanudar" }}
+              </button>
+
+               <button
+                type="button"
+                class="btn-disenio text-white bg-red-500 hover:bg-red-600"
+                @click="iniciarNuevaPartida(props.mesa.id)"
+              >
+               <i class="fas fa-redo mr-1"></i>
+                Reiniciar Partida
+              </button>
+      
+            </div>
           </div>
         </div>
 
-        <Mesa_ganadores> </Mesa_ganadores> 
+
+        <Mesa_ganadores  :detallesMesa="detallesMesa"  :partidaActual="partidaActual"   > </Mesa_ganadores> 
       </div>
     </div>
   </AppLayout>
 </template>
 
 <style scoped>
+:root {
+  --color-gray-800: #1f2937;
+  --color-gray-200: #f3f4f6;
+  --color-white: #ffffff;
+  --color-label: #334155;
+}
 .config-layout {
   display: grid;
   grid-template-columns: minmax(260px, 1fr) auto;
@@ -351,9 +429,17 @@ try {
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 0.75rem;
 }
+.btn-disenio{
+  min-height: 50px;
+  padding: 0.65rem 0.85rem;
 
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  border-radius: 10px;
+  
+}
 .btn-accion {
-  min-height: 65px;
+  min-height: 50px;
   padding: 0.65rem 0.85rem;
   border: 0;
   border-radius: 10px;
@@ -366,6 +452,7 @@ try {
   
   
 }
+
 
 .btn-accion:hover {
   transform: translateY(-1px);
@@ -412,7 +499,8 @@ try {
 
 .modo-btn-inactivo {
   background: transparent;
-  color: #ffffff;
+  /* color: #ffffff; */
+  color: var(--color-label);
 }
 
 .modo-btn-inactivo:hover {

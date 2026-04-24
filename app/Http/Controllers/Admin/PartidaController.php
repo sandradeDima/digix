@@ -449,5 +449,31 @@ class PartidaController extends Controller
             ], 500);
         }
     }
+    public function pasar_turno_jugador(Request $request)
+    {
+        try {
+            return $this->partidaService->pasarTurnoJugador($request->mesa_id);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
+    }
+    public function retroceder_turno_jugador(Request $request)
+    {
+        try {
+            return $this->partidaService->retrocederTurnoJugador($request->mesa_id);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
+    }
 
 }

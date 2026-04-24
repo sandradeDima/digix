@@ -2055,6 +2055,44 @@ class PartidaService extends PartidaRepository
             }
         }
     }
+    private function asignarTurno($partidaId)
+    {
+
+        $jugadorActual = $this->jugadoresPartidaRepository->jugadorTurnoActual($partidaId);
+        $posicionActual = $jugadorActual->posicion_jugador_en_silla;
+        $siguienteJugador = $this->jugadoresPartidaRepository->siguienteJugador($partidaId, $posicionActual);
+
+        if (!$siguienteJugador) {
+            $siguienteJugador = $this->jugadoresPartidaRepository->getPrimerJugador($partidaId);
+        }
+
+        if ($siguienteJugador) {
+            $this->jugadoresPartidaRepository->actualizarTurnoJugador($siguienteJugador);
+        }
+
+        $this->jugadoresPartidaRepository->quitarTurnoJugador($jugadorActual);
+
+    }
+    private function retrocederTurno($partidaId)
+    {
+        $jugadorActual = $this->jugadoresPartidaRepository->jugadorTurnoActual($partidaId);
+
+        if (!$jugadorActual) {
+            return;
+        }
+
+        $posicionActual = $jugadorActual->posicion_jugador_en_silla;
+        $jugadorPrevio = $this->jugadoresPartidaRepository->jugadorAnterior($partidaId, $posicionActual);
+
+        if (!$jugadorPrevio) {
+            $jugadorPrevio = $this->jugadoresPartidaRepository->getUltimoJugadorDeLaMesa($partidaId);
+        }
+
+        if ($jugadorPrevio) {
+            $this->jugadoresPartidaRepository->actualizarTurnoJugador($jugadorPrevio);
+            $this->jugadoresPartidaRepository->quitarTurnoJugador($jugadorActual);
+        }
+    }
     public function cargarCartas($cartas)
     {
         $carta_ronda = [];
@@ -6110,6 +6148,53 @@ class PartidaService extends PartidaRepository
                 ]
             );
         } catch (\Throwable $th) {
+            throw $th;
+        }
+    }
+
+    public function pasarTurnoJugador($mesaId)
+    {
+        try {
+            DB::beginTransaction();
+
+            $partidaActual = $this->partidaRepository->get_partida_actual($mesaId);
+            $this->asignarTurno($partidaActual->id);
+
+            DB::commit();
+
+            return RespuestaHelper::message(
+                'success',
+                200,
+                'El turno se ha pasado correctamente.',
+                [
+                    'data' => null
+
+                ]
+            );
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            throw $th;
+        }
+    }
+    public function retrocederTurnoJugador($mesaId)
+    {
+        try {
+            DB::beginTransaction();
+            $partidaActual = $this->partidaRepository->get_partida_actual($mesaId);
+            $this->retrocederTurno($partidaActual->id);
+
+            DB::commit();
+            return RespuestaHelper::message(
+                'success',
+                200,
+                'El turno se ha retrocedido correctamente.',
+                [
+                    'data' => null
+
+                ]
+            );
+        } catch (\Throwable $th) {
+            DB::rollBack();
             throw $th;
         }
     }
