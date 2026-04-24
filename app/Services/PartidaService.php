@@ -708,7 +708,7 @@ class PartidaService extends PartidaRepository
                 return [
                     'status' => 'success',
                     'code' => 200,
-                    'message' => '¡Partida actualizada exitosamente!',
+                    'message' => $estado === Estado::PAUSADA->value ? 'Partida pausada.' : 'Partida reanudada.',
 
                 ];
             }
@@ -6123,7 +6123,7 @@ class PartidaService extends PartidaRepository
                 return RespuestaHelper::message(
                     'success',
                     200,
-                    'El jugador en turno ya tiene tiempo en ejecucion o ha expirado.',
+                    'El tiempo del jugador en turno ya está en curso o ya expiró.',
                     [
                         'data' => $informacion,
                         'tiempo_limite' => $tiempoLimite

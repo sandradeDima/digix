@@ -44,7 +44,7 @@ async function pausarPartida() {
     const response = await axios.post(endpoint, { mesa_id: mesaId });
 
     if (response?.status === 200) {
-      Sweetpage_message.show_message_alert(true,response.data.message);
+      Sweetpage_message.toast_success(response.data.message);
       reloadPage();
     }
   } catch (error) {
@@ -132,7 +132,7 @@ async function iniciarPartida(mesaId) {
   try {
     let resp = await axios.post("/admin/iniciar_partida", data, null);
     if (validar_respuesta(resp.data)) {
-      Sweetpage_message.show_message_alert(true,resp.data.message);
+      Sweetpage_message.toast_success(resp.data.message);
       reloadPage();
     } else {
       Sweetpage_message.show_message_alert(false,resp.data.message);
@@ -157,7 +157,7 @@ async function iniciarNuevaPartida(mesaId) {
 
     console.log("resp", resp);
     if (validar_respuesta(resp.data)) {
-      Sweetpage_message.show_message_alert(true,resp.data.message);
+      Sweetpage_message.toast_success(resp.data.message);
       reloadPage();
     } else {
       Sweetpage_message.show_message_alert(false,resp.data.message);
@@ -182,7 +182,7 @@ async function avanzarRondaNueva(mesaId) {
 
     console.log("resp ronda nueva", resp);
     if (validar_respuesta(resp.data)) {
-      Sweetpage_message.show_message_alert(true,resp.data.message);
+      Sweetpage_message.toast_success(resp.data.message);
       reloadPage();
     } else {
       Sweetpage_message.show_message_alert(false,resp.data.message);
@@ -202,7 +202,7 @@ try {
 
     console.log("resp time bank", resp);
     if (validar_respuesta(resp.data)) {
-      Sweetpage_message.show_message_alert(true,resp.data.message);
+      Sweetpage_message.toast_success(resp.data.message);
       reloadPage();
     } else {
       Sweetpage_message.show_message_alert(false,resp.data.message);
@@ -223,7 +223,7 @@ try {
 
     console.log("resp pasar turno", resp);
     if (validar_respuesta(resp.data)) {
-      Sweetpage_message.show_message_alert(true,resp.data.message);
+      Sweetpage_message.toast_success(resp.data.message);
       reloadPage();
     } else {
       Sweetpage_message.show_message_alert(false,resp.data.message);
@@ -244,7 +244,7 @@ try {
 
     console.log("resp retroceder turno", resp);
     if (validar_respuesta(resp.data)) {
-      Sweetpage_message.show_message_alert(true,resp.data.message);
+      Sweetpage_message.toast_success(resp.data.message);
       reloadPage();
     } else {
       Sweetpage_message.show_message_alert(false,resp.data.message);
@@ -289,7 +289,7 @@ try {
 
               <button
                 type="button"
-                class="btn-accion"
+                class="btn-accion btn-rojo-borde"
                 @click="ejecutarTimerJugadorTurno(props.mesa.id)"
               >
                 <i class="fas fa-clock mr-2"></i>
@@ -298,7 +298,7 @@ try {
                         
               <button
                 type="button"
-                class="btn-accion"
+                class="btn-accion btn-verde-borde"
                 @click="pasarTurnoJugador(props.mesa.id)"
               >
                 <i class="fas fa-forward mr-2"></i>
@@ -306,7 +306,7 @@ try {
               </button>
               <button
                 type="button"
-                class="btn-accion"
+                class="btn-accion btn-verde-borde"
                 @click="retrocederTurnoJugador(props.mesa.id)"
               >
                 <i class="fas fa-backward mr-2"></i>
@@ -316,55 +316,31 @@ try {
 
               <button
                 type="button"
-                class="btn-accion"
+                class="btn-accion btn-amarillo-borde"
                 @click="avanzarRondaNueva(props.mesa.id)"
               >
               <i class="fas fa-forward mr-2"></i>
                 Sig. Ronda
               </button>
 
-             
-
 
             </div>
           </div>
 
           <div class="modo-panel">
-            <p class="seccion-titulo">Sistema</p>
-            <div class="modo-switch mb-3">
-              <button
-                id="semiBtn"
-                type="button"
-                @click="activarSemi"
-                :class="[
-                  'modo-btn btn-semiautomatico',
-                  modoJuego === 'semi' ? 'modo-btn-activo' : 'modo-btn-inactivo'
-                ]"
-              >
-                Semiautomática
-              </button>
+           
+            
+            <div class="acciones-grid mb-3">
 
-              <button
-                id="autoBtn"
-                type="button"
-                @click="activarAuto"
-                :class="[
-                  'modo-btn btn-manual',
-                  modoJuego === 'auto' ? 'modo-btn-activo' : 'modo-btn-inactivo'
-                ]"
-              >
-                Manual
-              </button>
-            </div>
-            <div class="flex flex-col gap-2 ">
-                <PrimaryButton class="w-full btn-disenio" :disabled="partidaEnCurso()" @click="iniciarPartida">
+                <button class="btn-accion btn-disenio btn-verde-borde" @click="iniciarPartida">
+                  <i class="fas fa-play mr-2"></i>
+                  
                     Iniciar Partida
-                </PrimaryButton>
-
+                </button>
                 
               <button
                 type="button"
-                class="btn-accion"
+                class="btn-accion btn-azul-borde"
                 :disabled="accionEnProceso === 'pausar_partida'"
                 @click="pausarPartida"
               >
@@ -375,7 +351,7 @@ try {
 
                <button
                 type="button"
-                class="btn-disenio text-white bg-red-500 hover:bg-red-600"
+                class="btn-accion btn-disenio btn-rojo-borde"
                 @click="iniciarNuevaPartida(props.mesa.id)"
               >
                <i class="fas fa-redo mr-1"></i>
@@ -383,26 +359,63 @@ try {
               </button>
       
             </div>
+            
+            <p class="seccion-titulo">Sistema</p>
+            <div class="flex justify-content-center">
+              
+              <div class="modo-switch mb-3">
+                <button
+                  id="semiBtn"
+                  type="button"
+                  @click="activarSemi"
+                  :class="[
+                    'modo-btn btn-semiautomatico',
+                    modoJuego === 'semi' ? 'modo-btn-activo' : 'modo-btn-inactivo'
+                  ]"
+                >
+                  Semiautomática
+                </button>
+
+                <button
+                  id="autoBtn"
+                  type="button"
+                  @click="activarAuto"
+                  :class="[
+                    'modo-btn btn-manual',
+                    modoJuego === 'auto' ? 'modo-btn-activo' : 'modo-btn-inactivo'
+                  ]"
+                >
+                  Manual
+                </button>
+              </div>
+            </div>
+            
           </div>
         </div>
 
 
-        <Mesa_ganadores  :detallesMesa="detallesMesa"  :partidaActual="partidaActual"   > </Mesa_ganadores> 
+
+        <!-- <Mesa_ganadores  :detallesMesa="detallesMesa"  :partidaActual="partidaActual"   > </Mesa_ganadores>  -->
       </div>
     </div>
   </AppLayout>
 </template>
 
-<style scoped>
-:root {
-  --color-gray-800: #1f2937;
-  --color-gray-200: #f3f4f6;
-  --color-white: #ffffff;
-  --color-label: #334155;
-}
+<style lang="scss" scoped>
+$color-gray-800: #1f2937;
+$color-gray-200: #f3f4f6;
+$color-white: #ffffff;
+$color-label: #334155;
+$color-rojo: #DC2626;
+$color-verde: #0EA271;
+$color-amarillo: #f1c40f;
+$color-texto: #334155;
+$color-azul-borde: #0047AB;
+
 .config-layout {
   display: grid;
-  grid-template-columns: minmax(260px, 1fr) auto;
+  /* grid-template-columns: minmax(260px, 1fr) auto; */
+  grid-template-rows: auto auto;
   gap: 1rem;
   align-items: start;
 }
@@ -418,7 +431,7 @@ try {
 .seccion-titulo {
   margin: 0 0 0.75rem;
   font-size: 0.82rem;
-  color: #334155;
+  color: $color-texto; 
   text-transform: uppercase;
   letter-spacing: 0.04em;
   font-weight: 700;
@@ -430,27 +443,40 @@ try {
   gap: 0.75rem;
 }
 .btn-disenio{
-  min-height: 50px;
+  min-height: 100px;
   padding: 0.65rem 0.85rem;
 
   text-transform: uppercase;
   font-size: 0.8rem;
-  border-radius: 10px;
+  border-radius: 5px;
   
 }
 .btn-accion {
-  min-height: 50px;
+  min-height: 100px;
   padding: 0.65rem 0.85rem;
-  border: 0;
-  border-radius: 10px;
-  color: #ffffff;
-  font-weight: 600;
-  background: linear-gradient(90deg, #1f2937 0%, #334155 100%);
-  transition: transform 0.12s ease, box-shadow 0.2s ease;
+  /* border: 0; */
+  border-radius: 5px;
+  color: $color-texto;
+  font-weight: 800;
+  background-color: #ffffff;
   text-transform: uppercase;
   font-size: 0.8rem;
-  
-  
+}
+.btn-rojo-borde{
+  border:3px solid $color-rojo !important;
+  color: $color-rojo !important;
+}
+.btn-verde-borde{
+  border:3px solid $color-verde !important;
+  color: $color-verde !important;
+}
+.btn-amarillo-borde{
+  border:3px solid $color-amarillo !important;
+  color: $color-texto !important;
+}
+.btn-azul-borde{
+  border:3px solid $color-azul-borde !important;
+  color: $color-azul-borde !important;
 }
 
 
@@ -470,7 +496,7 @@ try {
   display: inline-flex;
   /* background: #334155; */
   background-color: #cccccc;
-  border-radius: 10px;
+  border-radius: 5px;
   overflow: hidden;
   /* padding: 2px; */
 }
@@ -478,11 +504,13 @@ try {
 .modo-btn {
   border: 0;
   padding: 0.55rem 1rem;
-  font-weight: 600;
+  font-weight: 800;
   transition: background-color 0.2s ease, color 0.2s ease;
   text-transform: uppercase;
-  font-size: 0.8rem;
-  min-height:40px;
+  font-size: 0.9rem;
+  min-height:120px;
+  min-width: 200px;
+  letter-spacing: 2px;
 }
 .btn-semiautomatico{
   border-radius: 8px 0px 0px 8px;
@@ -500,7 +528,7 @@ try {
 .modo-btn-inactivo {
   background: transparent;
   /* color: #ffffff; */
-  color: var(--color-label);
+  color: #334155;
 }
 
 .modo-btn-inactivo:hover {
