@@ -53,6 +53,7 @@ const asientos = computed(() => {
       id: jugador?.id ?? index + 1,
       nombre: jugador?.username ?? jugador?.name ?? `Player ${index + 1}`,
       saldo: formatSaldo(jugador?.saldo),
+      esTurno: Number(jugador?.es_turno) === 1,
       lado: seat.lado,
       panelPosClass: seat.panelPosClass,
       fichasPos: seat.fichasPos,
@@ -281,22 +282,49 @@ onMounted(() => {
         >
           <div class="relative">
             <div
-              class="flex h-10 min-w-[98px] items-center rounded-md border border-zinc-700 bg-zinc-900 text-white shadow-md sm:h-12 sm:min-w-[136px]"
-              :class="[asiento.lado === 'right' ? 'justify-end pr-2.5 sm:pr-3' : 'justify-start pl-2.5 sm:pl-3']"
+              class="flex h-[50px] min-w-[98px] items-center rounded-md border text-white shadow-md transition-all duration-300 sm:h-[58px] sm:min-w-[136px]"
+              :class="[
+                asiento.lado === 'right' ? 'justify-end pr-2.5 sm:pr-3' : 'justify-start pl-2.5 sm:pl-3',
+                asiento.esTurno
+                  ? 'animate-turn-glow border-emerald-300 bg-gradient-to-r from-emerald-900 via-emerald-800 to-emerald-700 shadow-[0_0_0_2px_rgba(16,185,129,0.35),0_0_20px_rgba(16,185,129,0.55)]'
+                  : 'border-zinc-700 bg-zinc-900',
+              ]"
             >
-              <div :class="[asiento.lado === 'right' ? 'text-right' : 'text-left']" class="leading-tight">
-                <p class="m-0 text-[9px] font-semibold text-zinc-100 sm:text-[11px]">{{ asiento.nombre }}</p>
+              <div :class="[asiento.lado === 'right' ? 'text-right' : 'text-left']" class="leading-tight pt-2  ">
+                <p class="m-0 text-[9px] font-semibold sm:text-[11px]" :class="asiento.esTurno ? 'text-emerald-50' : 'text-zinc-100'">
+                  {{ asiento.nombre }}
+                </p>
+                <!-----<p v-if="asiento.esTurno" class="m-0 text-[7px] font-black uppercase tracking-[0.08em] text-emerald-100 sm:text-[8px]">
+                  EN TURNO
+                </p> -->
                 <p class="m-0 text-base font-black tracking-tight sm:text-xl">{{ asiento.saldo }}</p>
               </div>
             </div>
+            <div
+              v-if="asiento.esTurno"
+              class="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full border border-emerald-300/70 bg-emerald-600 px-2 py-[1px] text-[7px] font-black uppercase tracking-[0.09em] text-white shadow-[0_0_12px_rgba(16,185,129,0.8)] sm:text-[8px]"
+            >
+              Turno
+            </div>
 
             <div
-              class="absolute top-1/2 h-7 w-7 -translate-y-1/2 rounded-full border-2 border-zinc-700 bg-zinc-800 shadow sm:h-10 sm:w-10"
-              :class="[asiento.lado === 'right' ? '-left-3.5 sm:-left-4' : '-right-3.5 sm:-right-4']"
+              class="absolute top-1/2 h-7 w-7 -translate-y-1/2 rounded-full border-2 shadow transition-all duration-300 sm:h-10 sm:w-10"
+              :class="[
+                asiento.lado === 'right' ? '-left-3.5 sm:-left-4' : '-right-3.5 sm:-right-4',
+                asiento.esTurno
+                  ? 'animate-turn-chip border-emerald-300 bg-emerald-700 shadow-[0_0_15px_rgba(16,185,129,0.85)]'
+                  : 'border-zinc-700 bg-zinc-800',
+              ]"
             >
-              <div class="relative flex h-full w-full items-center justify-center rounded-full bg-zinc-700">
-                <div class="absolute top-[5px] h-2.5 w-2.5 rounded-full border border-zinc-300 sm:top-[7px] sm:h-3.5 sm:w-3.5"></div>
-                <div class="absolute bottom-[4px] h-2 w-4 rounded-full border border-zinc-300 sm:bottom-[6px] sm:h-2.5 sm:w-5"></div>
+              <div class="relative flex h-full w-full items-center justify-center rounded-full" :class="asiento.esTurno ? 'bg-emerald-600' : 'bg-zinc-700'">
+                <div
+                  class="absolute top-[5px] h-2.5 w-2.5 rounded-full border sm:top-[7px] sm:h-3.5 sm:w-3.5"
+                  :class="asiento.esTurno ? 'border-emerald-100' : 'border-zinc-300'"
+                ></div>
+                <div
+                  class="absolute bottom-[4px] h-2 w-4 rounded-full border sm:bottom-[6px] sm:h-2.5 sm:w-5"
+                  :class="asiento.esTurno ? 'border-emerald-100' : 'border-zinc-300'"
+                ></div>
               </div>
             </div>
           </div>
@@ -400,7 +428,35 @@ onMounted(() => {
   }
 }
 
+@keyframes turnGlow {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.14);
+  }
+}
+
+@keyframes turnChipPulse {
+  0%,
+  100% {
+    transform: translateY(-50%) scale(1);
+  }
+  50% {
+    transform: translateY(-50%) scale(1.08);
+  }
+}
+
 .split-in {
   animation: splitCardIn 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-turn-glow {
+  animation: turnGlow 1.3s ease-in-out infinite;
+}
+
+.animate-turn-chip {
+  animation: turnChipPulse 1.05s ease-in-out infinite;
 }
 </style>
