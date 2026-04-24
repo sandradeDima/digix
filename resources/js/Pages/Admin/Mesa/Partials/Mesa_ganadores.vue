@@ -352,14 +352,14 @@ onMounted(() => {
               <div
                 v-for="pozo in pozos"
                 :key="pozo.id"
-                class="group relative rounded-xl border border-white/45 bg-gradient-to-br from-white/55 via-white/35 to-white/20 p-2 shadow-[0_16px_30px_rgba(0,0,0,0.3)] backdrop-blur-md sm:rounded-2xl sm:p-2.5"
+                class="group relative rounded-xl     from-white/55 via-white/35 to-white/20 p-2   backdrop-blur-md sm:rounded-2xl sm:p-2.5"
                 @pointerdown="onPointerDown(pozo.id, $event)"
                 @pointermove="onPointerMove(pozo.id, $event)"
                 @pointerup="onPointerUp(pozo.id, $event)"
                 @pointercancel="onPointerUp(pozo.id, $event)"
               >
                 <div
-                  class="flex min-h-[96px] items-center justify-center overflow-visible rounded-lg border border-white/70 bg-white/35 px-1 py-1.5 touch-none select-none sm:min-h-[130px] sm:rounded-xl sm:px-1.5 sm:py-2"
+                  class="flex min-h-[96px] items-center justify-center overflow-visible rounded-lg  px-1 py-1.5 touch-none select-none sm:min-h-[130px] sm:rounded-xl sm:px-1.5 sm:py-2"
                 >
                   <div
                     v-for="card in getPozoCards(pozo)"
@@ -402,9 +402,7 @@ onMounted(() => {
                     </div>
                   </div>
                 </div>
-                <p class="mt-1.5 text-center text-[9px] font-semibold uppercase tracking-[0.06em] text-zinc-700/90 sm:mt-2 sm:text-[10px] sm:tracking-[0.08em]">
-                  Separa dos dedos sobre la tarjeta para ver. 
-                </p>
+                
               </div>
             </div>
 
