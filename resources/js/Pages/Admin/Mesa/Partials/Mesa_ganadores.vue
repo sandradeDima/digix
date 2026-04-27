@@ -1,5 +1,6 @@
 <script setup>
 import { computed, reactive, onMounted, onBeforeUnmount, ref } from "vue";
+import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
 const props = defineProps({
  
   detallesMesa: Object,
@@ -416,12 +417,12 @@ function buildAsignarGanadorPayload(targetAsientoId) {
 async function asignarGanadorBoteDesdeDrop(targetAsientoId) {
   const payload = buildAsignarGanadorPayload(targetAsientoId);
   if (!payload) {
-    console.warn("[DROP] no se pudo llamar asignar_ganador_bote: payload incompleto", {
+   /* console.warn("[DROP] no se pudo llamar asignar_ganador_bote: payload incompleto", {
       partida_id: props.partidaActual?.id ?? null,
       pot_id: dragState.pozoId ?? null,
       user_id: targetAsientoId ?? null,
       mesa_id: props.detallesMesa?.id ?? props.partidaActual?.mesa_id ?? null,
-    });
+    }); */
     return;
   }
 
@@ -432,15 +433,21 @@ async function asignarGanadorBoteDesdeDrop(targetAsientoId) {
 
   try {
     const response = await axios.post(endpoint, payload);
-    console.log("[DROP] asignar_ganador_bote OK", {
+    /*console.log("[DROP] asignar_ganador_bote OK", {
       payload,
       response: response?.data ?? null,
-    });
+    }); */
+
+    
+      if(response.data.status==='error'){
+        Sweetpage_message.show_message_alert(false, response.data.message ?? 'Error al procesar la solicitud');
+      }
   } catch (error) {
     console.error("[DROP] asignar_ganador_bote ERROR", {
       payload,
       error: error?.response?.data ?? error?.message ?? String(error),
     });
+      Sweetpage_message.show_message_alert(false, error?.response?.data ?? error?.message ??'Error al procesar la solicitud');
   }
 }
 
@@ -501,7 +508,7 @@ function finishCardDrag(event, cancel = false) {
 
   const targetAsientoId = dragState.hoveredAsientoId;
   if (!targetAsientoId) {
-    console.log("[DROP] fuera de jugador", {
+    /*console.log("[DROP] fuera de jugador", {
       clone: {
         cardKey: dragState.cardKey,
         pozoId: dragState.pozoId,
@@ -510,6 +517,7 @@ function finishCardDrag(event, cancel = false) {
       },
       pointer: { x: event.clientX, y: event.clientY },
     });
+    */
 
     resetDragState();
     return;
@@ -692,12 +700,13 @@ function getSplitOffset(index, total) {
   return `calc(${delta} * clamp(14px, 4vw, 28px))`;
 }
 
+/*
 onMounted(() => {
   console.log("partidaActual 2", props.partidaActual);
   console.log("detallesMesa 2", props.detallesMesa);
   
   
-});
+}); */
 
 onBeforeUnmount(() => {
   clearSnapTimeout();
@@ -821,7 +830,7 @@ onBeforeUnmount(() => {
               <div
                 v-for="pozo in pozos"
                 :key="pozo.id"
-                class="group relative rounded-xl     from-white/55 via-white/35 to-white/20 p-2   backdrop-blur-md sm:rounded-2xl sm:p-2.5"
+                class="group relative rounded-xl     from-white/55 via-white/35 to-white/20 p-2    sm:rounded-2xl sm:p-2.5"
                 @pointerdown="onPointerDown(pozo.id, $event)"
                 @pointermove="onPointerMove(pozo.id, $event)"
                 @pointerup="onPointerUp(pozo.id, $event)"
