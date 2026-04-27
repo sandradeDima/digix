@@ -102,11 +102,20 @@ const asientoRefs = new Map();
 const dropPulseByAsiento = reactive({});
 const dropPulseTimeouts = new Map();
 const snapTimeout = ref(null);
+let globalDragListenersBound = false;
+const bodyDragLockState = {
+  active: false,
+  touchAction: "",
+  userSelect: "",
+  cursor: "",
+};
 
 const dragState = reactive({
   active: false,
   phase: "idle",
   pointerId: null,
+  pointerType: "",
+  sourceEl: null,
   pozoId: null,
   cardKey: null,
   cardTitulo: "",
@@ -277,10 +286,82 @@ function clearSnapTimeout() {
   snapTimeout.value = null;
 }
 
+function lockBodyForDrag() {
+  if (typeof document === "undefined" || bodyDragLockState.active) return;
+  const body = document.body;
+  if (!body) return;
+
+  bodyDragLockState.touchAction = body.style.touchAction;
+  bodyDragLockState.userSelect = body.style.userSelect;
+  bodyDragLockState.cursor = body.style.cursor;
+  bodyDragLockState.active = true;
+
+  body.style.touchAction = "none";
+  body.style.userSelect = "none";
+  body.style.cursor = dragState.pointerType === "mouse" ? "grabbing" : body.style.cursor;
+}
+
+function unlockBodyAfterDrag() {
+  if (typeof document === "undefined" || !bodyDragLockState.active) return;
+  const body = document.body;
+  if (!body) return;
+
+  body.style.touchAction = bodyDragLockState.touchAction;
+  body.style.userSelect = bodyDragLockState.userSelect;
+  body.style.cursor = bodyDragLockState.cursor;
+  bodyDragLockState.active = false;
+}
+
+function bindGlobalDragListeners() {
+  if (typeof window === "undefined" || globalDragListenersBound) return;
+
+  window.addEventListener("pointermove", onCardDragMove, { passive: false });
+  window.addEventListener("pointerup", endCardDrag, { passive: false });
+  window.addEventListener("pointercancel", cancelCardDrag, { passive: false });
+  globalDragListenersBound = true;
+}
+
+function unbindGlobalDragListeners() {
+  if (typeof window === "undefined" || !globalDragListenersBound) return;
+
+  window.removeEventListener("pointermove", onCardDragMove);
+  window.removeEventListener("pointerup", endCardDrag);
+  window.removeEventListener("pointercancel", cancelCardDrag);
+  globalDragListenersBound = false;
+}
+
+function updateDragPosition(clientX, clientY) {
+  if (dragState.pointerType === "touch") {
+    dragState.x = clientX - dragState.width / 2;
+    dragState.y = clientY - dragState.height - 14;
+    return;
+  }
+
+  dragState.x = clientX + 14;
+  dragState.y = clientY + 14;
+}
+
+function stopDragTracking() {
+  if (dragState.sourceEl && dragState.pointerId != null) {
+    try {
+      dragState.sourceEl.releasePointerCapture?.(dragState.pointerId);
+    } catch {
+      // Ignora casos donde el puntero ya no esta capturado por el elemento.
+    }
+  }
+  dragState.pointerId = null;
+  dragState.sourceEl = null;
+  unbindGlobalDragListeners();
+  unlockBodyAfterDrag();
+}
+
 function resetDragState() {
+  stopDragTracking();
   dragState.active = false;
   dragState.phase = "idle";
   dragState.pointerId = null;
+  dragState.pointerType = "";
+  dragState.sourceEl = null;
   dragState.pozoId = null;
   dragState.cardKey = null;
   dragState.cardTitulo = "";
@@ -316,7 +397,7 @@ function triggerDropPulse(asientoId) {
 
 function startCardDrag(pozo, card, event) {
   if (!card?.isClone) return;
-  if (event.button != null && event.button !== 0) return;
+  if (event.pointerType === "mouse" && event.button != null && event.button !== 0) return;
 
   const draggableEl = event.currentTarget;
   const rect = draggableEl?.getBoundingClientRect?.();
@@ -327,19 +408,22 @@ function startCardDrag(pozo, card, event) {
   dragState.active = true;
   dragState.phase = "dragging";
   dragState.pointerId = event.pointerId;
+  dragState.pointerType = event.pointerType || "mouse";
+  dragState.sourceEl = draggableEl;
   dragState.pozoId = pozo?.id ?? null;
   dragState.cardKey = card.key;
   dragState.cardTitulo = pozo?.titulo ?? "Pozo";
   dragState.cardDetalle = getPozoDetalle(pozo, card);
   dragState.width = rect.width;
   dragState.height = rect.height;
-  dragState.offsetX = event.clientX - rect.left;
-  dragState.offsetY = event.clientY - rect.top;
-  dragState.x = event.clientX - dragState.offsetX;
-  dragState.y = event.clientY - dragState.offsetY;
+  dragState.offsetX = 0;
+  dragState.offsetY = 0;
+  updateDragPosition(event.clientX, event.clientY);
   updateHoveredAsiento(event.clientX, event.clientY);
 
   draggableEl?.setPointerCapture?.(event.pointerId);
+  bindGlobalDragListeners();
+  lockBodyForDrag();
   event.preventDefault();
   event.stopPropagation();
 }
@@ -348,8 +432,7 @@ function onCardDragMove(event) {
   if (!dragState.active) return;
   if (dragState.pointerId !== event.pointerId) return;
 
-  dragState.x = event.clientX - dragState.offsetX;
-  dragState.y = event.clientY - dragState.offsetY;
+  updateDragPosition(event.clientX, event.clientY);
   updateHoveredAsiento(event.clientX, event.clientY);
 
   event.preventDefault();
@@ -360,7 +443,7 @@ function finishCardDrag(event, cancel = false) {
   if (!dragState.active) return;
   if (dragState.pointerId !== event.pointerId) return;
 
-  event.currentTarget?.releasePointerCapture?.(event.pointerId);
+  stopDragTracking();
 
   if (cancel) {
     resetDragState();
@@ -427,16 +510,18 @@ function hasDropPulse(asientoId) {
 function getDragGhostStyle() {
   const left = dragState.phase === "snapping" ? dragState.snapToX : dragState.x;
   const top = dragState.phase === "snapping" ? dragState.snapToY : dragState.y;
+  const scale = dragState.phase === "snapping" ? 0.92 : 1;
 
   return {
-    left: `${left}px`,
-    top: `${top}px`,
+    left: "0px",
+    top: "0px",
     width: `${dragState.width || 140}px`,
-    transform: dragState.phase === "snapping" ? "scale(0.92)" : "scale(1.05)",
+    transform: `translate3d(${left}px, ${top}px, 0) scale(${scale})`,
     opacity: dragState.phase === "snapping" ? "0.9" : "0.98",
+    willChange: "transform",
     transition:
       dragState.phase === "snapping"
-        ? "left 620ms cubic-bezier(0.14, 0.95, 0.22, 1), top 620ms cubic-bezier(0.14, 0.95, 0.22, 1), transform 620ms cubic-bezier(0.14, 0.95, 0.22, 1), opacity 620ms ease"
+        ? "transform 620ms cubic-bezier(0.14, 0.95, 0.22, 1), opacity 620ms ease"
         : "none",
   };
 }
@@ -539,6 +624,8 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   clearSnapTimeout();
+  unbindGlobalDragListeners();
+  unlockBodyAfterDrag();
   for (const timeoutId of dropPulseTimeouts.values()) {
     clearTimeout(timeoutId);
   }
@@ -674,9 +761,6 @@ onBeforeUnmount(() => {
                     :class="card.isClone ? 'touch-none cursor-grab active:cursor-grabbing' : ''"
                     :style="{ '--split-x': getSplitOffset(card.index, card.total) }"
                     @pointerdown="startCardDrag(pozo, card, $event)"
-                    @pointermove="onCardDragMove($event)"
-                    @pointerup="endCardDrag($event)"
-                    @pointercancel="cancelCardDrag($event)"
                   >
                     <div
                       class="split-in w-[5.75rem] overflow-hidden rounded-lg border text-center shadow-[0_12px_24px_rgba(0,0,0,0.28)] sm:w-36 sm:rounded-xl"
@@ -742,7 +826,7 @@ onBeforeUnmount(() => {
         <div v-if="dragState.phase !== 'idle'" class="pointer-events-none fixed left-0 top-0 z-[80]" :style="getDragGhostStyle()">
           <div
             class="w-full overflow-hidden rounded-xl border border-cyan-200/95 bg-gradient-to-b from-cyan-50 via-white to-sky-100 ring-1 ring-cyan-200/80 shadow-[0_16px_34px_rgba(0,0,0,0.36)]"
-            :class="dragState.phase === 'dragging' ? 'animate-drag-float' : 'animate-card-flight'"
+            :class="dragState.phase === 'dragging' ? 'animate-drag-glow' : 'animate-card-flight'"
           >
             <p
               class="bg-gradient-to-r from-cyan-700 to-sky-700 px-2 py-1 text-[9px] font-black uppercase tracking-[0.1em] text-white sm:text-[10px]"
@@ -814,13 +898,15 @@ onBeforeUnmount(() => {
   }
 }
 
-@keyframes dragFloat {
+@keyframes dragGlow {
   0%,
   100% {
-    transform: translateY(0);
+    filter: brightness(1) saturate(1);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.32);
   }
   50% {
-    transform: translateY(-2px);
+    filter: brightness(1.07) saturate(1.04);
+    box-shadow: 0 18px 34px rgba(14, 165, 233, 0.38);
   }
 }
 
@@ -868,8 +954,8 @@ onBeforeUnmount(() => {
   animation: dropHit 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.animate-drag-float {
-  animation: dragFloat 920ms ease-in-out infinite;
+.animate-drag-glow {
+  animation: dragGlow 900ms ease-in-out infinite;
 }
 
 .animate-drag-trail {
