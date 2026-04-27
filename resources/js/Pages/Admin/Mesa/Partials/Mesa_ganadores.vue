@@ -395,6 +395,55 @@ function triggerDropPulse(asientoId) {
   dropPulseTimeouts.set(asientoId, timeoutId);
 }
 
+function buildAsignarGanadorPayload(targetAsientoId) {
+  const partidaId = Number(props.partidaActual?.id ?? 0);
+  const potId = Number(dragState.pozoId ?? 0);
+  const userId = Number(targetAsientoId ?? 0);
+  const mesaId = Number(props.detallesMesa?.id ?? props.partidaActual?.mesa_id ?? props.detallesMesa?.mesa_id ?? 0);
+
+  if (partidaId <= 0 || potId <= 0 || userId <= 0 || mesaId <= 0) {
+    return null;
+  }
+
+  return {
+    partida_id: partidaId,
+    pot_id: potId,
+    user_id: userId,
+    mesa_id: mesaId,
+  };
+}
+
+async function asignarGanadorBoteDesdeDrop(targetAsientoId) {
+  const payload = buildAsignarGanadorPayload(targetAsientoId);
+  if (!payload) {
+    console.warn("[DROP] no se pudo llamar asignar_ganador_bote: payload incompleto", {
+      partida_id: props.partidaActual?.id ?? null,
+      pot_id: dragState.pozoId ?? null,
+      user_id: targetAsientoId ?? null,
+      mesa_id: props.detallesMesa?.id ?? props.partidaActual?.mesa_id ?? null,
+    });
+    return;
+  }
+
+  const endpoint =
+    typeof route === "function"
+      ? route("partida.asignar_ganador_bote")
+      : "/admin/asignar_ganador_bote";
+
+  try {
+    const response = await axios.post(endpoint, payload);
+    console.log("[DROP] asignar_ganador_bote OK", {
+      payload,
+      response: response?.data ?? null,
+    });
+  } catch (error) {
+    console.error("[DROP] asignar_ganador_bote ERROR", {
+      payload,
+      error: error?.response?.data ?? error?.message ?? String(error),
+    });
+  }
+}
+
 function startCardDrag(pozo, card, event) {
   if (!card?.isClone) return;
   if (event.pointerType === "mouse" && event.button != null && event.button !== 0) return;
@@ -452,9 +501,35 @@ function finishCardDrag(event, cancel = false) {
 
   const targetAsientoId = dragState.hoveredAsientoId;
   if (!targetAsientoId) {
+    console.log("[DROP] fuera de jugador", {
+      clone: {
+        cardKey: dragState.cardKey,
+        pozoId: dragState.pozoId,
+        titulo: dragState.cardTitulo,
+        detalle: dragState.cardDetalle,
+      },
+      pointer: { x: event.clientX, y: event.clientY },
+    });
+
     resetDragState();
     return;
   }
+
+  // Jugador destino completo
+  const jugadorDestino = asientos.value.find((a) => String(a.id) === String(targetAsientoId));
+
+  // LOG cuando sueltas sobre jugador valido
+  console.log("[DROP] clon soltado en jugador", {
+    jugador: jugadorDestino, // id, nombre, saldo, etc.
+    asientoId: targetAsientoId,
+    clone: {
+      cardKey: dragState.cardKey,
+      pozoId: dragState.pozoId,
+      titulo: dragState.cardTitulo,
+      detalle: dragState.cardDetalle,
+    },
+    pointer: { x: event.clientX, y: event.clientY },
+  });
 
   const targetEl = asientoRefs.get(targetAsientoId);
   const targetRect = targetEl?.getBoundingClientRect?.();
@@ -462,6 +537,8 @@ function finishCardDrag(event, cancel = false) {
     resetDragState();
     return;
   }
+
+  void asignarGanadorBoteDesdeDrop(targetAsientoId);
 
   splitAssignments[dragState.cardKey] = targetAsientoId;
   triggerDropPulse(targetAsientoId);
@@ -660,7 +737,7 @@ onBeforeUnmount(() => {
         >
           <div class="relative">
             <div
-              class="flex h-[50px] min-w-[98px] items-center rounded-md border text-white shadow-md transition-all duration-300 sm:h-[58px] sm:min-w-[136px]"
+              class="flex h-[60px] min-w-[98px] items-center rounded-md border text-white shadow-md transition-all duration-300 sm:h-[68px] sm:min-w-[136px]"
               :class="[
                 asiento.lado === 'right' ? 'justify-end pr-2.5 sm:pr-3' : 'justify-start pl-2.5 sm:pl-3',
                 asiento.esTurno
@@ -775,7 +852,7 @@ onBeforeUnmount(() => {
                         :class="card.isClone ? 'bg-gradient-to-r from-cyan-700 to-sky-700' : 'bg-zinc-900'"
                       >
                         {{ pozo.titulo }}
-                        <span class="ml-1 opacity-90">{{ card.isClone ? `Ganador ${card.index + 1}` : "Original" }}</span>
+                        <span class="ml-1 opacity-90">{{ card.isClone ? `  ` : "Original" }}</span>
                       </p>
                       <p class="px-1.5 pb-1 pt-1.5 text-[10px] font-semibold text-zinc-800 sm:px-2 sm:pt-2 sm:text-sm">{{ getPozoDetalle(pozo, card) }}</p>
                       <p
@@ -803,12 +880,12 @@ onBeforeUnmount(() => {
                     </div>
                   </div>
                 </div>
-                <p
+              <!----  <p
                   v-if="Boolean(splitModeByPozo[pozo.id])"
                   class="mt-1 text-center text-[9px] font-bold uppercase tracking-[0.08em] text-cyan-100/90 sm:text-[10px]"
                 >
                   Arrastra cada ganador al jugador
-                </p>
+                </p>  -->
                 
               </div>
             </div>
