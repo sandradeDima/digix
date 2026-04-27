@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive, onMounted } from "vue";
+import { computed, reactive, onMounted, onBeforeUnmount, ref } from "vue";
 const props = defineProps({
  
   detallesMesa: Object,
@@ -96,7 +96,33 @@ const pozos = computed(() => {
 
 const splitThreshold = 60;
 const splitModeByPozo = reactive({});
+const splitAssignments = reactive({});
 const gestureStates = new Map();
+const asientoRefs = new Map();
+const dropPulseByAsiento = reactive({});
+const dropPulseTimeouts = new Map();
+const snapTimeout = ref(null);
+
+const dragState = reactive({
+  active: false,
+  phase: "idle",
+  pointerId: null,
+  pozoId: null,
+  cardKey: null,
+  cardTitulo: "",
+  cardDetalle: "",
+  x: 0,
+  y: 0,
+  width: 0,
+  height: 0,
+  offsetX: 0,
+  offsetY: 0,
+  snapFromX: 0,
+  snapFromY: 0,
+  snapToX: 0,
+  snapToY: 0,
+  hoveredAsientoId: null,
+});
 
 function getGestureState(pozoId) {
   if (!gestureStates.has(pozoId)) {
@@ -127,6 +153,15 @@ function hasJugadoresElegibles(pozo) {
   return Array.isArray(pozo?.jugadoresElegibles) && pozo.jugadoresElegibles.length > 0;
 }
 
+function clearPozoAssignments(pozoId) {
+  const prefix = `${pozoId}-clone-`;
+  Object.keys(splitAssignments).forEach((key) => {
+    if (key.startsWith(prefix)) {
+      delete splitAssignments[key];
+    }
+  });
+}
+
 function triggerSplit(pozo) {
   if (!pozo?.id) return;
   if (!hasJugadoresElegibles(pozo)) return;
@@ -135,6 +170,7 @@ function triggerSplit(pozo) {
 
 function showOriginal(pozoId) {
   splitModeByPozo[pozoId] = false;
+  clearPozoAssignments(pozoId);
 }
 
 function togglePozoCard(pozo, card) {
@@ -200,6 +236,252 @@ function onPointerUp(pozoId, event) {
   }
 }
 
+function idsMatch(a, b) {
+  return String(a) === String(b);
+}
+
+function setAsientoRef(asientoId, el) {
+  if (el) {
+    asientoRefs.set(asientoId, el);
+    return;
+  }
+  asientoRefs.delete(asientoId);
+}
+
+function getHoveredAsientoId(clientX, clientY) {
+  const hoverPadding = 16;
+  for (const asiento of asientos.value) {
+    const panel = asientoRefs.get(asiento.id);
+    if (!panel) continue;
+
+    const rect = panel.getBoundingClientRect?.();
+    if (!rect) continue;
+
+    const withinHorizontal = clientX >= rect.left - hoverPadding && clientX <= rect.right + hoverPadding;
+    const withinVertical = clientY >= rect.top - hoverPadding && clientY <= rect.bottom + hoverPadding;
+    if (withinHorizontal && withinVertical) {
+      return asiento.id;
+    }
+  }
+
+  return null;
+}
+
+function updateHoveredAsiento(clientX, clientY) {
+  dragState.hoveredAsientoId = getHoveredAsientoId(clientX, clientY);
+}
+
+function clearSnapTimeout() {
+  if (!snapTimeout.value) return;
+  clearTimeout(snapTimeout.value);
+  snapTimeout.value = null;
+}
+
+function resetDragState() {
+  dragState.active = false;
+  dragState.phase = "idle";
+  dragState.pointerId = null;
+  dragState.pozoId = null;
+  dragState.cardKey = null;
+  dragState.cardTitulo = "";
+  dragState.cardDetalle = "";
+  dragState.x = 0;
+  dragState.y = 0;
+  dragState.width = 0;
+  dragState.height = 0;
+  dragState.offsetX = 0;
+  dragState.offsetY = 0;
+  dragState.snapFromX = 0;
+  dragState.snapFromY = 0;
+  dragState.snapToX = 0;
+  dragState.snapToY = 0;
+  dragState.hoveredAsientoId = null;
+}
+
+function triggerDropPulse(asientoId) {
+  dropPulseByAsiento[asientoId] = true;
+
+  const existingTimeout = dropPulseTimeouts.get(asientoId);
+  if (existingTimeout) {
+    clearTimeout(existingTimeout);
+  }
+
+  const timeoutId = setTimeout(() => {
+    dropPulseByAsiento[asientoId] = false;
+    dropPulseTimeouts.delete(asientoId);
+  }, 620);
+
+  dropPulseTimeouts.set(asientoId, timeoutId);
+}
+
+function startCardDrag(pozo, card, event) {
+  if (!card?.isClone) return;
+  if (event.button != null && event.button !== 0) return;
+
+  const draggableEl = event.currentTarget;
+  const rect = draggableEl?.getBoundingClientRect?.();
+  if (!rect) return;
+
+  clearSnapTimeout();
+
+  dragState.active = true;
+  dragState.phase = "dragging";
+  dragState.pointerId = event.pointerId;
+  dragState.pozoId = pozo?.id ?? null;
+  dragState.cardKey = card.key;
+  dragState.cardTitulo = pozo?.titulo ?? "Pozo";
+  dragState.cardDetalle = getPozoDetalle(pozo, card);
+  dragState.width = rect.width;
+  dragState.height = rect.height;
+  dragState.offsetX = event.clientX - rect.left;
+  dragState.offsetY = event.clientY - rect.top;
+  dragState.x = event.clientX - dragState.offsetX;
+  dragState.y = event.clientY - dragState.offsetY;
+  updateHoveredAsiento(event.clientX, event.clientY);
+
+  draggableEl?.setPointerCapture?.(event.pointerId);
+  event.preventDefault();
+  event.stopPropagation();
+}
+
+function onCardDragMove(event) {
+  if (!dragState.active) return;
+  if (dragState.pointerId !== event.pointerId) return;
+
+  dragState.x = event.clientX - dragState.offsetX;
+  dragState.y = event.clientY - dragState.offsetY;
+  updateHoveredAsiento(event.clientX, event.clientY);
+
+  event.preventDefault();
+  event.stopPropagation();
+}
+
+function finishCardDrag(event, cancel = false) {
+  if (!dragState.active) return;
+  if (dragState.pointerId !== event.pointerId) return;
+
+  event.currentTarget?.releasePointerCapture?.(event.pointerId);
+
+  if (cancel) {
+    resetDragState();
+    return;
+  }
+
+  const targetAsientoId = dragState.hoveredAsientoId;
+  if (!targetAsientoId) {
+    resetDragState();
+    return;
+  }
+
+  const targetEl = asientoRefs.get(targetAsientoId);
+  const targetRect = targetEl?.getBoundingClientRect?.();
+  if (!targetRect) {
+    resetDragState();
+    return;
+  }
+
+  splitAssignments[dragState.cardKey] = targetAsientoId;
+  triggerDropPulse(targetAsientoId);
+
+  dragState.phase = "snapping";
+  dragState.snapFromX = dragState.x;
+  dragState.snapFromY = dragState.y;
+  dragState.snapToX = targetRect.left + (targetRect.width - dragState.width) / 2;
+  dragState.snapToY = targetRect.top + (targetRect.height - dragState.height) / 2;
+
+  clearSnapTimeout();
+  snapTimeout.value = setTimeout(() => {
+    resetDragState();
+    snapTimeout.value = null;
+  }, 620);
+}
+
+function endCardDrag(event) {
+  if (!dragState.active) return;
+  finishCardDrag(event, false);
+  event.preventDefault();
+  event.stopPropagation();
+}
+
+function cancelCardDrag(event) {
+  if (!dragState.active) return;
+  finishCardDrag(event, true);
+  event.preventDefault();
+  event.stopPropagation();
+}
+
+function isDraggingCard(cardKey) {
+  if (dragState.phase === "idle") return false;
+  return dragState.cardKey === cardKey;
+}
+
+function isAsientoHovered(asientoId) {
+  if (!dragState.active) return false;
+  return idsMatch(dragState.hoveredAsientoId, asientoId);
+}
+
+function hasDropPulse(asientoId) {
+  return Boolean(dropPulseByAsiento[asientoId]);
+}
+
+function getDragGhostStyle() {
+  const left = dragState.phase === "snapping" ? dragState.snapToX : dragState.x;
+  const top = dragState.phase === "snapping" ? dragState.snapToY : dragState.y;
+
+  return {
+    left: `${left}px`,
+    top: `${top}px`,
+    width: `${dragState.width || 140}px`,
+    transform: dragState.phase === "snapping" ? "scale(0.92)" : "scale(1.05)",
+    opacity: dragState.phase === "snapping" ? "0.9" : "0.98",
+    transition:
+      dragState.phase === "snapping"
+        ? "left 620ms cubic-bezier(0.14, 0.95, 0.22, 1), top 620ms cubic-bezier(0.14, 0.95, 0.22, 1), transform 620ms cubic-bezier(0.14, 0.95, 0.22, 1), opacity 620ms ease"
+        : "none",
+  };
+}
+
+function getDragTrailStyle() {
+  const cardCenterFromX = dragState.snapFromX + dragState.width / 2;
+  const cardCenterFromY = dragState.snapFromY + dragState.height / 2;
+  const cardCenterToX = dragState.snapToX + dragState.width / 2;
+  const cardCenterToY = dragState.snapToY + dragState.height / 2;
+
+  const deltaX = cardCenterToX - cardCenterFromX;
+  const deltaY = cardCenterToY - cardCenterFromY;
+  const length = Math.max(8, Math.hypot(deltaX, deltaY));
+  const angle = Math.atan2(deltaY, deltaX) * (180 / Math.PI);
+
+  return {
+    left: `${cardCenterFromX}px`,
+    top: `${cardCenterFromY}px`,
+    width: `${length}px`,
+    transform: `rotate(${angle}deg)`,
+    transformOrigin: "0 50%",
+  };
+}
+
+function getAssignedAsientoName(cardKey) {
+  const asientoId = splitAssignments[cardKey];
+  if (!asientoId) return "";
+
+  const asiento = asientos.value.find((item) => idsMatch(item.id, asientoId));
+  return asiento?.nombre ?? "";
+}
+
+const assignedCountByAsiento = computed(() => {
+  const totals = {};
+  Object.values(splitAssignments).forEach((asientoId) => {
+    const key = String(asientoId);
+    totals[key] = (totals[key] || 0) + 1;
+  });
+  return totals;
+});
+
+function getAssignedCount(asientoId) {
+  return assignedCountByAsiento.value[String(asientoId)] ?? 0;
+}
+
 function getPozoCards(pozo) {
   const pozoId = pozo?.id;
   if (!pozoId) return [];
@@ -254,6 +536,14 @@ onMounted(() => {
   
   
 });
+
+onBeforeUnmount(() => {
+  clearSnapTimeout();
+  for (const timeoutId of dropPulseTimeouts.values()) {
+    clearTimeout(timeoutId);
+  }
+  dropPulseTimeouts.clear();
+});
 </script>
 
 <template>
@@ -277,8 +567,9 @@ onMounted(() => {
         <article
           v-for="asiento in asientos"
           :key="asiento.id"
-          class="absolute z-30"
-          :class="asiento.panelPosClass"
+          :ref="(el) => setAsientoRef(asiento.id, el)"
+          class="absolute z-30 transition-transform duration-200"
+          :class="[asiento.panelPosClass, isAsientoHovered(asiento.id) ? 'z-40 scale-[1.03]' : '']"
         >
           <div class="relative">
             <div
@@ -288,9 +579,14 @@ onMounted(() => {
                 asiento.esTurno
                   ? 'animate-turn-glow border-emerald-300 bg-gradient-to-r from-emerald-900 via-emerald-800 to-emerald-700 shadow-[0_0_0_2px_rgba(16,185,129,0.35),0_0_20px_rgba(16,185,129,0.55)]'
                   : 'border-zinc-700 bg-zinc-900',
+                dragState.active ? 'ring-1 ring-cyan-100/60' : '',
+                isAsientoHovered(asiento.id)
+                  ? 'animate-drop-target border-emerald-100/95 shadow-[0_0_0_3px_rgba(110,231,183,0.45),0_0_28px_rgba(16,185,129,0.55)]'
+                  : '',
+                hasDropPulse(asiento.id) ? 'animate-drop-hit border-lime-200/95 ring-2 ring-lime-300/80' : '',
               ]"
             >
-              <div :class="[asiento.lado === 'right' ? 'text-right' : 'text-left']" class="leading-tight pt-2  ">
+              <div :class="[asiento.lado === 'right' ? 'text-right' : 'text-left']" class="leading-tight pt-2">
                 <p class="m-0 text-[9px] font-semibold sm:text-[11px]" :class="asiento.esTurno ? 'text-emerald-50' : 'text-zinc-100'">
                   {{ asiento.nombre }}
                 </p>
@@ -298,7 +594,16 @@ onMounted(() => {
                   EN TURNO
                 </p> -->
                 <p class="m-0 text-base font-black tracking-tight sm:text-xl">{{ asiento.saldo }}</p>
+                <p v-if="getAssignedCount(asiento.id)" class="m-0 text-[7px] font-black uppercase tracking-[0.09em] text-lime-100 sm:text-[8px]">
+                  +{{ getAssignedCount(asiento.id) }} pozo
+                </p>
               </div>
+            </div>
+            <div
+              v-if="isAsientoHovered(asiento.id)"
+              class="absolute -bottom-2.5 left-1/2 -translate-x-1/2 rounded-full border border-emerald-100/90 bg-emerald-500 px-2 py-[1px] text-[7px] font-black uppercase tracking-[0.09em] text-white shadow-[0_0_14px_rgba(16,185,129,0.8)] sm:text-[8px]"
+            >
+              Suelta aqui
             </div>
             <div
               v-if="asiento.esTurno"
@@ -364,8 +669,14 @@ onMounted(() => {
                   <div
                     v-for="card in getPozoCards(pozo)"
                     :key="card.key"
+                    v-show="!isDraggingCard(card.key)"
                     class="relative transition-transform duration-300 ease-out translate-x-[var(--split-x)]"
+                    :class="card.isClone ? 'touch-none cursor-grab active:cursor-grabbing' : ''"
                     :style="{ '--split-x': getSplitOffset(card.index, card.total) }"
+                    @pointerdown="startCardDrag(pozo, card, $event)"
+                    @pointermove="onCardDragMove($event)"
+                    @pointerup="endCardDrag($event)"
+                    @pointercancel="cancelCardDrag($event)"
                   >
                     <div
                       class="split-in w-[5.75rem] overflow-hidden rounded-lg border text-center shadow-[0_12px_24px_rgba(0,0,0,0.28)] sm:w-36 sm:rounded-xl"
@@ -383,6 +694,12 @@ onMounted(() => {
                         <span class="ml-1 opacity-90">{{ card.isClone ? `Ganador ${card.index + 1}` : "Original" }}</span>
                       </p>
                       <p class="px-1.5 pb-1 pt-1.5 text-[10px] font-semibold text-zinc-800 sm:px-2 sm:pt-2 sm:text-sm">{{ getPozoDetalle(pozo, card) }}</p>
+                      <p
+                        v-if="card.isClone && getAssignedAsientoName(card.key)"
+                        class="px-1.5 pb-0.5 text-[8px] font-black uppercase tracking-[0.08em] text-emerald-700 sm:px-2 sm:text-[9px]"
+                      >
+                        Entregado a {{ getAssignedAsientoName(card.key) }}
+                      </p>
                       <div class="px-1.5 pb-1.5 pt-1 sm:px-2 sm:pb-2">
                         <button
                           v-if="card.isClone || hasJugadoresElegibles(pozo)"
@@ -402,11 +719,37 @@ onMounted(() => {
                     </div>
                   </div>
                 </div>
+                <p
+                  v-if="Boolean(splitModeByPozo[pozo.id])"
+                  class="mt-1 text-center text-[9px] font-bold uppercase tracking-[0.08em] text-cyan-100/90 sm:text-[10px]"
+                >
+                  Arrastra cada ganador al jugador
+                </p>
                 
               </div>
             </div>
 
             
+          </div>
+        </div>
+
+        <div
+          v-if="dragState.phase === 'snapping'"
+          class="pointer-events-none fixed left-0 top-0 z-[79] h-[2px] rounded-full bg-gradient-to-r from-cyan-300/0 via-cyan-200/90 to-emerald-300/0 shadow-[0_0_12px_rgba(34,211,238,0.85)] animate-drag-trail"
+          :style="getDragTrailStyle()"
+        ></div>
+
+        <div v-if="dragState.phase !== 'idle'" class="pointer-events-none fixed left-0 top-0 z-[80]" :style="getDragGhostStyle()">
+          <div
+            class="w-full overflow-hidden rounded-xl border border-cyan-200/95 bg-gradient-to-b from-cyan-50 via-white to-sky-100 ring-1 ring-cyan-200/80 shadow-[0_16px_34px_rgba(0,0,0,0.36)]"
+            :class="dragState.phase === 'dragging' ? 'animate-drag-float' : 'animate-card-flight'"
+          >
+            <p
+              class="bg-gradient-to-r from-cyan-700 to-sky-700 px-2 py-1 text-[9px] font-black uppercase tracking-[0.1em] text-white sm:text-[10px]"
+            >
+              {{ dragState.cardTitulo }} <span class="opacity-90">Drag</span>
+            </p>
+            <p class="px-2 pb-2 pt-1.5 text-[10px] font-semibold text-zinc-800 sm:text-sm">{{ dragState.cardDetalle }}</p>
           </div>
         </div>
       </div>
@@ -446,6 +789,65 @@ onMounted(() => {
   }
 }
 
+@keyframes dropTargetPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px rgba(110, 231, 183, 0.35), 0 0 20px rgba(16, 185, 129, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(110, 231, 183, 0.65), 0 0 28px rgba(16, 185, 129, 0.65);
+  }
+}
+
+@keyframes dropHit {
+  0% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  38% {
+    transform: scale(1.06);
+    filter: brightness(1.2);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes dragFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes dragTrailPulse {
+  0% {
+    opacity: 0.15;
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes cardFlight {
+  0% {
+    filter: brightness(1) saturate(1);
+  }
+  25% {
+    filter: brightness(1.08) saturate(1.08);
+  }
+  100% {
+    filter: brightness(1.02) saturate(1.03);
+  }
+}
+
 .split-in {
   animation: splitCardIn 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -456,5 +858,25 @@ onMounted(() => {
 
 .animate-turn-chip {
   animation: turnChipPulse 1.05s ease-in-out infinite;
+}
+
+.animate-drop-target {
+  animation: dropTargetPulse 820ms ease-in-out infinite;
+}
+
+.animate-drop-hit {
+  animation: dropHit 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-drag-float {
+  animation: dragFloat 920ms ease-in-out infinite;
+}
+
+.animate-drag-trail {
+  animation: dragTrailPulse 620ms ease-out forwards;
+}
+
+.animate-card-flight {
+  animation: cardFlight 620ms ease-out forwards;
 }
 </style>
