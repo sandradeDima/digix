@@ -1769,15 +1769,7 @@ const validarPartida = computed(() => {
               </div>
             </div>
           </div>
-           <!-- <div style="background-color: #1f2937;">
-              <pre class="text-white">
-              {{jugadores_partida}}
-              <br>
-              Ronda Disponible: {{ ronda_disponible }}
-              <br>
-              {{ cartas_comunitarias }}
-            </pre>
-           </div> -->
+           
           
           <!-- Mesa central ovalada con jugadores -->
           <div class="table-container">
