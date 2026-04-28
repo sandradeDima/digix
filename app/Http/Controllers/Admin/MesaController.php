@@ -403,7 +403,8 @@ class MesaController extends Controller
             $mesa = $this->mesaService->first_slug($slug);
             $informacion = $this->partidaService->obtener_info_partida_mesa($mesa->id);
             $rondas = $this->partidaService->listarRondas($informacion['partida']['id']);
-
+       
+           
 
             return Inertia::render(
                 'Admin/Mesa/Partials/Mesa_configuracion_partida_actual',
@@ -451,7 +452,7 @@ class MesaController extends Controller
                         "saldo" => 1500,
                         "avatar" => "/images/default_user.jpg",
                         "estado_jugador" => "activo",
-                        "posicion_silla" => "1",
+                        "posicion_silla" => "2",
                         "is_dealer" => 1,
                         "is_small_blind" => 1,
                         "is_big_blind" => 0,
@@ -472,7 +473,7 @@ class MesaController extends Controller
                         "saldo" => 200,
                         "avatar" => "/images/default_user.jpg",
                         "estado_jugador" => "activo",
-                        "posicion_silla" => "2",
+                        "posicion_silla" => "1",
                         "is_dealer" => 0,
                         "is_small_blind" => 0,
                         "is_big_blind" => 1,

@@ -10,27 +10,74 @@ const props = defineProps({
 });
  
 const asientosBase = [
+  // Orden fijo: izquierda -> derecha en la parte superior y luego en sentido horario.
   {
     lado: "left",
-    panelPosClass: "top-[3.5%] left-[2.5%] sm:top-[7%] sm:left-[10%]",
-    fichasPos: { top: "33%", left: "30%" },
-  },
-  {
-    lado: "right",
-    panelPosClass: "top-[3.5%] right-[2.5%] sm:top-[7%] sm:right-[10%]",
-    fichasPos: { top: "33%", right: "30%" },
-  },
-  {
-    lado: "right",
-    panelPosClass: "bottom-[3.5%] right-[2.5%] sm:bottom-[7%] sm:right-[10%]",
-    fichasPos: { bottom: "33%", right: "30%" },
+    panelPosClass: "top-[4%] left-[2%] sm:top-[8%] sm:left-[6%]",
+    fichasPos: { top: "34%", left: "23%" },
   },
   {
     lado: "left",
-    panelPosClass: "bottom-[3.5%] left-[2.5%] sm:bottom-[7%] sm:left-[10%]",
-    fichasPos: { bottom: "33%", left: "30%" },
+    panelPosClass: "top-[1.5%] left-[29%] sm:top-[5%] sm:left-[30%]",
+    fichasPos: { top: "29%", left: "41%" },
+  },
+  {
+    lado: "right",
+    panelPosClass: "top-[1.5%] right-[29%] sm:top-[5%] sm:right-[30%]",
+    fichasPos: { top: "29%", right: "41%" },
+  },
+  {
+    lado: "right",
+    panelPosClass: "top-[4%] right-[2%] sm:top-[8%] sm:right-[6%]",
+    fichasPos: { top: "34%", right: "23%" },
+  },
+  {
+    lado: "right",
+    panelPosClass: "top-[23%] right-[0.6%] sm:top-[24%] sm:right-[3.5%]",
+    fichasPos: { top: "41%", right: "18%" },
+  },
+  {
+    lado: "right",
+    panelPosClass: "top-[47%] right-[0.6%] sm:top-[48%] sm:right-[3.5%]",
+    fichasPos: { top: "52%", right: "18%" },
+  },
+  {
+    lado: "right",
+    panelPosClass: "bottom-[4%] right-[2%] sm:bottom-[8%] sm:right-[6%]",
+    fichasPos: { bottom: "34%", right: "23%" },
+  },
+  {
+    lado: "left",
+    panelPosClass: "bottom-[4%] left-[2%] sm:bottom-[8%] sm:left-[6%]",
+    fichasPos: { bottom: "34%", left: "23%" },
+  },
+  {
+    lado: "left",
+    panelPosClass: "top-[47%] left-[0.6%] sm:top-[48%] sm:left-[3.5%]",
+    fichasPos: { top: "52%", left: "18%" },
+  },
+  {
+    lado: "left",
+    panelPosClass: "top-[23%] left-[0.6%] sm:top-[24%] sm:left-[3.5%]",
+    fichasPos: { top: "41%", left: "18%" },
+  },
+  {
+    lado: "left",
+    panelPosClass: "top-[14%] left-[3%] sm:top-[17%] sm:left-[8%]",
+    fichasPos: { top: "37%", left: "21%" },
+  },
+  {
+    lado: "right",
+    panelPosClass: "top-[14%] right-[3%] sm:top-[17%] sm:right-[8%]",
+    fichasPos: { top: "37%", right: "21%" },
   },
 ];
+
+function getStableJugadorId(jugador, fallback) {
+  const rawId = jugador?.id ?? jugador?.user_id ?? fallback + 1;
+  const numero = Number(rawId);
+  return Number.isFinite(numero) ? numero : String(rawId);
+}
 
 function formatSaldo(saldo) {
   if (saldo == null || saldo === "") return "$0";
@@ -44,11 +91,38 @@ function formatMonto(monto) {
 }
 
 const asientos = computed(() => {
-  const jugadores = Array.isArray(props.partidaActual?.jugadores)
+  const jugadoresOriginales = Array.isArray(props.partidaActual?.jugadores)
     ? props.partidaActual.jugadores
     : [];
 
-  return jugadores.map((jugador, index) => {
+  const jugadoresOrdenados = [...jugadoresOriginales]
+    .map((jugador, index) => ({
+      jugador,
+      indexOriginal: index,
+      posicionSilla: Number(jugador?.posicion_silla),
+      stableId: getStableJugadorId(jugador, index),
+    }))
+    .sort((a, b) => {
+      const aTieneSilla = Number.isInteger(a.posicionSilla) && a.posicionSilla > 0;
+      const bTieneSilla = Number.isInteger(b.posicionSilla) && b.posicionSilla > 0;
+
+      if (aTieneSilla && bTieneSilla && a.posicionSilla !== b.posicionSilla) {
+        return a.posicionSilla - b.posicionSilla;
+      }
+      if (aTieneSilla !== bTieneSilla) {
+        return aTieneSilla ? -1 : 1;
+      }
+
+      if (typeof a.stableId === "number" && typeof b.stableId === "number" && a.stableId !== b.stableId) {
+        return a.stableId - b.stableId;
+      }
+
+      const compTexto = String(a.stableId).localeCompare(String(b.stableId));
+      if (compTexto !== 0) return compTexto;
+      return a.indexOriginal - b.indexOriginal;
+    });
+
+  return jugadoresOrdenados.map(({ jugador }, index) => {
     const seat = asientosBase[index % asientosBase.length];
     return {
       id: jugador?.id ?? index + 1,
@@ -746,7 +820,7 @@ onBeforeUnmount(() => {
         >
           <div class="relative">
             <div
-              class="flex h-[60px] min-w-[98px] items-center rounded-md border text-white shadow-md transition-all duration-300 sm:h-[68px] sm:min-w-[136px]"
+              class="flex h-[58px] min-w-[90px] items-center rounded-md border text-white shadow-md transition-all duration-300 sm:h-[64px] sm:min-w-[116px]"
               :class="[
                 asiento.lado === 'right' ? 'justify-end pr-2.5 sm:pr-3' : 'justify-start pl-2.5 sm:pl-3',
                 asiento.esTurno
