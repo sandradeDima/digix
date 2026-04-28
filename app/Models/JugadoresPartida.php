@@ -26,7 +26,7 @@ class JugadoresPartida extends Model
         'estado',
         'time_banks_restantes_jugador',
         'listo_siguiente_partida',
-        'tiempo_expiracion_turno',
+        'cronometro_activo',
     ];
 
     protected $hidden = [

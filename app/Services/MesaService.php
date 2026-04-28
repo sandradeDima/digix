@@ -26,6 +26,7 @@ use App\Repositories\PartidaRepository;
 use App\Repositories\AccionPermitidaRepository;
 use App\Services\JugadoresPartidaService;
 use Illuminate\Validation\ValidationException;
+use App\Utils\RespuestaHelper;
 
 class MesaService extends MesaRepository
 {
@@ -41,6 +42,7 @@ class MesaService extends MesaRepository
         protected PozoService $pozoService,
         protected CartaService $cartaService,
         protected RondaService $rondaService,
+        protected PartidaService $partidaService,
         protected UsuarioDispositivoRepository $ususarioDispositivoRepository,
     ) {
         parent::__construct($mesa);
@@ -752,5 +754,36 @@ class MesaService extends MesaRepository
         }
 
         return $jugadores;
+    }
+
+    public function actualizar_modo_juego($mesa_id, $modo_juego)
+    {
+        try {
+            $mesa = $this->obtenerPorId($mesa_id);
+            if (!$mesa) {
+                return RespuestaHelper::message(
+                    'error',
+                    404,
+                    'La mesa no existe.',
+                    ['data' => null]
+                );
+            }
+            $this->actualizar($mesa, ['modo_juego' => $modo_juego]);
+            $this->partidaService->emitirMatchUpdatedPublic((int) $mesa->id);
+
+            return RespuestaHelper::message(
+                "success",
+                200,
+                'Modalidad de juego actualizada correctamente.',
+                ['data' => null]
+            );
+
+        } catch (Exception $e) {
+            Log::error($e->getMessage());
+            return RespuestaHelper::message("error", 500, 'Ocurrio un error.', [
+                'data' => null,
+                "error" => $e->getMessage(),
+            ]);
+        }
     }
 }

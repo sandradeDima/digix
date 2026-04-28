@@ -604,10 +604,10 @@ class PartidaService extends PartidaRepository
 
             DB::commit();
 
-            // JugadorRetirado::dispatch($mesa->id, $nueva_partida->id, "-1");
-            // ReiniciarPartida::dispatch($mesa->id);
-            // $this->emitir_evento_get_partida_mesa($mesa->codigo);
-            // $this->emitirMatchUpdatedPorMesaId($mesa->id);
+            JugadorRetirado::dispatch($mesa->id, $nueva_partida->id, "-1");
+            ReiniciarPartida::dispatch($mesa->id);
+            $this->emitir_evento_get_partida_mesa($mesa->codigo);
+            $this->emitirMatchUpdatedPorMesaId($mesa->id);
             error_log("🎉 Partida reiniciada exitosamente");
 
             return [
@@ -3456,7 +3456,8 @@ class PartidaService extends PartidaRepository
                         'jp.monto_apuesta',
                         'jp.posicion_jugador_en_silla',
                         'jp.estado_jugador',
-                        'jp.listo_siguiente_partida'
+                        'jp.listo_siguiente_partida',
+                        'jp.cronometro_activo'
                     )
                     ->get();
 
@@ -3495,6 +3496,7 @@ class PartidaService extends PartidaRepository
                         'apuesta_ronda' => $apuesta ? $apuesta->monto : 0,
                         'apuesta_partida' => $montoApuestaTotal ?? 0, //$jugador->monto_apuesta,
                         "es_turno" => $jugador->es_turno,
+                        "cronometro_activo" => $jugador->cronometro_activo,
                         "listo_siguiente_partida" => (bool) ($jugador->listo_siguiente_partida ?? false),
                         "time_banks_restantes" => $timeBanksRestantes ?: 0,
                         'cartas_privadas' => $cartas_privadas,
@@ -6071,6 +6073,20 @@ class PartidaService extends PartidaRepository
     {
         try {
             $informacion = $this->obtener_info_partida_mesa($mesaId);
+            $partidaActual = $this->partidaRepository->get_partida_actual($mesaId);
+
+            if (!$partidaActual) {
+                return RespuestaHelper::message(
+                    'error',
+                    422,
+                    'No se puede pasar a la siguiente ronda, la partida no esta en estado ACTIVA.',
+                    [
+                        'data' => null
+
+                    ]
+                );
+            }
+
             if (isset($informacion['partida']['id'])) {
                 $partidaId = $informacion['partida']['id'];
                 $rondaActual = $this->rondaRepository->avanzarRonda($partidaId);
@@ -6078,6 +6094,7 @@ class PartidaService extends PartidaRepository
                 throw new \Exception("No se pudo encontrar una partida activa para esta mesa.");
             }
             //enviar notificacion por pusher 
+            $this->emitirMatchUpdatedPublic((int) $mesaId);
 
             return RespuestaHelper::message(
                 'success',
@@ -6086,11 +6103,18 @@ class PartidaService extends PartidaRepository
                 [
                     'data' => $informacion,
                     'rondaActual' => $rondaActual
-
                 ]
             );
         } catch (\Throwable $th) {
-            throw $th;
+            return RespuestaHelper::message(
+                'error',
+                500,
+                'Ocurrió un error al avanzar la ronda.',
+                [
+                    'data' => null,
+                    'message' => $th->getMessage()
+                ]
+            );
         }
     }
 
@@ -6099,6 +6123,19 @@ class PartidaService extends PartidaRepository
         try {
 
             $informacion = $this->obtener_info_partida_mesa($mesaId);
+            $partidaActual = $this->partidaRepository->get_partida_actual($mesaId);
+
+            if (!$partidaActual) {
+                return RespuestaHelper::message(
+                    'error',
+                    422,
+                    'No se puede ejecutar el cronómetro, la partida no esta en estado ACTIVA.',
+                    [
+                        'data' => null
+                    ]
+                );
+            }
+
             $jugadorTurno = $informacion['partida']['jugadores']->where('es_turno', true)->first();
 
             $tiempoJugadorTurno = $informacion['mesa']['tiempo_turno'];
@@ -6112,14 +6149,15 @@ class PartidaService extends PartidaRepository
                 throw new \Exception("El jugador en turno no tiene tiempo banco disponible.");
             }
 
-            //correr tiempo
+            //iniciar tiempo
             $tiempoLimite = now()->addSeconds($tiempoJugadorTurno);
 
             $jugador = $this->jugadoresPartidaRepository->first_jugador_partida($informacion['partida']['id'], $jugadorTurno['id']);
 
-            $tieneTiempoExpirado = $this->jugadoresPartidaRepository->verificar_si_jugador_tiene_tiempo_expirado($informacion['partida']['id'], $jugadorTurno['id']);
+            $tieneCronometroActivo = $this->jugadoresPartidaRepository->verificar_si_jugador_tiene_cronometro_activo($informacion['partida']['id'], $jugadorTurno['id']);
 
-            if ($tieneTiempoExpirado) {
+
+            if ($tieneCronometroActivo) {
                 return RespuestaHelper::message(
                     'success',
                     200,
@@ -6132,15 +6170,16 @@ class PartidaService extends PartidaRepository
             }
 
             $this->jugadoresPartidaRepository->actualizar($jugador, [
-                'tiempo_expiracion_turno' => $tiempoLimite
+                'cronometro_activo' => true
             ]);
 
             //enviar notificacion por pusher 
+            $this->emitirMatchUpdatedPublic((int) $mesaId);
 
             return RespuestaHelper::message(
                 'success',
                 200,
-                'Ronda avanza correctamente.',
+                'Cronometro del jugador en turno se inicio correctamente.',
                 [
                     'data' => $informacion,
                     'tiempo_limite' => $tiempoLimite
@@ -6158,10 +6197,22 @@ class PartidaService extends PartidaRepository
             DB::beginTransaction();
 
             $partidaActual = $this->partidaRepository->get_partida_actual($mesaId);
-            $this->asignarTurno($partidaActual->id);
 
+            if (!$partidaActual) {
+                return RespuestaHelper::message(
+                    'error',
+                    422,
+                    'No se puede pasar el turno, la partida no esta en estado ACTIVA.',
+                    [
+                        'data' => null
+                    ]
+                );
+            }
+
+            $this->asignarTurno($partidaActual->id);
             DB::commit();
 
+            $this->emitirMatchUpdatedPublic((int) $mesaId);
             return RespuestaHelper::message(
                 'success',
                 200,
@@ -6181,9 +6232,26 @@ class PartidaService extends PartidaRepository
         try {
             DB::beginTransaction();
             $partidaActual = $this->partidaRepository->get_partida_actual($mesaId);
+
+            $partidaActual = $this->partidaRepository->get_partida_actual($mesaId);
+
+            if (!$partidaActual) {
+                return RespuestaHelper::message(
+                    'error',
+                    422,
+                    'No se puede retroceder el turno, la partida no esta en estado ACTIVA.',
+                    [
+                        'data' => null
+                    ]
+                );
+            }
+
             $this->retrocederTurno($partidaActual->id);
 
             DB::commit();
+
+            $this->emitirMatchUpdatedPublic((int) $mesaId);
+
             return RespuestaHelper::message(
                 'success',
                 200,
@@ -6199,5 +6267,14 @@ class PartidaService extends PartidaRepository
         }
     }
 
+    public function listarRondas($partidaId)
+    {
+        try {
+            $rondas = $this->rondaRepository->listarPorAtributo('partida_id', $partidaId);
+            return $rondas;
+        } catch (\Throwable $th) {
+            throw $th;
+        }
+    }
 
 }

@@ -11,7 +11,7 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('jugadores_partida', function (Blueprint $table) {
-            $table->timestamp('tiempo_expiracion_turno')->nullable();
+            $table->boolean('cronometro_activo')->nullable()->default(false);
         });
     }
 
@@ -21,7 +21,7 @@ return new class extends Migration {
     public function down(): void
     {
         Schema::table('jugadores_partida', function (Blueprint $table) {
-            $table->dropColumn('tiempo_expiracion_turno');
+            $table->dropColumn('cronometro_activo');
         });
     }
 };

@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
+use App\Utils\RespuestaHelper;
 
 class MesaController extends Controller
 {
@@ -401,13 +402,14 @@ class MesaController extends Controller
         try {
             $mesa = $this->mesaService->first_slug($slug);
             $informacion = $this->partidaService->obtener_info_partida_mesa($mesa->id);
-
+            $rondas = $this->partidaService->listarRondas($informacion['partida']['id']);
             return Inertia::render(
                 'Admin/Mesa/Partials/Mesa_configuracion_partida_actual',
                 [
                     'partidaActual' => $informacion['partida'],
                     'detallesMesa' => $informacion['mesa'],
-                    'mesa' => $mesa
+                    'mesa' => $mesa,
+                    'rondas' => $rondas
                 ]
             );
         } catch (Exception $e) {
@@ -575,29 +577,46 @@ class MesaController extends Controller
             }
 
             $payload = $validator->validated();
-            $mesa = $this->mesaService->obtenerPorId((int) $payload['mesa_id']);
-            if (!$mesa) {
-                return response()->json([
-                    'status' => 'error',
-                    'code' => 404,
-                    'message' => 'La mesa no existe.',
-                ], 404);
-            }
-
-            $mesa->modo_juego = $payload['modo_juego'];
-            $mesa->save();
-
-            $this->partidaService->emitirMatchUpdatedPublic((int) $mesa->id);
+            $mesa = $this->mesaService->cambiar_modo_juego_mesa((int) $payload['mesa_id'], $payload['modo_juego']);
 
             return response()->json([
                 'status' => 'success',
                 'code' => 200,
                 'message' => 'Modalidad de juego actualizada correctamente.',
                 'data' => [
-                    'mesa_id' => (int) $mesa->id,
-                    'modo_juego' => (string) $mesa->modo_juego,
+                    'mesa_id' => (int) $payload['mesa_id'],
+                    'modo_juego' => (string) $payload['modo_juego'],
                 ],
             ], 200);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'estatus' => 'error',
+                'code' => 500,
+                'error' => 'Ocurrió un error',
+                'message' => $th->getMessage()
+            ], 500);
+        }
+    }
+
+    public function mesa_actualizar_modo_juego(Request $request)
+    {
+        try {
+            $validator = Validator::make($request->all(), [
+                'mesa_id' => 'required|integer|min:1',
+                'modo_juego' => 'required|string|in:manual,semi_automatica,automatica',
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'status' => 'error',
+                    'code' => 422,
+                    'message' => 'Datos inválidos para actualizar modalidad.',
+                    'errors' => $validator->errors(),
+                ], 422);
+            }
+            $payload = $validator->validated();
+
+            return $this->mesaService->actualizar_modo_juego((int) $payload['mesa_id'], $payload['modo_juego']);
         } catch (\Throwable $th) {
             return response()->json([
                 'estatus' => 'error',

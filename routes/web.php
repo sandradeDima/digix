@@ -104,6 +104,7 @@ Route::group(
             Route::post('/pasar_turno_jugador', [PartidaController::class, 'pasar_turno_jugador'])->name('partida.pasar_turno_jugador');
             Route::post('/retroceder_turno_jugador', [PartidaController::class, 'retroceder_turno_jugador'])->name('partida.retroceder_turno_jugador');
 
+            Route::post('mesa-actualizar-modo-juego', [MesaController::class, 'mesa_actualizar_modo_juego'])->name('mesa.mesa_actualizar_modo_juego');
 
             ///mantener
     

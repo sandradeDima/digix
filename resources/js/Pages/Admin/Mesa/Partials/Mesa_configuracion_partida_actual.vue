@@ -1,10 +1,10 @@
 <script setup>
-import { ref, onMounted, watch } from "vue";
+import { ref, onMounted, watch,computed } from "vue";
 import AppLayout from "@/Layouts/AppLayout.vue";
-import Swal from "sweetalert2";
 import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
 import Mesa_ganadores from "./Mesa_ganadores.vue";
 import { router } from "@inertiajs/vue3";
+
 
 import PrimaryButton from "@/Components/PrimaryButton.vue";
 
@@ -12,19 +12,24 @@ const props = defineProps({
   mesa: Object,
   partidaActual: Object,
   detallesMesa: Object,
+  rondas: Array,
   
 });
 
 const title = "Configuracion Partida Actual";
-const modoJuego = ref("semi");
+const modoJuego = ref("semi_automatica");
 const accionEnProceso = ref(null);
 
+// const jugadores_partida = ref(props.partidaActual?.jugadores);
+const jugadores_partida = computed(() => props.partidaActual?.jugadores || []);
+const rondas_partida = computed(() => props.rondas || []);
+
 function activarSemi() {
-  modoJuego.value = "semi";
+  modoJuego.value = "semi_automatica";
 }
 
 function activarAuto() {
-  modoJuego.value = "auto";
+  modoJuego.value = "manual";
 }
 
 const reloadPage = () => {
@@ -104,9 +109,18 @@ async function confirmarReiniciarPartida() {
   const titulo = "¿Está seguro de iniciar una nueva partida?";
   return await Sweetpage_message.accion_message_confirmation(titulo);
 }
+async function confirmarInicioCronometro() {
+  const titulo = "¿Está seguro de iniciar el cronómetro para el jugador?";
+  return await Sweetpage_message.accion_message_confirmation(titulo);
+}
 async function confirmarComenzarRondaNueva() {
   const titulo = "¿Está seguro de comenzar una nueva ronda?";
   return await Sweetpage_message.accion_message_confirmation(titulo);
+}
+async function confirmarConfirmacionCambioModo() {
+  const titulo = "¿Está seguro de cambiar el modo de juego?";
+  const mensaje = "Podras volver a cambiar el modo de juego mas adelante si lo deseas.";
+  return await Sweetpage_message.accion_message_confirmation(titulo,mensaje);
 }
 
 function partidaEnCurso() {
@@ -195,6 +209,12 @@ async function avanzarRondaNueva(mesaId) {
 
 async function ejecutarTimerJugadorTurno(mesaId){
 try {
+
+    const confirmacion = await confirmarInicioCronometro();
+    if(!confirmacion){
+      return;
+    }
+
     let data = {
       mesa_id: mesaId,
     };
@@ -256,6 +276,102 @@ try {
 
 }
 
+async function mesaActualizarModoJuego(mesaId,modo){
+try {
+    const confirmacion = await confirmarConfirmacionCambioModo();
+
+    if (!confirmacion) {
+      return;
+    }
+    let data = {
+      mesa_id: mesaId,
+      modo_juego: modo
+    };
+    let resp = await axios.post("/admin/mesa-actualizar-modo-juego", data, null);
+
+    console.log("resp cambiar modo juego", resp);
+    if (validar_respuesta(resp.data)) {
+      Sweetpage_message.toast_success(resp.data.message);
+      reloadPage();
+    } else {
+      Sweetpage_message.show_message_alert(false,resp.data.message);
+    }
+  } catch (error) {
+    console.log('er',error);
+    Sweetpage_message.show_message_alert(false,error.response.data.message);
+  }
+
+}
+
+const jugadorTurno = computed(() => {
+  const jugador = jugadores_partida.value.find(p => !!p.es_turno);
+  if (!jugador) {
+    console.warn("No hay ningún jugador con el turno activo actualmente.");
+  }
+  
+  return jugador;
+});
+
+const pasarSigTurnoJugador = computed(() => {
+  const jugadorActual = jugadorTurno.value;
+  
+  if (!jugadorActual || jugadores_partida.value.length === 0) return null;
+
+  const sillaActual = Number(jugadorActual.posicion_silla);
+
+  let sigJugador = jugadores_partida.value
+    .filter(p => Number(p.posicion_silla) > sillaActual)
+    .sort((a, b) => Number(a.posicion_silla) - Number(b.posicion_silla))[0];
+
+  if (!sigJugador) {
+    sigJugador = jugadores_partida.value
+      .sort((a, b) => Number(a.posicion_silla) - Number(b.posicion_silla))[0];
+    
+    console.log("Fin de ronda, volviendo a la silla más baja:", sigJugador?.posicion_silla);
+  }
+
+  return sigJugador;
+});
+
+const pasarAnteriorTurnoJugador = computed(() => {
+  const jugadorActual = jugadorTurno.value;
+  
+  if (!jugadorActual || jugadores_partida.value.length === 0) return null;
+
+  const sillaActual = Number(jugadorActual.posicion_silla);
+  let antJugador = jugadores_partida.value
+    .filter(p => Number(p.posicion_silla) < sillaActual)
+    .sort((a, b) => Number(b.posicion_silla) - Number(a.posicion_silla))[0];
+
+  if (!antJugador) {
+    antJugador = jugadores_partida.value
+      .sort((a, b) => Number(b.posicion_silla) - Number(a.posicion_silla))[0];
+    
+    console.log("Fin de ronda, volviendo a la silla más alta:", antJugador?.posicion_silla);
+  }
+
+  return antJugador;
+});
+const rondaActual = computed(() => {
+  return rondas_partida.value.find(r => r.estado_ronda === 'en_curso');
+});
+
+const pasarSiguienteRonda = computed(() => {
+  if (!rondaActual.value) return null;
+
+  const nroSiguiente = Number(rondaActual.value.nro_ronda) + 1;
+  
+  const siguiente = rondas_partida.value.find(r => Number(r.nro_ronda) === nroSiguiente);
+  
+  return siguiente; 
+});
+
+// Detecta si el modo de juego permite control manual de turnos
+const esModoManual = computed(() => modoJuego.value === "manual");
+
+
+
+
 </script>
 
 <template>
@@ -284,6 +400,7 @@ try {
       <div class="card-body">
         <div class="config-layout">
           <div class="acciones-panel">
+            
             <p class="seccion-titulo">Acciones de partida</p>
             <div class="acciones-grid">
 
@@ -294,23 +411,34 @@ try {
               >
                 <i class="fas fa-clock mr-2"></i>
                 Iniciar Reloj
+                <span class="mt-1 info-jugador">
+                 Para: {{ jugadorTurno?.username || 'Esperando...' }}
+                </span>
               </button>
                         
               <button
                 type="button"
                 class="btn-accion btn-verde-borde"
                 @click="pasarTurnoJugador(props.mesa.id)"
+                :class="{ 'invisible-button': !esModoManual }"
               >
                 <i class="fas fa-forward mr-2"></i>
                 Pasar Turno
+                <span class="mt-1 info-jugador">
+                  Siguiente: {{ pasarSigTurnoJugador?.username}}
+                </span>
               </button>
               <button
                 type="button"
                 class="btn-accion btn-verde-borde"
                 @click="retrocederTurnoJugador(props.mesa.id)"
+                 :class="{ 'invisible-button': !esModoManual }"
               >
                 <i class="fas fa-backward mr-2"></i>
                 Retroceder Turno
+                <span class="mt-1 info-jugador">
+                  Anterior: {{ pasarAnteriorTurnoJugador?.username}}
+                </span>
               </button>
 
 
@@ -321,6 +449,9 @@ try {
               >
               <i class="fas fa-forward mr-2"></i>
                 Sig. Ronda
+                <span class="mt-1 info-jugador">
+                 Ronda: {{ pasarSiguienteRonda?.nombre || 'Finalizar' }}
+                </span>
               </button>
 
 
@@ -329,7 +460,6 @@ try {
 
           <div class="modo-panel">
            
-            
             <div class="acciones-grid mb-3">
 
                 <button class="btn-accion btn-disenio btn-verde-borde" @click="iniciarPartida">
@@ -367,10 +497,10 @@ try {
                 <button
                   id="semiBtn"
                   type="button"
-                  @click="activarSemi"
+                  @click="mesaActualizarModoJuego(props.mesa.id,'semi_automatica')"
                   :class="[
                     'modo-btn btn-semiautomatico',
-                    modoJuego === 'semi' ? 'modo-btn-activo' : 'modo-btn-inactivo'
+                    modoJuego === 'semi_automatica' ? 'modo-btn-activo' : 'modo-btn-inactivo'
                   ]"
                 >
                   Semiautomática
@@ -379,10 +509,10 @@ try {
                 <button
                   id="autoBtn"
                   type="button"
-                  @click="activarAuto"
+                  @click="mesaActualizarModoJuego(props.mesa.id,'manual')"
                   :class="[
                     'modo-btn btn-manual',
-                    modoJuego === 'auto' ? 'modo-btn-activo' : 'modo-btn-inactivo'
+                    modoJuego === 'manual' ? 'modo-btn-activo' : 'modo-btn-inactivo'
                   ]"
                 >
                   Manual
@@ -412,6 +542,8 @@ $color-amarillo: #f1c40f;
 $color-texto: #334155;
 $color-azul-borde: #0047AB;
 
+$color-gray: #616161;
+
 .config-layout {
   display: grid;
   /* grid-template-columns: minmax(260px, 1fr) auto; */
@@ -439,7 +571,8 @@ $color-azul-borde: #0047AB;
 
 .acciones-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  // grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 0.75rem;
 }
 .btn-disenio{
@@ -452,15 +585,22 @@ $color-azul-borde: #0047AB;
   
 }
 .btn-accion {
-  min-height: 100px;
+  min-height: 120px;
   padding: 0.65rem 0.85rem;
-  /* border: 0; */
   border-radius: 5px;
   color: $color-texto;
   font-weight: 800;
   background-color: #ffffff;
   text-transform: uppercase;
-  font-size: 0.8rem;
+  font-size: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.invisible-button {
+  visibility: hidden;
+  pointer-events: none; 
 }
 .btn-rojo-borde{
   border:3px solid $color-rojo !important;
@@ -479,6 +619,14 @@ $color-azul-borde: #0047AB;
   color: $color-azul-borde !important;
 }
 
+.info-jugador{
+  color: $color-gray !important;
+  font-weight: 800;
+  text-transform: none !important;
+  font-size: 1rem;
+  // text-transform: uppercase;
+  // font-style: italic;
+}
 
 .btn-accion:hover {
   transform: translateY(-1px);
@@ -507,8 +655,8 @@ $color-azul-borde: #0047AB;
   font-weight: 800;
   transition: background-color 0.2s ease, color 0.2s ease;
   text-transform: uppercase;
-  font-size: 0.9rem;
-  min-height:120px;
+  font-size: 1rem;
+  min-height:140px;
   min-width: 200px;
   letter-spacing: 2px;
 }

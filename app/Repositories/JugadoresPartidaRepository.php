@@ -193,13 +193,13 @@ class JugadoresPartidaRepository extends BaseRepository
             ->where('es_turno', true)
             ->first();
     }
-    public function verificar_si_jugador_tiene_tiempo_expirado($partidaId, $user_id)
+    public function verificar_si_jugador_tiene_cronometro_activo($partidaId, $user_id)
     {
         $mod_jp = $this->model->active()
             ->where('partida_id', $partidaId)
             ->where('user_id', $user_id)
             ->where('estado_jugador', Estado::ACTIVO->value)
-            ->whereNotNull('tiempo_expiracion_turno')
+            ->where('cronometro_activo', true)
             ->first();
         return $mod_jp ? true : false;
     }
