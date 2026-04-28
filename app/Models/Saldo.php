@@ -15,6 +15,7 @@ class Saldo extends Model
         'fecha_actualizacion',
         'user_id',
         'estado_cuenta',
+        'estado',
     ];
 
     protected $hidden = [

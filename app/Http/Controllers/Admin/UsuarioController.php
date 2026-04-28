@@ -20,6 +20,7 @@ use Inertia\Inertia;
 use Throwable;
 use App\Services\PartidaService;
 use App\Services\SaldoService;
+use Illuminate\Support\Facades\Hash;
 
 class UsuarioController extends Controller
 {
@@ -52,10 +53,10 @@ class UsuarioController extends Controller
         $listaExcel = $resultados->getCollection()->toArray();
 
         return response()->json(
-        [
-            'data' => $resultados,
-            'listaExcel' => $listaExcel
-        ]
+            [
+                'data' => $resultados,
+                'listaExcel' => $listaExcel
+            ]
         );
     }
     public function delete(Request $request)
@@ -87,7 +88,7 @@ class UsuarioController extends Controller
             $item->name = $request->name;
             $item->username = $request->username;
             $item->email = $request->email;
-            $item->password = bcrypt($request->password);
+            $item->password = Hash::make($request->password);
 
             $this->usuarioRepository->save($item);
 
@@ -95,14 +96,14 @@ class UsuarioController extends Controller
             $item_s->saldo = 0;
             $item_s->fecha_actualizacion = $this->saldoRepository->get_current_date();
             $item_s->user_id = $item->id;
+            $item_s->estado_cuenta = 'disponible';
 
 
             $this->saldoRepository->save($item_s);
             DB::commit();
 
             return to_route('user.listar');
-        }
-        catch (\Throwable $th) {
+        } catch (\Throwable $th) {
 
             DB::rollBack();
         }
@@ -145,13 +146,12 @@ class UsuarioController extends Controller
     {
         try {
             return response()->json(
-            [
-                'listado_jugadores' => $this->usuarioService->listadoJugadores(),
+                [
+                    'listado_jugadores' => $this->usuarioService->listadoJugadores(),
 
-            ]
+                ]
             );
-        }
-        catch (Throwable $e) {
+        } catch (Throwable $e) {
             return response()->json([
                 'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
                 'dato' => "",
@@ -180,8 +180,7 @@ class UsuarioController extends Controller
                 'mensaje' => 'Foto actualizada correctamente.',
                 'foto_url' => $result['foto_url'],
             ]);
-        }
-        catch (Throwable $e) {
+        } catch (Throwable $e) {
             return response()->json([
                 'estado' => 'error',
                 'mensaje' => $e->getMessage(),
@@ -203,8 +202,7 @@ class UsuarioController extends Controller
                 'estado' => 'success',
                 'mensaje' => 'Foto eliminada correctamente.',
             ]);
-        }
-        catch (Throwable $e) {
+        } catch (Throwable $e) {
             return response()->json([
                 'estado' => 'error',
                 'mensaje' => $e->getMessage(),
@@ -230,8 +228,7 @@ class UsuarioController extends Controller
                 'usuario_id' => $usuarioId,
                 'estado' => 'success'
             ]);
-        }
-        catch (Throwable $e) {
+        } catch (Throwable $e) {
             return response()->json([
                 'mensaje' => RespuestaMensaje::MENSAJE_ERROR,
                 'dato' => "",
@@ -265,7 +262,7 @@ class UsuarioController extends Controller
             $request,
             $query
         );
-      //  $resultados = $this->partidaService->transformarPaginadorPartidasUsuario($resultados);
+        //  $resultados = $this->partidaService->transformarPaginadorPartidasUsuario($resultados);
         $listaExcel = $resultados->getCollection()->toArray();
 
         return response()->json(

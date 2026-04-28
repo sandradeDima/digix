@@ -148,6 +148,14 @@ class ApuestaEnRondaRepository extends BaseRepository
         return array_values($rondas);
     }
 
+    public function verificar_apuesta($jugador_id, $ronda_id)
+    {
+        return $this->model->active()
+            ->where('user_id', $jugador_id)
+            ->where('ronda_id', $ronda_id)
+            ->first();
+    }
+
 
 
 
