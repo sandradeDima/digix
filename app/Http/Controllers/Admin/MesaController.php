@@ -401,29 +401,17 @@ class MesaController extends Controller
     {
         try {
             $mesa = $this->mesaService->first_slug($slug);
-<<<<<<< HEAD
             $informacion = $this->partidaService->obtener_info_partida_mesa($mesa->id);
             $rondas = $this->partidaService->listarRondas($informacion['partida']['id']);
-=======
-           $informacion = $this->partidaService->obtener_info_partida_mesa($mesa->id);
-            // $informacion = $this->json_test_info_partida()->getData();
 
->>>>>>> e4b562a0ebbc7a7b7aa02af42a64957662df8213
+
             return Inertia::render(
                 'Admin/Mesa/Partials/Mesa_configuracion_partida_actual',
                 [
-                'partidaActual' => $informacion['partida'],
+                    'partidaActual' => $informacion['partida'],
                     'detallesMesa' => $informacion['mesa'],
-<<<<<<< HEAD
                     'mesa' => $mesa,
                     'rondas' => $rondas
-=======
-
- //                  'partidaActual' => $informacion->partida,
-   //              'detallesMesa' => $informacion->mesa,
-
-                    'mesa' => $mesa
->>>>>>> e4b562a0ebbc7a7b7aa02af42a64957662df8213
                 ]
             );
         } catch (Exception $e) {

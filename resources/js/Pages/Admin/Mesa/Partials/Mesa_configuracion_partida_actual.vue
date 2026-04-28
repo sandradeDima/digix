@@ -525,7 +525,7 @@ const esModoManual = computed(() => modoJuego.value === "manual");
 
 
 
-        <!-- <Mesa_ganadores  :detallesMesa="detallesMesa"  :partidaActual="partidaActual"   > </Mesa_ganadores>  -->
+        <Mesa_ganadores  :detallesMesa="detallesMesa"  :partidaActual="partidaActual"   > </Mesa_ganadores> 
       </div>
     </div>
   </AppLayout>
