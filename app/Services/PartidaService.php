@@ -6208,6 +6208,23 @@ class PartidaService extends PartidaRepository
                     ]
                 );
             }
+            //validar apuesta del turno
+            //si la ronda no se encuentra en estado espera
+            // $rondaActual = $this->rondaRepository->first_ronda_en_curso($partidaActual->id);
+            // $jugadorTurno = $this->jugadoresPartidaRepository->jugadorTurnoActual($partidaActual->id);
+
+            // $apuesta = $this->apuestaEnRondaRepository->verificar_apuesta($jugadorTurno->id, $rondaActual->id);
+            // if (!$apuesta) {
+            //     return RespuestaHelper::message(
+            //         'error',
+            //         422,
+            //         'No se puede pasar el turno, el jugador en turno no tiene apuesta.',
+            //         [
+            //             'data' => null
+            //         ]
+            //     );
+            // }
+
 
             $this->asignarTurno($partidaActual->id);
             DB::commit();
