@@ -38,7 +38,7 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         try {
-            // return "llegooo";
+            return "llegooo";
             Log::info('[auth][login][start]', [
                 'usuario' => $request->usuario,
                 'codigo_dispositivo' => $request->codigo_dispositivo,
