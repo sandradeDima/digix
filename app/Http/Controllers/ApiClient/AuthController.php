@@ -46,7 +46,6 @@ class AuthController extends Controller
                 'ip' => $request->ip(),
             ]);
             DB::beginTransaction();
-            return true;
             error_log("llega al login");
 
             $user = User::active()->where('username', '=', $request->usuario)->first();
