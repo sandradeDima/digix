@@ -39,7 +39,7 @@ class AuthController extends Controller
     {
 
         try {
-
+            return true;
             Log::info('[auth][login][start]', [
                 'usuario' => $request->usuario,
                 'codigo_dispositivo' => $request->codigo_dispositivo,
@@ -47,7 +47,7 @@ class AuthController extends Controller
             ]);
             DB::beginTransaction();
             error_log("llega al login");
-            return true;
+
             $user = User::active()->where('username', '=', $request->usuario)->first();
             $codDevice = null;
             $codigo_dispositivo = $request->codigo_dispositivo;
