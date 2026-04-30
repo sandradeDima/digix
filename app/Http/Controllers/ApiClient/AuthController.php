@@ -39,13 +39,14 @@ class AuthController extends Controller
     {
 
         try {
-            return true;
+
             Log::info('[auth][login][start]', [
                 'usuario' => $request->usuario,
                 'codigo_dispositivo' => $request->codigo_dispositivo,
                 'ip' => $request->ip(),
             ]);
             DB::beginTransaction();
+            return true;
             error_log("llega al login");
 
             $user = User::active()->where('username', '=', $request->usuario)->first();
@@ -184,15 +185,15 @@ class AuthController extends Controller
         } catch (\Throwable $th) {
             //throw $th;
             DB::rollBack();
-            Log::error('[auth][login][exception]', [
-                'usuario' => $request->usuario,
-                'codigo_dispositivo' => $request->codigo_dispositivo,
-                'exception' => get_class($th),
-                'message' => $th->getMessage(),
-                'file' => $th->getFile(),
-                'line' => $th->getLine(),
-                'trace' => array_slice(explode("\n", $th->getTraceAsString()), 0, 12),
-            ]);
+            // Log::error('[auth][login][exception]', [
+            //     'usuario' => $request->usuario,
+            //     'codigo_dispositivo' => $request->codigo_dispositivo,
+            //     'exception' => get_class($th),
+            //     'message' => $th->getMessage(),
+            //     'file' => $th->getFile(),
+            //     'line' => $th->getLine(),
+            //     'trace' => array_slice(explode("\n", $th->getTraceAsString()), 0, 12),
+            // ]);
             return response()->json([
                 //'msg' => $th->getMessage(),
                 'error_real' => $th->getMessage(),
