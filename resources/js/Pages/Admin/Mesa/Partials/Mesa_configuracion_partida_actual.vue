@@ -148,6 +148,7 @@ async function iniciarPartida(mesaId) {
   };
   try {
     let resp = await axios.post("/admin/iniciar_partida", data, null);
+    console.log('resp iniciar_partida',resp);
     if (validar_respuesta(resp.data)) {
       Sweetpage_message.toast_success(resp.data.message);
       reloadPage();
@@ -522,9 +523,7 @@ const esModoManual = computed(() => modoJuego.value === "manual");
                 </button>
               </div>
             </div>
-<div v-else class="text-center">
-            <p class="text-gray-500">No hay partida activa</p>
-          </div>
+          
             
           </div>
           
