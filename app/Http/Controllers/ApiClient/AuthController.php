@@ -97,7 +97,7 @@ class AuthController extends Controller
             $usuarioConectado = $this->ususarioDispositivoRepository->jugadorConectadoEnDispositivo(
                 $dispositivo->id
             );
-
+            return "llega";
             if ($usuarioConectado !== null) {
                 if ($usuarioConectado->user_id !== $user->id) {
                     Log::warning('[auth][login][validation_fail]', [
@@ -143,7 +143,7 @@ class AuthController extends Controller
 
                 ];
 
-                return $user_informacion;
+
                 //emitir evento logueado
                 $mesa = $dispositivo->mesa;
 
