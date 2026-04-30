@@ -150,7 +150,7 @@ class AuthController extends Controller
 
                 DB::commit();
 
-                // $this->emitirMatchUpdatedMesaSeguro((int) ($mesa->id ?? 0));
+                $this->emitirMatchUpdatedMesaSeguro((int) ($mesa->id ?? 0));
 
                 Log::info('[auth][login][success]', [
                     'user_id' => $user->id,
