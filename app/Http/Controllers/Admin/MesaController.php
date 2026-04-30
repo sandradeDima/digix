@@ -401,10 +401,15 @@ class MesaController extends Controller
     {
         try {
             $mesa = $this->mesaService->first_slug($slug);
+
             $informacion = $this->partidaService->obtener_info_partida_mesa($mesa->id);
-            $rondas = $this->partidaService->listarRondas($informacion['partida']['id']);
-       
-           
+
+            $rondas = null;
+            if ($informacion['partida'] !== null) {
+                $rondas = $this->partidaService->listarRondas($informacion['partida']['id']);
+            }
+
+
 
             return Inertia::render(
                 'Admin/Mesa/Partials/Mesa_configuracion_partida_actual',

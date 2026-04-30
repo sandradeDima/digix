@@ -63,6 +63,9 @@ async function pausarPartida() {
 const showSweetMessage = (estado, mensaje = null) => {
   Sweetpage_message.show_message_alert(estado, mensaje);
 };
+const tienePartidaActiva = computed(() => {
+  return props.partidaActual !== null && props.partidaActual !== undefined;
+});
 
 function validar_respuesta(data) {
   if (data.code === 200 && data.status === "success") {
@@ -399,7 +402,7 @@ const esModoManual = computed(() => modoJuego.value === "manual");
 
       <div class="card-body">
         <div class="config-layout">
-          <div class="acciones-panel">
+          <div class="acciones-panel" v-if="tienePartidaActiva">
             
             <p class="seccion-titulo">Acciones de partida</p>
             <div class="acciones-grid">
@@ -458,7 +461,7 @@ const esModoManual = computed(() => modoJuego.value === "manual");
             </div>
           </div>
 
-          <div class="modo-panel">
+          <div class="modo-panel" >
            
             <div class="acciones-grid mb-3">
 
@@ -468,7 +471,7 @@ const esModoManual = computed(() => modoJuego.value === "manual");
                     Iniciar Partida
                 </button>
                 
-              <button
+              <button  v-if="tienePartidaActiva"
                 type="button"
                 class="btn-accion btn-azul-borde"
                 :disabled="accionEnProceso === 'pausar_partida'"
@@ -479,7 +482,7 @@ const esModoManual = computed(() => modoJuego.value === "manual");
                 {{ props.partidaActual?.estado_partida  === 'activa' ? "Pausar" : "Reanudar" }}
               </button>
 
-               <button
+               <button v-if="tienePartidaActiva"
                 type="button"
                 class="btn-accion btn-disenio btn-rojo-borde"
                 @click="iniciarNuevaPartida(props.mesa.id)"
@@ -491,7 +494,7 @@ const esModoManual = computed(() => modoJuego.value === "manual");
             </div>
             
             <p class="seccion-titulo">Sistema</p>
-            <div class="flex justify-content-center">
+            <div class="flex justify-content-center" v-if="tienePartidaActiva">
               
               <div class="modo-switch mb-3">
                 <button
@@ -519,8 +522,12 @@ const esModoManual = computed(() => modoJuego.value === "manual");
                 </button>
               </div>
             </div>
+<div v-else class="text-center">
+            <p class="text-gray-500">No hay partida activa</p>
+          </div>
             
           </div>
+          
         </div>
 
 
