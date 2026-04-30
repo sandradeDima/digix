@@ -37,6 +37,7 @@ class AuthController extends Controller
     }
     public function login(Request $request)
     {
+        return true;
         try {
 
             Log::info('[auth][login][start]', [
