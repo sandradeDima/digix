@@ -466,7 +466,7 @@ const esModoManual = computed(() => modoJuego.value === "manual");
            
             <div class="acciones-grid mb-3">
 
-                <button class="btn-accion btn-disenio btn-verde-borde" @click="iniciarPartida">
+                <button class="btn-accion btn-disenio btn-verde-borde" @click="iniciarPartida(props.mesa?.id)">
                   <i class="fas fa-play mr-2"></i>
                   
                     Iniciar Partida
@@ -486,7 +486,7 @@ const esModoManual = computed(() => modoJuego.value === "manual");
                <button v-if="tienePartidaActiva"
                 type="button"
                 class="btn-accion btn-disenio btn-rojo-borde"
-                @click="iniciarNuevaPartida(props.mesa.id)"
+                @click="iniciarNuevaPartida(props.mesa?.id)"
               >
                <i class="fas fa-redo mr-1"></i>
                 Reiniciar Partida
