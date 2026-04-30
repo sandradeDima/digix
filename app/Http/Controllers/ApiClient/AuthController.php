@@ -67,6 +67,7 @@ class AuthController extends Controller
             error_log("llega al login 2");
             $codDevice = $request->codigo_dispositivo;
             $dispositivo = $this->dispositivoRepository->obtenerDispositivoPorCodigo($codDevice);
+
             if (!$dispositivo) {
                 DB::rollBack();
                 error_log("2nd error");
