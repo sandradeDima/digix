@@ -38,7 +38,7 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         try {
-            return "llegooo";
+
             Log::info('[auth][login][start]', [
                 'usuario' => $request->usuario,
                 'codigo_dispositivo' => $request->codigo_dispositivo,
@@ -142,6 +142,8 @@ class AuthController extends Controller
                     'profile_photo_path' => $user_informacion->profile_photo_path,
 
                 ];
+
+                return $user_informacion;
                 //emitir evento logueado
                 $mesa = $dispositivo->mesa;
 
