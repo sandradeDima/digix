@@ -114,7 +114,7 @@ onMounted(async () => {
     </template>
     <div class="card">
       <div
-        class="card-header bg-default pl-1 pb-0 text-white"
+        class="card-header bg-default pb-0 text-white"
         style="
           background: #1f2937;
           background: linear-gradient(

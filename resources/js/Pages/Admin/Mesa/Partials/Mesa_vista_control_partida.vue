@@ -237,8 +237,8 @@ const activePlayerPos = computed(() => {
       <!-- Header Info -->
    <div class="max-w-5xl mx-auto mb-2 md:mb-8 flex flex-col sm:flex-row justify-between items-center gap-4">
         <div class="text-center sm:text-left">
-          <h1 class="text-2xl md:text-3xl font-black tracking-tighter m-0  text-black">CASINO <span class="text-black">DIGIX</span></h1>
-          <p class="mt-2 text-sm md:text-base font-semibold text-black">
+          <h1 class="text-2xl md:text-3xl font-black tracking-tighter m-0  text-white">CASINO <span class="text-white">DIGIX</span></h1>
+          <p class="mt-2 text-sm md:text-base font-semibold text-white">
             Jugadores: <span class="font-black">{{ jugadoresMapeados.length }}</span> / <span class="font-black">{{ maxJugadores }}</span>
             <span v-if="jugadoresEnEspera.length > 0" class="ml-3">
               En espera: <span class="font-black">{{ jugadoresEnEspera.length }}</span>

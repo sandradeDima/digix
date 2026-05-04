@@ -41,6 +41,7 @@ class PartidaController extends Controller
         try {
 
             $partida = $this->partidaService->first_codigo('codigo', $codigo);
+
             $mesa = $this->partidaService->obtener_info_mesa($partida->mesa_id);
             $data = $this->partidaService->obtener_info_partida_mesa_detalle($partida->mesa_id);
 

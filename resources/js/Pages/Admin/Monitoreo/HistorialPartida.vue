@@ -17,6 +17,8 @@ const compTablaFiltro = ref(null);
 var datos = ref(null);
 const titulo_modal = ref(null);
 
+const title = ref(props.title ?? 'Historial de partidas');
+
 function cargar_datos(data) {
   // console.log("json",data);
   // datos.value = JSON.parse(data.datos);
@@ -42,7 +44,7 @@ function validar_modal() {
 </script>
 
 <template>
-  <AppLayout title="Monitoreo">
+  <AppLayout :title="title">
      <template #header>
       <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ title }}</h2>
     </template>
