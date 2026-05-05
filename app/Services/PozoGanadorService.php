@@ -48,6 +48,7 @@ class PozoGanadorService extends PozoGanadorRepository
         return [
             'pot_id'       => $ganador->pozo_id,
             'user_id'      => $ganador->user_id,
+            'user'=> $ganador->user,
             'monto_ganado' => $ganador->monto,
             'jugada'       => $ganador->jugada,
             'cartas_finales' => $ganador->cartas_finales->map(function ($cf) {
