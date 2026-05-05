@@ -425,6 +425,42 @@ class PartidaService extends PartidaRepository
                 $this->registrarBitacora($partida_activa, BaseRepository::ACCION_ACTUALIZAR); //bitacora
             }
 
+
+            //validar jugadores y saldos
+
+            if ($partida_activa) {
+
+                $jugadores = $this->jugadoresPartidaRepository->get_jugadores_partida($partida_activa->id);
+                if (count($jugadores) < $mesa->min_jugadores) {
+                    return [
+                        'status' => 'error',
+                        'code' => 200,
+                        'icon' => 'error',
+                        'message' => 'La cantidad mínima de jugadores conectados es ' . $mesa->min_jugadores,
+                        'data' => '',
+                    ];
+                }
+
+                $conSaldoInferior = false;
+                foreach ($jugadores as $key => $item) {
+                    $validate = $this->saldoRepository->verifySaldoAceptado($item->user_id, $mesa->big_blind);
+                    if ($validate) {
+                        continue;
+                    } else {
+                        $conSaldoInferior = true;
+                    }
+                }
+                if ($conSaldoInferior) {
+                    return [
+                        'status' => 'success',
+                        'code' => 200,
+                        'icon' => 'warning',
+                        'message' => 'Existe jugador con saldo insuficiente,por favor debe cargar su saldo.',
+                    ];
+                }
+            }
+
+
             // Create new partida
             $nueva_partida = new Partida();
             $nueva_partida->mesa_id = $mesa->id;
