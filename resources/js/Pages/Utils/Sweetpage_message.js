@@ -112,19 +112,19 @@ export default {
 
         }
     },
-    toast_success(title) {
+    toast_success(title, icon = "success") {
         Swal.mixin({
             toast: true,
             position: "top-end",
             showConfirmButton: false,
-            timer: 2500,
+            timer: 3000,
             // timerProgressBar: true,
             // didOpen: (toast) => {
             //     toast.onmouseenter = Swal.stopTimer;
             //     toast.onmouseleave = Swal.resumeTimer;
             // }
         }).fire({
-            icon: "success",
+            icon: icon,
             title: title ?? 'Éxito!'
         });
     },

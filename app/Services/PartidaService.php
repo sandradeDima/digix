@@ -157,6 +157,7 @@ class PartidaService extends PartidaRepository
                 return [
                     'status' => 'success',
                     'code' => 200,
+                    'icon' => 'info',
                     'message' => 'La partida ya se encuentra en curso.',
                 ];
             }
@@ -168,6 +169,7 @@ class PartidaService extends PartidaRepository
                 return [
                     'status' => 'error',
                     'code' => 200,
+                    'icon' => 'error',
                     'message' => 'La cantidad mínima de jugadores conectados es ' . $mesa->min_jugadores,
                     'data' => '',
                 ];
@@ -187,6 +189,7 @@ class PartidaService extends PartidaRepository
                     return [
                         'status' => 'success',
                         'code' => 200,
+                        'icon' => 'warning',
                         'message' => 'Existe jugador con saldo insuficiente,por favor debe cargar su saldo.',
                     ];
                 }
@@ -323,6 +326,7 @@ class PartidaService extends PartidaRepository
                 return [
                     'status' => 'success',
                     'code' => 200,
+                    'icon' => 'success',
                     'message' => '¡Partida iniciada exitosamente!',
                     // 'cartas'=>$cartas_barajadas
 
@@ -3214,6 +3218,10 @@ class PartidaService extends PartidaRepository
     {
         return $this->rondaService->obtenerCartasComunitarias($partidaId);
     }
+    public function obtenerCartasComunitariasHastaRondaActualOFinalizada($partidaId)
+    {
+        return $this->rondaService->obtenerCartasComunitariasHastaRondaActualOFinalizada($partidaId);
+    }
     public function obtenerPozos($partidaId)
     {
         return $this->pozoService->obtenerPozos($partidaId);
@@ -3620,7 +3628,9 @@ class PartidaService extends PartidaRepository
                         'jp.monto_apuesta',
                         'jp.posicion_jugador_en_silla',
                         'jp.estado_jugador',
-                        'jp.listo_siguiente_partida'
+                        'jp.listo_siguiente_partida',
+                        'jp.cronometro_activo'
+
                     )
                     ->get();
 
@@ -3673,7 +3683,7 @@ class PartidaService extends PartidaRepository
                         return strtolower((string) ($jugador['estado_jugador'] ?? '')) === Estado::SALA_ESPERA->value;
                     })
                     ->values();
-                $cartas_com = $this->obtenerCartasComunitarias($partida->id);
+                $cartas_com = $this->obtenerCartasComunitariasHastaRondaActualOFinalizada($partida->id);
                 $cartas_comunitarias = array_merge(["ronda_actual" => $rondaActual], $cartas_com);
 
                 $pozos = $this->obtenerPozos($partida->id);
@@ -6292,6 +6302,10 @@ class PartidaService extends PartidaRepository
         } catch (\Throwable $th) {
             throw $th;
         }
+    }
+    public function obtener_info_mesa($mesaId)
+    {
+        return $this->mesaRepository->first_key($mesaId);
     }
 
 }

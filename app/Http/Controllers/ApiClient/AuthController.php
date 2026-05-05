@@ -37,6 +37,7 @@ class AuthController extends Controller
     }
     public function login(Request $request)
     {
+
         try {
 
             Log::info('[auth][login][start]', [
@@ -46,6 +47,7 @@ class AuthController extends Controller
             ]);
             DB::beginTransaction();
             error_log("llega al login");
+
             $user = User::active()->where('username', '=', $request->usuario)->first();
             $codDevice = null;
             $codigo_dispositivo = $request->codigo_dispositivo;
@@ -67,6 +69,7 @@ class AuthController extends Controller
             error_log("llega al login 2");
             $codDevice = $request->codigo_dispositivo;
             $dispositivo = $this->dispositivoRepository->obtenerDispositivoPorCodigo($codDevice);
+
             if (!$dispositivo) {
                 DB::rollBack();
                 error_log("2nd error");
@@ -142,11 +145,15 @@ class AuthController extends Controller
                     'profile_photo_path' => $user_informacion->profile_photo_path,
 
                 ];
+
+
                 //emitir evento logueado
                 $mesa = $dispositivo->mesa;
 
                 DB::commit();
+
                 $this->emitirMatchUpdatedMesaSeguro((int) ($mesa->id ?? 0));
+
                 Log::info('[auth][login][success]', [
                     'user_id' => $user->id,
                     'mesa_id' => $mesa->id ?? null,
@@ -177,17 +184,20 @@ class AuthController extends Controller
         } catch (\Throwable $th) {
             //throw $th;
             DB::rollBack();
-            Log::error('[auth][login][exception]', [
-                'usuario' => $request->usuario,
-                'codigo_dispositivo' => $request->codigo_dispositivo,
-                'exception' => get_class($th),
-                'message' => $th->getMessage(),
-                'file' => $th->getFile(),
-                'line' => $th->getLine(),
-                'trace' => array_slice(explode("\n", $th->getTraceAsString()), 0, 12),
-            ]);
+            // Log::error('[auth][login][exception]', [
+            //     'usuario' => $request->usuario,
+            //     'codigo_dispositivo' => $request->codigo_dispositivo,
+            //     'exception' => get_class($th),
+            //     'message' => $th->getMessage(),
+            //     'file' => $th->getFile(),
+            //     'line' => $th->getLine(),
+            //     'trace' => array_slice(explode("\n", $th->getTraceAsString()), 0, 12),
+            // ]);
             return response()->json([
                 //'msg' => $th->getMessage(),
+                'error_real' => $th->getMessage(),
+                'linea' => $th->getLine(),
+                'archivo' => $th->getFile(),
                 'mensaje' => "Ha ocurrido un error inesperado"
             ], 500);
         }

@@ -11,7 +11,7 @@ use App\Services\JugadoresPartidaService;
 class RondaService extends RondaRepository
 {
     public function __construct(
-        protected  Ronda $ronda,
+        protected Ronda $ronda,
         protected JugadoresPartidaService $jugadoresPartidaService,
         protected ApuestaEnRondaRepository $apuestaEnRondaRepository
     ) {
@@ -26,13 +26,13 @@ class RondaService extends RondaRepository
             ->where('nombre', '!=', Estado::PRE_FLOP->value)
             ->get();
 
-        return  $rondas->mapWithKeys(function ($ronda) {
+        return $rondas->mapWithKeys(function ($ronda) {
             $nombre = strtolower($ronda->nombre); // flop, turn, river
 
             $cartas = $ronda->carta_comunitarias->map(function ($cc) {
                 return [
                     'valor' => $cc->carta->valor,
-                    'palo'  => $cc->carta->palo,
+                    'palo' => $cc->carta->palo,
                 ];
             });
 
@@ -41,16 +41,38 @@ class RondaService extends RondaRepository
 
         // return $comunitarias;
     }
-    public function obtenerTurnoRondaActiva($partidaId){
+    public function obtenerCartasComunitariasHastaRondaActualOFinalizada($partidaId)
+    {
+        $rondas = Ronda::active()
+            ->where('partida_id', $partidaId)
+            ->where('nombre', '!=', Estado::PRE_FLOP->value)
+            ->whereIn('estado_ronda', [Estado::FINALIZADA->value, Estado::EN_CURSO->value])
+            ->with(['carta_comunitarias.carta'])
+            ->get();
+
+        return $rondas->mapWithKeys(function ($ronda) {
+            $key = strtolower($ronda->nombre);
+            return [
+                $key => $ronda->carta_comunitarias->map(fn($cc) => [
+                    'valor' => $cc->carta?->valor,
+                    'palo' => $cc->carta?->palo,
+                ])
+            ];
+        })->toArray();
+    }
+    public function obtenerTurnoRondaActiva($partidaId)
+    {
 
         try {
 
             $jugador = $this->jugadoresPartidaService->obtenerTurnoActual($partidaId);
 
             $ronda = Ronda::active()
-                ->with(['acciones_permitidas' => function($query) {
-                    $query->active();
-                }])
+                ->with([
+                    'acciones_permitidas' => function ($query) {
+                        $query->active();
+                    }
+                ])
                 ->where('partida_id', $partidaId)
                 ->where('estado_ronda', Estado::EN_CURSO->value)
                 ->first();
@@ -67,7 +89,8 @@ class RondaService extends RondaRepository
         }
 
     }
-    public function obtenerCartasComunitariasDeRonda($partidaId,$nroRonda){
+    public function obtenerCartasComunitariasDeRonda($partidaId, $nroRonda)
+    {
         try {
             $rondas = Ronda::active()
                 ->with('carta_comunitarias.carta')
@@ -84,7 +107,7 @@ class RondaService extends RondaRepository
                 return $ronda->carta_comunitarias->map(function ($cc) {
                     return (object) [
                         'valor' => $cc->carta->valor,
-                        'palo'  => $cc->carta->palo,
+                        'palo' => $cc->carta->palo,
                     ];
                 });
             })->values();
@@ -93,22 +116,22 @@ class RondaService extends RondaRepository
 
 
 
-        //    $ronda = Ronda::active()
-        //         ->with('carta_comunitarias.carta')
-        //         ->where('partida_id', $rondaId)
-        //         ->where('nro_ronda', '<=', $nroRonda)
-        //         ->get();
+            //    $ronda = Ronda::active()
+            //         ->with('carta_comunitarias.carta')
+            //         ->where('partida_id', $rondaId)
+            //         ->where('nro_ronda', '<=', $nroRonda)
+            //         ->get();
 
-        //     if (!$ronda) {
-        //         return [];
-        //     }
+            //     if (!$ronda) {
+            //         return [];
+            //     }
 
-        // return $ronda->carta_comunitarias->map(function ($cc) {
-        //     return (object) [
-        //         'valor' => $cc->carta->valor,
-        //         'palo'  => $cc->carta->palo,
-        //     ];
-        // })->values();
+            // return $ronda->carta_comunitarias->map(function ($cc) {
+            //     return (object) [
+            //         'valor' => $cc->carta->valor,
+            //         'palo'  => $cc->carta->palo,
+            //     ];
+            // })->values();
 
 
 
@@ -120,7 +143,8 @@ class RondaService extends RondaRepository
 
 
     }
-    public function obtenerCartasComunitariasUnificado($partidaId){
+    public function obtenerCartasComunitariasUnificado($partidaId)
+    {
         try {
             $ronda_curso = $this->first_ronda_en_curso($partidaId);
             $maxRondaVisible = (int) ($ronda_curso?->nro_ronda ?? 0);
@@ -136,7 +160,7 @@ class RondaService extends RondaRepository
 
                 $maxRondaVisible = (int) ($ultimaRondaValida?->nro_ronda ?? 1);
             }
-            
+
             $rondas = Ronda::active()
                 ->with('carta_comunitarias.carta')
                 ->where('partida_id', $partidaId)
@@ -151,7 +175,7 @@ class RondaService extends RondaRepository
                 return $ronda->carta_comunitarias->map(function ($cc) {
                     return (object) [
                         'valor' => $cc->carta->valor,
-                        'palo'  => $cc->carta->palo,
+                        'palo' => $cc->carta->palo,
                     ];
                 });
             })->values();
@@ -163,7 +187,8 @@ class RondaService extends RondaRepository
             throw new \Exception($th->getMessage());
         }
     }
-    public function eliminarApuestasEnRonda($idsApuestasEnRonda){
+    public function eliminarApuestasEnRonda($idsApuestasEnRonda)
+    {
         return $this->apuestaEnRondaRepository->eliminarArrayId($idsApuestasEnRonda);
     }
 

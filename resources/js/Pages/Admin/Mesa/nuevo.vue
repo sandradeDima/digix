@@ -13,7 +13,7 @@ import "@vueform/multiselect/themes/default.css";
 defineProps({ errors: Object });
 
 const form = useForm({
-  descripcion: "MESA DIGIXPOKER",
+  descripcion: "MESA DXP",
   max_jugadores: null,
   small_blind: 0,
   big_blind: 0,

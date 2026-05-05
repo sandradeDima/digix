@@ -7,6 +7,7 @@ import axios from "axios";
 import PokerTableCompleto from "@/Components/Poker/PokerTableCompleto.vue";
 import { formatearMoneda } from '@/Pages/Utils/formatNumber';
 import ModalCartas from './Partials/ModalCartas.vue';
+import CancelButton from "@/Components/CancelButton.vue";
 const title = "Vista general de partida";
 
 const props = defineProps({
@@ -250,7 +251,7 @@ function getCardSuitColor(palo) {
 
       <div class="hand-details-grid">
 
-        <section class="hand-summary w-full bg-red-200">
+        <section class="hand-summary w-full ">
           <p class="mb-2">
             <strong class="dato-label">Mesa:</strong> {{mesa.descripcion }} | 
             <strong class="dato-label">Codigo partida:</strong> {{ props.partida.codigo }} | 
@@ -414,6 +415,13 @@ function getCardSuitColor(palo) {
         :jugadores-finales="jugadoresParaShowdown"
         @close="showShowdown = false"
       />
+
+      <div class="mt-4">
+        <hr class="mb-4">
+        <CancelButton :href="route('partida.listar')">
+            <i class="fas fa-reply"></i> &nbsp; Salir
+        </CancelButton>
+      </div>
       
       </div>
   </AppLayout>
