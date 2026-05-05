@@ -94,8 +94,21 @@ const asientos = computed(() => {
   const jugadoresOriginales = Array.isArray(props.partidaActual?.jugadores)
     ? props.partidaActual.jugadores
     : [];
+  const listaGanadores = Array.isArray(props.partidaActual?.ganadores)
+    ? props.partidaActual.ganadores
+    : [];
+  const ganadorIds = new Set(
+    listaGanadores
+      .map((ganador) => ganador?.user_id ?? ganador?.user?.id)
+      .filter((id) => id != null)
+      .map((id) => String(id))
+  );
+  const jugadoresGanadores = jugadoresOriginales.filter((jugador) => {
+    const jugadorId = jugador?.id ?? jugador?.user_id;
+    return jugadorId != null && ganadorIds.has(String(jugadorId));
+  });
 
-  const jugadoresOrdenados = [...jugadoresOriginales]
+  const jugadoresOrdenados = [...jugadoresGanadores]
     .map((jugador, index) => ({
       jugador,
       indexOriginal: index,
@@ -136,27 +149,71 @@ const asientos = computed(() => {
   });
 });
 
+const nombreGanadorPorUserId = computed(() => {
+  const listaGanadores = Array.isArray(props.partidaActual?.ganadores)
+    ? props.partidaActual.ganadores
+    : [];
+
+  const mapa = new Map();
+  listaGanadores.forEach((ganador) => {
+    const userId = ganador?.user_id ?? ganador?.user?.id;
+    if (userId == null) return;
+
+    const nombre =
+      ganador?.user?.name ??
+      ganador?.user?.username ??
+      "";
+
+    if (!nombre) return;
+    mapa.set(String(userId), nombre);
+  });
+
+  return mapa;
+});
+
+function getNombreGanadorAsiento(asiento) {
+  if (!asiento?.id) return asiento?.nombre ?? "";
+  return nombreGanadorPorUserId.value.get(String(asiento.id)) ?? asiento.nombre;
+}
+
 const pozos = computed(() => {
   const listaPozos = Array.isArray(props.partidaActual?.pozos)
     ? props.partidaActual.pozos
     : [];
+  const listaJugadores = Array.isArray(props.partidaActual?.jugadores)
+    ? props.partidaActual.jugadores
+    : [];
+  const nombreJugadorPorId = new Map(
+    listaJugadores.map((jugador, index) => {
+      const jugadorId = jugador?.id ?? jugador?.user_id ?? index + 1;
+      const nombre = jugador?.username ?? jugador?.name ?? `Jugador ${index + 1}`;
+      return [String(jugadorId), nombre];
+    })
+  );
 
   return listaPozos.map((pozo, index) => {
     const jugadoresElegibles = Array.isArray(pozo?.jugadores_elegibles)
       ? pozo.jugadores_elegibles
       : [];
 
-    const nombresJugadores = jugadoresElegibles
-      .map((jugador) => jugador?.name)
+    const nombresElegibles = jugadoresElegibles
+      .map((jugadorElegible, elegibleIndex) => {
+        if (jugadorElegible?.name) return jugadorElegible.name;
+        if (jugadorElegible?.username) return jugadorElegible.username;
+
+        const elegibleId = jugadorElegible?.user_id ?? jugadorElegible?.id;
+        if (elegibleId != null) {
+          return nombreJugadorPorId.get(String(elegibleId)) ?? `Jugador #${elegibleId}`;
+        }
+
+        return `Jugador ${elegibleIndex + 1}`;
+      })
       .filter(Boolean)
       .join(" | ");
 
     const monto = pozo?.monto ?? 0;
-    const nombresElegibles = jugadoresElegibles
-      .map((jugador) => jugador?.name)
-      .filter(Boolean);
-    const detalle = nombresJugadores
-      ? `${nombresJugadores} - $${monto}`
+    const detalle = nombresElegibles
+      ? `${nombresElegibles} - $${monto}`
       : `$${monto}`;
 
     return {
@@ -164,7 +221,8 @@ const pozos = computed(() => {
       titulo: `Pozo ${index + 1}`,
       detalle,
       monto,
-      jugadoresElegibles: nombresElegibles,
+      jugadoresElegibles: nombresElegibles.split(" | ").filter(Boolean),
+      jugadoresElegiblesCount: jugadoresElegibles.length,
     };
   });
 });
@@ -227,14 +285,15 @@ function getDistance(pointA, pointB) {
 }
 
 function getPozoCloneCount(pozo) {
-  const totalElegibles = Array.isArray(pozo?.jugadoresElegibles)
-    ? pozo.jugadoresElegibles.length
-    : 0;
+  const totalElegibles = Number(pozo?.jugadoresElegiblesCount)
+    || (Array.isArray(pozo?.jugadoresElegibles) ? pozo.jugadoresElegibles.length : 0);
   return Math.max(1, totalElegibles);
 }
 
 function hasJugadoresElegibles(pozo) {
-  return Array.isArray(pozo?.jugadoresElegibles) && pozo.jugadoresElegibles.length > 0;
+  const totalElegibles = Number(pozo?.jugadoresElegiblesCount)
+    || (Array.isArray(pozo?.jugadoresElegibles) ? pozo.jugadoresElegibles.length : 0);
+  return totalElegibles > 0;
 }
 
 function clearPozoAssignments(pozoId) {
@@ -774,13 +833,13 @@ function getSplitOffset(index, total) {
   return `calc(${delta} * clamp(14px, 4vw, 28px))`;
 }
 
-/*
+ 
 onMounted(() => {
   console.log("partidaActual 2", props.partidaActual);
   console.log("detallesMesa 2", props.detallesMesa);
   
   
-}); */
+});  
 
 onBeforeUnmount(() => {
   clearSnapTimeout();
@@ -835,7 +894,7 @@ onBeforeUnmount(() => {
             >
               <div :class="[asiento.lado === 'right' ? 'text-right' : 'text-left']" class="leading-tight pt-2">
                 <p class="m-0 text-[9px] font-semibold sm:text-[11px]" :class="asiento.esTurno ? 'text-emerald-50' : 'text-zinc-100'">
-                  {{ asiento.nombre }}
+                  {{ getNombreGanadorAsiento(asiento) }}
                 </p>
                 <!-----<p v-if="asiento.esTurno" class="m-0 text-[7px] font-black uppercase tracking-[0.08em] text-emerald-100 sm:text-[8px]">
                   EN TURNO
