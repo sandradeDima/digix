@@ -401,18 +401,21 @@ class MesaController extends Controller
     {
         try {
             $mesa = $this->mesaService->first_slug($slug);
+         
             $informacion = $this->partidaService->obtener_info_partida_mesa($mesa->id);
 
             $rondas = null;
             if ($informacion['partida'] !== null) {
                 $rondas = $this->partidaService->listarRondas($informacion['partida']['id']);
-            }
-
+            } 
+          
+ 
 
 
             return Inertia::render(
                 'Admin/Mesa/Partials/Mesa_configuracion_partida_actual',
                 [
+
                     'partidaActual' => $informacion['partida'],
                     'detallesMesa' => $informacion['mesa'],
                     'mesa' => $mesa,
@@ -432,133 +435,159 @@ class MesaController extends Controller
     {
         $data = [
             "mesa" => [
-                "id" => 1,
-                "mesa_id" => "mesa-1",
+                "id" => 4,
+                "mesa_id" => "mesa-4",
                 "estado_mesa" => "activa",
                 "modalidad" => "texas_holdem",
+                "modo_juego" => "semi_automatica",
                 "small_blind" => 10,
                 "big_blind" => 20,
-                "bote_total" => 1200,
+                "max_jugadores" => 10,
                 "ronda_actual" => "river",
+                "bote_total" => 3000,
                 "tiempo_turno" => 20
             ],
             "partida" => [
-                "id" => 49,
-                "mesa_id" => 1,
+                "id" => 10,
+                "mesa_id" => 4,
                 "estado_partida" => "finalizada",
                 "ronda_actual" => "river",
                 "jugadores" => [
+                    [
+                        "id" => 7,
+                        "name" => "limber",
+                        "username" => "limber",
+                        "email" => "limber@gmail.com",
+                        "saldo" => 4660,
+                        "avatar" => "/images/default_user.jpg",
+                        "estado_jugador" => "activo",
+                        "posicion_silla" => "1",
+                        "is_dealer" => 1,
+                        "is_small_blind" => 0,
+                        "is_big_blind" => 0,
+                        "apuesta_ronda" => "0",
+                        "apuesta_partida" => 1000,
+                        "es_turno" => 0,
+                        "cronometro_activo" => 0,
+                        "listo_siguiente_partida" => false,
+                        "time_banks_restantes" => 5,
+                        "cartas_privadas" => [
+                            ["valor" => "6", "palo" => "corazones"],
+                            ["valor" => "2", "palo" => "diamantes"]
+                        ]
+                    ],
                     [
                         "id" => 2,
                         "name" => "player 1",
                         "username" => "player1",
                         "email" => "player1@player.com",
-                        "saldo" => 1500,
+                        "saldo" => 710,
                         "avatar" => "/images/default_user.jpg",
                         "estado_jugador" => "activo",
                         "posicion_silla" => "2",
-                        "is_dealer" => 1,
+                        "is_dealer" => 0,
                         "is_small_blind" => 1,
                         "is_big_blind" => 0,
-                        "apuesta_ronda" => 0,
-                        "apuesta_partida" => 900,
-                        "es_turno" => 1,
-                        "time_banks_restantes" => 3,
+                        "apuesta_ronda" => "0",
+                        "apuesta_partida" => 1000,
+                        "es_turno" => 0,
+                        "cronometro_activo" => 0,
+                        "listo_siguiente_partida" => false,
+                        "time_banks_restantes" => 5,
                         "cartas_privadas" => [
-                            ["valor" => "10", "palo" => "corazones"],
-                            ["valor" => "10", "palo" => "picas"]
+                            ["valor" => "7", "palo" => "treboles"],
+                            ["valor" => "8", "palo" => "corazones"]
                         ]
                     ],
                     [
-                        "id" => 3,
-                        "name" => "player 2",
-                        "username" => "player2",
-                        "email" => "player2@player.com",
-                        "saldo" => 200,
+                        "id" => 8,
+                        "name" => "oliver",
+                        "username" => "oliver",
+                        "email" => "developerdimabol@gmail.com",
+                        "saldo" => 0,
                         "avatar" => "/images/default_user.jpg",
                         "estado_jugador" => "activo",
-                        "posicion_silla" => "1",
+                        "posicion_silla" => "3",
                         "is_dealer" => 0,
                         "is_small_blind" => 0,
                         "is_big_blind" => 1,
-                        "apuesta_ronda" => 0,
-                        "apuesta_partida" => 300,
+                        "apuesta_ronda" => "0",
+                        "apuesta_partida" => 1000,
                         "es_turno" => 0,
-                        "time_banks_restantes" => 2,
+                        "cronometro_activo" => 0,
+                        "listo_siguiente_partida" => false,
+                        "time_banks_restantes" => 3,
                         "cartas_privadas" => [
-                            ["valor" => "2", "palo" => "corazones"],
-                            ["valor" => "2", "palo" => "picas"]
+                            ["valor" => "J", "palo" => "diamantes"],
+                            ["valor" => "9", "palo" => "picas"]
                         ]
                     ]
                 ],
+                "jugadores_espera" => [],
                 "cartas_comunitarias" => [
                     "ronda_actual" => "river",
                     "flop" => [
-                        ["valor" => "10", "palo" => "corazones"],
-                        ["valor" => "10", "palo" => "picas"],
-                        ["valor" => "10", "palo" => "diamantes"]
+                        ["valor" => "2", "palo" => "picas"],
+                        ["valor" => "8", "palo" => "diamantes"],
+                        ["valor" => "2", "palo" => "corazones"]
                     ],
                     "turn" => [
-                        ["valor" => "10", "palo" => "treboles"]
+                        ["valor" => "A", "palo" => "diamantes"]
                     ],
                     "river" => [
-                        ["valor" => "2", "palo" => "corazones"]
+                        ["valor" => "Q", "palo" => "treboles"]
                     ]
                 ],
                 "pozos" => [
                     [
-                        "pot_id" => 1,
+                        "pot_id" => 73,
                         "tipo" => "main",
-                        "monto" => 900,
+                        "monto" => 3000,
                         "estado" => "cerrado",
                         "jugadores_elegibles" => [
-                            ["user_id" => 2, "monto_contribuido" => 600, "name" => "player 1"],
-                            ["user_id" => 3, "monto_contribuido" => 300, "name" => "player 2"]
-                        ]
-                    ],
-                    [
-                        "pot_id" => 2,
-                        "tipo" => "side",
-                        "monto" => 300,
-                        "estado" => "cerrado",
-                        "jugadores_elegibles" => [
-                            ["user_id" => 2, "monto_contribuido" => 300, "name" => "player 2"],
-                            ["user_id" => 4, "monto_contribuido" => 300, "name" => "player 4"]
+                            ["user_id" => 2, "monto_contribuido" => 1000],
+                            ["user_id" => 8, "monto_contribuido" => 1000],
+                            ["user_id" => 7, "monto_contribuido" => 1000]
                         ]
                     ]
                 ],
                 "ganadores" => [
                     [
-                        "pot_id" => 1,
-                        "user_id" => 2,
-                        "monto_ganado" => 900,
-                        "jugada" => "poker_de_10",
-                        "cartas_finales" => [
-                            ["valor" => "10", "palo" => "corazones"],
-                            ["valor" => "10", "palo" => "picas"],
-                            ["valor" => "10", "palo" => "diamantes"],
-                            ["valor" => "10", "palo" => "treboles"],
-                            ["valor" => "2", "palo" => "corazones"]
-                        ]
-                    ],
-                    [
-                        "pot_id" => 2,
-                        "user_id" => 2,
-                        "monto_ganado" => 300,
-                        "jugada" => "poker_de_10",
-                        "cartas_finales" => [
-                            ["valor" => "10", "palo" => "corazones"],
-                            ["valor" => "10", "palo" => "picas"],
-                            ["valor" => "10", "palo" => "diamantes"],
-                            ["valor" => "10", "palo" => "treboles"],
-                            ["valor" => "2", "palo" => "corazones"]
-                        ]
+                        "pot_id" => 73,
+                        "user_id" => 7,
+                        "user" => [
+                            "id" => 7,
+                            "name" => "limber",
+                            "username" => "limber",
+                            "email" => "limber@gmail.com",
+                            "email_verified_at" => null,
+                            "two_factor_confirmed_at" => null,
+                            "current_team_id" => null,
+                            "profile_photo_path" => "/images/default_user.jpg",
+                            "estado" => "activo",
+                            "rol" => "jugador",
+                            "created_at" => "2026-04-29T22:07:14.000000Z",
+                            "updated_at" => "2026-04-29T22:07:14.000000Z",
+                            "profile_photo_url" => "https://digixdev.on-forge.com/storage/images/default_user.jpg"
+                        ],
+                        "monto_ganado" => 3000,
+                        "jugada" => "asignado_manual",
+                        "cartas_finales" => []
                     ]
                 ],
                 "turno_actual" => [
-                    "jugador_id" => null,
-                    "fase" => "showdown",
-                    "acciones_permitidas" => ["collect_pot", "next_hand"]
+                    "jugador_id" => "",
+                    "fase" => "",
+                    "acciones_permitidas" => []
+                ],
+                "fase_siguiente_partida" => [
+                    "activa" => false,
+                    "modo_juego" => "semi_automatica",
+                    "deadline_at" => null,
+                    "segundos_restantes" => 0,
+                    "jugadores_listos" => 0,
+                    "jugadores_totales" => 3,
+                    "jugadores_minimos" => 2
                 ]
             ]
         ];
