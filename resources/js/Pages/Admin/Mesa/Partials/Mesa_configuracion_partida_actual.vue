@@ -6,6 +6,7 @@ import Mesa_ganadores from "./Mesa_ganadores.vue";
 import { router } from "@inertiajs/vue3";
 import { PARTIDA_STATES,MODO_JUEGO_PARTIDA } from "@/Pages/Utils/partidaStates";
 import { usePartidaActions } from '@/composables/usePartidaActions';
+import CancelButton from "@/Components/CancelButton.vue";
 
 
 import PrimaryButton from "@/Components/PrimaryButton.vue";
@@ -393,9 +394,12 @@ const pasarSiguienteRonda = computed(() => {
 
         <Mesa_ganadores  :detallesMesa="detallesMesa"  :partidaActual="partidaActual"   > </Mesa_ganadores> 
 
-        <CancelButton :href="route('mesa.listar')">
-            <i class="fas fa-reply"></i> &nbsp; Salir
-        </CancelButton>
+
+        <div class="flex justify-start mt-4">
+          <CancelButton :href="route('mesa.listar')">
+              <i class="fas fa-reply"></i> &nbsp; Salir
+          </CancelButton>
+        </div>
       </div>
     </div>
   </AppLayout>

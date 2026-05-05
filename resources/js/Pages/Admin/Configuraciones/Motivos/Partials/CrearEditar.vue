@@ -138,13 +138,19 @@ const colorGlobal = Constantes.COLOR_GLOBAL;
 <template>
   <div class="col-md-12">
     <div class="card">
-      <div class="card-header bg-default">
-        <div class="form-row">
-          <div class="col-md-6">
-            <h3 class="card-title">{{ form_accion }} {{ title }}</h3>
-          </div>
+      <div class="card-header bg-default text-white"   style="
+          background: #1f2937;
+          background: linear-gradient(
+            90deg,
+            rgba(31, 41, 55, 1) 0%,
+            rgba(0, 0, 0, 0.57) 100%
+          );
+        ">
+        <div class="d-flex justify-content-between align-items-center">
+          <div><h3 class="card-title">{{ form_accion }} {{ title }}</h3></div>
         </div>
       </div>
+
       <div class="card-body">
         <form @submit="submit">
           <div class="row">

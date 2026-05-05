@@ -4,6 +4,8 @@ import { onMounted, ref } from "vue";
 import AppLayout from "@/Layouts/AppLayout.vue";
 import ButtonGeneral from "@/Components/ButtonGeneral.vue"
 import axios from "axios";
+import Multiselect from "@vueform/multiselect";
+import "@vueform/multiselect/themes/default.css";
 
 defineProps({
   lista: Array,
@@ -27,21 +29,36 @@ const modalidades = ref([]);
 var listado_filtro = ref([]);
 const compTablaFiltro = ref("compTablaFiltro");
 var filtro_busqueda = ref({
-  modalidad: null,
+  modalidad: 'Todas',
   fecha_inicio: new Date().toISOString().slice(0, 10),
   fecha_fin: new Date().toISOString().slice(0, 10),
 });
 
 
+// async function getModalidades() {
+//   try {
+//     const response = await axios.get(url.get_modalidades);
+//     console.log("Modalidades:", response.data);
+    
+//     const modalidades = response.data.data || [];
+//     modalidades.push("Todas");
+//     return modalidades;
+
+//   } catch (error) {
+//     console.error("Error al obtener modalidades:", error);
+//     return [];
+//   }
+// }
 async function getModalidades() {
   try {
     const response = await axios.get(url.get_modalidades);
-    console.log("Modalidades:", response.data);
+    let mods = (response.data.data || []).map(m => ({
+      value: m,
+      label: m.replace('_', ' ').toUpperCase()
+    }));
+    mods.push({ value: 'Todas', label: 'Todas' });
     
-    const modalidades = response.data.data || [];
-    modalidades.push("Todas");
-    return modalidades;
-
+    return mods;
   } catch (error) {
     console.error("Error al obtener modalidades:", error);
     return [];
@@ -65,6 +82,7 @@ async function cargar_filtrado(modalidad, fecha_inicio, fecha_fin) {
     loading.value = false;
   }
 }
+
 async function filtrar_datos() {
   try {
     console.log("filtro enviado", filtro_busqueda.value);
@@ -132,13 +150,6 @@ onMounted(async () => {
       </div>
       <div class="card-body">
         <div>
-          <!---- <inertia-link
-            :href="route(url_page.create)"
-            class="btn btn-success btn-sm float-right text-white"
-            type="button"
-          >
-            <i class="fas fa-plus"></i> &nbsp;Crear
-          </inertia-link> -->
 
           <div
             className="card shadow-sm border-0"
@@ -148,10 +159,17 @@ onMounted(async () => {
               <h5 className="card-title mb-4">Filtros de búsqueda</h5>
 
               <div className="row g-3 mb-3">
-                <div className="col-sm-3 col-md-3 ">
+                <div className="col-sm-3 col-md-4 ">
                   <label htmlFor="opcion" className="form-label">Modalidad</label>
+                  <Multiselect
+                    v-model="filtro_busqueda.modalidad"
+                    :options="modalidades"
+                    :searchable="true"
+                    placeholder="Seleccione modalidad"
+                    noOptionsText="No hay resultados"
+                  />
                   
-                  <select
+                  <!-- <select
                     id="opcion"
                     className="form-select"
                     v-model="filtro_busqueda.modalidad"
@@ -159,7 +177,7 @@ onMounted(async () => {
                     <option :value="mod" v-for="mod in modalidades" :key="mod">
                       {{ mod }}
                     </option>
-                  </select>
+                  </select> -->
                 </div>
                 <div className="col-sm-3 col-md-2">
                   <label htmlFor="fechaInicio" className="form-label"

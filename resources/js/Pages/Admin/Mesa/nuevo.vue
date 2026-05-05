@@ -75,6 +75,14 @@ watch(
   () => form.small_blind,
   () => validateMultipleOfFive()
 );
+
+const listaMultiplicadores = ref(
+  Array.from({ length: 9 }, (_, i) => ({
+    value: i + 2,
+    label: (i + 2) + "x"
+  }))
+);
+
 </script>
 
 <template>
@@ -84,7 +92,7 @@ watch(
     </template>
     <div class="card">
       <div
-        class="card-header bg-default pl-1 pb-0 text-white"
+        class="card-header bg-default pb-0 text-white"
         style="
           background: #1f2937;
           background: linear-gradient(
@@ -136,7 +144,7 @@ watch(
             <!-- <div class="border rounded p-3 bg-light"> -->
             <div class="border rounded-3 p-3 my-3">
               <h3 class="text-left">Configuración</h3>
-              <hr />
+              <hr class="my-3" />
               <div class="row">
                 <div class="col-md-6 mb-3">
                   <label for="small_blind" class="form-label">Small Blind</label>
@@ -171,7 +179,14 @@ watch(
                   <label for="multiplicadorStraddle" class="form-label"
                     >Multiplicador Straddle</label
                   >
-                  <select
+                  <Multiselect 
+                    v-model="form.multiplicador_straddle" 
+                    :options="listaMultiplicadores"
+                    :searchable="false"
+                    placeholder="Seleccione multiplicador"
+                  />
+
+                  <!-- <select
                     id="multiplicadorStraddle"
                     v-model="form.multiplicador_straddle"
                     class="form-select"
@@ -180,7 +195,7 @@ watch(
                     <option v-for="n in 9" :key="n" :value="n + 1">
                       {{ n + 1 + "x" }}
                     </option>
-                  </select>
+                  </select> -->
                   <InputError :message="form.errors.multiplicador_straddle" />
                 </div>
 
