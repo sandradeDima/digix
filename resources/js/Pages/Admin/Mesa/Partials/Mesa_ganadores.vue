@@ -90,25 +90,38 @@ function formatMonto(monto) {
   return Number.isInteger(numero) ? `${numero}` : numero.toFixed(2);
 }
 
-const asientos = computed(() => {
-  const jugadoresOriginales = Array.isArray(props.partidaActual?.jugadores)
+const jugadoresPartidaActual = computed(() => {
+  if (Array.isArray(props.partidaActual?.partida?.jugadores)) {
+    return props.partidaActual.partida.jugadores;
+  }
+  return Array.isArray(props.partidaActual?.jugadores)
     ? props.partidaActual.jugadores
     : [];
-  const listaGanadores = Array.isArray(props.partidaActual?.ganadores)
+});
+
+const ganadoresPartidaActual = computed(() => {
+  if (Array.isArray(props.partidaActual?.partida?.ganadores)) {
+    return props.partidaActual.partida.ganadores;
+  }
+  return Array.isArray(props.partidaActual?.ganadores)
     ? props.partidaActual.ganadores
     : [];
-  const ganadorIds = new Set(
-    listaGanadores
+});
+
+const ganadorIdsPartidaActual = computed(() => {
+  return new Set(
+    ganadoresPartidaActual.value
       .map((ganador) => ganador?.user_id ?? ganador?.user?.id)
       .filter((id) => id != null)
       .map((id) => String(id))
   );
-  const jugadoresGanadores = jugadoresOriginales.filter((jugador) => {
-    const jugadorId = jugador?.id ?? jugador?.user_id;
-    return jugadorId != null && ganadorIds.has(String(jugadorId));
-  });
+});
 
-  const jugadoresOrdenados = [...jugadoresGanadores]
+const asientos = computed(() => {
+  const jugadoresOriginales = jugadoresPartidaActual.value;
+  const ganadorIds = ganadorIdsPartidaActual.value;
+
+  const jugadoresOrdenados = [...jugadoresOriginales]
     .map((jugador, index) => ({
       jugador,
       indexOriginal: index,
@@ -137,11 +150,14 @@ const asientos = computed(() => {
 
   return jugadoresOrdenados.map(({ jugador }, index) => {
     const seat = asientosBase[index % asientosBase.length];
+    const jugadorId = jugador?.user_id ?? jugador?.id ?? index + 1;
+    const jugadorIdTexto = String(jugador?.user_id ?? jugador?.id ?? "");
     return {
-      id: jugador?.id ?? index + 1,
+      id: jugadorId,
       nombre: jugador?.username ?? jugador?.name ?? `Player ${index + 1}`,
       saldo: formatSaldo(jugador?.saldo),
       esTurno: Number(jugador?.es_turno) === 1,
+      esGanador: jugadorIdTexto !== "" && ganadorIds.has(jugadorIdTexto),
       lado: seat.lado,
       panelPosClass: seat.panelPosClass,
       fichasPos: seat.fichasPos,
@@ -149,40 +165,11 @@ const asientos = computed(() => {
   });
 });
 
-const nombreGanadorPorUserId = computed(() => {
-  const listaGanadores = Array.isArray(props.partidaActual?.ganadores)
-    ? props.partidaActual.ganadores
-    : [];
-
-  const mapa = new Map();
-  listaGanadores.forEach((ganador) => {
-    const userId = ganador?.user_id ?? ganador?.user?.id;
-    if (userId == null) return;
-
-    const nombre =
-      ganador?.user?.name ??
-      ganador?.user?.username ??
-      "";
-
-    if (!nombre) return;
-    mapa.set(String(userId), nombre);
-  });
-
-  return mapa;
-});
-
-function getNombreGanadorAsiento(asiento) {
-  if (!asiento?.id) return asiento?.nombre ?? "";
-  return nombreGanadorPorUserId.value.get(String(asiento.id)) ?? asiento.nombre;
-}
-
 const pozos = computed(() => {
   const listaPozos = Array.isArray(props.partidaActual?.pozos)
     ? props.partidaActual.pozos
     : [];
-  const listaJugadores = Array.isArray(props.partidaActual?.jugadores)
-    ? props.partidaActual.jugadores
-    : [];
+  const listaJugadores = jugadoresPartidaActual.value;
   const nombreJugadorPorId = new Map(
     listaJugadores.map((jugador, index) => {
       const jugadorId = jugador?.id ?? jugador?.user_id ?? index + 1;
@@ -885,6 +872,7 @@ onBeforeUnmount(() => {
                 asiento.esTurno
                   ? 'animate-turn-glow border-emerald-300 bg-gradient-to-r from-emerald-900 via-emerald-800 to-emerald-700 shadow-[0_0_0_2px_rgba(16,185,129,0.35),0_0_20px_rgba(16,185,129,0.55)]'
                   : 'border-zinc-700 bg-zinc-900',
+                asiento.esGanador ? 'ring-2 ring-amber-300/85 border-amber-300/90 bg-gradient-to-r from-amber-950 via-amber-900 to-amber-800' : '',
                 dragState.active ? 'ring-1 ring-cyan-100/60' : '',
                 isAsientoHovered(asiento.id)
                   ? 'animate-drop-target border-emerald-100/95 shadow-[0_0_0_3px_rgba(110,231,183,0.45),0_0_28px_rgba(16,185,129,0.55)]'
@@ -893,8 +881,11 @@ onBeforeUnmount(() => {
               ]"
             >
               <div :class="[asiento.lado === 'right' ? 'text-right' : 'text-left']" class="leading-tight pt-2">
-                <p class="m-0 text-[9px] font-semibold sm:text-[11px]" :class="asiento.esTurno ? 'text-emerald-50' : 'text-zinc-100'">
-                  {{ getNombreGanadorAsiento(asiento) }}
+                <p class="m-0 text-[9px] font-semibold sm:text-[11px]" :class="asiento.esGanador ? 'text-amber-100' : (asiento.esTurno ? 'text-emerald-50' : 'text-zinc-100')">
+                  {{ asiento.nombre }}
+                </p>
+                <p v-if="asiento.esGanador" class="m-0 text-[7px] font-black uppercase tracking-[0.09em] text-amber-200 sm:text-[8px]">
+                  Ganador
                 </p>
                 <!-----<p v-if="asiento.esTurno" class="m-0 text-[7px] font-black uppercase tracking-[0.08em] text-emerald-100 sm:text-[8px]">
                   EN TURNO
