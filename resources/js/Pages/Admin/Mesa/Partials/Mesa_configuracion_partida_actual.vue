@@ -6,6 +6,7 @@ import Mesa_ganadores from "./Mesa_ganadores.vue";
 import { router } from "@inertiajs/vue3";
 import { PARTIDA_STATES,MODO_JUEGO_PARTIDA } from "@/Pages/Utils/partidaStates";
 import { usePartidaActions } from '@/composables/usePartidaActions';
+import CancelButton from "@/Components/CancelButton.vue";
 
 
 import PrimaryButton from "@/Components/PrimaryButton.vue";
@@ -43,7 +44,8 @@ const controlesVisibles = computed(() => {
         PARTIDA_STATES.PAUSADA,
         PARTIDA_STATES.ESPERANDO_INICIO,
         PARTIDA_STATES.CERRADA,
-        PARTIDA_STATES.ESPERANDO_GANADOR
+        PARTIDA_STATES.ESPERANDO_GANADOR,
+        PARTIDA_STATES.FINALIZADA,
     ];
     return props.partidaActual && !estadosProhibidos.includes(estadoActual.value);
 });
@@ -76,6 +78,9 @@ const tienePartidaCerrada = computed(() => {
 const tienePartidaEsperandoGanador = computed(() => {
   return props.partidaActual?.estado_partida === PARTIDA_STATES.ESPERANDO_GANADOR;
 });
+const tienePartidaFinalizada = computed(()=>{
+  return props.partidaActual?.estado_partida === PARTIDA_STATES.FINALIZADA;
+})
 
 
 function validar_respuesta(data) {
@@ -259,7 +264,7 @@ const pasarSiguienteRonda = computed(() => {
       </div>
 
       <div class="card-body">
-        <div class="config-layout">
+        <div class="config-layout" v-if="!tienePartidaFinalizada">
           <div class="acciones-panel" v-if="controlesVisibles">
             
             <p class="seccion-titulo">Acciones de partida</p>
@@ -349,7 +354,7 @@ const pasarSiguienteRonda = computed(() => {
                 @click="iniciarNuevaPartida(props.mesa?.id)"
               >
                <i class="fas fa-redo mr-1"></i>
-                Reiniciar Partida
+                Iniciar Nueva Partida
               </button>
       
             </div>
@@ -388,14 +393,16 @@ const pasarSiguienteRonda = computed(() => {
           </div>
           
         </div>
+        <div v-else>
+            <Mesa_ganadores  :detallesMesa="detallesMesa"  :partidaActual="partidaActual"   > </Mesa_ganadores> 
+        </div>
+        
 
-
-
-        <Mesa_ganadores  :detallesMesa="detallesMesa"  :partidaActual="partidaActual"   > </Mesa_ganadores> 
-
-        <CancelButton :href="route('mesa.listar')">
-            <i class="fas fa-reply"></i> &nbsp; Salir
-        </CancelButton>
+        <div class="flex justify-start mt-4">
+          <CancelButton :href="route('mesa.listar')">
+              <i class="fas fa-reply"></i> &nbsp; Salir
+          </CancelButton>
+        </div>
       </div>
     </div>
   </AppLayout>

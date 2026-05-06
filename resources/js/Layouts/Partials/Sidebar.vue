@@ -45,7 +45,7 @@
           @click="handleClick"
         >
           <span class="sidebar-icon">
-               <i class="fas fa-coins text-yellow-500"></i>
+               <i class="fas fa-gamepad"></i>
           </span>
           <span class="sidebar-text">Partidas </span>
         </inertia-link>
@@ -58,7 +58,7 @@
           @click="handleClick"
         >
           <span class="sidebar-icon">
-               <i class="fas fa-coins text-yellow-500"></i>
+               <i class="fas fa-history"></i>
           </span>
           <span class="sidebar-text">Historial Partidas </span>
         </inertia-link>
@@ -85,7 +85,7 @@
           @click="handleClick"
         >
           <span class="sidebar-icon">
-               <i class="fas fa-coins text-yellow-500"></i>
+               <i class="fas fa-eye"></i>
           </span>
           <span class="sidebar-text">Vista 360</span>
         </inertia-link>

@@ -265,7 +265,7 @@ class AuthController extends Controller
                 $this->partidaRepository->cambiarEstadoDePartida(
                     $partida->id,
                     Estado::FINALIZADA->value,
-                    Estado::FINALIZADA->value
+                    Estado::CERRADO->value
                 );
             }
             $request->user()->token()->revoke();

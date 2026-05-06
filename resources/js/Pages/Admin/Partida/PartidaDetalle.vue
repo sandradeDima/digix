@@ -246,17 +246,18 @@ function getCardSuitColor(palo) {
 
     <div class="card poker-history-container">
       <section class="hand-selector">
-        <h3>Detalle Partida</h3>
+        <h3 class="font-bold">Detalle Partida</h3>
       </section>
 
       <div class="hand-details-grid">
+
 
         <section class="hand-summary w-full ">
           <p class="mb-2">
             <strong class="dato-label">Mesa:</strong> {{mesa.descripcion }} | 
             <strong class="dato-label">Codigo partida:</strong> {{ props.partida.codigo }} | 
             <strong class="dato-label">Modalidad:</strong> {{ props.mesa.modalidad }} | 
-            <strong class="dato-label">Duración:</strong> {{ mesa.duracion ?? 0 }}
+            <strong class="dato-label">Estado Partida:</strong> {{ props.partida.estado_partida }}
           </p>
 
           <p class="mb-2">
@@ -287,7 +288,7 @@ function getCardSuitColor(palo) {
         </section>
 
         <section class="street-navigation">
-          <h4>Ronda: {{ activeStreet }}</h4>
+          <h4 class="font-bold">Ronda: {{ activeStreet }}</h4>
           <div class="street-control">
             <ButtonGeneral :disabled="activeStreetIndex === 0" @click="prevStreet"><i class="fa fa-arrow-left"></i> </ButtonGeneral>
             
@@ -318,7 +319,7 @@ function getCardSuitColor(palo) {
         </section>
 
         <section class="actions-timeline">
-          <h4>Acciones en {{ activeStreet }}</h4>
+          <h4 class="font-bold">Acciones en {{ activeStreet }}</h4>
           <ol class="timeline-list">
             <li v-for="(action, index) in actionsForStreet(activeStreet)" :key="index" class="timeline-item">
               <span class="action-player">
@@ -345,9 +346,9 @@ function getCardSuitColor(palo) {
 
         <section class="street-pozos">
 
-          <h4>Resultados Finales</h4>
+          <h4 class="font-bold">Resultados Finales</h4>
 
-          <div>
+          <div class="my-2">
             <ButtonGeneral 
               @click="showShowdown = true" 
               class="flex items-center font-bold text-sm shadow-md"
@@ -357,9 +358,8 @@ function getCardSuitColor(palo) {
           </ButtonGeneral>
           </div>
           <div class="pozos-info">
-      
-
-            <h5>Pozos Totales</h5>
+  
+            <h5 class="font-bold">Pozos Totales</h5>
             <ul>
               <li v-for="pozo in pozosTotales" :key="pozo.pot_id">
                 <span class="chip-icon">💰</span>
@@ -373,7 +373,7 @@ function getCardSuitColor(palo) {
 
         <section class="street-results">
         <div class="ganadores-info">
-              <h5>Distribución de Ganancias</h5>
+              <h5 class="font-bold">Distribución de Ganancias</h5>
               <ul class="winners-list" v-if="ganadoresFinales.length > 0">
                 <li v-for="ganador in ganadoresFinales" :key="ganador.pot_id + '-' + ganador.user_id">
                   <span class="winner-pot">Pot {{ ganador.pot_id }}</span>
