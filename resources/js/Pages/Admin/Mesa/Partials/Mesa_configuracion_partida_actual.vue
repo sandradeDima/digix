@@ -79,7 +79,9 @@ const tienePartidaEsperandoGanador = computed(() => {
   return props.partidaActual?.estado_partida === PARTIDA_STATES.ESPERANDO_GANADOR;
 });
 const tienePartidaFinalizada = computed(()=>{
-  return props.partidaActual?.estado_partida === PARTIDA_STATES.FINALIZADA;
+  return props.partidaActual?.estado_partida === PARTIDA_STATES.FINALIZADA ||
+         props.partidaActual?.estado_partida === PARTIDA_STATES.ESPERANDO_GANADOR;
+
 })
 
 

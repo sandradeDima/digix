@@ -488,16 +488,17 @@ class PartidaService extends PartidaRepository
                     ->get();
                 error_log("Copiando jugadores de la partida anterior...");
 
+
                 foreach ($jugadores_anteriores as $jugador) {
                     error_log(" - Replicando jugador: user_id={$jugador->user_id}");
                     $estadoNuevo = Estado::ACTIVO->value;
-                    if ($usarSoloListos) {
-                        $estadoNuevo = $readyIds->contains((int) $jugador->user_id)
-                            ? Estado::ACTIVO->value
-                            : Estado::SALA_ESPERA->value;
-                    } elseif ((string) $jugador->estado_jugador === Estado::SALA_ESPERA->value) {
-                        $estadoNuevo = Estado::SALA_ESPERA->value;
-                    }
+                    // if ($usarSoloListos) {
+                    //     $estadoNuevo = $readyIds->contains((int) $jugador->user_id)
+                    //         ? Estado::ACTIVO->value
+                    //         : Estado::SALA_ESPERA->value;
+                    // } elseif ((string) $jugador->estado_jugador === Estado::SALA_ESPERA->value) {
+                    //     $estadoNuevo = Estado::SALA_ESPERA->value;
+                    // }
 
                     $nuevo_jugador = $jugador->replicate();
                     $nuevo_jugador->partida_id = $nueva_partida->id;
@@ -506,10 +507,12 @@ class PartidaService extends PartidaRepository
                     $nuevo_jugador->es_turno = false;
                     $nuevo_jugador->es_ganador = false;
                     $nuevo_jugador->listo_siguiente_partida = false;
+                    $nuevo_jugador->cronometro_activo = false;
                     $nuevo_jugador->save();
 
                     $this->jugadoresPartidaRepository->finalizarJugadorPartida($jugador);
                 }
+
 
 
             }
@@ -3868,7 +3871,7 @@ class PartidaService extends PartidaRepository
                         $item->user_id = $m_user->id;
                         $item->estado_jugador = Estado::ACTIVO->value;
                         $item->listo_siguiente_partida = false;
-
+                        $item->cronometro_activo = false;
                         $item->save();
                     }
                 }
@@ -3882,6 +3885,44 @@ class PartidaService extends PartidaRepository
         }
     }
 
+    private function crearActualizarJugadoresPartida($partida_id, $mesa_id)
+    {
+        try {
+            DB::beginTransaction();
+
+            $jugadores = [];
+            $m_sillas = $this->sillaRepository->get_sillas_para_ubicar_user_mesa($mesa_id);
+            foreach ($m_sillas as $key => $item_s) {
+                $m_user = UserDispositivo::getConectedDeviceUser($item_s->dispositivo_id);
+                if ($m_user !== null) {
+                    $user_en_espera = $this->jugadoresPartidaRepository->verify_jugador_en_espera_partida($partida_id, $m_user->id);
+                    if ($user_en_espera) {
+                        continue;
+                    } else {
+                        $item = new JugadoresPartida();
+                        $item->cantidad_ficha_jugador = 0;
+                        $item->posicion_jugador_en_silla = $item_s->orden;
+                        $item->is_small_blind = false;
+                        $item->is_big_blind = false;
+                        $item->monto_apuesta = 0;
+                        $item->partida_id = $partida_id;
+                        $item->user_id = $m_user->id;
+                        $item->estado_jugador = Estado::ACTIVO->value;
+                        $item->listo_siguiente_partida = false;
+
+                        $item->save();
+                        $jugadores[] = $item;
+                    }
+                }
+            }
+            DB::commit();
+            return $jugadores;
+
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            throw new \Exception($th->getMessage());
+        }
+    }
 
 
     //posiblemente se implemente
@@ -4974,6 +5015,16 @@ class PartidaService extends PartidaRepository
                         $model_r->save();
 
                         $user_partida = $this->jugadoresPartidaRepository->first_user_retirada_del_juego($partidaId, $user_id);
+
+                        //crear el jugador retirado
+                        if ($user_partida) {
+
+                            $nuevoJugador = $user_partida->replicate();
+                            $nuevoJugador->estado_jugador = Estado::SALA_ESPERA->value;
+                            $nuevoJugador->cronometro_activo = false;
+                            $this->jugadoresPartidaRepository->crear($nuevoJugador);
+                        }
+
                         $this->jugadoresPartidaRepository->retirarJugadorDePartida($user_partida);
                         $this->rebuildPozo($partidaId);
                         $this->avanzarTurno($partidaId, (int) $user_id);

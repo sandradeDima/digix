@@ -4,6 +4,7 @@ namespace App\Enums;
 enum Estado: string
 {
     case ACTIVO = "activo";
+    case INACTIVO = "inactivo";
     case DISPONIBLE = 'disponible';
     case OCUPADO = 'ocupado';
 

@@ -146,12 +146,12 @@ class JugadoresPartidaRepository extends BaseRepository
     }
     public function first_user_retirada_del_juego($partidaId, $userId)
     {
+
         return $this->model->active()
             ->where('partida_id', $partidaId)
             ->where('user_id', $userId)
             ->first();
     }
-
     public function siguienteJugador($partidaId, $posicionActual)
     {
         return $this->model->active()
@@ -263,7 +263,8 @@ class JugadoresPartidaRepository extends BaseRepository
     public function retirarJugadorDePartida($jugadorPartida)
     {
         return $this->actualizar($jugadorPartida, [
-            'estado_jugador' => Estado::RETIRADO->value
+            'estado_jugador' => Estado::RETIRADO->value,
+            'estado' => Estado::INACTIVO->value
         ]);
     }
 

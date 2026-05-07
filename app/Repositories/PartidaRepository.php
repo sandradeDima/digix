@@ -43,6 +43,10 @@ class PartidaRepository extends BaseRepository
     {
         return $this->model->active()->partidaActual()->where('mesa_id', $mesaId)->first();
     }
+    public function partidaDisponibleParaIngreso($mesaId)
+    {
+        return $this->model->active()->conEstados()->where('mesa_id', $mesaId)->latest('id')->first();
+    }
 
     public function first_partida($mesa_id)
     {
