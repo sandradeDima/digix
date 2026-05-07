@@ -222,6 +222,7 @@ const asientoRefs = new Map();
 const dropPulseByAsiento = reactive({});
 const dropPulseTimeouts = new Map();
 const snapTimeout = ref(null);
+const repartiendoSaldos = ref(false);
 let globalDragListenersBound = false;
 const bodyDragLockState = {
   active: false,
@@ -252,6 +253,34 @@ const dragState = reactive({
   snapToY: 0,
   hoveredAsientoId: null,
 });
+
+const estadoPartidaActualNormalizado = computed(() =>
+  String(
+    props.partidaActual?.estado_partida
+    ?? props.partidaActual?.partida?.estado_partida
+    ?? ""
+  )
+    .toLowerCase()
+    .trim()
+);
+
+const esperandoGanador = computed(
+  () => estadoPartidaActualNormalizado.value === "esperando_ganador"
+);
+
+const partidaIdActual = computed(() =>
+  Number(props.partidaActual?.id ?? props.partidaActual?.partida?.id ?? 0)
+);
+
+const mesaIdActual = computed(() =>
+  Number(
+    props.detallesMesa?.id
+    ?? props.partidaActual?.mesa_id
+    ?? props.partidaActual?.partida?.mesa_id
+    ?? props.detallesMesa?.mesa_id
+    ?? 0
+  )
+);
 
 function getGestureState(pozoId) {
   if (!gestureStates.has(pozoId)) {
@@ -571,6 +600,61 @@ async function asignarGanadorBoteDesdeDrop(targetAsientoId) {
   }
 }
 
+async function repartirSaldos() {
+
+  //console.log("Repartir saldos - partidaIdActual:", partidaIdActual.value, "mesaIdActual:", mesaIdActual.value, "esperandoGanador:", esperandoGanador.value, "repartiendoSaldos:", repartiendoSaldos.value);
+
+  console.log("repartiendoSaldos.value",repartiendoSaldos.value);
+  console.log("esperandoGanador.value",repartiendoSaldos.value);
+  console.log("partidaIdActual.value",partidaIdActual.value);
+  console.log("mesaIdActual.value",mesaIdActual.value);
+
+
+  if (repartiendoSaldos.value) return;
+  if (!esperandoGanador.value) return;
+  if (partidaIdActual.value <= 0 || mesaIdActual.value <= 0) {
+    Sweetpage_message.show_message_alert(false, "No se pudo confirmar ganadores: datos incompletos.");
+    return;
+  }
+
+  const confirmar = await Sweetpage_message.accion_message_confirmation(
+    "Estas seguro que deseas confirmar los ganadores y repartir los saldos a estos jugadores"
+  );
+  if (!confirmar) return;
+
+  repartiendoSaldos.value = true;
+  try {
+    const endpoint =
+      typeof route === "function"
+        ? route("partida.repartir_saldos")
+        : "/admin/repartir_saldos";
+
+    const response = await axios.post(endpoint, {
+      partida_id: partidaIdActual.value,
+      mesa_id: mesaIdActual.value,
+    });
+
+    const status = String(response?.data?.status ?? response?.data?.estatus ?? "").toLowerCase().trim();
+    const code = Number(response?.data?.code ?? response?.status ?? 0);
+    const ok = status === "success" || code === 200;
+
+    if (!ok) {
+      Sweetpage_message.show_message_alert(false, response?.data?.message ?? "No se pudo repartir saldos.");
+      return;
+    }
+
+    Sweetpage_message.show_message_alert(true, response?.data?.message ?? "Saldos repartidos correctamente.");
+    window.location.reload();
+  } catch (error) {
+    Sweetpage_message.show_message_alert(
+      false,
+      error?.response?.data?.message ?? error?.message ?? "No se pudo repartir saldos."
+    );
+  } finally {
+    repartiendoSaldos.value = false;
+  }
+}
+
 function startCardDrag(pozo, card, event) {
   if (!card?.isClone) return;
   if (event.pointerType === "mouse" && event.button != null && event.button !== 0) return;
@@ -842,6 +926,18 @@ onBeforeUnmount(() => {
 <template>
   <div class="mt-4">
     <h2 class="mb-4 text-xl font-semibold text-slate-800">Ganadores</h2>
+    <div class="mb-3">
+      <button
+          v-if="esperandoGanador"
+        class="btn btn-warning   fw-bold text-dark min-w-[80px] sm:min-w-[40px]"
+        type="button"
+        :disabled="repartiendoSaldos"
+        @click="repartirSaldos"
+      >
+        <i class="fas fa-check-circle mx-1"></i>
+        {{ repartiendoSaldos ? "Confirmando..." : "Confirmar ganadores" }}
+      </button>
+    </div>
 
     <section class="rounded-xl bg-zinc-200/90 p-2.5 sm:p-5">
       <div
