@@ -401,17 +401,16 @@ class MesaController extends Controller
     {
         try {
             $mesa = $this->mesaService->first_slug($slug);
-         
-          
-              $informacion = $this->json_test_info_partida()->getData(true);
-          //  $informacion = $this->json_test_info_partida()->getData(true);
+ 
+            $informacion = $this->partidaService->obtener_info_partida_mesa_detalle($mesa->id);
+ 
 
             $rondas = null;
             if ($informacion['partida'] !== null) {
                 $rondas = $this->partidaService->listarRondas($informacion['partida']['id']);
-            } 
-          
- 
+            }
+
+
 
 
             return Inertia::render(

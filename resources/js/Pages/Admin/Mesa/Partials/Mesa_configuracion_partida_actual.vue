@@ -79,7 +79,9 @@ const tienePartidaEsperandoGanador = computed(() => {
   return props.partidaActual?.estado_partida === PARTIDA_STATES.ESPERANDO_GANADOR;
 });
 const tienePartidaFinalizada = computed(()=>{
-  return props.partidaActual?.estado_partida === PARTIDA_STATES.FINALIZADA;
+  return props.partidaActual?.estado_partida === PARTIDA_STATES.FINALIZADA ||
+         props.partidaActual?.estado_partida === PARTIDA_STATES.ESPERANDO_GANADOR;
+
 })
 
 
@@ -264,7 +266,7 @@ const pasarSiguienteRonda = computed(() => {
       </div>
 
       <div class="card-body">
-        <div class="config-layout" v-if="!tienePartidaFinalizada">
+        <div class="config-layout" >
           <div class="acciones-panel" v-if="controlesVisibles">
             
             <p class="seccion-titulo">Acciones de partida</p>
@@ -393,7 +395,7 @@ const pasarSiguienteRonda = computed(() => {
           </div>
           
         </div>
-        <div v-else>
+        <div>
             <Mesa_ganadores  :detallesMesa="detallesMesa"  :partidaActual="partidaActual"   > </Mesa_ganadores> 
         </div>
         

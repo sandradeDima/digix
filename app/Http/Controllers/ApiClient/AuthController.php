@@ -150,6 +150,32 @@ class AuthController extends Controller
                 //emitir evento logueado
                 $mesa = $dispositivo->mesa;
 
+                // ... código anterior (conectarUsuarioDispositivo y cambiarEstadoSilla)
+                $this->sillaRepository->cambiarEstadoSilla($dispositivo->id, Estado::OCUPADO->value);
+
+                // --- NUEVA LÓGICA: AGREGAR A PARTIDA ACTIVA EN ESPERA ---
+                $mesa = $dispositivo->mesa;
+                if ($mesa) {
+                    $partidaActiva = $this->partidaService->partidaDisponibleParaIngreso($mesa->id);
+                    $silla = $this->sillaRepository->obtenerSillaAsignadaDispositivo($mesa->id, $dispositivo->id);
+
+                    if ($partidaActiva && $silla) {
+                        $this->jugadoresPartidaRepository->crear([
+                            'partida_id' => $partidaActiva->id,
+                            'user_id' => $user->id,
+                            'posicion_jugador_en_silla' => $silla->orden,
+                            'monto_apuesta' => 0,
+                            'estado_jugador' => Estado::SALA_ESPERA->value,
+                            'es_turno' => false,
+                            'es_ganador' => false,
+                            'listo_siguiente_partida' => false,
+                            'cronometro_activo' => false,
+                            'time_banks_restantes_jugador' => 3
+                        ]);
+                    }
+                }
+                // --- FIN NUEVA LÓGICA ---
+
                 DB::commit();
 
                 $this->emitirMatchUpdatedMesaSeguro((int) ($mesa->id ?? 0));

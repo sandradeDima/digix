@@ -1,0 +1,1 @@
+import{c as a,w as o,a as t,u as r,z as s,o as i}from"./app-DRFcldDR.js";const g={__name:"AuthenticationCardLogo",setup(l){return(n,e)=>(i(),a(r(s),{href:"/"},{default:o(()=>[...e[0]||(e[0]=[t("img",{src:"/images/logodigix.jpg",alt:"digixpoker",class:"logo-digixpoker",style:{"max-width":"10rem"}},null,-1)])]),_:1}))}};export{g as _};
