@@ -4,7 +4,10 @@ import AppLayout from "@/Layouts/AppLayout.vue";
 import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
 import Mesa_ganadores from "./Mesa_ganadores.vue";
 import { router } from "@inertiajs/vue3";
-import { PARTIDA_STATES } from "@/Pages/Utils/partidaStates";
+import { PARTIDA_STATES,MODO_JUEGO_PARTIDA } from "@/Pages/Utils/partidaStates";
+import { usePartidaActions } from '@/composables/usePartidaActions';
+import CancelButton from "@/Components/CancelButton.vue";
+import ButtonGeneral from "@/Components/ButtonGeneral.vue";
 
 
 import PrimaryButton from "@/Components/PrimaryButton.vue";
@@ -21,58 +24,49 @@ const title = "Configuracion Partida Actual";
 const modoJuego = ref("semi_automatica");
 const accionEnProceso = ref(null);
 
-// const jugadores_partida = ref(props.partidaActual?.jugadores);
+const paginaControlPartida = ref(1);
+
+const reloadPage = () => router.get(route("mesa.configuracion_partida_actual", props.mesa.slug));
+const { apiCall } = usePartidaActions(reloadPage);
+
+
 const jugadores_partida = computed(() => props.partidaActual?.jugadores || []);
+const estadoActual = computed(() => props.partidaActual?.estado_partida);
 const rondas_partida = computed(() => props.rondas || []);
 
 function activarSemi() {
-  modoJuego.value = "semi_automatica";
+  modoJuego.value = MODO_JUEGO_PARTIDA.SEMI_AUTOMATICA;
 }
 
 function activarAuto() {
-  modoJuego.value = "manual";
+  modoJuego.value = MODO_JUEGO_PARTIDA.MANUAL;
 }
 
-const reloadPage = () => {
-  router.get(route("mesa.configuracion_partida_actual", props.mesa.slug));
-};
+const controlesVisibles = computed(() => {
+    const estadosProhibidos = [
+        PARTIDA_STATES.PAUSADA,
+        PARTIDA_STATES.ESPERANDO_INICIO,
+        PARTIDA_STATES.CERRADA,
+        PARTIDA_STATES.ESPERANDO_GANADOR,
+        PARTIDA_STATES.FINALIZADA,
+    ];
+    return props.partidaActual && !estadosProhibidos.includes(estadoActual.value);
+});
 
-async function pausarPartida() {
-  const mesaId = props.mesa?.id;
-  if (!mesaId) {
-    console.error("No se pudo pausar: mesa_id no disponible.");
-    return;
-  }
+const puedeIniciarPartida = computed(() => {
+    if (!props.partidaActual) return true;
+    return props.partidaActual.estado === PARTIDA_STATES.ESPERANDO_INICIO;
+});
+const esModoManual = computed(() => modoJuego.value === MODO_JUEGO_PARTIDA.MANUAL);
 
-  accionEnProceso.value = "pausar_partida";
-  try {
-    const endpoint = typeof route === "function" ? route("partida.pausar") : "/admin/pausar_partida";
-    const response = await axios.post(endpoint, { mesa_id: mesaId });
-
-    if (response?.status === 200) {
-      Sweetpage_message.toast_success(response.data.message);
-      reloadPage();
-    }
-  } catch (error) {
-    console.error("Error al pausar partida:", error);
-    Sweetpage_message.show_message_alert(false,error.response.data.message);
-  } finally {
-    accionEnProceso.value = null;
-  }
-}
-
-const showSweetMessage = (estado, mensaje = null) => {
-  Sweetpage_message.show_message_alert(estado, mensaje);
-};
-// const tienePartidaActiva = computed(() => {
-//   return props.partidaActual !== null && props.partidaActual !== undefined;
-// });
+const tieneMesaActiva = computed(() => {
+    return props.mesa !== null && props.mesa !== undefined;
+});
 const tienePartidaLista = computed(() => {
   return props.partidaActual !== null && props.partidaActual !== undefined;
 });
 const tienePartidaActiva = computed(() => {
   return props.partidaActual?.estado_partida === PARTIDA_STATES.ACTIVA;
-  
 });
 
 const tienePartidaPausada = computed(() => {
@@ -87,6 +81,15 @@ const tienePartidaCerrada = computed(() => {
 const tienePartidaEsperandoGanador = computed(() => {
   return props.partidaActual?.estado_partida === PARTIDA_STATES.ESPERANDO_GANADOR;
 });
+const tienePartidaFinalizada = computed(()=>{
+    let estado_finalizado= props.partidaActual?.estado_partida === PARTIDA_STATES.FINALIZADA ||
+        props.partidaActual?.estado_partida === PARTIDA_STATES.ESPERANDO_GANADOR;
+        if(estado_finalizado){
+        paginaControlPartida.value = 2;
+    }
+  return estado_finalizado;
+
+})
 
 
 function validar_respuesta(data) {
@@ -98,12 +101,12 @@ function validar_respuesta(data) {
 
 
 function sincronizarModoDesdeMesa(modoJuegoMesa) {
-  if (modoJuegoMesa === "semi_automatica") {
+  if (modoJuegoMesa === MODO_JUEGO_PARTIDA.SEMI_AUTOMATICA) {
     activarSemi();
     return;
   }
 
-  if (modoJuegoMesa === "manual") {
+  if (modoJuegoMesa === MODO_JUEGO_PARTIDA.MANUAL) {
     activarAuto();
   }
 }
@@ -112,9 +115,7 @@ onMounted(() => {
   console.log("mesa", props.mesa);
   console.log("partidaActual", props.partidaActual);
   console.log("detallesMesa", props.detallesMesa);
-  
- 
-  
+
   sincronizarModoDesdeMesa(props.mesa?.modo_juego);
 });
 
@@ -125,23 +126,6 @@ watch(
   }
 );
 
-
-async function confirmarInicioPartida() {
-  const titulo = "¿Está seguro de iniciar la partida?";
-  return await Sweetpage_message.accion_message_confirmation(titulo);
-}
-async function confirmarReiniciarPartida() {
-  const titulo = "¿Está seguro de iniciar una nueva partida?";
-  return await Sweetpage_message.accion_message_confirmation(titulo);
-}
-async function confirmarInicioCronometro() {
-  const titulo = "¿Está seguro de iniciar el cronómetro para el jugador?";
-  return await Sweetpage_message.accion_message_confirmation(titulo);
-}
-async function confirmarComenzarRondaNueva() {
-  const titulo = "¿Está seguro de comenzar una nueva ronda?";
-  return await Sweetpage_message.accion_message_confirmation(titulo);
-}
 async function confirmarConfirmacionCambioModo() {
   const titulo = "¿Está seguro de cambiar el modo de juego?";
   const mensaje = "Podras volver a cambiar el modo de juego mas adelante si lo deseas.";
@@ -153,154 +137,24 @@ function partidaEnCurso() {
 }
 
 
-async function iniciarPartida(mesaId) {
-
- if (partidaEnCurso()) {
-    Sweetpage_message.show_message_alert(false, "La partida ya está en curso.");
-    return;
-  }
-
-  const confirmado = await confirmarInicioPartida();
-
-  if (!confirmado) {
-    return;
-  }
-  let data = {
-    mesa_id: mesaId,
-  };
-  try {
-    let resp = await axios.post("/admin/iniciar_partida", data, null);
-    console.log('resp iniciar_partida',resp);
-    if (validar_respuesta(resp.data)) {
-      Sweetpage_message.toast_success(resp.data.message);
-      reloadPage();
-    } else {
-      Sweetpage_message.show_message_alert(false,resp.data.message);
+const ejecutarAccion = async (url, titulo, mensaje = 'No podras revertir esto!') => {
+    const confirmado = await Sweetpage_message.accion_message_confirmation(titulo, mensaje);
+    if (confirmado) {
+        await apiCall(url, { mesa_id: props.mesa.id });
     }
-  } catch (error) {
-    console.log('er',error);
-    showSweetMessage(false,error.response.data.message);
-  }
-}
+};
+const ejecutarAccionSinConfirmacion = async (url, data = {}) => {
+    await apiCall(url, data);
+};
 
-async function iniciarNuevaPartida(mesaId) {
-  const confirmacion = await confirmarReiniciarPartida();
-  if (!confirmacion) {
-    return;
-  }
+const iniciarPartida = () => ejecutarAccion("/admin/iniciar_partida", "¿Está seguro de iniciar la partida?");
+const avanzarRonda = () => ejecutarAccion("/admin/partida_avanzar_ronda", "Está seguro de comenzar una nueva ronda?");
+const pasarTurnoJugador = () => ejecutarAccionSinConfirmacion("/admin/pasar_turno_jugador", { mesa_id: props.mesa.id });
+const retrocederTurnoJugador = () => ejecutarAccionSinConfirmacion("/admin/retroceder_turno_jugador", { mesa_id: props.mesa.id });
+const ejecutarTimerJugadorTurno = () => ejecutarAccion("/admin/ejecutar_timer_jugador_turno", "¿Está seguro de iniciar el cronómetro para el jugador?");
+const iniciarNuevaPartida = () => ejecutarAccion("/admin/iniciar_partida_nueva", "¿Está seguro de iniciar una nueva partida?","No podras revertir esto!");
+const pausarYReanudarPartida = () => apiCall("/admin/pausar_partida", { mesa_id: props.mesa.id });
 
-  let data = {
-    mesa_id: mesaId,
-  };
-  try {
-    let resp = await axios.post("/admin/iniciar_partida_nueva", data, null);
-
-    console.log("resp", resp);
-    if (validar_respuesta(resp.data)) {
-      Sweetpage_message.toast_success(resp.data.message);
-      reloadPage();
-    } else {
-      Sweetpage_message.show_message_alert(false,resp.data.message);
-    }
-  } catch (error) {
-    console.log('er',error);
-    Sweetpage_message.show_message_alert(false,error.response.data.message);
-  }
-}
-
-async function avanzarRondaNueva(mesaId) {
-  const confirmacion = await confirmarComenzarRondaNueva();
-  if (!confirmacion) {
-    return;
-  }
-
-  try {
-    let data = {
-      mesa_id: mesaId,
-    };
-    let resp = await axios.post("/admin/partida_avanzar_ronda", data, null);
-
-    console.log("resp ronda nueva", resp);
-    if (validar_respuesta(resp.data)) {
-      Sweetpage_message.toast_success(resp.data.message);
-      reloadPage();
-    } else {
-      Sweetpage_message.show_message_alert(false,resp.data.message);
-    }
-  } catch (error) {
-    console.log('er',error);
-    Sweetpage_message.show_message_alert(false,error.response.data.message);
-  }
-}
-
-async function ejecutarTimerJugadorTurno(mesaId){
-try {
-
-    const confirmacion = await confirmarInicioCronometro();
-    if(!confirmacion){
-      return;
-    }
-
-    let data = {
-      mesa_id: mesaId,
-    };
-    let resp = await axios.post("/admin/ejecutar_timer_jugador_turno", data, null);
-
-    console.log("resp time bank", resp);
-    if (validar_respuesta(resp.data)) {
-      Sweetpage_message.toast_success(resp.data.message);
-      reloadPage();
-    } else {
-      Sweetpage_message.show_message_alert(false,resp.data.message);
-    }
-  } catch (error) {
-    console.log('er',error);
-    Sweetpage_message.show_message_alert(false,error.response.data.message);
-  }
-
-}
-
-async function pasarTurnoJugador(mesaId){
-try {
-    let data = {
-      mesa_id: mesaId,
-    };
-    let resp = await axios.post("/admin/pasar_turno_jugador", data, null);
-
-    console.log("resp pasar turno", resp);
-    if (validar_respuesta(resp.data)) {
-      Sweetpage_message.toast_success(resp.data.message);
-      reloadPage();
-    } else {
-      Sweetpage_message.show_message_alert(false,resp.data.message);
-    }
-  } catch (error) {
-    console.log('er',error);
-    Sweetpage_message.show_message_alert(false,error.response.data.message);
-  }
-
-}
-
-async function retrocederTurnoJugador(mesaId){
-try {
-    let data = {
-      mesa_id: mesaId,
-    };
-    let resp = await axios.post("/admin/retroceder_turno_jugador", data, null);
-
-    console.log("resp retroceder turno", resp);
-    if (validar_respuesta(resp.data)) {
-      Sweetpage_message.toast_success(resp.data.message);
-      reloadPage();
-    } else {
-      Sweetpage_message.show_message_alert(false,resp.data.message);
-    }
-  } catch (error) {
-    console.log('er',error);
-    Sweetpage_message.show_message_alert(false,error.response.data.message);
-  }
-
-}
 
 async function mesaActualizarModoJuego(mesaId,modo){
 try {
@@ -392,11 +246,13 @@ const pasarSiguienteRonda = computed(() => {
   return siguiente; 
 });
 
-// Detecta si el modo de juego permite control manual de turnos
-const esModoManual = computed(() => modoJuego.value === "manual");
+function visitarPaginaControlInicio() {
+  paginaControlPartida.value = 1;
+}
 
-
-
+function visitarPaginaControlResultados() {
+  paginaControlPartida.value = 2;
+}
 
 </script>
 
@@ -424,11 +280,8 @@ const esModoManual = computed(() => modoJuego.value === "manual");
       </div>
 
       <div class="card-body">
-        <div class="config-layout">
-          <div class="acciones-panel" v-if="tienePartidaLista && 
-            !tienePartidaPausada && !esperandoInicio && 
-            !tienePartidaCerrada && !tienePartidaEsperandoGanador &&
-            !tienePartidaEsperandoGanador">
+        <div class="config-layout" v-if="paginaControlPartida==1">
+          <div class="acciones-panel" v-if="controlesVisibles">
             
             <p class="seccion-titulo">Acciones de partida</p>
             <div class="acciones-grid">
@@ -474,7 +327,7 @@ const esModoManual = computed(() => modoJuego.value === "manual");
               <button
                 type="button"
                 class="btn-accion btn-amarillo-borde"
-                @click="avanzarRondaNueva(props.mesa.id)"
+                @click="avanzarRonda(props.mesa.id)"
               >
               <i class="fas fa-forward mr-2"></i>
                 Sig. Ronda
@@ -492,22 +345,19 @@ const esModoManual = computed(() => modoJuego.value === "manual");
             <div class="acciones-grid mb-3">
 
                 <button 
-                v-if="!tienePartidaLista && !tienePartidaPausada && !tienePartidaCerrada && 
-                !tienePartidaEsperandoGanador && !tienePartidaEsperandoGanador"
-
+                v-if="puedeIniciarPartida"
                 type="button"
                 class="btn-accion btn-disenio btn-verde-borde" 
                 @click="iniciarPartida(props.mesa?.id)">
                   <i class="fas fa-play mr-2"></i>
-                  
                     Iniciar Partida
                 </button>
                 
-              <button  v-if="tienePartidaPausada"
+              <button  v-if="tienePartidaActiva || tienePartidaPausada"
                 type="button"
                 class="btn-accion btn-azul-borde"
                 :disabled="accionEnProceso === 'pausar_partida'"
-                @click="pausarPartida"
+                @click="pausarYReanudarPartida"
               >
                 <i :class="props.partidaActual?.estado_partida  === 'activa' ? 'fas fa-pause mr-2' : 'fas fa-play mr-2'"></i>
               
@@ -520,13 +370,13 @@ const esModoManual = computed(() => modoJuego.value === "manual");
                 @click="iniciarNuevaPartida(props.mesa?.id)"
               >
                <i class="fas fa-redo mr-1"></i>
-                Reiniciar Partida
+                Iniciar Nueva Partida
               </button>
       
             </div>
             
             <p class="seccion-titulo">Sistema</p>
-            <div class="flex justify-content-center" v-if="tienePartidaLista">
+            <div class="flex justify-content-center" v-if="tieneMesaActiva">
               
               <div class="modo-switch mb-3">
                 <button
@@ -557,12 +407,27 @@ const esModoManual = computed(() => modoJuego.value === "manual");
           
             
           </div>
+
+          <div class="flex justify-end mt-4">
+            <ButtonGeneral v-if="paginaControlPartida==1 && tienePartidaFinalizada" @click="visitarPaginaControlResultados"   > Ingresar resultados</ButtonGeneral>
+          </div>
           
         </div>
+        <div v-if="paginaControlPartida == 2 && tienePartidaFinalizada ">
+            <Mesa_ganadores  :detallesMesa="detallesMesa"  :partidaActual="partidaActual"   > </Mesa_ganadores> 
 
+            <div class="flex justify-end mt-4">
+              <ButtonGeneral v-if="tienePartidaFinalizada" @click="visitarPaginaControlInicio"><i class="fas fa-reply"></i> Página de control</ButtonGeneral>
+            </div>
+        
+        </div>
+        
 
-
-        <Mesa_ganadores  :detallesMesa="detallesMesa"  :partidaActual="partidaActual"   > </Mesa_ganadores> 
+        <div class="flex justify-start mt-4">
+          <CancelButton :href="route('mesa.listar')">
+              <i class="fas fa-reply"></i> &nbsp; Salir
+          </CancelButton>
+        </div>
       </div>
     </div>
   </AppLayout>

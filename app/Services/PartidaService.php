@@ -406,7 +406,7 @@ class PartidaService extends PartidaRepository
             DB::beginTransaction();
 
             // Finalize current active partida
-            $partida_activa = Partida::where('mesa_id', $mesa->id)
+            $partida_activa = Partida::active()->where('mesa_id', $mesa->id)
                 ->whereIn('estado_partida', [
                     Estado::ACTIVA->value,
                     Estado::PAUSADA->value,
@@ -3541,6 +3541,7 @@ class PartidaService extends PartidaRepository
                         'is_small_blind' => $jugador->is_small_blind,
                         'is_big_blind' => $jugador->is_big_blind,
                         'apuesta_ronda' => $apuesta ? $apuesta->monto : 0,
+                        'accion_ronda' => $apuesta ? $apuesta->accion_jugador : null,
                         'apuesta_partida' => $montoApuestaTotal ?? 0, //$jugador->monto_apuesta,
                         "es_turno" => $jugador->es_turno,
                         "cronometro_activo" => $jugador->cronometro_activo,
@@ -3683,6 +3684,8 @@ class PartidaService extends PartidaRepository
                     $apuesta = null;
                     if ($ronda_en_curso) {
                         $apuesta = $this->apuestaEnRondaRepository->first_apuesta_ronda_user($ronda_en_curso->id, $jugador->id);
+                        $accion = $this->apuestaEnRondaRepository->first_accion_ronda_user($ronda_en_curso->id, $jugador->id);
+
                         $apuesta_total = $this->apuestaEnRondaRepository->total_apostado_en_partida($partida->id, $jugador->id);
                         $montoApuestaTotal = $apuesta_total ?? 0;
                     }
@@ -3703,6 +3706,7 @@ class PartidaService extends PartidaRepository
                         'is_small_blind' => $jugador->is_small_blind,
                         'is_big_blind' => $jugador->is_big_blind,
                         'apuesta_ronda' => $apuesta ? $apuesta->monto : 0,
+                        'accion_ronda' => $accion ? $accion->accion_jugador : null,
                         'apuesta_partida' => $montoApuestaTotal,// $jugador->monto_apuesta,
                         "es_turno" => $jugador->es_turno,
                         "listo_siguiente_partida" => (bool) ($jugador->listo_siguiente_partida ?? false),
@@ -4808,8 +4812,8 @@ class PartidaService extends PartidaRepository
             $role_sm_blind_user = $this->jugadoresPartidaRepository->get_is_small_blind($partidaId, $user_id);
             $role_big_blind_user = $this->jugadoresPartidaRepository->get_is_big_blind($partidaId, $user_id);
 
-            if ($accionJugador == 'small_blind' || $accionJugador == 'big_blind') {
-                $ronda = Ronda::where('partida_id', $partidaId)->first();
+            if ($accionJugador == Estado::SMALL_BLIND->value || $accionJugador == Estado::BIG_BLIND->value) {
+                $ronda = Ronda::active()->where('partida_id', $partidaId)->first();
                 if (!is_null($role_sm_blind_user)) {
                     $role_sm_blind_user->monto_apuesta = $monto_apuesta;
                     $role_sm_blind_user->update();
@@ -4822,7 +4826,7 @@ class PartidaService extends PartidaRepository
                     $model_r->save();
 
                     $ronda = $this->rondaRepository->first_ronda_partida($partidaId);
-                    $ronda->estado_ronda = 'en_curso';
+                    $ronda->estado_ronda = Estado::EN_CURSO->value;
                     $ronda->update();
 
                     $this->apuestaEnRondaRepository->registrarBitacora($ronda, BaseRepository::ACCION_GUARDAR);  //bitacora
@@ -4912,7 +4916,7 @@ class PartidaService extends PartidaRepository
                 $mesaId = (int) $partida->mesa_id;
 
                 if (!is_null($big)) {
-                    if ($accionJugador == 'igualar') {
+                    if ($accionJugador == Estado::IGUALAR->value) {
                         $totalApostadoUser = $this->obtenerApuestaTotalUsuarioEnRonda($rondaIdEnCurso, (int) $user_id);
                         $monto_result = $monto_apuesta + $totalApostadoUser;
 
@@ -4944,7 +4948,7 @@ class PartidaService extends PartidaRepository
                         $this->emitirMatchUpdatedPorMesaId($mesaId);
                         return RespuestaHelper::message('success', 200, 'El registro se realizó correctamente.', ['data' => $model_r]);
 
-                    } else if ($accionJugador == 'pasar') {
+                    } else if ($accionJugador == Estado::PASAR->value) {
                         // Validate: check only allowed when there is nothing to call
                         $totalApostadoUser = $this->obtenerApuestaTotalUsuarioEnRonda($rondaIdEnCurso, (int) $user_id);
                         if ($apuesta_mayor_en_curso > 0 && $totalApostadoUser < $apuesta_mayor_en_curso) {
@@ -4958,7 +4962,7 @@ class PartidaService extends PartidaRepository
 
                         $model_r = new ApuestaEnRonda();
                         $model_r->monto = 0;
-                        $model_r->accion_jugador = 'pasar';
+                        $model_r->accion_jugador = Estado::PASAR->value;
                         $model_r->ronda_id = $ronda_en_curso->id;
                         $model_r->user_id = $user_id;
                         $model_r->save();
@@ -4971,7 +4975,7 @@ class PartidaService extends PartidaRepository
                         $this->emitirMatchUpdatedPorMesaId($mesaId);
                         return RespuestaHelper::message('success', 200, 'El registro se realizó correctamente.', ['data' => $model_r]);
 
-                    } else if ($accionJugador == 'subir') {
+                    } else if ($accionJugador == Estado::SUBIR->value) {
                         $totalApostadoUser = $this->obtenerApuestaTotalUsuarioEnRonda($rondaIdEnCurso, (int) $user_id);
                         $monto_result = $monto_apuesta + $totalApostadoUser;
 
@@ -4990,7 +4994,7 @@ class PartidaService extends PartidaRepository
 
                         $model_r = new ApuestaEnRonda();
                         $model_r->monto = $monto_apuesta;
-                        $model_r->accion_jugador = $isAllIn ? 'all_in' : $accionJugador;
+                        $model_r->accion_jugador = $isAllIn ? Estado::ALL_IN->value : $accionJugador;
                         $model_r->ronda_id = $ronda_en_curso->id;
                         $model_r->user_id = $user_id;
                         $model_r->save();
@@ -5006,17 +5010,17 @@ class PartidaService extends PartidaRepository
                         $this->emitirMatchUpdatedPorMesaId($mesaId);
                         return RespuestaHelper::message('success', 200, 'El registro se realizó correctamente.', ['data' => $model_r]);
 
-                    } else if ($accionJugador == 'retirarse') {
+                    } else if ($accionJugador == Estado::RETIRARSE->value) {
                         $model_r = new ApuestaEnRonda();
                         $model_r->monto = 0;
-                        $model_r->accion_jugador = 'retirado';
+                        $model_r->accion_jugador = Estado::RETIRARSE->value;
                         $model_r->ronda_id = $ronda_en_curso->id;
                         $model_r->user_id = $user_id;
                         $model_r->save();
 
                         $user_partida = $this->jugadoresPartidaRepository->first_user_retirada_del_juego($partidaId, $user_id);
 
-                        //crear el jugador retirado
+                        //crear para sala espera el jugador retirado
                         if ($user_partida) {
 
                             $nuevoJugador = $user_partida->replicate();
@@ -6196,7 +6200,7 @@ class PartidaService extends PartidaRepository
             return RespuestaHelper::message(
                 'success',
                 200,
-                'Ronda avanza correctamente.',
+                'La ronda avanzó correctamente.',
                 [
                     'data' => $informacion,
                     'rondaActual' => $rondaActual

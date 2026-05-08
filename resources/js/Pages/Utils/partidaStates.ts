@@ -16,3 +16,20 @@ export const MODO_JUEGO_PARTIDA = {
     AUTOMATICA: 'automatica',
 
 };
+export const ESTADO_ACCIONES = {
+    SMALL_BLIND: 'small_blind',
+    BIG_BLIND: 'big_blind',
+    IGUALAR: 'igualar',
+    PASAR: 'pasar',
+    SUBIR: 'subir',
+    RETIRARSE: 'retirarse',
+    ALL_IN: 'all_in',
+}
+export const ESTADO_GENERAL = {
+    ACTIVO: 'activo',
+    INACTIVO: 'inactivo',
+}
+export const ESTADO_RONDA = {
+    EN_CURSO: 'en_curso',
+    FINALIZADA: 'finalizada',
+}

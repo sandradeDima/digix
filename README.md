@@ -76,3 +76,4 @@ eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIyIiwianRpIjoiNGY0MDBjYzM4ZTUyYTg
 
 revisar usuarios conectados mas de los dispositivos. se inicia como guest
 
+

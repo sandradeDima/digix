@@ -80,6 +80,8 @@ enum Estado: string
     case SUBIR = "subir";       // Raise
     case RETIRARSE = "retirarse"; // Fold
     case ALL_IN = "all_in";     // All-in
+    case SMALL_BLIND = "small_blind";
+    case BIG_BLIND = "big_blind";
 
 
 

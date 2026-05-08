@@ -20,9 +20,9 @@ const titulo_modal = ref(null);
 const title = ref(props.title ?? 'Historial de partidas');
 
 function cargar_datos(data) {
-  // console.log("json",data);
-  // datos.value = JSON.parse(data.datos);
-   datos.value = data.datos;
+  console.log("json",data);
+  datos.value = JSON.parse(data.datos);
+  //  datos.value = data.datos;
 
   mostrarModal.value = true;
   titulo_modal.value = data.objeto + " : " + data.accion;
