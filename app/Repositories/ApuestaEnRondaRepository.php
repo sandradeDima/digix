@@ -66,6 +66,12 @@ class ApuestaEnRondaRepository extends BaseRepository
 
         return $result;
     }
+    public function first_accion_ronda_user($rondaId, $userId)
+    {
+        return $this->model->active()->where('ronda_id', $rondaId)
+            ->where('user_id', $userId)
+            ->first();
+    }
 
     public function total_apostado_en_partida(int $partidaId, int $userId): float
     {

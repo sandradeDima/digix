@@ -1,1 +1,0 @@
-const A={ACTIVA:"activa",PAUSADA:"pausada",FINALIZADA:"finalizada",ESPERANDO_INICIO:"esperando_inicio",ESPERANDO_GANADOR:"esperando_ganador",CERRADA:"cerrada"},a={SEMI_AUTOMATICA:"semi_automatica",MANUAL:"manual"};export{a as M,A as P};

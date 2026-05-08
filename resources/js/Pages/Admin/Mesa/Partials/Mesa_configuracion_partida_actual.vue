@@ -1,15 +1,15 @@
 <script setup>
-import { ref, onMounted, watch,computed } from "vue";
+import { ref, onMounted, watch,computed,onUnmounted } from "vue";
 import AppLayout from "@/Layouts/AppLayout.vue";
 import Sweetpage_message from "@/Pages/Utils/Sweetpage_message";
 import Mesa_ganadores from "./Mesa_ganadores.vue";
 import { router } from "@inertiajs/vue3";
-import { PARTIDA_STATES,MODO_JUEGO_PARTIDA } from "@/Pages/Utils/partidaStates";
+import { PARTIDA_STATES,MODO_JUEGO_PARTIDA,ESTADO_ACCIONES,ESTADO_GENERAL,ESTADO_RONDA } from "@/Pages/Utils/partidaStates";
 import { usePartidaActions } from '@/composables/usePartidaActions';
 import CancelButton from "@/Components/CancelButton.vue";
+import ButtonGeneral from "@/Components/ButtonGeneral.vue";
 
 
-import PrimaryButton from "@/Components/PrimaryButton.vue";
 
 const props = defineProps({
   mesa: Object,
@@ -23,6 +23,8 @@ const title = "Configuracion Partida Actual";
 const modoJuego = ref("semi_automatica");
 const accionEnProceso = ref(null);
 
+const paginaControlPartida = ref(1);
+
 const reloadPage = () => router.get(route("mesa.configuracion_partida_actual", props.mesa.slug));
 const { apiCall } = usePartidaActions(reloadPage);
 
@@ -31,12 +33,16 @@ const jugadores_partida = computed(() => props.partidaActual?.jugadores || []);
 const estadoActual = computed(() => props.partidaActual?.estado_partida);
 const rondas_partida = computed(() => props.rondas || []);
 
-function activarSemi() {
+function activarSemiAutomatica() {
   modoJuego.value = MODO_JUEGO_PARTIDA.SEMI_AUTOMATICA;
 }
 
-function activarAuto() {
+function activarManual() {
   modoJuego.value = MODO_JUEGO_PARTIDA.MANUAL;
+}
+
+function activarAutomatica() {
+  modoJuego.value = MODO_JUEGO_PARTIDA.AUTOMATICA;
 }
 
 const controlesVisibles = computed(() => {
@@ -79,8 +85,12 @@ const tienePartidaEsperandoGanador = computed(() => {
   return props.partidaActual?.estado_partida === PARTIDA_STATES.ESPERANDO_GANADOR;
 });
 const tienePartidaFinalizada = computed(()=>{
-  return props.partidaActual?.estado_partida === PARTIDA_STATES.FINALIZADA ||
-         props.partidaActual?.estado_partida === PARTIDA_STATES.ESPERANDO_GANADOR;
+    let estado_finalizado= props.partidaActual?.estado_partida === PARTIDA_STATES.FINALIZADA ||
+        props.partidaActual?.estado_partida === PARTIDA_STATES.ESPERANDO_GANADOR;
+        if(estado_finalizado){
+        paginaControlPartida.value = 2;
+    }
+  return estado_finalizado;
 
 })
 
@@ -95,12 +105,14 @@ function validar_respuesta(data) {
 
 function sincronizarModoDesdeMesa(modoJuegoMesa) {
   if (modoJuegoMesa === MODO_JUEGO_PARTIDA.SEMI_AUTOMATICA) {
-    activarSemi();
+    activarSemiAutomatica();
     return;
   }
-
   if (modoJuegoMesa === MODO_JUEGO_PARTIDA.MANUAL) {
-    activarAuto();
+    activarManual();
+  }
+   if (modoJuegoMesa === MODO_JUEGO_PARTIDA.AUTOMATICA) {
+    activarAutomatica();
   }
 }
 
@@ -226,7 +238,7 @@ const pasarAnteriorTurnoJugador = computed(() => {
   return antJugador;
 });
 const rondaActual = computed(() => {
-  return rondas_partida.value.find(r => r.estado_ronda === 'en_curso');
+  return rondas_partida.value.find(r => r.estado_ronda === ESTADO_RONDA.EN_CURSO);
 });
 
 const pasarSiguienteRonda = computed(() => {
@@ -237,6 +249,57 @@ const pasarSiguienteRonda = computed(() => {
   const siguiente = rondas_partida.value.find(r => Number(r.nro_ronda) === nroSiguiente);
   
   return siguiente; 
+});
+
+const todosJugaronRonda = computed(() => {
+  if (!rondaActual.value) return true;
+  if (!jugadores_partida.value || jugadores_partida.value.length === 0) return true;
+
+  const jugadoresEnMesa = jugadores_partida.value.filter(j => j.estado_jugador === ESTADO_GENERAL.ACTIVO);
+
+  const jugadoresPorActuar = jugadoresEnMesa.filter(j => 
+    j.accion_ronda !== ESTADO_ACCIONES.RETIRARSE && j.accion_ronda !==  ESTADO_ACCIONES.ALL_IN
+  );
+
+  if (jugadoresPorActuar.length === 0) return true;
+
+  const maxApuesta = Math.max(...jugadoresEnMesa.map(j => Number(j.apuesta_ronda) || 0));
+
+  return jugadoresPorActuar.every(j => 
+    j.accion_ronda !== null && Number(j.apuesta_ronda) === maxApuesta
+  );
+});
+
+function visitarPaginaControlInicio() {
+  paginaControlPartida.value = 1;
+}
+
+function visitarPaginaControlResultados() {
+  paginaControlPartida.value = 2;
+}
+onMounted(() => {
+    window.Echo.channel(`channel-mesa-${props.mesa.id}`)
+        .listen('.match_updated', (e) => {
+            console.log("Evento recibido:", e);
+            actualizarDatosEvento();
+        });
+
+      sincronizarModoDesdeMesa(props.mesa?.modo_juego);
+});
+
+const actualizarDatosEvento = () => {
+  router.reload({
+    only: ['partidaActual', 'detallesMesa', 'mesa', 'rondas'],
+    preserveScroll: true,
+    preserveState: true,
+    onSuccess: () => {
+      console.log("Información de partida y mesa actualizada desde el servidor");
+    }
+  });
+};
+
+onUnmounted(() => {
+    window.Echo.leave(`channel-mesa-${props.mesa.id}`);
 });
 
 
@@ -250,7 +313,7 @@ const pasarSiguienteRonda = computed(() => {
 
     <div class="card">
       <div
-        class="card-header bg-default pl-1 pb-0 text-white"
+        class="card-header bg-default p-3 p-0 m-0 text-white"
         style="
           background: #1f2937;
           background: linear-gradient(
@@ -260,13 +323,19 @@ const pasarSiguienteRonda = computed(() => {
           );
         "
       >
-        <div class="d-flex justify-content-between">
-          <div><h3 class="card-title ml-4">Configuración y control de la partida</h3></div>
-        </div>
+      <div class="d-flex align-items-center">
+        <CancelButton :href="route('mesa.listar')" class="ml-2">
+          <i class="fas fa-reply"></i> &nbsp; Salir
+        </CancelButton>
+
+        <h3 class="card-title mb-0 ml-2">
+          Configuración y control de la partida
+        </h3>
+      </div>
       </div>
 
       <div class="card-body">
-        <div class="config-layout" >
+        <div class="config-layout" v-if="paginaControlPartida==1">
           <div class="acciones-panel" v-if="controlesVisibles">
             
             <p class="seccion-titulo">Acciones de partida</p>
@@ -279,7 +348,7 @@ const pasarSiguienteRonda = computed(() => {
               >
                 <i class="fas fa-clock mr-2"></i>
                 Iniciar Reloj
-                <span class="mt-1 info-jugador">
+                <span class="info-jugador">
                  Para: {{ jugadorTurno?.username || 'Esperando...' }}
                 </span>
               </button>
@@ -292,7 +361,7 @@ const pasarSiguienteRonda = computed(() => {
               >
                 <i class="fas fa-forward mr-2"></i>
                 Pasar Turno
-                <span class="mt-1 info-jugador">
+                <span class="info-jugador">
                   Siguiente: {{ pasarSigTurnoJugador?.username}}
                 </span>
               </button>
@@ -304,7 +373,7 @@ const pasarSiguienteRonda = computed(() => {
               >
                 <i class="fas fa-backward mr-2"></i>
                 Retroceder Turno
-                <span class="mt-1 info-jugador">
+                <span class="info-jugador">
                   Anterior: {{ pasarAnteriorTurnoJugador?.username}}
                 </span>
               </button>
@@ -314,10 +383,13 @@ const pasarSiguienteRonda = computed(() => {
                 type="button"
                 class="btn-accion btn-amarillo-borde"
                 @click="avanzarRonda(props.mesa.id)"
+                v-if="todosJugaronRonda"
+                :disabled="!todosJugaronRonda"
+                :title="!todosJugaronRonda ? 'Todos los jugadores deben completar su apuesta' : ''"
               >
               <i class="fas fa-forward mr-2"></i>
                 Sig. Ronda
-                <span class="mt-1 info-jugador">
+                <span class="info-jugador">
                  Ronda: {{ pasarSiguienteRonda?.nombre || 'Finalizar' }}
                 </span>
               </button>
@@ -393,18 +465,21 @@ const pasarSiguienteRonda = computed(() => {
           
             
           </div>
+
+          <div class="flex justify-end mt-4">
+            <ButtonGeneral v-if="paginaControlPartida==1 && tienePartidaFinalizada" @click="visitarPaginaControlResultados"   > Ingresar resultados</ButtonGeneral>
+          </div>
           
         </div>
-        <div>
+        <div v-if="paginaControlPartida == 2 && tienePartidaFinalizada ">
             <Mesa_ganadores  :detallesMesa="detallesMesa"  :partidaActual="partidaActual"   > </Mesa_ganadores> 
-        </div>
-        
 
-        <div class="flex justify-start mt-4">
-          <CancelButton :href="route('mesa.listar')">
-              <i class="fas fa-reply"></i> &nbsp; Salir
-          </CancelButton>
+            <div class="flex justify-end mt-4">
+              <ButtonGeneral v-if="tienePartidaFinalizada" @click="visitarPaginaControlInicio"><i class="fas fa-reply"></i> Página de control</ButtonGeneral>
+            </div>
+        
         </div>
+      
       </div>
     </div>
   </AppLayout>
@@ -450,32 +525,32 @@ $color-gray: #616161;
 
 .acciones-grid {
   display: grid;
-  // grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 0.75rem;
 }
 .btn-disenio{
-  min-height: 100px;
+  min-height: 80px;
   padding: 0.65rem 0.85rem;
 
   text-transform: uppercase;
   font-size: 0.8rem;
   border-radius: 5px;
-  
+  // height: fit-content;
 }
 .btn-accion {
-  min-height: 120px;
+  min-height: 100px;
   padding: 0.65rem 0.85rem;
   border-radius: 5px;
   color: $color-texto;
   font-weight: 800;
   background-color: #ffffff;
   text-transform: uppercase;
-  font-size: 1rem;
+  font-size: 0.9rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  text-align: center;
 }
 .invisible-button {
   visibility: hidden;
@@ -503,6 +578,7 @@ $color-gray: #616161;
   font-weight: 800;
   text-transform: none !important;
   font-size: 1rem;
+  margin-top: 0.1rem;
   // text-transform: uppercase;
   // font-style: italic;
 }
@@ -534,10 +610,10 @@ $color-gray: #616161;
   font-weight: 800;
   transition: background-color 0.2s ease, color 0.2s ease;
   text-transform: uppercase;
-  font-size: 1rem;
-  min-height:140px;
-  min-width: 200px;
-  letter-spacing: 2px;
+  font-size: 0.9rem;
+  min-height: 100px;
+  min-width: 140px;
+  letter-spacing: 1px;
 }
 .btn-semiautomatico{
   border-radius: 8px 0px 0px 8px;
@@ -570,6 +646,54 @@ $color-gray: #616161;
 @media (max-width: 960px) {
   .config-layout {
     grid-template-columns: 1fr;
+  }
+  .btn-accion {
+    min-height: 50px;
+    font-size: 0.7rem;
+    padding: 0.4rem;
+  }
+  .info-jugador {
+    font-size: 0.6rem;
+    padding: 0rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .acciones-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.5rem;
+  }
+
+  .btn-accion {
+    min-height: 80px;
+    font-size: 0.8rem;
+    padding: 0.2rem;
+  }
+
+  .info-jugador {
+    font-size: 0.75rem;
+  }
+
+  .modo-btn {
+    min-height: 80px;
+    min-width: 120px;
+    font-size: 0.8rem;
+    letter-spacing: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .modo-switch {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .modo-btn {
+    width: 100%;
+    min-height: 60px;
+    border-radius: 4px !important;
+    margin-bottom: 2px;
   }
 }
 </style>
