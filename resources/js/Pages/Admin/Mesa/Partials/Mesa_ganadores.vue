@@ -794,7 +794,7 @@ function getPozoCards(pozo) {
     index,
     total: instances,
     isClone: true,
-  }));
+  })).filter((card) => !splitAssignments[card.key]); // Oculta clones que ya fueron asignados a un asiento
 }
 
 function getPozoDetalle(pozo, card) {
@@ -866,7 +866,8 @@ onBeforeUnmount(() => {
         >
           <div class="relative">
             <div
-              class="flex h-[58px] min-w-[90px] items-center rounded-md border text-white shadow-md transition-all duration-300 sm:h-[64px] sm:min-w-[116px]"
+              class="flex h-[128px] min-w-[140px] items-center rounded-md 
+              border text-white shadow-md transition-all duration-300 sm:h-[100px] sm:min-w-[110px]"
               :class="[
                 asiento.lado === 'right' ? 'justify-end pr-2.5 sm:pr-3' : 'justify-start pl-2.5 sm:pl-3',
                 asiento.esTurno
@@ -938,10 +939,7 @@ onBeforeUnmount(() => {
           class="absolute z-20 flex items-end gap-1"
           :style="asiento.fichasPos"
         >
-        <!----
-          <span class="h-4 w-4 rounded-full border border-zinc-700 bg-zinc-50"></span>
-          <span class="h-5 w-5 rounded-full border border-indigo-700 bg-indigo-400"></span>
-          <span class="h-6 w-6 rounded-full border border-amber-700 bg-amber-400"></span> -->
+     
         </div>
              
         <div class="absolute inset-0 z-20 flex items-center justify-center px-2 sm:px-3">
@@ -1013,12 +1011,7 @@ onBeforeUnmount(() => {
                     </div>
                   </div>
                 </div>
-              <!----  <p
-                  v-if="Boolean(splitModeByPozo[pozo.id])"
-                  class="mt-1 text-center text-[9px] font-bold uppercase tracking-[0.08em] text-cyan-100/90 sm:text-[10px]"
-                >
-                  Arrastra cada ganador al jugador
-                </p>  -->
+              
                 
               </div>
             </div>
