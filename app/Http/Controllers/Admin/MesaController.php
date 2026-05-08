@@ -402,8 +402,8 @@ class MesaController extends Controller
         try {
             $mesa = $this->mesaService->first_slug($slug);
  
-           // $informacion = $this->partidaService->obtener_info_partida_mesa_detalle($mesa->id);
-            $informacion=$this->json_test_info_partida()->getData(true);
+            $informacion = $this->partidaService->obtener_info_partida_mesa_detalle($mesa->id);
+            //$informacion=$this->json_test_info_partida()->getData(true);
 
             $rondas = null;
             if ($informacion['partida'] !== null) {
