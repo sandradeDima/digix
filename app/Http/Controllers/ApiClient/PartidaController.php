@@ -4,6 +4,7 @@ namespace App\Http\Controllers\ApiClient;
 
 
 use App\Http\Controllers\Controller;
+use App\Models\HistorialPartida;
 use App\Models\Partida;
 use App\Models\User;
 use App\Services\Configuracion\ConfiguracionService;
@@ -175,6 +176,13 @@ class PartidaController extends Controller
                 'accion' => $request->accion,
                 'monto' => $request->monto,
             ]);
+
+            $historialPartida = new HistorialPartida([
+                // 'mesa_id' => $request->mesa_id,
+                'partida_id' => $request->partida_id,
+                'datos' => json_encode($request->all()),
+            ]);
+            $historialPartida->save();
 
             $supportedActions = array_keys(self::ACTION_MAP);
             $validator = Validator::make($request->all(), [

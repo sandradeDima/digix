@@ -406,7 +406,7 @@ class PartidaService extends PartidaRepository
             DB::beginTransaction();
 
             // Finalize current active partida
-            $partida_activa = Partida::where('mesa_id', $mesa->id)
+            $partida_activa = Partida::active()->where('mesa_id', $mesa->id)
                 ->whereIn('estado_partida', [
                     Estado::ACTIVA->value,
                     Estado::PAUSADA->value,
