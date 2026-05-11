@@ -239,6 +239,8 @@ const dragState = reactive({
   sourceEl: null,
   pozoId: null,
   cardKey: null,
+  cardIsClone: false,
+  cardMonto: 0,
   cardTitulo: "",
   cardDetalle: "",
   x: 0,
@@ -264,9 +266,19 @@ const estadoPartidaActualNormalizado = computed(() =>
     .trim()
 );
 
+ 
 const esperandoGanador = computed(
   () => estadoPartidaActualNormalizado.value === "esperando_ganador"
 );
+ 
+
+ /*
+ const FORCE_ESPERANDO_GANADOR = true;
+const esperandoGanador = computed(() =>
+  FORCE_ESPERANDO_GANADOR
+    ? true
+    : estadoPartidaActualNormalizado.value === "esperando_ganador"
+); */
 
 const partidaIdActual = computed(() =>
   Number(props.partidaActual?.id ?? props.partidaActual?.partida?.id ?? 0)
@@ -312,24 +324,15 @@ function hasJugadoresElegibles(pozo) {
   return totalElegibles > 0;
 }
 
-function clearPozoAssignments(pozoId) {
-  const prefix = `${pozoId}-clone-`;
-  Object.keys(splitAssignments).forEach((key) => {
-    if (key.startsWith(prefix)) {
-      delete splitAssignments[key];
-    }
-  });
-}
-
 function triggerSplit(pozo) {
   if (!pozo?.id) return;
+  if (splitAssignments[`${pozo.id}-original`]) return;
   if (!hasJugadoresElegibles(pozo)) return;
   splitModeByPozo[pozo.id] = true;
 }
 
 function showOriginal(pozoId) {
   splitModeByPozo[pozoId] = false;
-  clearPozoAssignments(pozoId);
 }
 
 function togglePozoCard(pozo, card) {
@@ -514,6 +517,8 @@ function resetDragState() {
   dragState.sourceEl = null;
   dragState.pozoId = null;
   dragState.cardKey = null;
+  dragState.cardIsClone = false;
+  dragState.cardMonto = 0;
   dragState.cardTitulo = "";
   dragState.cardDetalle = "";
   dragState.x = 0;
@@ -545,13 +550,36 @@ function triggerDropPulse(asientoId) {
   dropPulseTimeouts.set(asientoId, timeoutId);
 }
 
-function buildAsignarGanadorPayload(targetAsientoId) {
-  const partidaId = Number(props.partidaActual?.id ?? 0);
-  const potId = Number(dragState.pozoId ?? 0);
-  const userId = Number(targetAsientoId ?? 0);
-  const mesaId = Number(props.detallesMesa?.id ?? props.partidaActual?.mesa_id ?? props.detallesMesa?.mesa_id ?? 0);
+function getPozoById(pozoId) {
+  return pozos.value.find((pozo) => idsMatch(pozo?.id, pozoId)) ?? null;
+}
 
-  if (partidaId <= 0 || potId <= 0 || userId <= 0 || mesaId <= 0) {
+function getCloneMonto(pozo, cloneIndex) {
+  const total = Math.max(0, Math.round(Number(pozo?.monto) || 0));
+  const clones = getPozoCloneCount(pozo);
+  if (clones <= 0) return 0;
+
+  const base = Math.floor(total / clones);
+  const resto = total - (base * clones);
+  return base + (Math.max(0, Number(cloneIndex) || 0) === 0 ? resto : 0);
+}
+
+function getMontoCard(pozo, card) {
+  if (!card?.isClone) {
+    return Math.max(0, Math.round(Number(pozo?.monto) || 0));
+  }
+
+  return getCloneMonto(pozo, card?.index ?? 0);
+}
+
+function buildAsignarGanadorPayload(assignment, replaceExisting = false) {
+  const partidaId = partidaIdActual.value;
+  const potId = Number(assignment?.potId ?? 0);
+  const userId = Number(assignment?.asientoId ?? 0);
+  const mesaId = mesaIdActual.value;
+  const montoGanado = Math.max(0, Math.round(Number(assignment?.montoAsignado) || 0));
+
+  if (partidaId <= 0 || potId <= 0 || userId <= 0 || mesaId <= 0 || montoGanado <= 0) {
     return null;
   }
 
@@ -560,55 +588,15 @@ function buildAsignarGanadorPayload(targetAsientoId) {
     pot_id: potId,
     user_id: userId,
     mesa_id: mesaId,
+    monto_ganado: montoGanado,
+    jugada: assignment?.isClone ? "asignado_manual_split" : "asignado_manual_total",
+    replace_existing: replaceExisting,
   };
 }
 
-async function asignarGanadorBoteDesdeDrop(targetAsientoId) {
-  const payload = buildAsignarGanadorPayload(targetAsientoId);
-  if (!payload) {
-   /* console.warn("[DROP] no se pudo llamar asignar_ganador_bote: payload incompleto", {
-      partida_id: props.partidaActual?.id ?? null,
-      pot_id: dragState.pozoId ?? null,
-      user_id: targetAsientoId ?? null,
-      mesa_id: props.detallesMesa?.id ?? props.partidaActual?.mesa_id ?? null,
-    }); */
-    return;
-  }
-
-  const endpoint =
-    typeof route === "function"
-      ? route("partida.asignar_ganador_bote")
-      : "/admin/asignar_ganador_bote";
-
-  try {
-    const response = await axios.post(endpoint, payload);
-    /*console.log("[DROP] asignar_ganador_bote OK", {
-      payload,
-      response: response?.data ?? null,
-    }); */
-
-    
-      if(response.data.status==='error'){
-        Sweetpage_message.show_message_alert(false, response.data.message ?? 'Error al procesar la solicitud');
-      }
-  } catch (error) {
-    console.error("[DROP] asignar_ganador_bote ERROR", {
-      payload,
-      error: error?.response?.data ?? error?.message ?? String(error),
-    });
-      Sweetpage_message.show_message_alert(false, error?.response?.data ?? error?.message ??'Error al procesar la solicitud');
-  }
-}
-
-async function repartirSaldos() {
+async function confirmarGanadores() {
 
   //console.log("Repartir saldos - partidaIdActual:", partidaIdActual.value, "mesaIdActual:", mesaIdActual.value, "esperandoGanador:", esperandoGanador.value, "repartiendoSaldos:", repartiendoSaldos.value);
-
-  console.log("repartiendoSaldos.value",repartiendoSaldos.value);
-  console.log("esperandoGanador.value",repartiendoSaldos.value);
-  console.log("partidaIdActual.value",partidaIdActual.value);
-  console.log("mesaIdActual.value",mesaIdActual.value);
-
 
   if (repartiendoSaldos.value) return;
   if (!esperandoGanador.value) return;
@@ -616,9 +604,17 @@ async function repartirSaldos() {
     Sweetpage_message.show_message_alert(false, "No se pudo confirmar ganadores: datos incompletos.");
     return;
   }
+  const assignments = Object.entries(splitAssignments)
+    .map(([cardKey, assignment]) => ({ cardKey, ...(assignment ?? {}) }))
+    .filter((assignment) => Number(assignment?.potId ?? 0) > 0 && Number(assignment?.asientoId ?? 0) > 0);
+
+  if (assignments.length === 0) {
+    Sweetpage_message.show_message_alert(false, "Debes asignar al menos un pozo o clone antes de confirmar.");
+    return;
+  }
 
   const confirmar = await Sweetpage_message.accion_message_confirmation(
-    "Estas seguro que deseas confirmar los ganadores y repartir los saldos a estos jugadores"
+    "Estas seguro que deseas confirmar los ganadores asignados"
   );
   if (!confirmar) return;
 
@@ -626,29 +622,41 @@ async function repartirSaldos() {
   try {
     const endpoint =
       typeof route === "function"
-        ? route("partida.repartir_saldos")
-        : "/admin/repartir_saldos";
+      ? route("partida.asignar_ganador_bote")
+      : "/admin/asignar_ganador_bote";
 
-    const response = await axios.post(endpoint, {
-      partida_id: partidaIdActual.value,
-      mesa_id: mesaIdActual.value,
-    });
+    const groupedByPozo = assignments.reduce((acc, assignment) => {
+      const key = String(assignment.potId);
+      if (!acc[key]) acc[key] = [];
+      acc[key].push(assignment);
+      return acc;
+    }, {});
 
-    const status = String(response?.data?.status ?? response?.data?.estatus ?? "").toLowerCase().trim();
-    const code = Number(response?.data?.code ?? response?.status ?? 0);
-    const ok = status === "success" || code === 200;
+    for (const pozoAssignments of Object.values(groupedByPozo)) {
+      const orderedAssignments = pozoAssignments.sort((a, b) => String(a.cardKey).localeCompare(String(b.cardKey)));
+      for (let i = 0; i < orderedAssignments.length; i += 1) {
+        const assignment = orderedAssignments[i];
+        const payload = buildAsignarGanadorPayload(assignment, i === 0);
+        if (!payload) {
+          throw new Error("No se pudo construir una asignacion valida para guardar ganadores.");
+        }
 
-    if (!ok) {
-      Sweetpage_message.show_message_alert(false, response?.data?.message ?? "No se pudo repartir saldos.");
-      return;
+        const response = await axios.post(endpoint, payload);
+        const status = String(response?.data?.status ?? response?.data?.estatus ?? "").toLowerCase().trim();
+        const code = Number(response?.data?.code ?? response?.status ?? 0);
+        const ok = status === "success" || code === 200;
+        if (!ok) {
+          throw new Error(response?.data?.message ?? "No se pudo asignar un ganador de pozo.");
+        }
+      }
     }
 
-    Sweetpage_message.show_message_alert(true, response?.data?.message ?? "Saldos repartidos correctamente.");
+    Sweetpage_message.show_message_alert(true, "Ganadores confirmados correctamente.");
     window.location.reload();
   } catch (error) {
     Sweetpage_message.show_message_alert(
       false,
-      error?.response?.data?.message ?? error?.message ?? "No se pudo repartir saldos."
+      error?.response?.data?.message ?? error?.message ?? "No se pudieron confirmar los ganadores."
     );
   } finally {
     repartiendoSaldos.value = false;
@@ -656,7 +664,7 @@ async function repartirSaldos() {
 }
 
 function startCardDrag(pozo, card, event) {
-  if (!card?.isClone) return;
+  if (!esperandoGanador.value) return;
   if (event.pointerType === "mouse" && event.button != null && event.button !== 0) return;
 
   const draggableEl = event.currentTarget;
@@ -672,6 +680,8 @@ function startCardDrag(pozo, card, event) {
   dragState.sourceEl = draggableEl;
   dragState.pozoId = pozo?.id ?? null;
   dragState.cardKey = card.key;
+  dragState.cardIsClone = Boolean(card?.isClone);
+  dragState.cardMonto = getMontoCard(pozo, card);
   dragState.cardTitulo = pozo?.titulo ?? "Pozo";
   dragState.cardDetalle = getPozoDetalle(pozo, card);
   dragState.width = rect.width;
@@ -727,22 +737,6 @@ function finishCardDrag(event, cancel = false) {
     return;
   }
 
-  // Jugador destino completo
-  const jugadorDestino = asientos.value.find((a) => String(a.id) === String(targetAsientoId));
-
-  // LOG cuando sueltas sobre jugador valido
-  console.log("[DROP] clon soltado en jugador", {
-    jugador: jugadorDestino, // id, nombre, saldo, etc.
-    asientoId: targetAsientoId,
-    clone: {
-      cardKey: dragState.cardKey,
-      pozoId: dragState.pozoId,
-      titulo: dragState.cardTitulo,
-      detalle: dragState.cardDetalle,
-    },
-    pointer: { x: event.clientX, y: event.clientY },
-  });
-
   const targetEl = asientoRefs.get(targetAsientoId);
   const targetRect = targetEl?.getBoundingClientRect?.();
   if (!targetRect) {
@@ -750,9 +744,15 @@ function finishCardDrag(event, cancel = false) {
     return;
   }
 
-  void asignarGanadorBoteDesdeDrop(targetAsientoId);
-
-  splitAssignments[dragState.cardKey] = targetAsientoId;
+  const pozoAsignado = getPozoById(dragState.pozoId);
+  splitAssignments[dragState.cardKey] = {
+    asientoId: targetAsientoId,
+    potId: dragState.pozoId,
+    montoAsignado: Math.max(0, Math.round(Number(dragState.cardMonto) || 0)),
+    isClone: Boolean(dragState.cardIsClone),
+    tituloPozo: pozoAsignado?.titulo ?? dragState.cardTitulo,
+    detallePozo: dragState.cardDetalle,
+  };
   triggerDropPulse(targetAsientoId);
 
   dragState.phase = "snapping";
@@ -835,25 +835,46 @@ function getDragTrailStyle() {
   };
 }
 
-function getAssignedAsientoName(cardKey) {
-  const asientoId = splitAssignments[cardKey];
-  if (!asientoId) return "";
-
-  const asiento = asientos.value.find((item) => idsMatch(item.id, asientoId));
-  return asiento?.nombre ?? "";
-}
-
-const assignedCountByAsiento = computed(() => {
+const assignedMontoByAsiento = computed(() => {
   const totals = {};
-  Object.values(splitAssignments).forEach((asientoId) => {
+  Object.values(splitAssignments).forEach((assignment) => {
+    const asientoId = assignment?.asientoId;
     const key = String(asientoId);
-    totals[key] = (totals[key] || 0) + 1;
+    const monto = Math.max(0, Number(assignment?.montoAsignado) || 0);
+    if (!asientoId) return;
+    totals[key] = (totals[key] || 0) + monto;
   });
   return totals;
 });
 
-function getAssignedCount(asientoId) {
-  return assignedCountByAsiento.value[String(asientoId)] ?? 0;
+const assignedCardsByAsiento = computed(() => {
+  const groups = {};
+  Object.entries(splitAssignments).forEach(([cardKey, assignment]) => {
+    const asientoId = assignment?.asientoId;
+    if (!asientoId) return;
+    const key = String(asientoId);
+    if (!groups[key]) groups[key] = [];
+    groups[key].push({
+      cardKey,
+      montoAsignado: Math.max(0, Number(assignment?.montoAsignado) || 0),
+      isClone: Boolean(assignment?.isClone),
+      tituloPozo: assignment?.tituloPozo ?? "Pozo",
+    });
+  });
+  return groups;
+});
+
+function getAssignedMonto(asientoId) {
+  return assignedMontoByAsiento.value[String(asientoId)] ?? 0;
+}
+
+function getAssignedCards(asientoId) {
+  return assignedCardsByAsiento.value[String(asientoId)] ?? [];
+}
+
+function removeAssignment(cardKey) {
+  if (!cardKey) return;
+  delete splitAssignments[cardKey];
 }
 
 function getPozoCards(pozo) {
@@ -869,7 +890,7 @@ function getPozoCards(pozo) {
         total: 1,
         isClone: false,
       },
-    ];
+    ].filter((card) => !splitAssignments[card.key]);
   }
 
   const instances = getPozoCloneCount(pozo);
@@ -882,15 +903,15 @@ function getPozoCards(pozo) {
 }
 
 function getPozoDetalle(pozo, card) {
-  if (!card?.isClone) return pozo?.detalle ?? "";
+  if (!card?.isClone) return `$${formatMonto(getMontoCard(pozo, card))}`;
 
   const jugadoresElegibles = Array.isArray(pozo?.jugadoresElegibles)
     ? pozo.jugadoresElegibles
     : [];
 
-  if (jugadoresElegibles.length === 0) return pozo?.detalle ?? "";
+  if (jugadoresElegibles.length === 0) return `$${formatMonto(getMontoCard(pozo, card))}`;
 
-  const montoDividido = (Number(pozo?.monto) || 0) / jugadoresElegibles.length;
+  const montoDividido = getMontoCard(pozo, card);
   const cloneIndex = Math.max(0, card?.index ?? 0);
   const nombreJugador = jugadoresElegibles[cloneIndex % jugadoresElegibles.length];
 
@@ -932,7 +953,7 @@ onBeforeUnmount(() => {
         class="btn btn-warning   fw-bold text-dark min-w-[80px] sm:min-w-[40px]"
         type="button"
         :disabled="repartiendoSaldos"
-        @click="repartirSaldos"
+        @click="confirmarGanadores"
       >
         <i class="fas fa-check-circle mx-1"></i>
         {{ repartiendoSaldos ? "Confirmando..." : "Confirmar ganadores" }}
@@ -984,13 +1005,24 @@ onBeforeUnmount(() => {
                 <p v-if="asiento.esGanador" class="m-0 text-[7px] font-black uppercase tracking-[0.09em] text-amber-200 sm:text-[8px]">
                   Ganador
                 </p>
-                <!-----<p v-if="asiento.esTurno" class="m-0 text-[7px] font-black uppercase tracking-[0.08em] text-emerald-100 sm:text-[8px]">
-                  EN TURNO
-                </p> -->
+                
                 <p class="m-0 text-base font-black tracking-tight sm:text-xl">{{ asiento.saldo }}</p>
-                <p v-if="getAssignedCount(asiento.id)" class="m-0 text-[7px] font-black uppercase tracking-[0.09em] text-lime-100 sm:text-[8px]">
-                  +{{ getAssignedCount(asiento.id) }} pozo
+                <p v-if="getAssignedMonto(asiento.id)" class="m-0 text-[7px] font-black uppercase tracking-[0.09em] text-lime-100 sm:text-[8px]">
+                  +{{ formatMonto(getAssignedMonto(asiento.id)) }}
                 </p>
+                <div v-if="getAssignedCards(asiento.id).length" class="mt-1 flex flex-wrap gap-1">
+                  <button
+                    v-for="assignment in getAssignedCards(asiento.id)"
+                    :key="assignment.cardKey"
+                    type="button"
+                    :disabled="repartiendoSaldos"
+                    class="rounded border border-lime-200/70 bg-lime-100/90 px-1.5 py-[1px] text-[7px] font-black uppercase tracking-[0.06em] text-lime-800 hover:brightness-95 disabled:opacity-60 sm:text-[8px]"
+                    :title="`${assignment.tituloPozo} - ${assignment.isClone ? 'split' : 'pozo completo'}`"
+                    @click.stop="removeAssignment(assignment.cardKey)"
+                  >
+                    +{{ formatMonto(assignment.montoAsignado) }} x
+                  </button>
+                </div>
               </div>
             </div>
             <div
@@ -1062,7 +1094,7 @@ onBeforeUnmount(() => {
                     :key="card.key"
                     v-show="!isDraggingCard(card.key)"
                     class="relative transition-transform duration-300 ease-out translate-x-[var(--split-x)]"
-                    :class="card.isClone ? 'touch-none cursor-grab active:cursor-grabbing' : ''"
+                    :class="esperandoGanador ? 'touch-none cursor-grab active:cursor-grabbing' : ''"
                     :style="{ '--split-x': getSplitOffset(card.index, card.total) }"
                     @pointerdown="startCardDrag(pozo, card, $event)"
                   >
@@ -1082,12 +1114,6 @@ onBeforeUnmount(() => {
                         <span class="ml-1 opacity-90">{{ card.isClone ? `  ` : "Original" }}</span>
                       </p>
                       <p class="px-1.5 pb-1 pt-1.5 text-[10px] font-semibold text-zinc-800 sm:px-2 sm:pt-2 sm:text-sm">{{ getPozoDetalle(pozo, card) }}</p>
-                      <p
-                        v-if="card.isClone && getAssignedAsientoName(card.key)"
-                        class="px-1.5 pb-0.5 text-[8px] font-black uppercase tracking-[0.08em] text-emerald-700 sm:px-2 sm:text-[9px]"
-                      >
-                        Entregado a {{ getAssignedAsientoName(card.key) }}
-                      </p>
                       <div class="px-1.5 pb-1.5 pt-1 sm:px-2 sm:pb-2">
                         <button
                           v-if="card.isClone || hasJugadoresElegibles(pozo)"
