@@ -5671,13 +5671,6 @@ class PartidaService extends PartidaRepository
                     'updated_at' => now(),
                 ]);
 
-                if ($rondaEnCurso && !empty($rondaEnCurso->id)) {
-                    Ronda::where('id', $rondaEnCurso->id)->update([
-                        'estado_ronda' => Estado::FINALIZADA->value,
-                        'updated_at' => now(),
-                    ]);
-                }
-
                 JugadoresPartida::where('partida_id', $partidaId)
                     ->where('estado_jugador', Estado::ACTIVO->value)
                     ->update(['es_turno' => false]);
@@ -5686,76 +5679,15 @@ class PartidaService extends PartidaRepository
                 Log::info('[partida][auto_advance][manual_waiting_dealer]', [
                     'partida_id' => $partidaId,
                     'mesa_id' => $mesaId,
-                    'ronda_nro' => $currentNroRonda,
+                    'ronda_nro' => (int) $rondaEnCurso->nro_ronda,
                     'note' => 'manual_mode_stops_auto_progression_until_dealer_action',
                 ]);
                 return;
             }
 
-            if ($currentNroRonda === 4) {
-                // River complete -> waiting winner decision workflow.
-                // 1) Determine/preview winners per pot and persist details (without paying yet)
-                // 2) Set hand state to ESPERANDO_GANADOR so devices/admin show confirmation UI
-                Log::info('[partida][auto_advance][showdown]', [
-                    'partida_id' => $partidaId,
-                    'mesa_id' => $mesaId,
-                ]);
-                $this->determinarGanadoresPartida($partidaId, $mesaId, true, false);
+            $this->executeStreetTransition($partidaId, $mesaId, $rondaEnCurso, $modoJuego);
 
-                // Mark hand as waiting winner confirmation.
-                Partida::where('id', $partidaId)->update([
-                    'estado_partida' => Estado::ESPERANDO_GANADOR->value,
-                    'ready_deadline_at' => null,
-                    'updated_at' => now(),
-                ]);
-
-                if ($rondaEnCurso && !empty($rondaEnCurso->id)) {
-                    Ronda::where('id', $rondaEnCurso->id)->update([
-                        'estado_ronda' => Estado::FINALIZADA->value,
-                        'updated_at' => now(),
-                    ]);
-                }
-
-                JugadoresPartida::where('partida_id', $partidaId)
-                    ->where('estado_jugador', Estado::ACTIVO->value)
-                    ->update(['es_turno' => false]);
-
-                $this->emitirGanadoresPorBoteEvento($mesaId, $partidaId, 'esperando_confirmacion');
-
-                if ($modoJuego === self::MODO_JUEGO_AUTOMATICA) {
-                    $resultadoReparto = $this->repartirSaldosGanadoresPartida($partidaId, $mesaId);
-                    $payloadReparto = $resultadoReparto instanceof \Illuminate\Http\JsonResponse
-                        ? $resultadoReparto->getData(true)
-                        : [];
-                    $statusReparto = strtolower((string) ($payloadReparto['status'] ?? $payloadReparto['estatus'] ?? ''));
-                    $codeReparto = (int) ($payloadReparto['code'] ?? 0);
-                    if ($statusReparto === 'success' && $codeReparto === 200) {
-                        Log::info('[partida][auto_advance][auto_mode_ready_phase_started]', [
-                            'partida_id' => $partidaId,
-                            'mesa_id' => $mesaId,
-                        ]);
-                    } else {
-                        Log::warning('[partida][auto_advance][auto_mode_reparto_failed]', [
-                            'partida_id' => $partidaId,
-                            'mesa_id' => $mesaId,
-                            'payload' => $payloadReparto,
-                        ]);
-                    }
-                }
-                return;
-            }
-
-            $nextNroRonda = $transitionMap[$currentNroRonda] ?? null;
-            if ($nextNroRonda === null) {
-                return;
-            }
-
-            // Reveal community cards for next round (reuses existing method)
-            // Note: listarCartasComunitarias emits its own match_updated, but we suppress
-            // the caller's duplicate by having caller emit AFTER this returns.
-            // Since listarCartasComunitarias also emits, we call the internal card-reveal
-            // logic directly to avoid double-emit.
-            $this->advanceToNextStreet($partidaId, $nextNroRonda, $mesaId);
+        } catch (\Throwable $th) {
 
         } catch (\Throwable $th) {
             Log::error('[partida][auto_advance][exception]', [
@@ -5766,6 +5698,65 @@ class PartidaService extends PartidaRepository
                 'line' => $th->getLine(),
             ]);
             // Don't throw: auto-advance failure should not break the action itself
+        }
+    }
+
+    /**
+     * Executes the actual street transition (reveal cards or showdown).
+     */
+    private function executeStreetTransition(int $partidaId, int $mesaId, $rondaEnCurso, string $modoJuego): void
+    {
+        $currentNroRonda = (int) $rondaEnCurso->nro_ronda;
+
+        if ($currentNroRonda === 4) {
+            // River complete -> waiting winner decision workflow.
+            Log::info('[partida][street_transition][showdown]', [
+                'partida_id' => $partidaId,
+                'mesa_id' => $mesaId,
+            ]);
+            $this->determinarGanadoresPartida($partidaId, $mesaId, true, false);
+
+            // Mark hand as waiting winner confirmation.
+            Partida::where('id', $partidaId)->update([
+                'estado_partida' => Estado::ESPERANDO_GANADOR->value,
+                'ready_deadline_at' => null,
+                'updated_at' => now(),
+            ]);
+
+            if ($rondaEnCurso && !empty($rondaEnCurso->id)) {
+                Ronda::where('id', $rondaEnCurso->id)->update([
+                    'estado_ronda' => Estado::FINALIZADA->value,
+                    'updated_at' => now(),
+                ]);
+            }
+
+            JugadoresPartida::where('partida_id', $partidaId)
+                ->where('estado_jugador', Estado::ACTIVO->value)
+                ->update(['es_turno' => false]);
+
+            $this->emitirGanadoresPorBoteEvento($mesaId, $partidaId, 'esperando_confirmacion');
+
+            if ($modoJuego === self::MODO_JUEGO_AUTOMATICA) {
+                $resultadoReparto = $this->repartirSaldosGanadoresPartida($partidaId, $mesaId);
+                $payloadReparto = $resultadoReparto instanceof \Illuminate\Http\JsonResponse ? $resultadoReparto->getData(true) : [];
+                $statusReparto = strtolower((string) ($payloadReparto['status'] ?? $payloadReparto['estatus'] ?? ''));
+                $codeReparto = (int) ($payloadReparto['code'] ?? 0);
+                if ($statusReparto === 'success' && $codeReparto === 200) {
+                    Log::info('[partida][street_transition][auto_reparto_ok]', ['partida_id' => $partidaId, 'mesa_id' => $mesaId,]);
+                }
+            }
+            return;
+        }
+
+        $transitionMap = [
+            1 => 2, // preflop -> flop
+            2 => 3, // flop -> turn
+            3 => 4, // turn -> river
+        ];
+
+        $nextNroRonda = $transitionMap[$currentNroRonda] ?? null;
+        if ($nextNroRonda !== null) {
+            $this->advanceToNextStreet($partidaId, $nextNroRonda, $mesaId);
         }
     }
 
@@ -6204,7 +6195,19 @@ class PartidaService extends PartidaRepository
 
             if (isset($informacion['partida']['id'])) {
                 $partidaId = $informacion['partida']['id'];
-                $rondaActual = $this->rondaRepository->avanzarRonda($partidaId);
+                $modoJuego = $this->obtenerModoJuegoMesa((int) $mesaId);
+                $rondaEnCurso = $this->rondaRepository->first_ronda_en_curso($partidaId);
+
+                if (!$rondaEnCurso) {
+                    // Fallback to the latest finalized round if we were waiting for dealer
+                    $rondaEnCurso = $this->rondaRepository->ultima_ronda_valida($partidaId);
+                }
+
+                if ($rondaEnCurso) {
+                    $this->executeStreetTransition($partidaId, (int) $mesaId, $rondaEnCurso, $modoJuego);
+                } else {
+                    $rondaActual = $this->rondaRepository->avanzarRonda($partidaId);
+                }
             } else {
                 throw new \Exception("No se pudo encontrar una partida activa para esta mesa.");
             }
@@ -6342,6 +6345,14 @@ class PartidaService extends PartidaRepository
 
 
             $this->asignarTurno($partidaActual->id);
+
+            // In manual mode, passing the turn might complete the round
+            $modoJuego = $this->obtenerModoJuegoMesa((int) $mesaId);
+            $rondaEnCurso = $this->rondaRepository->first_ronda_en_curso($partidaActual->id);
+            if ($rondaEnCurso) {
+                $this->autoAdvanceIfRoundComplete((int) $partidaActual->id, $rondaEnCurso, (int) $mesaId);
+            }
+
             DB::commit();
 
             $this->emitirMatchUpdatedPublic((int) $mesaId);

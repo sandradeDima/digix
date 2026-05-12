@@ -65,7 +65,9 @@ class Partida extends Model
         return $query->whereIn('estado_partida', [
             Estado::ESPERANDO_INICIO->value,
             Estado::ACTIVA->value,
-            Estado::PAUSADA->value
+            Estado::PAUSADA->value,
+            Estado::ESPERANDO_COUPIER->value,
+            Estado::ESPERANDO_GANADOR->value
         ]);
     }
     public function scopeConEstados($query)
@@ -79,7 +81,10 @@ class Partida extends Model
     }
     public function scopePartidaActual($query)
     {
-        return $query->where('estado_partida', Estado::ACTIVA->value);
+        return $query->whereIn('estado_partida', [
+            Estado::ACTIVA->value,
+            Estado::ESPERANDO_COUPIER->value
+        ]);
     }
 
     public function mesa()
