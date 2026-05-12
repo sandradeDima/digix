@@ -422,7 +422,7 @@ onUnmounted(() => {
             <div class="acciones-grid">
 
               <button
-                v-if="rondaSiguienteActiva && jugadorSinAccion"
+                v-if="rondaSiguienteActiva"
                 type="button"
                 class="btn-accion btn-rojo-borde"
                 @click="ejecutarTimerJugadorTurno(props.mesa.id)"
