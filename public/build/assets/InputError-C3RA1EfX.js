@@ -1,0 +1,1 @@
+import{l as s,I as t,d as a,a as r,t as o,o as n}from"./app-dX_cp28O.js";const c={class:"text-sm text-danger"},_={__name:"InputError",props:{message:String},setup(e){return(i,l)=>s((n(),a("div",null,[r("small",c,o(e.message),1)],512)),[[t,e.message]])}};export{_};
