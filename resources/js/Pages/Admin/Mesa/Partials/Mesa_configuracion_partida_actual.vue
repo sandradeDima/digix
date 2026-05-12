@@ -556,7 +556,11 @@ onUnmounted(() => {
           
         </div>
         <div v-if="paginaControlPartida == 2 && tienePartidaFinalizada ">
-            <Mesa_ganadores  :detallesMesa="detallesMesa"  :partidaActual="partidaActual"   > </Mesa_ganadores> 
+            <Mesa_ganadores
+              :detallesMesa="detallesMesa"
+              :partidaActual="partidaActual"
+              @volver-control-inicio="visitarPaginaControlInicio"
+            />
 
            
         
