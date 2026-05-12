@@ -8,6 +8,7 @@ const props = defineProps({
 
   
 });
+const emit = defineEmits(["volver-control-inicio"]);
  
 const asientosBase = [
   // Orden fijo: izquierda -> derecha en la parte superior y luego en sentido horario.
@@ -689,7 +690,9 @@ async function confirmarGanadores() {
     await repartirSaldos_metodo();
 
     Sweetpage_message.show_message_alert(true, "Ganadores confirmados y saldos repartidos correctamente.");
-    window.location.reload();
+    emit("volver-control-inicio");
+     
+    //  window.location.reload();
   } catch (error) {
     Sweetpage_message.show_message_alert(
       false,
@@ -1123,7 +1126,7 @@ onBeforeUnmount(() => {
                 @pointerup="onPointerUp(pozo.id, $event)"
                 @pointercancel="onPointerUp(pozo.id, $event)"
               >
-                <div
+                <div v-if="pozo.estado==='abierto'"
                   class="flex min-h-[96px] items-center justify-center overflow-visible rounded-lg  px-1 py-1.5 touch-none select-none sm:min-h-[130px] sm:rounded-xl sm:px-1.5 sm:py-2"
                 >
                   <div

@@ -472,7 +472,11 @@ onUnmounted(() => {
           
         </div>
         <div v-if="paginaControlPartida == 2 && tienePartidaFinalizada ">
-            <Mesa_ganadores  :detallesMesa="detallesMesa"  :partidaActual="partidaActual"   > </Mesa_ganadores> 
+            <Mesa_ganadores
+              :detallesMesa="detallesMesa"
+              :partidaActual="partidaActual"
+              @volver-control-inicio="visitarPaginaControlInicio"
+            />
 
             <div class="flex justify-end mt-4">
               <ButtonGeneral v-if="tienePartidaFinalizada" @click="visitarPaginaControlInicio"><i class="fas fa-reply"></i> Página de control</ButtonGeneral>
