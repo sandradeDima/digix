@@ -5075,6 +5075,20 @@ class PartidaService extends PartidaRepository
     private function avanzarTurno($partidaId, ?int $jugadorQueActuoId = null): void
     {
         try {
+            // In manual mode, we do not advance the turn automatically after an action.
+            // The admin must manually pass the turn.
+            $partida = Partida::find($partidaId);
+            if ($partida) {
+                $modoJuego = $this->obtenerModoJuegoMesa((int) $partida->mesa_id);
+                if ($modoJuego === self::MODO_JUEGO_MANUAL) {
+                    Log::info('[partida][turno][avanzar][manual_skip]', [
+                        'partida_id' => $partidaId,
+                        'jugador_que_actuo_id' => $jugadorQueActuoId,
+                    ]);
+                    return;
+                }
+            }
+
             $jugadorActual = null;
             if (!is_null($jugadorQueActuoId) && (int) $jugadorQueActuoId > 0) {
                 $jugadorActual = JugadoresPartida::where('partida_id', $partidaId)

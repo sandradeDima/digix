@@ -70,6 +70,7 @@ class ApuestaEnRondaRepository extends BaseRepository
     {
         return $this->model->active()->where('ronda_id', $rondaId)
             ->where('user_id', $userId)
+            ->latest()
             ->first();
     }
 

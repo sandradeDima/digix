@@ -1,4 +1,8 @@
+<<<<<<<< HEAD:public/build/assets/PerfilPartidas - copia (2)-W6pTxccp.js
 import{h as u,i as D,d as i,a as t,t as n,g as _,F as m,f as b,c as h,p as y,o as r,w as V,B as $,n as A,u as F,z as N,D as T}from"./app-CREKWA5Y.js";import"./moment-C5S46NFB.js";import j from"./ModalBitacora-CKAWCBXY.js";import{_ as z}from"./_plugin-vue_export-helper-DlAUqK2U.js";import"./index-Ua205sBm.js";const E={class:"card border-0 shadow-sm"},L={class:"card-header bg-default pl-1 pb-0 text-white",style:{background:`linear-gradient(
+========
+import{h as u,i as D,d as i,a as t,t as n,g as _,F as m,f as b,c as h,p as y,o as r,w as V,B as $,n as A,u as F,z as N,D as T}from"./app-D_VRPoyd.js";import"./moment-C5S46NFB.js";import j from"./ModalBitacora-CyUs_DXn.js";import{_ as z}from"./_plugin-vue_export-helper-DlAUqK2U.js";import"./index-CbU_s95a.js";const E={class:"card border-0 shadow-sm"},L={class:"card-header bg-default pl-1 pb-0 text-white",style:{background:`linear-gradient(
+>>>>>>>> 789984e0916125231e5f70dd8cac080b4315c000:public/build/assets/PerfilPartidas - copia (2)-CqJ0gH_7.js
                     90deg,
                     rgba(31, 41, 55, 1) 0%,
                     rgba(0, 0, 0, 0.57) 100%

@@ -251,23 +251,95 @@ const pasarSiguienteRonda = computed(() => {
   return siguiente; 
 });
 
+const accionesNoValidas = [
+  null,
+  ESTADO_ACCIONES.SMALL_BLIND,
+  ESTADO_ACCIONES.BIG_BLIND,
+];
+
+
 const todosJugaronRonda = computed(() => {
   if (!rondaActual.value) return true;
-  if (!jugadores_partida.value || jugadores_partida.value.length === 0) return true;
+  if (!jugadores_partida.value?.length) return true;
 
-  const jugadoresEnMesa = jugadores_partida.value.filter(j => j.estado_jugador === ESTADO_GENERAL.ACTIVO);
+  const jugadoresEnMesa = jugadores_partida.value.filter(
+    j => j.estado_jugador === ESTADO_GENERAL.ACTIVO
+  );
 
-  const jugadoresPorActuar = jugadoresEnMesa.filter(j => 
-    j.accion_ronda !== ESTADO_ACCIONES.RETIRARSE && j.accion_ronda !==  ESTADO_ACCIONES.ALL_IN
+  const jugadoresPorActuar = jugadoresEnMesa.filter(
+    j =>
+      j.accion_ronda !== ESTADO_ACCIONES.RETIRARSE &&
+      j.accion_ronda !== ESTADO_ACCIONES.ALL_IN
   );
 
   if (jugadoresPorActuar.length === 0) return true;
 
-  const maxApuesta = Math.max(...jugadoresEnMesa.map(j => Number(j.apuesta_ronda) || 0));
-
-  return jugadoresPorActuar.every(j => 
-    j.accion_ronda !== null && Number(j.apuesta_ronda) === maxApuesta
+  const maxApuesta = Math.max(
+    ...jugadoresEnMesa.map(j => Number(j.apuesta_ronda) || 0)
   );
+
+    return jugadoresPorActuar.every(j => {
+    const yaActuo =
+      !accionesNoValidas.includes(j.accion_ronda);
+
+    return yaActuo &&
+      Number(j.apuesta_ronda) === maxApuesta;
+  });
+});
+
+
+// const todosJugaronRonda = computed(() => {
+//   if (!rondaActual.value) return true;
+//   if (!jugadores_partida.value || jugadores_partida.value.length === 0) return true;
+
+//   const jugadoresEnMesa = jugadores_partida.value.filter(j => j.estado_jugador === ESTADO_GENERAL.ACTIVO);
+
+//   const jugadoresPorActuar = jugadoresEnMesa.filter(j => 
+//     j.accion_ronda !== ESTADO_ACCIONES.RETIRARSE && j.accion_ronda !==  ESTADO_ACCIONES.ALL_IN
+//   );
+
+//   if (jugadoresPorActuar.length === 0) return true;
+
+//   const maxApuesta = Math.max(...jugadoresEnMesa.map(j => Number(j.apuesta_ronda) || 0));
+
+//   return jugadoresPorActuar.every(j => 
+//     j.accion_ronda !== null && Number(j.apuesta_ronda) === maxApuesta
+//   );
+// });
+
+const rondaSiguienteActiva = computed(() => {
+  return !todosJugaronRonda.value;
+});
+
+const jugadorRealizoAccion = computed(() => {
+  if (!jugadorTurno.value) return false;
+
+  return !accionesNoValidas.includes(
+    jugadorTurno.value.accion_ronda
+  );
+
+  // return !!jugadorTurno.value && jugadorTurno.value.accion_ronda !== null;
+});
+
+const esInicioDeRonda = computed(() => {
+  if (!jugadores_partida.value || jugadores_partida.value.length === 0) return true;
+  return jugadores_partida.value
+    .filter(j => j.estado_jugador === ESTADO_GENERAL.ACTIVO)
+    .every(j => j.accion_ronda === null || 
+    j.accion_ronda === ESTADO_ACCIONES.SMALL_BLIND || 
+    j.accion_ronda ===  ESTADO_ACCIONES.BIG_BLIND );
+});
+
+const jugadorSinAccion = computed(() => {
+  if (!rondaActual.value) return false;
+  const jugadoresEnMesa = jugadores_partida.value.filter(j => j.estado_jugador === ESTADO_GENERAL.ACTIVO);
+  const maxApuesta = Math.max(...jugadoresEnMesa.map(j => Number(j.apuesta_ronda) || 0));
+  console.log('maxApuesta',maxApuesta);
+  const hayJugadorConAccionPendiente = jugadoresEnMesa.some(j => 
+    j.accion_ronda === null || Number(j.apuesta_ronda) <= maxApuesta
+  );
+
+  return !esInicioDeRonda.value && hayJugadorConAccionPendiente;
 });
 
 function visitarPaginaControlInicio() {
@@ -278,11 +350,15 @@ function visitarPaginaControlResultados() {
   paginaControlPartida.value = 2;
 }
 onMounted(() => {
+  console.log("Props mesa on mounted", props.mesa);
     window.Echo.channel(`channel-mesa-${props.mesa.id}`)
         .listen('.match_updated', (e) => {
             console.log("Evento recibido:", e);
             actualizarDatosEvento();
-        });
+
+        }).listenToAll((event, data) => {
+        console.log('EVENTO:', event, data);
+    });
 
       sincronizarModoDesdeMesa(props.mesa?.modo_juego);
 });
@@ -323,14 +399,18 @@ onUnmounted(() => {
           );
         "
       >
-      <div class="d-flex align-items-center">
-        <CancelButton :href="route('mesa.listar')" class="ml-2">
-          <i class="fas fa-reply"></i> &nbsp; Salir
-        </CancelButton>
-
+      <div class="d-flex justify-content-between align-items-center">
         <h3 class="card-title mb-0 ml-2">
           Configuración y control de la partida
         </h3>
+        
+         <div class="flex justify-end">
+              <ButtonGeneral v-if="tienePartidaFinalizada" @click="visitarPaginaControlInicio"><i class="fas fa-reply"></i> Página de control</ButtonGeneral>
+              <CancelButton :href="route('mesa.listar')" class="ml-2">
+                <i class="fas fa-reply"></i> &nbsp; Salir
+              </CancelButton>
+          </div>
+        
       </div>
       </div>
 
@@ -342,6 +422,7 @@ onUnmounted(() => {
             <div class="acciones-grid">
 
               <button
+                v-if="rondaSiguienteActiva && jugadorSinAccion"
                 type="button"
                 class="btn-accion btn-rojo-borde"
                 @click="ejecutarTimerJugadorTurno(props.mesa.id)"
@@ -354,6 +435,7 @@ onUnmounted(() => {
               </button>
                         
               <button
+                v-if="rondaSiguienteActiva && jugadorRealizoAccion"
                 type="button"
                 class="btn-accion btn-verde-borde"
                 @click="pasarTurnoJugador(props.mesa.id)"
@@ -365,7 +447,9 @@ onUnmounted(() => {
                   Siguiente: {{ pasarSigTurnoJugador?.username}}
                 </span>
               </button>
+
               <button
+                v-if="rondaSiguienteActiva && !esInicioDeRonda"
                 type="button"
                 class="btn-accion btn-verde-borde"
                 @click="retrocederTurnoJugador(props.mesa.id)"
@@ -478,9 +562,7 @@ onUnmounted(() => {
               @volver-control-inicio="visitarPaginaControlInicio"
             />
 
-            <div class="flex justify-end mt-4">
-              <ButtonGeneral v-if="tienePartidaFinalizada" @click="visitarPaginaControlInicio"><i class="fas fa-reply"></i> Página de control</ButtonGeneral>
-            </div>
+           
         
         </div>
       

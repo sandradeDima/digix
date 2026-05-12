@@ -36,10 +36,10 @@ return [
             'secret' => env('PUSHER_APP_SECRET'),
             'app_id' => env('PUSHER_APP_ID'),
             'options' => [
-                'cluster' => 'sa1',
-                'useTLS' => false
+                'cluster' => env('PUSHER_APP_CLUSTER', 'mt1'), //sa1
+                'useTLS' => true
             ],
-//            'options' => [
+            //            'options' => [
 //                'cluster' => env('PUSHER_APP_CLUSTER'),
 //                'host' => env('PUSHER_HOST') ?: 'api-'.env('PUSHER_APP_CLUSTER', 'mt1').'.pusher.com',
 //                'port' => env('PUSHER_PORT', 443),

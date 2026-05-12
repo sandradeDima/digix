@@ -1,4 +1,8 @@
+<<<<<<<< HEAD:public/build/assets/CrearEditar-Cr7OnJVH.js
 import{j as D,T as N,d as R,a as o,t as f,u as s,b as c,q as _,c as b,g as w,l as M,x as V,r as $,w as g,e as y,n as L,o as p}from"./app-CREKWA5Y.js";import{_ as j}from"./PrimaryButton-C2CeJzF-.js";import{_ as U}from"./InputError-BwQR2rA0.js";import{_ as k}from"./InputLabel-lIhwYqyr.js";import{_ as F}from"./TextInput-BcPc6Ec4.js";import{_ as G}from"./lodash-Cfxw292H.js";import{C as v}from"./Constantes-Bu4dIOnd.js";import{t as z,o as J,s as x,n as Q,u as q,c as S,a as P}from"./useAPIForm-CAlpvGiR.js";import{S as I}from"./SweetAlertMessage-BbTt8Ml-.js";import{_ as H}from"./_plugin-vue_export-helper-DlAUqK2U.js";const K={class:"col-md-12"},W={class:"card"},X={class:"card-header bg-default text-white",style:{background:`linear-gradient(
+========
+import{j as D,T as N,d as R,a as o,t as f,u as s,b as c,q as _,c as b,g as w,l as M,x as V,r as $,w as g,e as y,n as L,o as p}from"./app-D_VRPoyd.js";import{_ as j}from"./PrimaryButton-BEMxOyUT.js";import{_ as U}from"./InputError-2dATjW_B.js";import{_ as k}from"./InputLabel-DSB9WP_7.js";import{_ as F}from"./TextInput-CHpWhlwL.js";import{_ as G}from"./lodash-Bk8pqiMd.js";import{C as v}from"./Constantes-Bu4dIOnd.js";import{t as z,o as J,s as x,n as Q,u as q,c as S,a as P}from"./useAPIForm-CugmXRtU.js";import{S as I}from"./SweetAlertMessage-BbTt8Ml-.js";import{_ as H}from"./_plugin-vue_export-helper-DlAUqK2U.js";const K={class:"col-md-12"},W={class:"card"},X={class:"card-header bg-default text-white",style:{background:`linear-gradient(
+>>>>>>>> 789984e0916125231e5f70dd8cac080b4315c000:public/build/assets/CrearEditar-DRibeRK3.js
             90deg,
             rgba(31, 41, 55, 1) 0%,
             rgba(0, 0, 0, 0.57) 100%

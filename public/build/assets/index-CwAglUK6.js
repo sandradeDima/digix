@@ -1,4 +1,8 @@
+<<<<<<<< HEAD:public/build/assets/index-CwAglUK6.js
 import{_ as s}from"./AppLayout-DLQGQlSG.js";import{c as l,w as e,a,b as o,t as i,o as d}from"./app-CREKWA5Y.js";/* empty css                                                                   */import{_ as n}from"./_plugin-vue_export-helper-DlAUqK2U.js";import{T as c}from"./TableComponent-Bd1V6Skm.js";/* empty css                                                                       */const p={class:"card"},_={class:"card-body"},r="Cartas",m={__name:"index",props:{lista:Array,title:String},setup(f){return(b,t)=>(d(),l(s,{title:r},{header:e(()=>[a("h2",{class:"font-semibold text-xl text-gray-800 leading-tight"},i(r))]),default:e(()=>[a("div",p,[t[0]||(t[0]=a("div",{class:"card-header bg-default pb-0 text-white",style:{background:`linear-gradient(
+========
+import{_ as s}from"./AppLayout-BvSSDwqu.js";import{c as l,w as e,a,b as o,t as i,o as d}from"./app-D_VRPoyd.js";/* empty css                                                                   */import{_ as n}from"./_plugin-vue_export-helper-DlAUqK2U.js";import{T as c}from"./TableComponent-D0bi3H_L.js";/* empty css                                                                       */const p={class:"card"},_={class:"card-body"},r="Cartas",m={__name:"index",props:{lista:Array,title:String},setup(f){return(b,t)=>(d(),l(s,{title:r},{header:e(()=>[a("h2",{class:"font-semibold text-xl text-gray-800 leading-tight"},i(r))]),default:e(()=>[a("div",p,[t[0]||(t[0]=a("div",{class:"card-header bg-default pb-0 text-white",style:{background:`linear-gradient(
+>>>>>>>> 789984e0916125231e5f70dd8cac080b4315c000:public/build/assets/index-CnQS-KKI.js
             90deg,
             rgba(31, 41, 55, 1) 0%,
             rgba(0, 0, 0, 0.57) 100%
