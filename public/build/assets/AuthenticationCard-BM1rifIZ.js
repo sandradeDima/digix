@@ -1,5 +1,0 @@
-<<<<<<<< HEAD:public/build/assets/AuthenticationCard-C8y-xXL8.js
-import{_ as e}from"./_plugin-vue_export-helper-DlAUqK2U.js";import{d as c,a as s,r as t,o as n}from"./app-CREKWA5Y.js";const a={},r={class:"container"},d={class:"row justify-content-center my-5"},i={class:"col-sm-12 col-md-8 col-lg-5 my-4"},l={class:"mb-2 d-flex justify-content-center"},_={class:"card shadow-sm p-3"};function m(o,f){return n(),c("div",r,[s("div",d,[s("div",i,[s("div",l,[t(o.$slots,"logo")]),s("div",_,[t(o.$slots,"default")])])])])}const u=e(a,[["render",m]]);export{u as A};
-========
-import{_ as e}from"./_plugin-vue_export-helper-DlAUqK2U.js";import{d as c,a as s,r as t,o as n}from"./app-D_VRPoyd.js";const a={},r={class:"container"},d={class:"row justify-content-center my-5"},i={class:"col-sm-12 col-md-8 col-lg-5 my-4"},l={class:"mb-2 d-flex justify-content-center"},_={class:"card shadow-sm p-3"};function m(o,f){return n(),c("div",r,[s("div",d,[s("div",i,[s("div",l,[t(o.$slots,"logo")]),s("div",_,[t(o.$slots,"default")])])])])}const u=e(a,[["render",m]]);export{u as A};
->>>>>>>> 789984e0916125231e5f70dd8cac080b4315c000:public/build/assets/AuthenticationCard-BM1rifIZ.js
