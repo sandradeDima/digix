@@ -594,6 +594,43 @@ function buildAsignarGanadorPayload(assignment, replaceExisting = false) {
   };
 }
 
+function isApiSuccess(response) {
+  const statusRaw = response?.data?.status ?? response?.data?.estatus;
+  const status = String(statusRaw ?? "").toLowerCase().trim();
+  const code = Number(response?.data?.code ?? response?.status ?? 0);
+
+  if (status) {
+    return status === "success" && code === 200;
+  }
+
+  return code === 200;
+}
+
+async function repartirSaldos_metodo() {
+  const partidaId = partidaIdActual.value;
+  const mesaId = mesaIdActual.value;
+
+  if (partidaId <= 0 || mesaId <= 0) {
+    throw new Error("No se pudo repartir saldos: datos incompletos.");
+  }
+
+  const endpoint =
+    typeof route === "function"
+      ? route("partida.repartir_saldos")
+      : "/admin/repartir_saldos";
+
+  const response = await axios.post(endpoint, {
+    partida_id: partidaId,
+    mesa_id: mesaId,
+  });
+
+  if (!isApiSuccess(response)) {
+    throw new Error(response?.data?.message ?? "No se pudo repartir saldos.");
+  }
+
+  return response;
+}
+
 async function confirmarGanadores() {
 
   //console.log("Repartir saldos - partidaIdActual:", partidaIdActual.value, "mesaIdActual:", mesaIdActual.value, "esperandoGanador:", esperandoGanador.value, "repartiendoSaldos:", repartiendoSaldos.value);
@@ -642,16 +679,16 @@ async function confirmarGanadores() {
         }
 
         const response = await axios.post(endpoint, payload);
-        const status = String(response?.data?.status ?? response?.data?.estatus ?? "").toLowerCase().trim();
-        const code = Number(response?.data?.code ?? response?.status ?? 0);
-        const ok = status === "success" || code === 200;
+        const ok = isApiSuccess(response);
         if (!ok) {
           throw new Error(response?.data?.message ?? "No se pudo asignar un ganador de pozo.");
         }
       }
     }
 
-    Sweetpage_message.show_message_alert(true, "Ganadores confirmados correctamente.");
+    await repartirSaldos_metodo();
+
+    Sweetpage_message.show_message_alert(true, "Ganadores confirmados y saldos repartidos correctamente.");
     window.location.reload();
   } catch (error) {
     Sweetpage_message.show_message_alert(
