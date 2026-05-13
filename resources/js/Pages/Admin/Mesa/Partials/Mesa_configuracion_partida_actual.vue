@@ -433,7 +433,21 @@ onUnmounted(() => {
                  Para: {{ jugadorTurno?.username || 'Esperando...' }}
                 </span>
               </button>
-                        
+              
+              
+              <button
+                v-if="rondaSiguienteActiva && !esInicioDeRonda"
+                type="button"
+                class="btn-accion btn-verde-borde"
+                @click="retrocederTurnoJugador(props.mesa.id)"
+                 :class="{ 'invisible-button': !esModoManual }"
+              >
+                <i class="fas fa-backward mr-2"></i>
+                Retroceder Turno
+                <span class="info-jugador">
+                  Anterior: {{ pasarAnteriorTurnoJugador?.username}}
+                </span>
+              </button>
               <button
                 v-if="rondaSiguienteActiva && jugadorRealizoAccion"
                 type="button"
@@ -448,19 +462,7 @@ onUnmounted(() => {
                 </span>
               </button>
 
-              <button
-                v-if="rondaSiguienteActiva && !esInicioDeRonda"
-                type="button"
-                class="btn-accion btn-verde-borde"
-                @click="retrocederTurnoJugador(props.mesa.id)"
-                 :class="{ 'invisible-button': !esModoManual }"
-              >
-                <i class="fas fa-backward mr-2"></i>
-                Retroceder Turno
-                <span class="info-jugador">
-                  Anterior: {{ pasarAnteriorTurnoJugador?.username}}
-                </span>
-              </button>
+              
 
 
               <button

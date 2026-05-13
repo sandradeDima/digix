@@ -5622,6 +5622,7 @@ class PartidaService extends PartidaRepository
 
             // Si no quedaron jugadores activos sin acción terminal, la ronda terminó
             if (empty($commitments)) {
+                Log::info('[partida][isBettingRoundComplete][all_terminal]', ['partida_id' => $partidaId]);
                 return true;
             }
 
@@ -5644,10 +5645,21 @@ class PartidaService extends PartidaRepository
                         break;
                     }
                 }
+                Log::info('[partida][isBettingRoundComplete][total_0_check]', [
+                    'partida_id' => $partidaId,
+                    'todos_pasaron' => $todosPassaron
+                ]);
                 return $todosPassaron;
             }
 
-            return count($uniqueAmounts) === 1;
+            $isComplete = count($uniqueAmounts) === 1;
+            Log::info('[partida][isBettingRoundComplete][final_check]', [
+                'partida_id' => $partidaId,
+                'unique_amounts' => $uniqueAmounts,
+                'is_complete' => $isComplete
+            ]);
+
+            return $isComplete;
 
         } catch (\Throwable $th) {
             Log::error('[partida][isBettingRoundComplete][exception]', [
@@ -5736,6 +5748,7 @@ class PartidaService extends PartidaRepository
                 'ronda_nro' => $rondaEnCurso->nro_ronda ?? null,
                 'ronda_nombre' => $rondaEnCurso->nombre ?? null,
             ]);
+
             if (!$this->isBettingRoundComplete($partidaId, $rondaEnCurso)) {
                 Log::info('[partida][auto_advance][not_complete]', [
                     'partida_id' => $partidaId,
@@ -5750,6 +5763,7 @@ class PartidaService extends PartidaRepository
                 'mesa_id' => $mesaId,
                 'ronda_nombre' => $rondaEnCurso->nombre ?? null,
             ]);
+
             $modoJuego = $this->obtenerModoJuegoMesa($mesaId);
             Log::info('[partida][auto_advance][mode]', [
                 'partida_id' => $partidaId,
@@ -5757,49 +5771,44 @@ class PartidaService extends PartidaRepository
                 'modo_juego' => $modoJuego,
             ]);
 
-            // Determine current street from the ronda_en_curso
             $currentNroRonda = (int) $rondaEnCurso->nro_ronda;
 
-            // Map current round number to next
-            $transitionMap = [
-                1 => 2, // preflop -> flop
-                2 => 3, // flop -> turn
-                3 => 4, // turn -> river
-            ];
-
+            // --- MANUAL MODE ---
+            // In manual mode, we do NOT advance anything automatically.
+            // No state changes, no turn clearing. The dealer must control every step.
             if ($modoJuego === self::MODO_JUEGO_MANUAL) {
-
-                if ($currentNroRonda >= 4) {
-                    Log::info('[partida][auto_advance][manual_river_complete_go_showdown]', [
-                        'partida_id' => $partidaId,
-                        'mesa_id' => $mesaId,
-                    ]);
-                    // Delega al showdown igual que en modo automático
-                    $this->executeStreetTransition($partidaId, $mesaId, $rondaEnCurso, $modoJuego);
-                    return;
-                }
-
-
-                Partida::where('id', $partidaId)->update([
-                    'estado_partida' => Estado::ESPERANDO_COUPIER->value,
-                    'ready_deadline_at' => null,
-                    'updated_at' => now(),
-                ]);
-
-                JugadoresPartida::where('partida_id', $partidaId)
-                    ->where('estado_jugador', Estado::ACTIVO->value)
-                    ->update(['es_turno' => false]);
-
-                EsperandoDealer::dispatch($mesaId, $partidaId, true);
-                Log::info('[partida][auto_advance][manual_waiting_dealer]', [
+                Log::info('[partida][auto_advance][manual_skip]', [
                     'partida_id' => $partidaId,
                     'mesa_id' => $mesaId,
-                    'ronda_nro' => (int) $rondaEnCurso->nro_ronda,
-                    'note' => 'manual_mode_stops_auto_progression_until_dealer_action',
+                    'ronda_nro' => $currentNroRonda,
+                    'note' => 'manual_mode_requires_dealer_action_for_all_transitions',
                 ]);
                 return;
             }
 
+            // --- SEMI-AUTOMATIC MODE ---
+            // In semi-automatic mode, we allow street transitions (reveal cards)
+            // but we stop before winner determination (closing the pot).
+            if ($modoJuego === self::MODO_JUEGO_SEMI_AUTOMATICA) {
+                if ($currentNroRonda >= 4) {
+                    Log::info('[partida][auto_advance][semi_auto_river_stop]', [
+                        'partida_id' => $partidaId,
+                        'mesa_id' => $mesaId,
+                        'note' => 'semi_auto_requires_dealer_for_winner_determination_at_river',
+                    ]);
+                    return;
+                }
+                // For rounds 1, 2, 3: proceed to next street normally.
+                Log::info('[partida][auto_advance][semi_auto_street_transition]', [
+                    'partida_id' => $partidaId,
+                    'mesa_id' => $mesaId,
+                    'ronda_nro' => $currentNroRonda,
+                ]);
+                $this->executeStreetTransition($partidaId, $mesaId, $rondaEnCurso, $modoJuego);
+                return;
+            }
+
+            // --- AUTOMATIC MODE (fallback) ---
             $this->executeStreetTransition($partidaId, $mesaId, $rondaEnCurso, $modoJuego);
 
         } catch (\Throwable $th) {
@@ -5810,7 +5819,6 @@ class PartidaService extends PartidaRepository
                 'file' => $th->getFile(),
                 'line' => $th->getLine(),
             ]);
-            // Don't throw: auto-advance failure should not break the action itself
         }
     }
 
@@ -6305,6 +6313,8 @@ class PartidaService extends PartidaRepository
                     ]
                 );
             }
+
+            $rondaActual = "";
 
             if (isset($informacion['partida']['id'])) {
                 $partidaId = $informacion['partida']['id'];
