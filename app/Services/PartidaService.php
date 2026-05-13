@@ -5559,63 +5559,165 @@ class PartidaService extends PartidaRepository
      *  - Pre-flop: the big blind gets a final option; the round is not complete until
      *    the turn has cycled back past the big blind.
      */
+
     private function isBettingRoundComplete(int $partidaId, $rondaEnCurso): bool
     {
         try {
             $activePlayerIds = $this->jugadoresPartidaRepository->obtenerJugadoresNoRetirado($partidaId);
             $numActive = count($activePlayerIds);
             if ($numActive <= 1) {
-                return true; // only 1 player left, round is trivially complete
+                return true;
             }
 
             $rondaId = $rondaEnCurso->id;
             $nroRonda = (int) ($rondaEnCurso->nro_ronda ?? 0);
 
-            // Get all non-blind actions placed in THIS round by active players
+            // Obtener todas las acciones no-blind de esta ronda
             $apuestasEnRonda = ApuestaEnRonda::where('ronda_id', $rondaId)
                 ->whereIn('user_id', $activePlayerIds)
                 ->where('accion_jugador', '!=', 'small_blind')
                 ->where('accion_jugador', '!=', 'big_blind')
                 ->get();
 
-            // Every active player must have at least one non-blind action in this round
+            // Todo jugador activo debe tener al menos una acción no-blind
             $playersWhoActed = $apuestasEnRonda->pluck('user_id')->unique()->toArray();
             if (count($playersWhoActed) < $numActive) {
-                return false; // some players haven't acted yet this round
+                return false;
             }
 
-            // Pre-flop BB option: BB must have a non-blind action before preflop can end.
-            // Even if everyone called the BB amount, BB gets to check or raise.
+            // BB option en preflop: BB debe haber actuado con acción no-blind
             if ($nroRonda === 1) {
                 $bbPlayer = $this->jugadoresPartidaRepository->first_is_big_blind($partidaId);
                 if ($bbPlayer && in_array($bbPlayer->user_id, $activePlayerIds)) {
                     $bbActed = $apuestasEnRonda->where('user_id', $bbPlayer->user_id)->isNotEmpty();
                     if (!$bbActed) {
-                        return false; // BB hasn't had their option yet
+                        return false;
                     }
                 }
             }
 
-            // Check if all active players have matched contributions in THIS round.
-            // Using whole-hand totals can block completion on later streets and cause
-            // infinite check loops when current-round commitments are already equal.
+            // Si algún jugador se retiró en esta ronda no bloquear
+            $accionesTerminales = [Estado::RETIRARSE->value, Estado::ALL_IN->value];
+
+            // Calcular commitment total por jugador en esta ronda (suma real, no solo última apuesta)
             $commitments = [];
             foreach ($activePlayerIds as $uid) {
-                $apuesta = ApuestaEnRonda::first_apuesta_ronda_user($rondaId, $uid);
-                $commitments[$uid] = (float) ($apuesta->monto ?? 0);
+                // Sumar TODAS las apuestas del jugador en esta ronda incluyendo blinds
+                $totalMonto = ApuestaEnRonda::where('ronda_id', $rondaId)
+                    ->where('user_id', $uid)
+                    ->sum('monto');
+                $commitments[$uid] = (float) $totalMonto;
+
+                // Si el jugador ya se retiró o está all-in en esta ronda, no bloquea
+                $tieneAccionTerminal = $apuestasEnRonda
+                    ->where('user_id', $uid)
+                    ->whereIn('accion_jugador', $accionesTerminales)
+                    ->isNotEmpty();
+
+                if ($tieneAccionTerminal) {
+                    // Excluirlo del chequeo de igualdad de montos
+                    unset($commitments[$uid]);
+                }
             }
 
-            // All current-round amounts equal means everyone has matched for this street.
+            // Si no quedaron jugadores activos sin acción terminal, la ronda terminó
+            if (empty($commitments)) {
+                return true;
+            }
+
+            // BUG FIX: verificar que los montos no sean todos 0
+            // (ronda recién creada sin apuestas = NO está completa)
+            $totalApuestas = array_sum($commitments);
             $uniqueAmounts = array_unique(array_values($commitments));
+
+            // Si todos tienen 0 y nadie ha actuado con pasar, no está completa
+            if ($totalApuestas == 0) {
+                // Solo es válido si TODOS actuaron con "pasar" explícitamente
+                $todosPassaron = true;
+                foreach ($activePlayerIds as $uid) {
+                    $paso = $apuestasEnRonda
+                        ->where('user_id', $uid)
+                        ->where('accion_jugador', Estado::PASAR->value)
+                        ->isNotEmpty();
+                    if (!$paso) {
+                        $todosPassaron = false;
+                        break;
+                    }
+                }
+                return $todosPassaron;
+            }
+
             return count($uniqueAmounts) === 1;
+
         } catch (\Throwable $th) {
             Log::error('[partida][isBettingRoundComplete][exception]', [
                 'partida_id' => $partidaId,
                 'error' => $th->getMessage(),
             ]);
-            return false; // safe fallback: don't advance on error
+            return false;
         }
     }
+
+
+    // private function isBettingRoundComplete(int $partidaId, $rondaEnCurso): bool
+    // {
+    //     try {
+    //         $activePlayerIds = $this->jugadoresPartidaRepository->obtenerJugadoresNoRetirado($partidaId);
+    //         $numActive = count($activePlayerIds);
+    //         if ($numActive <= 1) {
+    //             return true; // only 1 player left, round is trivially complete
+    //         }
+
+    //         $rondaId = $rondaEnCurso->id;
+    //         $nroRonda = (int) ($rondaEnCurso->nro_ronda ?? 0);
+
+    //         // Get all non-blind actions placed in THIS round by active players
+    //         $apuestasEnRonda = ApuestaEnRonda::where('ronda_id', $rondaId)
+    //             ->whereIn('user_id', $activePlayerIds)
+    //             ->where('accion_jugador', '!=', 'small_blind')
+    //             ->where('accion_jugador', '!=', 'big_blind')
+    //             ->get();
+
+    //         // Every active player must have at least one non-blind action in this round
+    //         $playersWhoActed = $apuestasEnRonda->pluck('user_id')->unique()->toArray();
+    //         if (count($playersWhoActed) < $numActive) {
+    //             return false; // some players haven't acted yet this round
+    //         }
+
+    //         // Pre-flop BB option: BB must have a non-blind action before preflop can end.
+    //         // Even if everyone called the BB amount, BB gets to check or raise.
+    //         if ($nroRonda === 1) {
+    //             $bbPlayer = $this->jugadoresPartidaRepository->first_is_big_blind($partidaId);
+    //             if ($bbPlayer && in_array($bbPlayer->user_id, $activePlayerIds)) {
+    //                 $bbActed = $apuestasEnRonda->where('user_id', $bbPlayer->user_id)->isNotEmpty();
+    //                 if (!$bbActed) {
+    //                     return false; // BB hasn't had their option yet
+    //                 }
+    //             }
+    //         }
+
+    //         // Check if all active players have matched contributions in THIS round.
+    //         // Using whole-hand totals can block completion on later streets and cause
+    //         // infinite check loops when current-round commitments are already equal.
+    //         $commitments = [];
+    //         foreach ($activePlayerIds as $uid) {
+    //             $apuesta = ApuestaEnRonda::first_apuesta_ronda_user($rondaId, $uid);
+    //             $commitments[$uid] = (float) ($apuesta->monto ?? 0);
+    //         }
+
+    //         // All current-round amounts equal means everyone has matched for this street.
+    //         $uniqueAmounts = array_unique(array_values($commitments));
+    //         return count($uniqueAmounts) === 1;
+    //     } catch (\Throwable $th) {
+    //         Log::error('[partida][isBettingRoundComplete][exception]', [
+    //             'partida_id' => $partidaId,
+    //             'error' => $th->getMessage(),
+    //         ]);
+    //         return false; // safe fallback: don't advance on error
+    //     }
+    // }
+
+
 
     /**
      * If the betting round is complete, automatically advance to the next street.
@@ -5626,6 +5728,7 @@ class PartidaService extends PartidaRepository
     private function autoAdvanceIfRoundComplete(int $partidaId, $rondaEnCurso, int $mesaId): void
     {
         try {
+            $rondaEnCurso = $rondaEnCurso->fresh();
             Log::info('[partida][auto_advance][check]', [
                 'partida_id' => $partidaId,
                 'mesa_id' => $mesaId,
@@ -5665,6 +5768,18 @@ class PartidaService extends PartidaRepository
             ];
 
             if ($modoJuego === self::MODO_JUEGO_MANUAL) {
+
+                if ($currentNroRonda >= 4) {
+                    Log::info('[partida][auto_advance][manual_river_complete_go_showdown]', [
+                        'partida_id' => $partidaId,
+                        'mesa_id' => $mesaId,
+                    ]);
+                    // Delega al showdown igual que en modo automático
+                    $this->executeStreetTransition($partidaId, $mesaId, $rondaEnCurso, $modoJuego);
+                    return;
+                }
+
+
                 Partida::where('id', $partidaId)->update([
                     'estado_partida' => Estado::ESPERANDO_COUPIER->value,
                     'ready_deadline_at' => null,
@@ -5686,8 +5801,6 @@ class PartidaService extends PartidaRepository
             }
 
             $this->executeStreetTransition($partidaId, $mesaId, $rondaEnCurso, $modoJuego);
-
-        } catch (\Throwable $th) {
 
         } catch (\Throwable $th) {
             Log::error('[partida][auto_advance][exception]', [
