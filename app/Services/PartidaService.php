@@ -1316,14 +1316,14 @@ class PartidaService extends PartidaRepository
                 ];
 
                 // Keep pozo.ganador_id aligned with persisted winner summary for compatibility.
-                DB::table('pozo')
-                    ->where('id', $potId)
-                    ->where('partida_id', $partidaId)
-                    ->update([
-                        'ganador_id' => $winnerId,
-                        'estado_pozo' => Estado::CERRADO->value,
-                        'updated_at' => now(),
-                    ]);
+                // DB::table('pozo')
+                //     ->where('id', $potId)
+                //     ->where('partida_id', $partidaId)
+                //     ->update([
+                //         'ganador_id' => $winnerId,
+                //         'estado_pozo' => Estado::CERRADO->value,
+                //         'updated_at' => now(),
+                //     ]);
             }
 
             if (!empty($ganadoresPayload)) {
@@ -2100,21 +2100,46 @@ class PartidaService extends PartidaRepository
     }
     private function asignarTurno($partidaId)
     {
-
         $jugadorActual = $this->jugadoresPartidaRepository->jugadorTurnoActual($partidaId);
-        $posicionActual = $jugadorActual->posicion_jugador_en_silla;
-        $siguienteJugador = $this->jugadoresPartidaRepository->siguienteJugador($partidaId, $posicionActual);
+        if (!$jugadorActual) {
+            return;
+        }
 
-        if (!$siguienteJugador) {
-            $siguienteJugador = $this->jugadoresPartidaRepository->getPrimerJugador($partidaId);
+        $terminalPlayerIds = $this->obtenerJugadoresTerminales($partidaId);
+        $siguienteJugador = null;
+        $posicionActual = (int) $jugadorActual->posicion_jugador_en_silla;
+
+        $totalJugadoresActivos = JugadoresPartida::where('partida_id', $partidaId)
+            ->where('estado_jugador', Estado::ACTIVO->value)
+            ->count();
+
+        $intentos = 0;
+        $posAux = $posicionActual;
+
+        while ($intentos < $totalJugadoresActivos) {
+            $candidato = $this->jugadoresPartidaRepository->siguienteJugador($partidaId, $posAux);
+            if (!$candidato) {
+                $candidato = $this->jugadoresPartidaRepository->getPrimerJugador($partidaId);
+            }
+
+            if (!$candidato || $candidato->id === $jugadorActual->id) {
+                break;
+            }
+
+            if (!in_array((int)$candidato->user_id, $terminalPlayerIds)) {
+                $siguienteJugador = $candidato;
+                break;
+            }
+
+            $posAux = (int) $candidato->posicion_jugador_en_silla;
+            $intentos++;
         }
 
         if ($siguienteJugador) {
+            // Clear current turn and set next
+            JugadoresPartida::where('partida_id', $partidaId)->update(['es_turno' => false]);
             $this->jugadoresPartidaRepository->actualizarTurnoJugador($siguienteJugador);
         }
-
-        $this->jugadoresPartidaRepository->quitarTurnoJugador($jugadorActual);
-
     }
     private function retrocederTurno($partidaId)
     {
@@ -5089,6 +5114,21 @@ class PartidaService extends PartidaRepository
                 }
             }
 
+            $ronda_en_curso = $this->rondaRepository->first_ronda_en_curso($partidaId);
+
+            // Si la ronda ya está completa, no avanzamos el turno a nadie más.
+            // Esto evita que el turno "salte" brevemente al siguiente jugador antes de la transición de calle.
+            if ($ronda_en_curso && $this->isBettingRoundComplete($partidaId, $ronda_en_curso)) {
+                Log::info('[partida][turno][avanzar][round_complete_skip]', [
+                    'partida_id' => $partidaId,
+                    'ronda_id' => $ronda_en_curso->id
+                ]);
+                JugadoresPartida::where('partida_id', $partidaId)
+                    ->where('estado_jugador', Estado::ACTIVO->value)
+                    ->update(['es_turno' => false]);
+                return;
+            }
+
             $jugadorActual = null;
             if (!is_null($jugadorQueActuoId) && (int) $jugadorQueActuoId > 0) {
                 $jugadorActual = JugadoresPartida::where('partida_id', $partidaId)
@@ -5109,9 +5149,38 @@ class PartidaService extends PartidaRepository
                 return;
             }
 
-            $siguienteJugador = $this->jugadoresPartidaRepository->siguienteJugador($partidaId, $jugadorActual->posicion_jugador_en_silla);
-            if (!$siguienteJugador) {
-                $siguienteJugador = $this->jugadoresPartidaRepository->getPrimerJugador($partidaId);
+            $terminalPlayerIds = $this->obtenerJugadoresTerminales($partidaId);
+
+            $siguienteJugador = null;
+            $posicionActual = (int) $jugadorActual->posicion_jugador_en_silla;
+
+            // Buscamos al siguiente jugador activo que NO sea terminal (ni retirado ni all-in)
+            // Limitamos la búsqueda al número de jugadores para evitar bucles infinitos
+            $totalJugadoresActivos = JugadoresPartida::where('partida_id', $partidaId)
+                ->where('estado_jugador', Estado::ACTIVO->value)
+                ->count();
+
+            $intentos = 0;
+            $posAux = $posicionActual;
+
+            while ($intentos < $totalJugadoresActivos) {
+                $candidato = $this->jugadoresPartidaRepository->siguienteJugador($partidaId, $posAux);
+                if (!$candidato) {
+                    $candidato = $this->jugadoresPartidaRepository->getPrimerJugador($partidaId);
+                }
+
+                if (!$candidato || $candidato->id === $jugadorActual->id) {
+                    // Volvimos al mismo jugador o no hay nadie más
+                    break;
+                }
+
+                if (!in_array((int)$candidato->user_id, $terminalPlayerIds)) {
+                    $siguienteJugador = $candidato;
+                    break;
+                }
+
+                $posAux = (int) $candidato->posicion_jugador_en_silla;
+                $intentos++;
             }
 
             $activosIds = JugadoresPartida::where('partida_id', $partidaId)
@@ -5228,6 +5297,28 @@ class PartidaService extends PartidaRepository
             return self::MODO_JUEGO_AUTOMATICA;
         }
         return self::MODO_JUEGO_SEMI_AUTOMATICA;
+    }
+
+    /**
+     * Obtains the IDs of players who are already "terminal" in the current hand
+     * (either folded or all-in). These players should be skipped for turns and round completion.
+     */
+    private function obtenerJugadoresTerminales(int $partidaId): array
+    {
+        // 1. Folded players (estado_jugador = retirado)
+        $retirados = JugadoresPartida::where('partida_id', $partidaId)
+            ->where('estado_jugador', Estado::RETIRADO->value)
+            ->pluck('user_id')
+            ->toArray();
+
+        // 2. All-in players (any ALL_IN action in this hand)
+        $rondaIds = Ronda::where('partida_id', $partidaId)->pluck('id');
+        $allIns = ApuestaEnRonda::whereIn('ronda_id', $rondaIds)
+            ->where('accion_jugador', Estado::ALL_IN->value)
+            ->pluck('user_id')
+            ->toArray();
+
+        return array_unique(array_merge($retirados, $allIns));
     }
 
     private function obtenerModoJuegoMesa(int $mesaId): string
@@ -5563,16 +5654,27 @@ class PartidaService extends PartidaRepository
     private function isBettingRoundComplete(int $partidaId, $rondaEnCurso): bool
     {
         try {
-            $activePlayerIds = $this->jugadoresPartidaRepository->obtenerJugadoresNoRetirado($partidaId);
-            $numActive = count($activePlayerIds);
-            if ($numActive <= 1) {
-                return true;
-            }
-
             $rondaId = $rondaEnCurso->id;
             $nroRonda = (int) ($rondaEnCurso->nro_ronda ?? 0);
 
-            // Obtener todas las acciones no-blind de esta ronda
+            // Identificar jugadores que ya no pueden actuar (retirados o all-in previos)
+            $terminalPlayerIds = $this->obtenerJugadoresTerminales($partidaId);
+
+            // Jugadores activos que SÍ deberían actuar en esta ronda
+            $activePlayerIds = JugadoresPartida::where('partida_id', $partidaId)
+                ->where('estado_jugador', Estado::ACTIVO->value)
+                ->whereNotIn('user_id', $terminalPlayerIds)
+                ->pluck('user_id')
+                ->toArray();
+
+            $numActive = count($activePlayerIds);
+
+            // Si no quedan jugadores capaces de actuar, la ronda está completa.
+            if ($numActive <= 0) {
+                return true;
+            }
+
+            // Obtener todas las acciones no-blind de esta ronda para los jugadores que NO son terminales
             $apuestasEnRonda = ApuestaEnRonda::where('ronda_id', $rondaId)
                 ->whereIn('user_id', $activePlayerIds)
                 ->where('accion_jugador', '!=', 'small_blind')
@@ -5656,6 +5758,8 @@ class PartidaService extends PartidaRepository
             Log::info('[partida][isBettingRoundComplete][final_check]', [
                 'partida_id' => $partidaId,
                 'unique_amounts' => $uniqueAmounts,
+                'num_active' => $numActive,
+                'players_who_acted_count' => count($playersWhoActed),
                 'is_complete' => $isComplete
             ]);
 
@@ -5796,6 +5900,8 @@ class PartidaService extends PartidaRepository
                         'mesa_id' => $mesaId,
                         'note' => 'semi_auto_requires_dealer_for_winner_determination_at_river',
                     ]);
+                    $this->executeStreetTransition($partidaId, $mesaId, $rondaEnCurso, $modoJuego);
+
                     return;
                 }
                 // For rounds 1, 2, 3: proceed to next street normally.
@@ -5878,6 +5984,7 @@ class PartidaService extends PartidaRepository
         $nextNroRonda = $transitionMap[$currentNroRonda] ?? null;
         if ($nextNroRonda !== null) {
             $this->advanceToNextStreet($partidaId, $nextNroRonda, $mesaId);
+            // return;
         }
     }
 
@@ -5980,6 +6087,8 @@ class PartidaService extends PartidaRepository
             ->where('estado_jugador', Estado::ACTIVO->value)
             ->update(['es_turno' => false]);
 
+        $terminalPlayerIds = $this->obtenerJugadoresTerminales($partidaId);
+
         $activePlayers = JugadoresPartida::where('partida_id', $partidaId)
             ->where('estado_jugador', Estado::ACTIVO->value)
             ->orderBy('posicion_jugador_en_silla', 'asc')
@@ -5989,23 +6098,38 @@ class PartidaService extends PartidaRepository
             return;
         }
 
+        // Filtramos solo los que pueden actuar (no terminales)
+        $playersWhoCanAct = $activePlayers->reject(fn($p) => in_array((int)$p->user_id, $terminalPlayerIds));
+
+        if ($playersWhoCanAct->isEmpty()) {
+            return;
+        }
+
         $dealer = $activePlayers->first(function ($player) {
             return (bool) $player->is_dealer === true;
         });
 
         $firstPlayer = null;
-        if ($dealer && $activePlayers->count() === 2) {
-            // Heads-up post-flop rule: dealer (small blind) acts first.
-            $firstPlayer = $dealer;
+        if ($dealer && $playersWhoCanAct->count() === 2) {
+            // Heads-up post-flop rule: The Big Blind (non-dealer) acts FIRST.
+            // The dealer (Small Blind) acts LAST.
+            $firstPlayer = $playersWhoCanAct->first(function ($player) use ($dealer) {
+                return $player->id !== $dealer->id;
+            });
+
+            if (!$firstPlayer) {
+                $firstPlayer = $dealer;
+            }
         } elseif ($dealer) {
-            $firstPlayer = $activePlayers->first(function ($player) use ($dealer) {
-                return $player->posicion_jugador_en_silla > $dealer->posicion_jugador_en_silla;
+            // Buscamos el primero que pueda actuar después del dealer
+            $firstPlayer = $playersWhoCanAct->first(function ($player) use ($dealer) {
+                return (int)$player->posicion_jugador_en_silla > (int)$dealer->posicion_jugador_en_silla;
             });
         }
 
-        // Fallback: first active player by seat (wrap-around).
+        // Fallback: primer jugador que puede actuar (wrap-around)
         if (!$firstPlayer) {
-            $firstPlayer = $activePlayers->first();
+            $firstPlayer = $playersWhoCanAct->first();
         }
 
         if ($firstPlayer) {

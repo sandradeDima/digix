@@ -80,3 +80,4 @@ eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIyIiwianRpIjoiNGY0MDBjYzM4ZTUyYTg
 revisar usuarios conectados mas de los dispositivos. se inicia como guest
 
 -revisar reiniciar partida, el small blind hace dos apuestas
+-revisar en la semiatomatico en la ultima ronda no finaliza la partida
